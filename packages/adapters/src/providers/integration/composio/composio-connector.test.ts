@@ -1805,7 +1805,7 @@ describe("composio tool mapping", () => {
     ).toEqual(["first"]);
   });
 
-  it("only fetches live Composio slugs when a ALMA row is still pending or errored", () => {
+  it("only fetches live Composio slugs when an ALMA row is still pending or errored", () => {
     expect(needsLivePluginSync([{ status: "connected" }, { status: "revoked" }])).toBe(false);
     expect(needsLivePluginSync([{ status: "pending" }])).toBe(true);
     expect(needsLivePluginSync([{ status: "error" }])).toBe(true);

@@ -1,6 +1,6 @@
-import type { PrismaClient } from "./client.js";
-import { createRepos } from "./repos.js";
-import { runAsSystem } from "./row-security.js";
+import { createRepos } from "./bots/bot-repository.js";
+import type { PrismaClient } from "./database/client.js";
+import { runAsSystem } from "./database/row-security.js";
 
 /** Stored bot name. Clients translate it; a rename is rejected. */
 export const SUPPORT_BOT_STORED_NAME = "Support";

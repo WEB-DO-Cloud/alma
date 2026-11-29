@@ -3,11 +3,11 @@ import { ALMA_WORK_SECTORS, almaLanguage, almaText } from "@rakazo/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text } from "react-native";
-import { ListSearchInput } from "../components/list-search-input";
-import { SettingsGroup, SettingsRow } from "../components/settings-group";
-import { rpc } from "../lib/api";
-import { useUiLocale } from "../lib/i18n";
-import { useMobileTokens } from "../lib/native";
+import { SettingsGroup, SettingsRow } from "../components/settings/settings-group";
+import { ListSearchInput } from "../components/ui/list-search-input";
+import { rpc } from "../lib/api/api";
+import { useUiLocale } from "../lib/i18n/i18n";
+import { useMobileTokens } from "../lib/native/native";
 
 /** Personal use first, then a sector. Skip leaves the assistant unchanged. */
 export default function SectorStart() {

@@ -13,8 +13,8 @@ import {
 } from "@rakazo/ui-web";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { TextOnlyMark } from "../../components/TextOnlyMark";
-import type { ModelCatalogEntry } from "../../lib/model-auth";
+import { TextOnlyMark } from "../../components/models/TextOnlyMark";
+import type { ModelCatalogEntry } from "../../lib/models/model-auth";
 
 function optionValue(option: ModelCatalogEntry) {
   return `${option.provider}:${option.id}`;

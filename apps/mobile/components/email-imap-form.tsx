@@ -9,11 +9,11 @@ import {
 } from "@rakazo/contracts";
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { rpc } from "../lib/api";
-import { native, useThemedStyles } from "../lib/native";
-import { createIntegrationsStyles } from "./integrations-styles";
-import { MenuPicker } from "./menu-picker";
-import { NativeActionButton } from "./native-action-button";
+import { rpc } from "../lib/api/api";
+import { native, useThemedStyles } from "../lib/native/native";
+import { createIntegrationsStyles } from "./integrations/integrations-styles";
+import { NativeActionButton } from "./native/native-action-button";
+import { MenuPicker } from "./ui/menu-picker";
 
 type ServerFields = { host: string; port: string; security: EmailImapSecurity };
 

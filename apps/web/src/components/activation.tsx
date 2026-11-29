@@ -3,8 +3,8 @@ import type { AlmaChecklist, BillingStatus } from "@rakazo/contracts";
 import { almaLanguage, almaSector, almaText } from "@rakazo/contracts";
 import { Button } from "@rakazo/ui-web";
 import { useEffect, useState } from "react";
-import { requestComposerFill } from "../lib/composer-draft";
-import { rpc } from "../lib/rpc";
+import { requestComposerFill } from "../lib/composer/composer-draft";
+import { rpc } from "../lib/query/rpc";
 
 export function TrialBanner({
   status,

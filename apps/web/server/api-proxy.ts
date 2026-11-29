@@ -22,12 +22,8 @@ export const API_ROUTES: Readonly<Record<string, boolean>> = {
   // Native app domain association, served by the API from deployment settings.
   "/.well-known/apple-app-site-association": false,
   "/.well-known/assetlinks.json": false,
-<<<<<<< ours
-  "/docs": false,
-=======
   [BOT_MCP_ISSUER_METADATA_PATH]: false,
   [BOT_MCP_RESOURCE_METADATA_PATH]: false,
->>>>>>> theirs
 };
 
 /** Whether the API takes this request, or with `upgrade`, this upgrade; matched as Vite does. */

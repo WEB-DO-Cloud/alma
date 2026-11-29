@@ -57,24 +57,17 @@ export const DE_MESSAGES: Record<string, string> = {
     "Deine gespeicherten Computerdateien werden am {date} gelöscht, wenn du keinen Tarif wählst.",
   "{inviter} invited you to {organization} on ALMA":
     "{inviter} hat dich zu {organization} auf ALMA eingeladen",
-  "{inviter} invited you to {organization} on ALMA":
-    "{inviter} hat dich zu {organization} auf ALMA eingeladen",
-  "{inviter} invited you to join {organization} on ALMA.":
-    "{inviter} hat dich eingeladen, {organization} auf ALMA beizutreten.",
   "{inviter} invited you to join {organization} on ALMA.":
     "{inviter} hat dich eingeladen, {organization} auf ALMA beizutreten.",
   "Join {organization}": "{organization} beitreten",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Diese Einladung läuft in 7 Tagen ab. Melde dich mit dieser E-Mail-Adresse an, um sie anzunehmen.",
   "{inviter} invited you to {space} on ALMA": "{inviter} hat dich zu {space} auf ALMA eingeladen",
-  "{inviter} invited you to {space} on ALMA": "{inviter} hat dich zu {space} auf ALMA eingeladen",
-  "{inviter} invited you to join {space} on ALMA.":
-    "{inviter} hat dich eingeladen, {space} auf ALMA beizutreten.",
   "{inviter} invited you to join {space} on ALMA.":
     "{inviter} hat dich eingeladen, {space} auf ALMA beizutreten.",
   "Join {space}": "{space} beitreten",
   "This invitation expires in 7 days.": "Diese Einladung läuft in 7 Tagen ab.",
-  "Have any questions? Reply to this email.": "Have any questions? Reply to this email.",
-  "Self-host ALMA": "Self-host ALMA",
-  "Want to run it on your own servers?": "Want to run it on your own servers?",
+  "Join the community": "Join the community",
+  "See what others are building, get help fast, and tell us what to build next on {discord}.":
+    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

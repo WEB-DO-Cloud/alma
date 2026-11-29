@@ -168,11 +168,7 @@ it("follows the account until a setting is customized, then edits the Space's ow
   await render();
   await vi.waitFor(() => expect(button("Customize Approvals")).not.toBeNull());
   expect(button("Customize Vault")).not.toBeNull();
-<<<<<<< ours
-  expect(container.textContent?.match(/Your defaults/g)).toHaveLength(2);
-=======
   expect(container.textContent?.match(/Same as your account/g)).toHaveLength(4);
->>>>>>> theirs
   expect(panels).toEqual([]);
   // The calls go to the space these settings are bound to, not the selected one.
   expect(rpcForSpace).toHaveBeenCalledWith("space-a");
@@ -185,21 +181,6 @@ it("follows the account until a setting is customized, then edits the Space's ow
   await vi.waitFor(() =>
     expect(container.querySelector('[data-testid="confirmations-panel"]')).not.toBeNull(),
   );
-<<<<<<< ours
-  expect(new Set(panels)).toEqual(new Set(["confirmations:space"]));
-  expect(button("Use defaults for Approvals")?.textContent).toBe("Use defaults");
-  expect(container.textContent?.match(/Your defaults/g)).toHaveLength(1);
-
-  await click("Use defaults for Approvals");
-  expect(spaceSettings.setOverride).toHaveBeenLastCalledWith({
-    setting: "confirmations",
-    enabled: false,
-  });
-  await vi.waitFor(() =>
-    expect(container.querySelector('[data-testid="confirmations-panel"]')).toBeNull(),
-  );
-  expect(button("Customize Approvals")).not.toBeNull();
-=======
   expect(new Set(panels)).toEqual(new Set(["voice:space"]));
   expect(button("Use account settings for Voice")?.textContent).toBe("Use account settings");
   expect(container.textContent?.match(/Same as your account/g)).toHaveLength(3);
@@ -208,7 +189,6 @@ it("follows the account until a setting is customized, then edits the Space's ow
   expect(spaceSettings.setOverride).toHaveBeenLastCalledWith({ setting: "voice", enabled: false });
   await vi.waitFor(() => expect(container.querySelector('[data-testid="voice-panel"]')).toBeNull());
   expect(button("Customize Voice")).not.toBeNull();
->>>>>>> theirs
 });
 
 it("opens the panels a Space already customizes", async () => {

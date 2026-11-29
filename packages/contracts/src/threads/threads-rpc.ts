@@ -92,6 +92,10 @@ export const threadsRpc = {
         }),
       )
       .output(z.object({ ok: z.literal(true), runIds: z.array(Id).optional() })),
+    /** Records that the user flagged an assistant response. Does not start a turn. */
+    report: oc
+      .input(threadTarget.safeExtend({ messageId: Id }))
+      .output(z.object({ ok: z.literal(true) })),
     stop: oc.input(threadTarget).output(z.object({ ok: z.literal(true) })),
     /** Runs a failed reply again from the message that started it. */
     retry: oc.input(threadTarget.safeExtend({ runId: Id })).output(z.object({ runId: Id })),

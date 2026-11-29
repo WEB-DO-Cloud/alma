@@ -4,20 +4,11 @@ import { paymentOverdue } from "@rakazo/contracts";
 import { formatBillingPrice } from "@rakazo/i18n/billing";
 import { Button } from "@rakazo/ui-web";
 import { Check } from "lucide-react";
-<<<<<<< ours
-import { useEffect, useState } from "react";
-import { AccountMenu } from "../components/AccountMenu";
-import { CreditChoice } from "../components/ModelCredits";
-import { formatBillingPrice } from "../lib/billing";
-import type { RpcClient } from "../lib/rpc";
-import { useSignOut } from "../lib/sign-out";
-=======
 import { useState } from "react";
 import { AccountMenu } from "../../components/account/AccountMenu";
 import { CreditChoice } from "../../components/billing/CreditChoice";
 import { useSignOut } from "../../lib/auth/sign-out";
 import type { RpcClient } from "../../lib/query/rpc";
->>>>>>> theirs
 import { AuthFrame, submitClass } from "./Auth";
 
 export function PaywallPage({
@@ -35,14 +26,6 @@ export function PaywallPage({
   initialTier?: ByokTier;
   initialInterval?: ByokInterval;
 }) {
-<<<<<<< ours
-  useEffect(() => {
-    if (!status.planClarity) return;
-    void client.onboarding.event({ name: "plan_viewed" }).catch(() => undefined);
-  }, [status.planClarity]);
-  return status.funding !== undefined ? (
-    <CreditChoice status={status} client={client} dismissible={dismissible} />
-=======
   // A new plan would bill beside the overdue one, so only the billing portal is offered.
   return status.funding !== undefined && !(paymentOverdue(status) && !dismissible) ? (
     <CreditChoice
@@ -53,7 +36,6 @@ export function PaywallPage({
       initialTier={initialTier}
       initialInterval={initialInterval}
     />
->>>>>>> theirs
   ) : (
     <LegacyPaywallPage status={status} client={client} />
   );

@@ -7,6 +7,7 @@
   "apps/mobile/lib/spaces/space-settings.test.tsx": 1,
   "apps/mobile/lib/thread/send/unsent-send-warning.test.ts": 1,
   "apps/mobile/lib/vault/vault-settings.test.tsx": 3,
+  "apps/web/src/components/billing/SubscriptionGate.test.tsx": 2,
   "apps/web/src/components/computers/ComputerProviderSettings.test.tsx": 1,
   "apps/web/src/lib/auth/session-change.test.tsx": 1,
   "apps/web/src/pages/integrations/McpServersOverlay.test.tsx": 1,

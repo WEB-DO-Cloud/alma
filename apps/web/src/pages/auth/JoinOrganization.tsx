@@ -89,13 +89,8 @@ export function JoinOrganizationPage() {
           else navigate("/app", { replace: true });
         }}
       >
-<<<<<<< ours
-        <Button type="submit" className={submitClass}>
-          {state.kind === "error" ? <Trans>Retry</Trans> : <Trans>Open ALMA</Trans>}
-=======
         <Button type="submit" size="xl" className={submitClass}>
-          {state.kind === "error" ? <Trans>Retry</Trans> : <Trans>Open Rakazo</Trans>}
->>>>>>> theirs
+          {state.kind === "error" ? <Trans>Retry</Trans> : <Trans>Open ALMA</Trans>}
         </Button>
       </AuthFrame>
     );

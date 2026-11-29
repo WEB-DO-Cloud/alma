@@ -102,7 +102,7 @@ describe("the images compose file", () => {
     const updater = compose.services.updater;
     expect(updater?.profiles).toEqual(["updater"]);
     expect(updater?.environment?.RAKAZO_COMPUTER_IMAGE).toBe(
-      interpolated("RAKAZO_COMPUTER_IMAGE", "ghcr.io/elie222/rakazo/computer"),
+      interpolated("RAKAZO_COMPUTER_IMAGE", "ghcr.io/web-do-cloud/alma/computer"),
     );
     expect(updater?.ports).toBeUndefined();
     expect(updater?.env_file).toBeUndefined();

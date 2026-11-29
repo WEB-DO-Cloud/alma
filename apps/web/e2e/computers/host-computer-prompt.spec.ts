@@ -3,14 +3,9 @@ import {
   captureScreenshot,
   completeOnboarding,
   openUserSettings,
-<<<<<<< ours
   readRouteJson,
   signup,
-} from "./helpers";
-=======
-  signup,
 } from "../helpers/helpers";
->>>>>>> theirs
 
 // win32 shares the non-darwin "this computer" branch with linux.
 for (const platform of ["darwin", "linux"]) {

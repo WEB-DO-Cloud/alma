@@ -9,11 +9,12 @@ import type {
   MessageReaction,
   ThreadMessage,
 } from "@rakazo/contracts";
-<<<<<<< ours
-import { SUPPORT_DESK_NAME, supportAgentName, supportDeliveryFailed } from "@rakazo/contracts";
-=======
-import { consecutiveImageRun } from "@rakazo/contracts";
->>>>>>> theirs
+import {
+  consecutiveImageRun,
+  SUPPORT_DESK_NAME,
+  supportAgentName,
+  supportDeliveryFailed,
+} from "@rakazo/contracts";
 import type { ChildBotBlock, PeerExchange } from "@rakazo/core";
 import { isPeerReceiptBlocks, isToolActivityBlock, otherAuthor } from "@rakazo/core";
 import { BotAvatar, cn, resolvePersonaColorDef } from "@rakazo/ui-web";
@@ -224,7 +225,6 @@ export const MessageView = memo(function MessageView({
   );
   const messageContext = (
     <>
-<<<<<<< ours
       {agentName ? (
         <div
           className="mb-1.5 text-body-sm font-semibold tracking-tight text-foreground"
@@ -232,10 +232,7 @@ export const MessageView = memo(function MessageView({
         >
           {agentName === SUPPORT_DESK_NAME ? t`ALMA Support` : `${agentName} · ALMA`}
         </div>
-      ) : speakerName ? (
-=======
-      {hideSenderLabel ? null : speakerName ? (
->>>>>>> theirs
+      ) : hideSenderLabel ? null : speakerName ? (
         <div
           className="mb-1.5 flex items-center gap-2 text-body-sm font-semibold tracking-tight"
           dir="auto"
@@ -300,15 +297,12 @@ export const MessageView = memo(function MessageView({
       onMarkUnread={onMarkUnread}
       markedUnread={markedUnread}
       onReact={onReact}
-<<<<<<< ours
-      onReport={agentName ? undefined : onReport}
-=======
       speech={
         voiceReady && !isLive && canReadAloud && message.role !== "user"
           ? { speaking, disabled: callHoldsSpeaker && !speaking, onSpeak: () => onSpeak(message) }
           : undefined
       }
->>>>>>> theirs
+      onReport={agentName ? undefined : onReport}
     />
   );
   if (isNarration) {

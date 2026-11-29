@@ -25,11 +25,13 @@ import {
   resolveBotAvatarSet,
   resolveLabs,
 } from "@rakazo/contracts";
+import { presentModelId } from "@rakazo/core";
 import { chatPreferencesSelect } from "@rakazo/db";
+import { almaMeFields } from "../alma-onboarding.js";
 import { isAdmin } from "../auth/admins.js";
+import { managedVoiceEnabled } from "../calls/voice.js";
 import { effectiveSandboxProvider } from "../computers/computer-provider-config.js";
 import type { RouterDeps } from "../router.js";
-import { managedVoiceEnabled } from "../voice.js";
 
 export { createAdapterContext as computerContext } from "@rakazo/adapter-kit";
 
@@ -59,6 +61,9 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
     isAdmin(deps, actor.userId),
     deps.meetings?.visible(actor),
   ]);
+  const managedModel = managedModelActive();
+  const managedVoice = managedVoiceEnabled();
+  const operatorModel = managedModel ? managedChatModel() : undefined;
   // Where the deployment runs computers once an admin's choice in Settings applies.
   const sandboxProvider = effectiveSandboxProvider(setup.settings, deps.env.sandboxProvider);
   const deploymentLabs = deps.env.deploymentLabs ?? [];
@@ -94,7 +99,8 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
       ) || null,
     // Set only while the active default is the deployment's own, running on host credentials.
     ...hostCredentials(
-      !setup.main &&
+      !managedModel &&
+        !setup.main &&
         !adminDeploymentModel(setup.settings) &&
         !setup.settings?.defaultModelProvider &&
         Boolean(deps.env.deploymentModelHostCredentials),

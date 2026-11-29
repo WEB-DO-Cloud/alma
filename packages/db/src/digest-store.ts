@@ -5,8 +5,8 @@ import {
   readDigestConfig,
   scheduleZone,
 } from "@rakazo/core";
-import type { PrismaClient } from "./client.js";
-import { runAsSystem } from "./row-security.js";
+import type { PrismaClient } from "./database/client.js";
+import { runAsSystem } from "./database/row-security.js";
 
 export type DigestPush = {
   userId: string;

@@ -301,7 +301,7 @@ export async function skillReadFromTool(
       });
   const skill = builtin ?? (row && toRecord(row));
   if (!skill) return { error: "Skill not found." };
-  const files = skillFiles(row?.files);
+  const files = builtin ? filesForBuiltin(skill.name) : skillFiles(row?.files);
   const paths = Object.keys(files).sort();
   const wanted = input.file?.trim().replace(/^\.\//, "");
   if (wanted) {

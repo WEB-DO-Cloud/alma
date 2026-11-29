@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { EmailImapConnector, MailboxFailure } from "@rakazo/adapters";
 import { EMAIL_IMAP_CONNECTOR_ID } from "@rakazo/contracts";
-import { connectionContext } from "../connection-flows.js";
+import { connectionContext } from "../integrations/connection-flows.js";
 import type { RouterContext } from "./context.js";
 
 function connectorOf(ctx: RouterContext): EmailImapConnector {

@@ -36,7 +36,7 @@ services:
       secrets:
         condition: service_completed_successfully
   computer:
-    image: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
+    image: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/web-do-cloud/alma/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
     pull_policy: missing
     command:
       - "true"
@@ -65,7 +65,7 @@ services:
     volumes:
       - appdata:/data
   supervisor:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
     command:
       - pnpm
@@ -85,7 +85,7 @@ services:
       SUPERVISOR_HOST: 0.0.0.0
       SUPERVISOR_PORT: "7091"
       DOCKER_SOCKET: /var/run/docker.sock
-      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
+      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/web-do-cloud/alma/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
       RAKAZO_COMPUTER_MEMORY: ${RAKAZO_COMPUTER_MEMORY:-2g}
       RAKAZO_COMPUTER_CPUS: ${RAKAZO_COMPUTER_CPUS:-2}
       RAKAZO_COMPUTER_PIDS_LIMIT: ${RAKAZO_COMPUTER_PIDS_LIMIT:-2048}
@@ -136,7 +136,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   migrate:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     working_dir: /app/apps/api
     command:
       - pnpm
@@ -165,7 +165,7 @@ services:
     volumes:
       - secrets-migrate:/run/rakazo-secrets:ro
   api:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
     working_dir: /app/apps/api
     command:
@@ -235,6 +235,16 @@ services:
       EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
       RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
       EXPO_ACCESS_TOKEN:
+      SUPPORT_BOT_ENABLED:
+      SUPPORT_BOT_USERS:
+      CHATWOOT_BASE_URL:
+      CHATWOOT_ACCOUNT_ID:
+      CHATWOOT_INBOX_ID:
+      CHATWOOT_INBOX_IDENTIFIER:
+      CHATWOOT_API_TOKEN:
+      CHATWOOT_INBOX_WEBHOOK_SECRET:
+      CHATWOOT_HMAC_KEY:
+      ALMA_CHATWOOT_WEBHOOK_SECRET:
       APNS_VOIP_KEY_ID:
       APNS_VOIP_TEAM_ID:
       APNS_VOIP_PRIVATE_KEY:
@@ -357,6 +367,11 @@ services:
       GOOGLE_CLOUD_API_KEY:
       GROQ_API_KEY:
       HF_TOKEN:
+      HONCHO_API_KEY:
+      HONCHO_BASE_URL:
+      HONCHO_REASONING_LEVEL:
+      MEMORY_DEFAULT_SCOPE:
+      MEMORY_PROVIDER:
       KIMI_API_KEY:
       META_API_KEY:
       MINIMAX_API_KEY:
@@ -375,6 +390,18 @@ services:
       RADIUS_API_KEY:
       TOGETHER_API_KEY:
       XAI_API_KEY:
+      ALMA_MANAGED_MODEL:
+      ALMA_MODEL_RUNTIME:
+      ALMA_MODEL_PROVIDER:
+      ALMA_MODEL_ID:
+      ALMA_MODEL_BASE_URL:
+      ALMA_MODEL_API_KEY:
+      ALMA_GROK_SCRATCH:
+      GROK_BIN:
+      GROK_HOME:
+      ALMA_GOOGLE_BYO_OAUTH:
+      ALMA_COMPOSIO_INTEGRATIONS:
+      ALMA_EMAIL_IMAP_CONNECTOR:
       XIAOMI_API_KEY:
       XIAOMI_TOKEN_PLAN_AMS_API_KEY:
       XIAOMI_TOKEN_PLAN_CN_API_KEY:
@@ -471,6 +498,7 @@ services:
       MCP_MAX_PAGES:
       MCP_PACKAGES_DIR:
       MCP_ALLOW_PRIVATE_ENDPOINT:
+      MCP_OAUTH_PRESET_CLIENTS:
       MESSAGING_OPEN_SIGNUP:
       SENDBLUE_API_KEY_ID:
       SENDBLUE_API_SECRET:
@@ -509,6 +537,25 @@ services:
       https_proxy: ${https_proxy:-${HTTPS_PROXY:-}}
       no_proxy: ${no_proxy:-${NO_PROXY:-}}
       RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
+      ALMA_TRIAL_ENABLED:
+      ALMA_TRIAL_DAYS:
+      ALMA_TRIAL_MESSAGE_CAP:
+      ALMA_ONBOARDING_V2:
+      ALMA_PHASE2A:
+      ALMA_PHASE2A_DISPATCH_DELAY_SECONDS:
+      ALMA_NOTIFY_POLICY:
+      ALMA_SEND_UNDO:
+      ALMA_UNDO_DISPATCH:
+      ALMA_VOICE_NOTES:
+      ALMA_DIGEST:
+      ALMA_MONTHLY_REPORT:
+      ALMA_REFERRAL_PROMPT:
+      ALMA_REFERRAL_REWARDS:
+      ALMA_MOBILE_ACTIONS:
+      ALMA_GOOGLE_OAUTH_CLIENT_ID:
+      ALMA_GOOGLE_SCOPE_MODE:
+      ALMA_GOOGLE_PICKER_API_KEY:
+      ALMA_GOOGLE_PICKER_APP_ID:
       INGRESS_UPSTREAM_URL: http://api:${INGRESS_PORT:-3101}
       API_HOST: 0.0.0.0
       API_PORT:
@@ -551,6 +598,7 @@ services:
       STRIPE_SECRET_KEY:
       STRIPE_WEBHOOK_SECRET:
       STRIPE_PRICE_ID:
+      STRIPE_PROMO_COUPON_ID:
       DUB_API_KEY:
       CRISP_WEBSITE_ID:
       INTEGRATIONS_CATALOG_URL:
@@ -597,7 +645,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   worker:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
     working_dir: /app/apps/worker
     command:
@@ -678,6 +726,16 @@ services:
       EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
       RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
       EXPO_ACCESS_TOKEN:
+      SUPPORT_BOT_ENABLED:
+      SUPPORT_BOT_USERS:
+      CHATWOOT_BASE_URL:
+      CHATWOOT_ACCOUNT_ID:
+      CHATWOOT_INBOX_ID:
+      CHATWOOT_INBOX_IDENTIFIER:
+      CHATWOOT_API_TOKEN:
+      CHATWOOT_INBOX_WEBHOOK_SECRET:
+      CHATWOOT_HMAC_KEY:
+      ALMA_CHATWOOT_WEBHOOK_SECRET:
       APNS_VOIP_KEY_ID:
       APNS_VOIP_TEAM_ID:
       APNS_VOIP_PRIVATE_KEY:
@@ -800,6 +858,11 @@ services:
       GOOGLE_CLOUD_API_KEY:
       GROQ_API_KEY:
       HF_TOKEN:
+      HONCHO_API_KEY:
+      HONCHO_BASE_URL:
+      HONCHO_REASONING_LEVEL:
+      MEMORY_DEFAULT_SCOPE:
+      MEMORY_PROVIDER:
       KIMI_API_KEY:
       META_API_KEY:
       MINIMAX_API_KEY:
@@ -818,6 +881,18 @@ services:
       RADIUS_API_KEY:
       TOGETHER_API_KEY:
       XAI_API_KEY:
+      ALMA_MANAGED_MODEL:
+      ALMA_MODEL_RUNTIME:
+      ALMA_MODEL_PROVIDER:
+      ALMA_MODEL_ID:
+      ALMA_MODEL_BASE_URL:
+      ALMA_MODEL_API_KEY:
+      ALMA_GROK_SCRATCH:
+      GROK_BIN:
+      GROK_HOME:
+      ALMA_GOOGLE_BYO_OAUTH:
+      ALMA_COMPOSIO_INTEGRATIONS:
+      ALMA_EMAIL_IMAP_CONNECTOR:
       XIAOMI_API_KEY:
       XIAOMI_TOKEN_PLAN_AMS_API_KEY:
       XIAOMI_TOKEN_PLAN_CN_API_KEY:
@@ -914,6 +989,7 @@ services:
       MCP_MAX_PAGES:
       MCP_PACKAGES_DIR:
       MCP_ALLOW_PRIVATE_ENDPOINT:
+      MCP_OAUTH_PRESET_CLIENTS:
       MESSAGING_OPEN_SIGNUP:
       SENDBLUE_API_KEY_ID:
       SENDBLUE_API_SECRET:
@@ -952,6 +1028,25 @@ services:
       https_proxy: ${https_proxy:-${HTTPS_PROXY:-}}
       no_proxy: ${no_proxy:-${NO_PROXY:-}}
       RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
+      ALMA_TRIAL_ENABLED:
+      ALMA_TRIAL_DAYS:
+      ALMA_TRIAL_MESSAGE_CAP:
+      ALMA_ONBOARDING_V2:
+      ALMA_PHASE2A:
+      ALMA_PHASE2A_DISPATCH_DELAY_SECONDS:
+      ALMA_NOTIFY_POLICY:
+      ALMA_SEND_UNDO:
+      ALMA_UNDO_DISPATCH:
+      ALMA_VOICE_NOTES:
+      ALMA_DIGEST:
+      ALMA_MONTHLY_REPORT:
+      ALMA_REFERRAL_PROMPT:
+      ALMA_REFERRAL_REWARDS:
+      ALMA_MOBILE_ACTIONS:
+      ALMA_GOOGLE_OAUTH_CLIENT_ID:
+      ALMA_GOOGLE_SCOPE_MODE:
+      ALMA_GOOGLE_PICKER_API_KEY:
+      ALMA_GOOGLE_PICKER_APP_ID:
       WEB_ORIGIN: ${WEB_ORIGIN:-${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}}
       GRAPHILE_WORKER_CONCURRENCY:
       RUN_DRAIN_ENABLED:
@@ -977,7 +1072,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   web:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
     working_dir: /app/apps/web
     command:
@@ -1055,7 +1150,7 @@ services:
       - no-new-privileges:true
     environment:
       TS_AUTHKEY: ${TAILSCALE_AUTH_KEY:-}
-      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-rakazo}
+      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-alma}
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
       TS_SERVE_CONFIG: /tmp/serve.json

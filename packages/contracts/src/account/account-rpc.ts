@@ -1,5 +1,6 @@
 import { oc } from "@orpc/contract";
 import * as z from "zod";
+import { AlmaChecklistSchema, AlmaSectorChoiceSchema } from "../alma-sectors.js";
 import { ApiKeyNameSchema, ApiKeySchema, CreatedApiKeySchema } from "../bot-access/bot-access.js";
 import { BotAvatarSetSchema } from "../bots/bot-avatar.js";
 import { Id } from "../ids.js";
@@ -121,6 +122,17 @@ export const accountRpc = {
       .output(z.object({ ok: z.literal(true) })),
     /** Dismiss the unanswered focus card without choosing an option. */
     dismissFocus: oc.input(z.object({ botId: Id })).output(z.object({ ok: z.literal(true) })),
+    /** Personal use, then a sector. Configures the starter assistant. */
+    sector: oc
+      .input(AlmaSectorChoiceSchema)
+      .output(z.object({ ok: z.literal(true), botId: z.string().nullable() })),
+    checklist: oc.output(AlmaChecklistSchema),
+    checklistDismiss: oc.output(AlmaChecklistSchema),
+    checklistReopen: oc.output(AlmaChecklistSchema),
+    /** The plan page reports that it was opened. Other names are rejected. */
+    event: oc
+      .input(z.object({ name: z.literal("plan_viewed") }))
+      .output(z.object({ ok: z.literal(true) })),
     /** Resolve an app connection card and carry on with work that was waiting for the app. */
     appConnected: oc
       .input(

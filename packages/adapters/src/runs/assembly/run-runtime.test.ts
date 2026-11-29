@@ -3,15 +3,24 @@ import { phoneCallSettings, uploadSizeFromEnv } from "@rakazo/core";
 import { resolveEncryptionKey } from "@rakazo/core/node/secrets-guard";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { describe, expect, it } from "vitest";
+import { EmailImapConnector } from "../../email-imap-connector.js";
+import { deploymentGoogleClientId } from "../../google-oauth.js";
+import { readGooglePickerEnv, readGoogleScopeMode } from "../../google-scope-mode.js";
+import { GoogleWorkspaceConnector } from "../../google-workspace.js";
 import { mcpStdioOptionsFromEnv } from "../../mcp/mcp-connector.js";
+import { parseMcpOAuthPresetClients } from "../../mcp-oauth-presets.js";
 import { resolveDeploymentModel } from "../../models/deployment-model.js";
+import { ComposioConnector } from "../../providers/integration/composio/composio-connector.js";
+import { FakeComposioClient } from "../../providers/integration/composio/composio-fake.js";
+import type { SecretCleanupDeps } from "../../secrets/secret-cleanup.js";
 import { webOriginFromEnv } from "../../server/server-foundation.js";
 import { workspaceSaveLimits } from "../../storage/workspace-save-policy.js";
 import { deploymentLabsFromEnv } from "../labs-env.js";
-import { runRuntimeEnvFromProcess } from "./run-runtime.js";
-createConnectorRuntime
-omitWorkspaceFromComposioCatalog
-runRuntimeEnvFromProcess
+import {
+  createConnectorRuntime,
+  omitWorkspaceFromComposioCatalog,
+  runRuntimeEnvFromProcess,
+} from "./run-runtime.js";
 
 // What the worker read inline before it shared the runtime builder with the API.
 function previousWorkerValues(source: NodeJS.ProcessEnv) {
@@ -26,7 +35,6 @@ function previousWorkerValues(source: NodeJS.ProcessEnv) {
     googleOAuthClientId: deploymentGoogleClientId(source.ALMA_GOOGLE_OAUTH_CLIENT_ID) ?? undefined,
     googleScopeMode: readGoogleScopeMode(source),
     googlePicker: readGooglePickerEnv(source),
-    webOrigin: source.WEB_ORIGIN?.trim() || undefined,
     cursorApiKey: source.CURSOR_API_KEY,
     deploymentModelKey: key,
     deploymentModelConfigured: configured,

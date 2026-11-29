@@ -42,23 +42,6 @@ vi.mock("./AccountSettingsOverlay", () => ({
 }));
 
 vi.mock("./UsageSettingsPanel", () => ({ UsageSettingsPanel: () => null }));
-<<<<<<< ours
-const { memoryConfigs, memoryConfigChange, providerConfig, updaterStatus, accountMe } = vi.hoisted(
-  () => ({
-    memoryConfigs: [] as unknown[],
-    memoryConfigChange: { current: (_config: unknown) => {} },
-    providerConfig: vi.fn(async (_spaceId: string): Promise<unknown> => null),
-    updaterStatus: vi.fn(async (): Promise<unknown> => ({ installKind: "compose" })),
-    accountMe: { managedModel: false, managedVoice: false },
-  }),
-);
-vi.mock("../lib/rpc", () => ({
-  rpc: { updater: { status: updaterStatus }, me: async () => accountMe },
-  createSpaceRpc: () => ({
-    memory: { providerConfig: () => providerConfig("") },
-    me: async () => accountMe,
-  }),
-=======
 const { memoryConfigs, memoryConfigChange, providerConfig, updaterStatus } = vi.hoisted(() => ({
   memoryConfigs: [] as unknown[],
   memoryConfigChange: { current: (_config: unknown) => {} },
@@ -68,11 +51,9 @@ const { memoryConfigs, memoryConfigChange, providerConfig, updaterStatus } = vi.
 vi.mock("../../lib/query/rpc", () => ({
   rpc: { updater: { status: updaterStatus } },
   createSpaceRpc: () => ({ memory: { providerConfig: () => providerConfig("") } }),
->>>>>>> theirs
   selectedSpaceId: () => null,
   rpcForSpace: (spaceId: string) => ({
     memory: { providerConfig: () => providerConfig(spaceId) },
-    me: async () => accountMe,
   }),
 }));
 vi.mock("./BillingSettingsPanel", () => ({ BillingSettingsPanel: () => null }));
@@ -307,24 +288,21 @@ it("opens a linked billing section once billing turns out to be on", async () =>
   }
 });
 
-it("edits the account's confirmations and vault, and does not offer model or voice setup", async () => {
+it("edits the account's models, voice, confirmations, and vault", async () => {
   scopes.length = 0;
   const props = { space: acme, spaces };
   const { container, rerender, cleanup } = await render({ ...props, section: "models" });
   try {
-    expect(container.querySelector('[data-testid="settings-nav-models"]')).toBeNull();
-    expect(container.querySelector('[data-testid="settings-nav-voice"]')).toBeNull();
-    expect(
-      container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section"),
-    ).toBe("general");
-    for (const section of ["confirmations", "vault"] as const) {
+    for (const section of ["models", "voice", "confirmations", "vault"] as const) {
       await rerender({ ...props, section });
     }
     const vaultNav = container.querySelector('[data-testid="settings-nav-vault"]');
     expect(vaultNav?.textContent).toBe("Vault");
     expect(vaultNav?.getAttribute("aria-current")).toBe("page");
     expect(container.querySelector("h2")?.textContent).toBe("Vault");
-    expect(new Set(scopes)).toEqual(new Set(["confirmations:account", "vault:account"]));
+    expect(new Set(scopes)).toEqual(
+      new Set(["models:account", "voice:account", "confirmations:account", "vault:account"]),
+    );
   } finally {
     await cleanup();
   }
@@ -417,13 +395,13 @@ it("says what a page is for only where its name does not", async () => {
   } finally {
     await general.cleanup();
   }
-  const memory = await render({ section: "memory" });
+  const voice = await render({ section: "voice" });
   try {
-    expect(memory.container.querySelector("h2 + p")?.textContent).toBe(
-      "What your bots remember between chats.",
+    expect(voice.container.querySelector("h2 + p")?.textContent).toBe(
+      "Calls, dictation, and replies read aloud.",
     );
   } finally {
-    await memory.cleanup();
+    await voice.cleanup();
   }
 });
 

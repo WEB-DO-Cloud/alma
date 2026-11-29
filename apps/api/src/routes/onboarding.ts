@@ -9,11 +9,13 @@ import {
   promptFocus,
   startOnboarding,
 } from "../account/onboarding.js";
+import { almaOnboarding } from "../alma-onboarding.js";
 import { enqueueBotIntroRun } from "./bots.js";
 import type { RouterContext } from "./context.js";
 
 export function onboardingRoutes(ctx: RouterContext) {
   const { deps, onboardingDeps, repos, authed } = ctx;
+  const alma = almaOnboarding({ prisma: deps.prisma });
   const firstBotDeps = {
     prisma: deps.prisma,
     createBot: repos.createBot,
@@ -66,6 +68,19 @@ export function onboardingRoutes(ctx: RouterContext) {
         await dismissFocus(onboardingDeps, context.actor, input.botId);
         return { ok: true as const };
       }),
+      sector: authed.onboarding.sector.handler(async ({ context, input }) =>
+        alma.sector(context.actor, input),
+      ),
+      checklist: authed.onboarding.checklist.handler(async ({ context }) =>
+        alma.checklist(context.actor),
+      ),
+      checklistDismiss: authed.onboarding.checklistDismiss.handler(async ({ context }) =>
+        alma.checklistDismiss(context.actor),
+      ),
+      checklistReopen: authed.onboarding.checklistReopen.handler(async ({ context }) =>
+        alma.checklistReopen(context.actor),
+      ),
+      event: authed.onboarding.event.handler(async ({ context }) => alma.event(context.actor)),
       appConnected: authed.onboarding.appConnected.handler(async ({ context, input }) => {
         await markAppConnected(
           onboardingDeps,

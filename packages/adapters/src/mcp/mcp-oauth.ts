@@ -41,6 +41,8 @@ import { sanitizeConnectorError } from "../integrations/connector-safety.js";
 import { isUnreachableHost } from "../integrations/connector-source.js";
 import { advisoryLock } from "../locks/advisory-lock.js";
 import { REFRESH_REQUEST_TIMEOUT_MS, withRefreshLock } from "../locks/refresh-lock.js";
+import type { McpOAuthPreset } from "../mcp-oauth-presets.js";
+import { matchMcpOAuthPreset, presetOAuthClient } from "../mcp-oauth-presets.js";
 import type { SecretCleanup, SecretCleanupDeps } from "../secrets/secret-cleanup.js";
 import { attemptSecretCleanup, cleanUpUnsavedSecret } from "../secrets/secret-cleanup.js";
 import { persistPreparedSecret } from "../secrets/secret-persistence.js";

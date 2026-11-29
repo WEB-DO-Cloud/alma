@@ -1,6 +1,11 @@
 import type { Actor } from "@rakazo/contracts";
 import { canonicalPiProviderId } from "@rakazo/contracts";
-import { connectedModelChoices as pickerModelChoices } from "@rakazo/core";
+import {
+  isAlmaUpstreamProvider,
+  connectedModelChoices as pickerModelChoices,
+  presentModelCopy,
+  toPublicModelId,
+} from "@rakazo/core";
 import { listAvailablePiCatalog } from "../runtime/pi/models/pi-catalog-availability.js";
 import type { PiCatalogEntry } from "../runtime/pi/models/pi-models.js";
 import { listPiCatalog, offeredCatalog } from "../runtime/pi/models/pi-models.js";
@@ -184,7 +189,11 @@ export async function resolveModelChoice(
   return {
     ok: false,
     error: providers.length
-      ? `No connected model matches "${echoedQuery(input.model)}". The user needs to connect ${providers.join(" or ")} in Settings first.`
-      : `No model matches "${echoedQuery(input.model)}". The user can connect a model provider in Settings.`,
+      ? presentModelCopy(
+          `No connected model matches "${echoedQuery(input.model)}". The user needs to connect ${providers.join(" or ")} in Settings first.`,
+        )
+      : presentModelCopy(
+          `No model matches "${echoedQuery(input.model)}". The user can connect a model provider in Settings.`,
+        ),
   };
 }

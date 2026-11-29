@@ -17,6 +17,7 @@ import {
   WorkspaceTooLargeError,
 } from "@rakazo/adapter-kit";
 import { anySignal, cancelResponseBody, parseRetryAfter } from "@rakazo/core";
+import { COMPUTER_HOME as WORKSPACE } from "@rakazo/core/computer-home";
 import { COMPUTER_CACHE_ENV } from "@rakazo/core/node/desktop-runtime";
 import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import type * as Railway from "railway";

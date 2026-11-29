@@ -1,5 +1,5 @@
 import { buildSkillMd, parseSkillMd } from "@rakazo/core";
-import { EMBEDDED_BUILTIN_SKILLS } from "./builtin-skill-assets.js";
+import { EMBEDDED_BUILTIN_SKILLS } from "../builtin-skill-assets.js";
 
 const HELP_DOCS_ORIGIN = "https://app.alma.com.do";
 const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
@@ -10,7 +10,7 @@ const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
   ],
   [
     "Importing an OpenClaw, Hermes, Grok Bot or ChatGPT agent",
-    "https://alma.com.do/docs/import-an-agent.md",
+    `${HELP_DOCS_ORIGIN}/docs/import-an-agent.md`,
   ],
   [
     "Connecting apps and integrations (Gmail, GitHub, MCP tools)",

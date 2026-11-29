@@ -16,11 +16,11 @@ import {
   createGoogleOAuthStore,
   dropLeftoverAuthorization,
   GoogleOAuthService,
-  isGoogleToolkit,
-  ORGANIZATION_GOOGLE_CLIENT,
   hostedSignInCleanupJob,
+  isGoogleToolkit,
   leftoverAuthorization,
   lockProviderConnectionScope,
+  ORGANIZATION_GOOGLE_CLIENT,
   PROVIDER_LOCK_TRANSACTION_MS,
   pickReusableConnection,
   prepareManagedConnectorForTransaction,
@@ -171,10 +171,7 @@ async function organizationGoogleAuthConfigs(
     secrets: deps.secrets,
     callbackUrl: `${deps.env.webOrigin}/integrations/callback`,
   });
-  return service.authConfigsForBegin(
-    { userId: owner.userId, spaceId: owner.spaceId },
-    provider,
-  );
+  return service.authConfigsForBegin({ userId: owner.userId, spaceId: owner.spaceId }, provider);
 }
 
 /**

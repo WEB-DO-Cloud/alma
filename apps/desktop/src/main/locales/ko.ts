@@ -41,7 +41,6 @@ export const KO_MESSAGES: Record<string, string> = {
   "Restart to Update…": "재시작하여 업데이트…",
   "Downloading ALMA {version}…": "ALMA {version} 다운로드 중…",
   "ALMA {version} is ready to install.": "ALMA {version}을(를) 설치할 준비가 되었습니다.",
-  "ALMA {version} is ready to install.": "ALMA {version}을(를) 설치할 준비가 되었습니다.",
   Restart: "재시동",
   Later: "나중에",
   "Could not install the update.": "업데이트를 설치할 수 없습니다.",
@@ -122,7 +121,7 @@ export const KO_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "사용자 지정 헤더가 올바르지 않습니다",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "해당 주소는 다른 곳으로 리디렉션됩니다. 최종 ALMA 서버 주소를 입력하세요.",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "해당 주소가 ALMA 서버처럼 응답하지 않았습니다.",
   "The server answered with HTTP {status}.": "서버가 HTTP {status}(으)로 응답했습니다.",
   "Timed out reaching that address.": "해당 주소에 연결하는 중 시간이 초과되었습니다.",

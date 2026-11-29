@@ -1,11 +1,7 @@
 import type { Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { BillingStatus } from "@rakazo/contracts";
-<<<<<<< ours
-import { captureScreenshot, completeOnboarding, readRouteJson, signup } from "./helpers";
-=======
-import { captureScreenshot, completeOnboarding, signup } from "../helpers/helpers";
->>>>>>> theirs
+import { captureScreenshot, completeOnboarding, readRouteJson, signup } from "../helpers/helpers";
 
 function billingStatus(overrides: Partial<BillingStatus>): BillingStatus {
   return {
@@ -14,14 +10,14 @@ function billingStatus(overrides: Partial<BillingStatus>): BillingStatus {
     trialAvailable: false,
     trialDays: 7,
     state: "active",
-    price: { amount: 1500, currency: "usd", interval: "month", intervalCount: 1 },
+    price: { amount: 5900, currency: "usd", interval: "month", intervalCount: 1 },
     seats: 1,
     trialEndsAt: null,
     currentPeriodEndsAt: new Date(Date.now() + 20 * 86_400_000).toISOString(),
     cancelAtPeriodEnd: false,
     hasCustomer: true,
     funding: "byok",
-    byokPriceCents: 1500,
+    byokPriceCents: 5900,
     computerHoursLeft: 0,
     ...overrides,
   };

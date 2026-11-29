@@ -20,6 +20,9 @@ interface TableSpec {
     | "memoryRevision"
     | "thread"
     | "botEmailMessage"
+    | "workRecord"
+    | "outboundDraft"
+    | "voiceTranscript"
     | "meetingSession"
     | "nativeCalendarRequest"
     | "pageReaderState"
@@ -457,6 +460,17 @@ export async function contentEncryptionStatus(
     SELECT 'bot_email_messages', count(*), count(*) FILTER (WHERE NOT (text LIKE 'rkz1:%'
       AND subject LIKE 'rkz1:%' AND "fromAddress" LIKE 'rkz1:%' AND "fromName" LIKE 'rkz1:%'))
       FROM bot_email_messages
+    UNION ALL
+    SELECT 'work_records', count(*) FILTER (WHERE body IS NOT NULL),
+      count(*) FILTER (WHERE body IS NOT NULL AND body NOT LIKE 'rkz1:%') FROM work_records
+    UNION ALL
+    SELECT 'outbound_drafts', count(*),
+      count(*) FILTER (WHERE body NOT LIKE 'rkz1:%') FROM outbound_drafts
+    UNION ALL
+    SELECT 'voice_transcripts', count(*),
+      count(*) FILTER (WHERE text NOT LIKE 'rkz1:%'
+        OR ("noteTitle" IS NOT NULL AND "noteTitle" NOT LIKE 'rkz1:%')
+        OR ("noteBody" IS NOT NULL AND "noteBody" NOT LIKE 'rkz1:%')) FROM voice_transcripts
     UNION ALL
     SELECT 'meeting_sessions', count(*) FILTER (WHERE "meetingUrl" IS NOT NULL OR transcript IS NOT NULL),
       count(*) FILTER (WHERE "meetingUrl" NOT LIKE 'rkz1:%' OR transcript NOT LIKE 'rkz1:%')

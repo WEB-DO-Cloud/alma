@@ -1,12 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-<<<<<<< ours
-import type { ConnectionCatalogItem, PluginMarketplaceEntry } from "@rakazo/contracts";
-import {
-  CATALOG_SEARCH_QUERY_MAX_LENGTH,
-  catalogItemLabel,
-  SUBMIT_PLUGIN_URL,
-} from "@rakazo/contracts";
-=======
 import type {
   ConnectionCatalogItem,
   McpSourcePreset,
@@ -14,7 +6,6 @@ import type {
 } from "@rakazo/contracts";
 import { SUBMIT_PLUGIN_URL } from "@rakazo/contracts";
 import type { CatalogMcpServer } from "@rakazo/core";
->>>>>>> theirs
 import {
   addedMcpEndpoints,
   browseMcpPresets,
@@ -60,23 +51,15 @@ export function PluginBrowse({
   onOpenPreset: (preset: McpSourcePreset) => void;
   onOpenMcp: (server: CatalogMcpServer) => void;
 }) {
-<<<<<<< ours
-  const { i18n, t } = useLingui();
-  const labelFor = (item: ConnectionCatalogItem) => catalogItemLabel(item, i18n.locale);
-  const { catalogLoaded, catalog, pluginCatalog, pluginInstalls } = state;
-=======
   const { t } = useLingui();
   const { catalogLoaded, catalog, pluginCatalog, pluginInstalls, sourcePresets } = state;
->>>>>>> theirs
   const {
     query,
-    visibleCount,
     setVisibleCount,
     category,
     setCategory,
     pluginCount,
     setPluginCount,
-    categoryItems,
     featuredTiles,
     showFeatured,
     visible,
@@ -181,39 +164,13 @@ export function PluginBrowse({
   }
 
   function renderPluginResults() {
-    const categorySlice = categoryItems.slice(0, visibleCount);
     if (category || searching)
-      return pluginMatches.length || brandMatches.length || categorySlice.length ? (
+      return pluginMatches.length || brandMatches.length ? (
         <section data-testid="plugin-results" className="mt-2">
-<<<<<<< ours
-          {categorySlice.length ? (
-            <div className="grid grid-cols-2 gap-2">
-              {categorySlice.map((item) => catalogTile(item, labelFor(item), item.logo))}
-            </div>
-          ) : null}
-          {visibleCount < categoryItems.length ? (
-            <div className="mt-4 flex justify-center">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setVisibleCount((count) => count + CONNECTION_CATALOG_PAGE_SIZE)}
-              >
-                <Trans>Show more</Trans>
-              </Button>
-            </div>
-          ) : null}
-          {brandMatches.length || pluginMatches.length ? (
-            <div className={`grid grid-cols-2 gap-2 ${categorySlice.length ? "mt-2" : ""}`}>
-              {brandMatches.map(({ item }) => catalogTile(item, labelFor(item), item.logo))}
-              {pluginMatches.slice(0, pluginCount).map(renderPluginRow)}
-            </div>
-          ) : null}
-=======
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {brandMatches.map(({ item }) => catalogTile(item, item.name, item.logo))}
             {pluginMatches.slice(0, pluginCount).map(renderPluginRow)}
           </div>
->>>>>>> theirs
           {pluginCount < pluginMatches.length ? (
             <div className="mt-4 flex justify-center">
               <Button
@@ -226,10 +183,6 @@ export function PluginBrowse({
             </div>
           ) : null}
         </section>
-      ) : category ? (
-        <p className="text-muted-foreground/80">
-          <Trans>No apps match your search.</Trans>
-        </p>
       ) : null;
     // A recommended brand this deployment already offers as a managed app is listed as that app.
     const recommended = catalogEntries
@@ -257,7 +210,7 @@ export function PluginBrowse({
             </SectionHeading>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {recommended.map(({ entry, item }) =>
-                item ? catalogTile(item, labelFor(item), item.logo) : renderPluginRow(entry),
+                item ? catalogTile(item, item.name, item.logo) : renderPluginRow(entry),
               )}
             </div>
           </section>
@@ -358,12 +311,6 @@ export function PluginBrowse({
       visible.length === 0 &&
       !showFeatured &&
       !pluginMatches.length &&
-<<<<<<< ours
-      !brandMatches.length &&
-      !categoryItems.length ? (
-        <p className="text-muted-foreground/80">
-          <Trans>No apps match your search.</Trans>
-=======
       !brandMatches.length ? (
         <p className="pt-6 text-center text-body text-muted-foreground/80" role="status">
           {browsePublic && !searchingPublic ? (
@@ -371,7 +318,6 @@ export function PluginBrowse({
           ) : (
             <Trans>No apps match your search.</Trans>
           )}
->>>>>>> theirs
         </p>
       ) : null}
       {showFeatured ? (
@@ -385,7 +331,7 @@ export function PluginBrowse({
           {visible.length > 0 && !category ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {rendered.map((item) =>
-                catalogTile(item, labelFor(item), item.logo, {
+                catalogTile(item, item.name, item.logo, {
                   // Avoid duplicate connection-tile-* ids while featured is also shown.
                   tileTestId: !showFeatured,
                 }),
@@ -410,7 +356,7 @@ export function PluginBrowse({
           {strongMatches.length > 0 && !category ? (
             <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {strongMatches.map((item) =>
-                catalogTile(item, labelFor(item), item.logo, { tileTestId: true }),
+                catalogTile(item, item.name, item.logo, { tileTestId: true }),
               )}
             </div>
           ) : null}
@@ -418,7 +364,7 @@ export function PluginBrowse({
           {rendered.length > 0 && !category ? (
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {rendered.map((item) =>
-                catalogTile(item, labelFor(item), item.logo, { tileTestId: true }),
+                catalogTile(item, item.name, item.logo, { tileTestId: true }),
               )}
             </div>
           ) : null}
@@ -478,10 +424,10 @@ export function PluginBrowse({
           ) : null}
         </>
       )}
-      {catalogLoaded && !category && SUBMIT_PLUGIN_URL ? (
+      {catalogLoaded && !category ? (
         <div className="mt-10 flex justify-center">
           <a
-            href={SUBMIT_PLUGIN_URL}
+            href={SUBMIT_PLUGIN_URL ?? undefined}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-body-sm text-muted-foreground hover:text-foreground"

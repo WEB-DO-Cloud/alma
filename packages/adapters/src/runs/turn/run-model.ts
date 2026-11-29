@@ -182,7 +182,8 @@ export async function modelCreditBillingEnabled(
 }
 
 export async function resolveModelKey(...args: Parameters<typeof resolveModelKeyMaterial>) {
-  const [deps, userId, spaceId, , provider] = args;
+  const [deps, userId, spaceId, , provider, modelId] = args;
+  const managed = deps.runtime?.describe().capabilities.managed;
   const selectedConnection = args[7]?.connectionId;
   if (selectedConnection?.startsWith(ORGANIZATION_MODEL_CONNECTION_PREFIX)) {
     return resolveOrganizationModelKey(
@@ -243,8 +244,12 @@ export async function resolveModelKey(...args: Parameters<typeof resolveModelKey
   }
   const apiKey = material.apiKey ?? runtimeKey;
   if (apiKey) args[6]?.([apiKey]);
+  // The operator-managed runtime is paid by the plan, never metered as credits.
+  const managedServes = managed?.provider === provider && managed.id === modelId;
   const callObserver =
-    !credential && billingEnabled ? await hostedModelCreditObserver(deps.prisma, scope) : undefined;
+    !credential && billingEnabled && !managedServes
+      ? await hostedModelCreditObserver(deps.prisma, scope)
+      : undefined;
   const fundingOfferingId =
     creditOfferingId ??
     (!operatorFunded && !credential

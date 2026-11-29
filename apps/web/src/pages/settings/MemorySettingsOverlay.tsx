@@ -183,42 +183,6 @@ export function MemorySettingsOverlay({
             <p className="text-body-sm text-muted-foreground">
               <Spinner aria-label={t`Loading memory settings…`} />
             </p>
-<<<<<<< ours
-          ) : config?.managedByServer ? (
-            <section className="rounded-xl border border-border px-4 py-4">
-              <p className="text-body text-foreground">
-                <Trans>Memory is managed by ALMA</Trans>
-              </p>
-              <div className="mt-4">
-                <ScopePicker
-                  value={defaultScope}
-                  disabled={busy}
-                  onChange={(scope) => {
-                    if (scope !== defaultScope) change.run({ kind: "scope", scope });
-                  }}
-                />
-              </div>
-            </section>
-          ) : config ? (
-            <section className="rounded-xl border border-border px-4 py-4">
-              <div className="flex items-center justify-between gap-3">
-                <SectionHeading variant="heading">{nameOf(config.provider)}</SectionHeading>
-                <span className="text-body-sm text-success">
-                  <Trans>Connected</Trans>
-                </span>
-              </div>
-              <p className="mt-1 text-body-sm text-muted-foreground">
-                {config.connectionLabel ?? config.provider}
-              </p>
-              <div className="mt-4">
-                <ScopePicker
-                  value={defaultScope}
-                  disabled={busy}
-                  onChange={(scope) => {
-                    if (scope !== defaultScope) change.run({ kind: "scope", scope });
-                  }}
-                />
-=======
           ) : (
             <section className="space-y-3">
               {/* Inset like the card's content, so the heading starts where its text does. */}
@@ -236,7 +200,6 @@ export function MemorySettingsOverlay({
                     <Trans>Connect</Trans>
                   </Button>
                 ) : null}
->>>>>>> theirs
               </div>
               {/* Every save on this page acts on the provider, so its failures show here. */}
               {error ? <Notice tone="error">{error}</Notice> : null}

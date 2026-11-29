@@ -195,8 +195,6 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const history = useThreadSnapshot(uploadConfig?.chatPreferences?.streamReplies);
   const { snap, composingBots, showingSaved } = history;
   const needsModel = uploadConfig?.needsModel;
-  // The operator model is on: do not offer a model choice.
-  const managedModel = uploadConfig?.managedModel === true;
 
   const {
     mentionBots,
@@ -290,10 +288,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const titleBot = currentBot ?? inboxBot;
   // Without a name yet (a notification can leave it out), the title shows a placeholder.
   const titleName = currentBot?.name ?? name ?? inboxBot?.name;
-  const supportChat = !inGroup && titleBot?.kind === "support";
-  const displayName = supportChat
-    ? t`Support`
-    : safeDisplayName(titleName, inGroup ? t`Group` : t`Bot`);
+  const displayName = safeDisplayName(titleName, inGroup ? t`Group` : t`Bot`);
   const composerPrompt = displayName ? t`Message ${ph({ name: displayName })}` : t`Message…`;
   const notificationThreadId = snap?.threadId ?? requestedThreadId ?? currentBot?.threadId;
   activeThreadId.current = notificationThreadId;
@@ -358,7 +353,6 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     inGroup,
     readOnly,
     displayName,
-    supportChat,
     titleBot,
     titleName,
     groupMembers,
@@ -470,7 +464,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   });
 
   const { runError, normalizedRunError, runErrorAction, retry, detailsOpen, setDetailsOpen } =
-    useThreadRunError(snap?.run, { botId, groupId, userId, isCurrentTarget });
+    useThreadRunError(snap?.run, { botId, groupId, userId, isCurrentTarget, managedModel: false });
 
   // Event actions read the latest committed screen state without invalidating settled rows.
   const rowActions = useLatestRowActions({
@@ -486,11 +480,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     speak,
     react: composer.react,
     markUnread: markUnreadFrom,
-    report: (message) => {
-      const target = groupId ? { groupId } : botId ? { botId } : null;
-      if (!target) return;
-      void rpc("threads/report", { ...target, messageId: message.id }).catch(() => undefined);
-    },
+    report: () => undefined,
     answer: composer.answer,
     openBot,
     openComputer,
@@ -709,23 +699,6 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
               )
             }
           >
-            {supportChat && visibleMessages.length === 0 ? (
-              <View style={{ paddingHorizontal: 24, paddingBottom: 8 }}>
-                <Text style={{ color: tokens.mutedForeground, textAlign: "center", fontSize: 13 }}>
-                  {t`Write to the ALMA team. A person will reply here.`}
-                </Text>
-                <Text
-                  style={{
-                    color: tokens.mutedForeground,
-                    textAlign: "center",
-                    fontSize: 13,
-                    marginTop: 4,
-                  }}
-                >
-                  {t`Don't include confidential details.`}
-                </Text>
-              </View>
-            ) : null}
             <ThreadComposer
               key={threadKey}
               ref={composer.composerRef}
@@ -746,7 +719,6 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
               attachActions={attachments.attachActions}
               attachFrom={attachments.attachFrom}
               send={composer.send}
-              supportChat={supportChat}
               startVoiceCall={startVoiceCall}
               onSlashAction={composer.runSlashAction}
               onEmptied={composer.composerEmptied}

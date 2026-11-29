@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MailHostRejected, resolvePublicMailHost } from "./email-imap-guard.js";
-import type { ResolveHostname } from "./network-address.js";
+import type { ResolveHostname } from "./network/network-address.js";
 
 function resolver(addresses: string[]): ResolveHostname {
   return async () =>

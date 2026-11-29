@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import type { ArtifactTarget } from "../../../lib/pages/artifact-open";
 import type { Panel } from "../right-panel-state";
 import type { SettingsSection } from "../shell-overlay-url";
-import { Composer } from "./composer";
+import { Composer } from "./composer-frame";
 import { ComposerModelPicker } from "./composer-model-picker";
 import type { useComposerActions } from "./use-composer-actions";
 

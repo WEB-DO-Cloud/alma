@@ -23,10 +23,7 @@ export function OnboardingPage() {
     currentSearch.current = search;
   }, [search]);
   const fieldId = useId();
-<<<<<<< ours
   // /onboarding/survey opens from the URL. /onboarding/model stays only while a model is still due.
-=======
->>>>>>> theirs
   const { step: routeStep } = useParams();
   const linkedStep = routeStep === "survey" || routeStep === "model" ? routeStep : undefined;
   const [creatingBot, setCreatingBot] = useState(false);

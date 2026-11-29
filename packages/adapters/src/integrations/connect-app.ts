@@ -1,12 +1,5 @@
 import type { AdapterContext, ManagedConnectorProvider } from "@rakazo/adapter-kit";
-import {
-  appConnectCard,
-  itemMatchesMailTarget,
-  mailTargetsForQuery,
-  matchAppCatalog,
-  matchAppCatalogEntries,
-  matchesAppConnection,
-} from "@rakazo/core";
+import { appConnectCard, matchAppCatalog, matchesAppConnection } from "@rakazo/core";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   appendEventInTransaction,
@@ -19,25 +12,6 @@ import { loadOrganizationReconnectCheck } from "./connection-context.js";
 import { DEFAULT_CONNECTOR_ID } from "./connector-registry.js";
 
 const RECENT_MESSAGES = 50;
-const OFFERED_APPS = 12;
-
-function unavailableAppMessage(app: string, catalog: { slug: string; name: string }[]): string {
-  const ranked = [...catalog].sort((left, right) => {
-    const rank = (item: { slug: string; name: string }) =>
-      itemMatchesMailTarget(item, "gmail") ? 0 : itemMatchesMailTarget(item, "outlook") ? 1 : 2;
-    return rank(left) - rank(right) || left.name.localeCompare(right.name);
-  });
-  const names: string[] = [];
-  for (const item of ranked) {
-    if (!names.includes(item.name)) names.push(item.name);
-  }
-  const shown = names.slice(0, OFFERED_APPS);
-  const extra = names.length > shown.length ? ` and ${names.length - shown.length} more` : "";
-  const available = shown.length
-    ? ` Apps you can connect with connect_app: ${shown.join(", ")}${extra}.`
-    : " This server has no app catalog, so there is no connection card to show.";
-  return `No app matching "${app}" is in the catalog.${available} Offer those in the chat. Do not tell the user to open settings, admin, or billing.`;
-}
 
 /** Catalog data is the only source of card content; serialize dedupe with the message write. */
 export async function connectApp(
@@ -75,15 +49,6 @@ export async function connectApp(
       }),
     )
   ).flat();
-  const query = app.trim();
-  const mailTargets = mailTargetsForQuery(query);
-  const mailEntries =
-    mailTargets && mailTargets.length > 1
-      ? catalog.filter(
-          (item) =>
-            !item.connected && mailTargets.some((target) => itemMatchesMailTarget(item, target)),
-        )
-      : [];
   // An app connected through any provider counts, even if another provider lists it first.
   const entry =
     matchAppCatalog(
@@ -156,7 +121,7 @@ export async function connectApp(
       botId: target.botId,
       runId: target.id,
       role: "bot",
-      blocks,
+      blocks: [block],
       clientNonce: nonce,
     });
     const event = await appendEventInTransaction(tx, {
@@ -165,7 +130,7 @@ export async function connectApp(
       botId: target.botId,
       runId: target.id,
       type: "thread.message.created",
-      payload: { messageId: message.id, role: "bot", blocks },
+      payload: { messageId: message.id, role: "bot", blocks: [block] },
     });
     return event;
   }, THREAD_LOCK_TRANSACTION_OPTIONS);

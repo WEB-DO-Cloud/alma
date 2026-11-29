@@ -61,6 +61,7 @@ import { pollPurchase } from "../../payments/purchase-poll.js";
 import { compactHistory } from "../../runtime/context/history-compaction.js";
 import { expireRunSecrets } from "../../secrets/run-secrets-expiry.js";
 import { retrySecretCleanup } from "../../secrets/secret-cleanup.js";
+import { forwardSupportMessage } from "../../support-chatwoot.js";
 import { deliverTaskCallback } from "../../tasks/task-callbacks.js";
 import type { createRunExecutor } from "../executor/executor.js";
 

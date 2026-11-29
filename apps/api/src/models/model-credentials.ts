@@ -482,6 +482,7 @@ export function createModelConnector(deps: RouterDeps, codexCatalog: CodexLiveCa
     input: ModelConnectInput,
     signal: AbortSignal | undefined,
   ) => {
+    rejectManagedModelWrite();
     // Before the submitted endpoint is contacted, not after: a blocked provider is not
     // probed, and its refusal is not replaced by whatever the probe would have said.
     assertModelProviderAllowed(input.provider);

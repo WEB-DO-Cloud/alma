@@ -12,13 +12,10 @@ import {
   attachmentMaxBytes,
   attachmentMaxCount,
   attachmentSizeLabel,
-<<<<<<< ours
-  isTrialLimitError,
-=======
   isAttachmentImageMimeType,
+  isTrialLimitError,
   messageTextFits,
   THREAD_MESSAGE_TEXT_MAX_LENGTH,
->>>>>>> theirs
 } from "@rakazo/contracts";
 import type { ComposerMention } from "@rakazo/core";
 import {
@@ -33,17 +30,10 @@ import {
 } from "@rakazo/core";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-<<<<<<< ours
-import { useBilling } from "../../components/SubscriptionGate";
-import { requestBrowserNotificationPermission } from "../../lib/browser-notifications";
-import { setComposerUnsavedWork } from "../../lib/composer-draft";
-import { scheduleFocusPrompt } from "../../lib/focus-prompt";
-import type { PageSession } from "../../lib/pages";
-=======
+import { useBilling } from "../../../components/billing/SubscriptionGate";
 import { readSeenRunErrorIds, rememberSeenRunErrorId } from "../../../lib/chat/run-error-storage";
 import { setComposerUnsavedWork } from "../../../lib/composer/composer-draft";
 import { scheduleFocusPrompt } from "../../../lib/composer/focus-prompt";
->>>>>>> theirs
 import {
   readFileAsBase64,
   revokePendingAttachmentPreviews,
@@ -119,16 +109,12 @@ export function useComposerActions({
   clearReadBoundary: () => void;
   flushPendingBrowserNotifications: () => void;
 }) {
-<<<<<<< ours
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { showPlans, refresh, status: billingStatus } = useBilling();
   const refreshTrial = useRef(refresh);
   const trialVisible = useRef(false);
   refreshTrial.current = refresh;
   trialVisible.current = Boolean(billingStatus?.access && billingStatus.almaTrial);
-=======
-  const { t, i18n } = useLingui();
->>>>>>> theirs
   const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
   usePendingAttachmentPreviewCleanup(pendingAttachments);
   const [replyTarget, setReplyTarget] = useState<ThreadMessage | null>(null);
@@ -600,15 +586,11 @@ export function useComposerActions({
           ? (await rpc.threads.sendWithRoutines({ ...payload, routineIds: plan.routineIds })).send
           : await rpc.threads.send(payload);
         accepted = true;
-<<<<<<< ours
+        settlePendingSend(sent?.seq);
         const supportSend = botsRef.current.some(
           (bot) => bot.id === botTarget && bot.kind === "support",
         );
         if (sent && botTarget && activeBotId.current === botTarget && !supportSend) {
-=======
-        settlePendingSend(sent?.seq);
-        if (sent && botTarget && activeBotId.current === botTarget) {
->>>>>>> theirs
           updateSnapshot((current) =>
             applyThreadSendReceipt(
               current,
@@ -642,7 +624,7 @@ export function useComposerActions({
         else if (botTarget) void refreshThreadRef.current(botTarget).catch(() => undefined);
         return true;
       } catch (error) {
-<<<<<<< ours
+        settlePendingSend();
         if (isTrialLimitError(error)) {
           void refreshTrial.current();
           showPlans();
@@ -652,9 +634,6 @@ export function useComposerActions({
           });
           return false;
         }
-=======
-        settlePendingSend();
->>>>>>> theirs
         const isConfirmation = isImageInputConfirmation(error);
         // Offer the file resend only for the unchanged draft this send carried.
         const confirmation = isConfirmation && draftEdits.current === editsAtSend;
@@ -685,6 +664,7 @@ export function useComposerActions({
       sending,
       t,
       i18n.locale,
+      showPlans,
     ],
   );
   const stopRun = useCallback(async () => {

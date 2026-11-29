@@ -1,7 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { Routine } from "@rakazo/contracts";
-<<<<<<< ours
 import {
   activeBotId,
   completeOnboarding,
@@ -9,10 +8,7 @@ import {
   readRouteJson,
   rpc,
   signup,
-} from "./helpers";
-=======
-import { activeBotId, completeOnboarding, createNamedBot, rpc, signup } from "../helpers/helpers";
->>>>>>> theirs
+} from "../helpers/helpers";
 
 async function openComposer(page: Page, prefix: string) {
   await signup(page, `${prefix}-${Date.now()}@rakazo.test`, "password12", "Draft Keeper");

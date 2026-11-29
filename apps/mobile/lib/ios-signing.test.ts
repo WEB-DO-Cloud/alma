@@ -65,14 +65,14 @@ describe("iOS signing targets", () => {
     expect(sharing.appGroupId).toBe(GROUP);
     expect(sharing.extensionBundleIdentifier).toBe("do.alma.app.expo-sharing-extension");
     expect(app.ios.entitlements["com.apple.security.application-groups"]).toEqual([GROUP]);
-    expect(read("lib/incoming-share.ts")).toContain(
+    expect(read("lib/composer/incoming-share.ts")).toContain(
       `export const IOS_SHARE_APP_GROUP = "${GROUP}";`,
     );
     for (const path of [
       "app.json",
       "fastlane/Fastfile",
       "fastlane/Matchfile",
-      "lib/incoming-share.ts",
+      "lib/composer/incoming-share.ts",
     ]) {
       expect(read(path), path).not.toContain(UPSTREAM_GROUP);
     }

@@ -6,31 +6,20 @@ import type { QueryKey } from "@tanstack/react-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useState } from "react";
-<<<<<<< ours
-import { ApprovalRulesSettings } from "../components/ApprovalRulesSettings";
-import { ConfirmDialog } from "../components/ConfirmDialog";
-import { SettingsGroup, SettingsRow } from "../components/SettingsRows";
-import { VaultSettings } from "../components/VaultSettings";
-import { useSave, useSpaceQueries } from "../lib/query";
-import { errorText } from "../lib/user-error";
-=======
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { ApprovalRulesSettings } from "../../components/settings/ApprovalRulesSettings";
 import { SettingsGroup, SettingsRow } from "../../components/settings/SettingsRows";
 import { VaultSettings } from "../../components/vault/VaultSettings";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
-import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
-import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
 
->>>>>>> theirs
 /**
  * Account settings the bound Space follows until the member customizes them here. A customized
  * setting shows the same panel as the account's section, editing the Space's own copy.
  */
 export function SpaceSettingOverrides({
   onClose: _onClose,
-  onBusyChange,
+  onBusyChange: _onBusyChange,
   hideUntilCustomized = false,
 }: {
   onClose: () => void;

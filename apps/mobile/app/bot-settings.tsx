@@ -203,6 +203,9 @@ function BotSettings() {
     savedModelKey,
     savedThinkingLevel,
   } = modelState;
+  const managedLabel = me?.managedModel
+    ? catalogModelLabel(catalog, me.defaultProvider, me.defaultModel)
+    : null;
 
   const thinkingChoices: MenuPickerChoice[] = thinkingOptions.map((level) => ({
     key: level,
@@ -557,23 +560,29 @@ function BotSettings() {
               <BotContextCards key={`${botId}-memory`} botId={botId} section="memory" />
             ) : null}
             <SettingsGroup label={t`Model`} footer={modelMetaError ?? undefined}>
-              <MenuPicker
-                choices={modelChoices}
-                label={t`Model`}
-                showLabel={false}
-                onChange={selectModel}
-                onPress={
-                  modelChoices.length > MODEL_SEARCH_THRESHOLD
-                    ? () =>
-                        router.push({
-                          pathname: "/bot-model",
-                          params: { botId, value: shownKey },
-                        })
-                    : undefined
-                }
-                value={shownKey}
-              />
-              {thinkingOptions.length ? (
+              {managedLabel ? (
+                <Text style={[styles.rowValue, { color: tokens.foreground, textAlign: "left" }]}>
+                  {managedLabel}
+                </Text>
+              ) : (
+                <MenuPicker
+                  choices={modelChoices}
+                  label={t`Model`}
+                  showLabel={false}
+                  onChange={selectModel}
+                  onPress={
+                    modelChoices.length > MODEL_SEARCH_THRESHOLD
+                      ? () =>
+                          router.push({
+                            pathname: "/bot-model",
+                            params: { botId, value: shownKey },
+                          })
+                      : undefined
+                  }
+                  value={shownKey}
+                />
+              )}
+              {thinkingOptions.length && !managedLabel ? (
                 <MenuPicker
                   choices={thinkingChoices}
                   label={t`Thinking`}

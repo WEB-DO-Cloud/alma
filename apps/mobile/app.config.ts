@@ -100,7 +100,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     }
   }
 
-  const rpId = passkeyRpId(process.env.EXPO_PUBLIC_API_URL);
+  const rpId = passkeyRpId(apiUrl);
   if (rpId) {
     // Native passkeys only work for domains the binary is associated with, so the app reads the
     // same list at runtime to hide passkeys on other servers. Developer mode makes a

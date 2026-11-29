@@ -1,10 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-<<<<<<< ours
-import { captureScreenshot, completeOnboarding, readRouteJson, signup } from "./helpers";
-=======
-import { captureScreenshot, completeOnboarding, signup } from "../helpers/helpers";
->>>>>>> theirs
+import { captureScreenshot, completeOnboarding, readRouteJson, signup } from "../helpers/helpers";
 
 test.use({
   hasTouch: true,

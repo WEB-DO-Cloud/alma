@@ -7,11 +7,13 @@ import {
   selectCompatibleModelCredential,
   withConnectionName,
 } from "@rakazo/contracts";
+import {
+  isAlmaUpstreamProvider,
+  presentModelCopy,
+  presentModelId,
+  resolveModelId,
+} from "../alma/alma-model-alias.js";
 import { listSearch } from "../primitives/list-search.js";
-isAlmaUpstreamProvider
-presentModelCopy
-presentModelId
-resolveModelId
 
 /** Bots that pick their own model ignore the space default and its changes. */
 export function botsWithOwnModel<T extends Pick<Bot, "modelProvider" | "modelId">>(
@@ -607,6 +609,25 @@ export function newestModelsFirst<T extends { id: string }>(models: readonly T[]
  * A chat's model picker: the model in use when no connection offers it any more (named by
  * `missing`, else its id), then every connected model.
  */
+export function catalogModelLabel(
+  catalog: readonly { provider: string; id: string; label: string }[],
+  provider: string | null | undefined,
+  modelId: string | null | undefined,
+): string | null {
+  if (!modelId) return null;
+  const canonical = provider ? canonicalPiProviderId(provider) : "";
+  const wanted = isAlmaUpstreamProvider(provider)
+    ? new Set([modelId, presentModelId(provider, modelId), resolveModelId(provider, modelId)])
+    : new Set([modelId]);
+  const entry = catalog.find(
+    (item) => canonicalPiProviderId(item.provider) === canonical && wanted.has(item.id),
+  );
+  if (!entry) return isAlmaUpstreamProvider(provider) ? presentModelId(provider, modelId) : modelId;
+  return isAlmaUpstreamProvider(provider) || /deepseek/i.test(entry.label)
+    ? presentModelCopy(entry.label)
+    : entry.label;
+}
+
 export function chatModelChoices(
   connected: readonly ConnectedModelChoice[],
   selectedKey: string,

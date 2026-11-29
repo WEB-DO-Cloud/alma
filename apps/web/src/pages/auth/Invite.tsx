@@ -100,13 +100,8 @@ export function InvitePage() {
           else navigate("/app", { replace: true });
         }}
       >
-<<<<<<< ours
-        <Button type="submit" className={submitClass}>
-          {state.kind === "invalid" ? <Trans>Open ALMA</Trans> : <Trans>Retry</Trans>}
-=======
         <Button type="submit" size="xl" className={submitClass}>
-          {state.kind === "invalid" ? <Trans>Open Rakazo</Trans> : <Trans>Retry</Trans>}
->>>>>>> theirs
+          {state.kind === "invalid" ? <Trans>Open ALMA</Trans> : <Trans>Retry</Trans>}
         </Button>
       </AuthFrame>
     );

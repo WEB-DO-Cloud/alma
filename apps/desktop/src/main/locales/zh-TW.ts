@@ -41,7 +41,6 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "Restart to Update…": "重新啟動以更新…",
   "Downloading ALMA {version}…": "正在下載 ALMA {version}…",
   "ALMA {version} is ready to install.": "ALMA {version} 已可安裝。",
-  "ALMA {version} is ready to install.": "ALMA {version} 已可安裝。",
   Restart: "重新啟動",
   Later: "稍後",
   "Could not install the update.": "無法安裝更新項目。",
@@ -114,7 +113,7 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "自訂標頭無效",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "該位址會重新導向到其他位置。請輸入 ALMA 伺服器的最終位址。",
-  "That address did not respond like an ALMA server.": "該位址的回應不像 ALMA 伺服器。",
+  "That address did not respond like a ALMA server.": "該位址的回應不像 ALMA 伺服器。",
   "The server answered with HTTP {status}.": "伺服器回應了 HTTP {status}。",
   "Timed out reaching that address.": "連線到該位址逾時。",
   "Nothing is listening at that address yet.": "該位址目前沒有任何服務在監聽。",

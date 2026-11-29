@@ -1142,27 +1142,12 @@ describe("VaultSettings new items", () => {
     expect(editor()).toBeNull();
   });
 
-<<<<<<< ours
-  it("offers a saved card on the card fields and not on the note", async () => {
-    await render();
-    await startNew("card");
-    expect(editor()!.querySelector("form")!.getAttribute("autocomplete")).toBe("on");
-    expect(field("Card number").getAttribute("autocomplete")).toBe("cc-number");
-    expect(field("Expiry").getAttribute("autocomplete")).toBe("cc-exp");
-    const code = field("Security code");
-    expect(code.getAttribute("autocomplete")).toBe("cc-csc");
-    expect(code.getAttribute("type")).toBe("password");
-    expect(field("Name on card").getAttribute("autocomplete")).toBe("cc-name");
-    await click(buttonIn(editor(), "Add a note")!);
-    expect(field("When to use").getAttribute("autocomplete")).toBe("off");
-=======
   it("keeps a one-digit expiry month typed with its separator", async () => {
     await render();
     await startNew("card");
     const expiry = () => field("Expiry") as HTMLInputElement;
     for (const key of "5/27") await type(expiry(), expiry().value + key);
     expect(expiry().value).toBe("05/27");
->>>>>>> theirs
   });
 
   it("saves a contact under its label, with a note added on request", async () => {

@@ -1,8 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { isRetryableError, reportUiLocale } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { useRouter } from "expo-router";
 import type { RefObject } from "react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { currentApiBase, rpc, selectedSpaceId } from "../api/api";
 import { selectInitialSpace } from "../api/api-server";
 import type {
@@ -21,13 +22,10 @@ import { checkDeviceTimezone } from "../i18n/device-timezone";
 import { getActiveUiLocale } from "../i18n/i18n";
 import { appBadgeGeneration } from "../notifications/app-badge";
 import { ensureOrganizations } from "../spaces/organizations";
+import { subscribeDelivered } from "../thread/send/thread-feedback";
 import { askFirstBot, needsFirstBot } from "./first-bot";
 import { retainInboxValue } from "./inbox-retention";
 import { saveInbox } from "./saved-chats";
-import { currentSessionGeneration } from "./session";
-import { subscribeDelivered } from "./thread-feedback";
-import type { LoadFailureKind } from "./user-error";
-import { errorText, loadFailureKind } from "./user-error";
 
 /** The account this launch has saved its language to (see the inbox load). */
 let localeReportedFor: string | null = null;
@@ -91,8 +89,9 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
       else {
         // Filed under the Space it was fetched for, so a late answer never shows in another.
         const spaceId = selectedSpaceId();
-        void rpc("billing/status")
-          .then((billing) => {
+        void bestEffort(
+          "read billing for the inbox",
+          rpc("billing/status").then((billing) => {
             const current =
               requestId === inboxRequestId.current &&
               generation === currentSessionGeneration() &&
@@ -112,8 +111,8 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
             }
             if (current && billing.funding !== undefined && !billing.access && !isPaywallShown())
               router.push("/paywall");
-          })
-          .catch(() => undefined);
+          }),
+        );
       }
       setBots((current) => retainInboxValue(current, navigation.current.bots));
       setBotSections((current) => retainInboxValue(current, navigation.current.botSections));

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { captureScreenshot } from "./helpers";
+import { captureScreenshot } from "./helpers/helpers";
 
 test("the sign-in logo follows the theme", async ({ page }, testInfo) => {
   await page.goto("/sign-in");

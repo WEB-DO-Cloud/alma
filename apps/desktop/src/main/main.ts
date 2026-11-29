@@ -5,12 +5,7 @@ import os, { homedir } from "node:os";
 import path from "node:path";
 import type { HostScreen } from "@rakazo/adapters/host-screen";
 import { startUserDeviceClient } from "@rakazo/adapters/user-device-client";
-import type {
-  DesktopLocalStackState,
-  DesktopReachability,
-  DesktopSetup,
-  RakazoDesktopDevice,
-} from "@rakazo/contracts";
+import type { DesktopLocalStackState, DesktopSetup, RakazoDesktopDevice } from "@rakazo/contracts";
 import { bestEffort } from "@rakazo/logging";
 import type { Session } from "electron";
 import {
@@ -31,39 +26,20 @@ import { chooseLinuxKeyring, deviceTokenCipher } from "./auth/device-token-ciphe
 import { associatedPasskeyRpIds } from "./auth/passkeys.js";
 import { installSessionPermissions } from "./auth/session-permissions.js";
 import { createUserDeviceAccess, deviceName } from "./auth/user-device.js";
-createWindow
-developmentIcon
-installBundledRenderer
-markOnce
-PROBE_TIMEOUT_MS
-probeDocument
-remoteServerOrigin
-resolveSessionForTarget
-ServerUnavailable
+import type { CookieStore } from "./cookie-store.js";
+import { flushCookieStores, installCookieFlush } from "./cookie-store.js";
 import { appWindowTargets, desktop, permissionTarget } from "./desktop-state.js";
 import { createLocaleHandler, errorDetail, startDesktopLocale, t, withDetail } from "./i18n.js";
 import type { IpcCaller } from "./ipc/ipc.js";
 import { handleIpc, sentFrom } from "./ipc/ipc.js";
+import { adoptLegacyDesktopProfile, legacyDesktopUserDataDirs } from "./legacy-profile.js";
 import { registerPageApps } from "./page-apps/page-apps-ipc.js";
+import { probeServer } from "./probe-server.js";
 import { installServerHeaders } from "./setup/server-request-headers.js";
-defaultSleep
-LocalStackController
-readStackToken
-readStackWebUrl
-resolveImageTag
-stackDir
-stackResourceDir
-configureDesktopMonitoring
-desktopReportsErrors
-disableDesktopMonitoring
-installDesktopEarlyErrorReporting
-refreshDesktopMonitoringUser
-reportDesktopError
 import {
   applyPackagedUserData,
   DEFAULT_LOCAL_WEB_URL,
   desktopStackImageTag,
-  isRakazoHealth,
   localServerSetupAllowed,
   managedLocalOpenUrl,
   maySendDesktopStackToken,
@@ -71,7 +47,6 @@ import {
   packagedUserDataDir,
   probeFailureMessage,
   readProbeJson,
-  resolveStartupTarget,
   showLocalServerChoice,
 } from "./setup/setup-config.js";
 import {
@@ -189,7 +164,7 @@ const updaterEnvironment = {
   disabled: process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
   installedVersion: process.platform === "darwin" ? installedBundleVersion : undefined,
 };
-let requestingComputerAccess = false;
+const _requestingComputerAccess = false;
 const persistedCookieStores = new Set<CookieStore>();
 let hostScreen: HostScreen | undefined;
 markOnce("rk:main:module-evaluated");
@@ -256,59 +231,6 @@ const installApplicationMenu = applicationMenuInstaller({
   revokeLocalComputerAccess,
   updaterEnvironment,
 });
-async function probeServer(
-  rawUrl: string,
-  signal?: AbortSignal,
-  headers: Record<string, string> = {},
-): Promise<DesktopReachability> {
-  const url = normalizeServerUrl(rawUrl);
-  if (url === null) return { ok: false, error: t("Enter a valid http:// or https:// address.") };
-  const timeout = AbortSignal.timeout(PROBE_TIMEOUT_MS);
-
-  try {
-    const response = await net.fetch(`${url}/rpc/health`, {
-      method: "POST",
-      headers: { ...headers, "content-type": "application/json" },
-      body: JSON.stringify({ json: {} }),
-      cache: "no-store",
-      credentials: "omit",
-      redirect: "manual",
-      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
-    });
-    if (response.status >= 300 && response.status < 400) {
-      return {
-        ok: false,
-        status: response.status,
-        url,
-        error: t("That address redirects elsewhere. Enter the final ALMA server address."),
-      };
-    }
-    if (!response.ok) {
-      return {
-        ok: false,
-        status: response.status,
-        url,
-        error: t("The server answered with HTTP {status}.", { status: response.status }),
-      };
-    }
-    const health = await readProbeJson(response);
-    if (!isRakazoHealth(health)) {
-      return {
-        ok: false,
-        status: response.status,
-        url,
-        error: t("That address did not respond like an ALMA server."),
-      };
-    }
-    return {
-      ok: true,
-      status: response.status,
-      url,
-    };
-  } catch (error) {
-    return { ok: false, url, error: probeFailureMessage(error) };
-  }
-}
 /**
  * Asked once, and only of someone running This computer on Docker while Docker answers: a
  * declined offer is remembered; an accepted one moves the data when the stack next starts.
@@ -661,17 +583,15 @@ app.whenReady().then(async () => {
       const options: Electron.MessageBoxOptions = {
         type: "info",
         title: t("Mac app control"),
-        message: readyForRestart
-          ? t("Restart Rakazo to finish setup")
-          : t("Set up Mac app control"),
+        message: readyForRestart ? t("Restart ALMA to finish setup") : t("Set up Mac app control"),
         detail: readyForRestart
           ? undefined
           : t(
-              "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.",
+              "Commands already work. To use apps, allow Accessibility and Screen Recording for ALMA in System Settings, then restart ALMA.",
             ),
         buttons: readyForRestart
-          ? [t("Restart Rakazo"), t("Not Now")]
-          : [t("Open System Settings"), t("Restart Rakazo"), t("Not Now")],
+          ? [t("Restart ALMA"), t("Not Now")]
+          : [t("Open System Settings"), t("Restart ALMA"), t("Not Now")],
         defaultId: 0,
         cancelId: readyForRestart ? 1 : 2,
         noLink: true,

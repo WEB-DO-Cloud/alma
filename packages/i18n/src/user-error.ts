@@ -34,6 +34,7 @@ export function errorText(error: unknown, fallback = t`Something went wrong. Try
   if (errorCode(error) === CONNECTOR_AUTH_UNAVAILABLE)
     return t`This app needs its own sign-in setup to connect.`;
   if (errorCode(error) === MCP_OAUTH_CLIENT_REQUIRED) return t`Needs an OAuth client ID`;
+  if (isTrialLimitError(error)) return t`The trial has reached its limit.`;
   if (errorCode(error) === COMPUTER_RUNNING_ERROR) return t`Stop the computer first.`;
   return (
     voiceAccountErrorText(error) ??

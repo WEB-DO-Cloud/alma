@@ -1,16 +1,12 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
-<<<<<<< ours
 import {
   captureScreenshot,
   completeOnboarding,
   openNewSpace,
   readRouteJson,
   signup,
-} from "./helpers";
-=======
-import { captureScreenshot, completeOnboarding, openNewSpace, signup } from "../helpers/helpers";
->>>>>>> theirs
+} from "../helpers/helpers";
 
 function isPresented(error: Locator) {
   return error.evaluate((element) => {
@@ -210,7 +206,7 @@ test("a retryable failure offers Try again on the original message", async ({ pa
   await expect(page.getByTestId("message-user-bubble").filter({ hasText: prompt })).toHaveCount(1);
 });
 
-test("a model server Rakazo cannot reach says so, with what the check found", async ({
+test("a model server ALMA cannot reach says so, with what the check found", async ({
   page,
 }, testInfo) => {
   await signup(page, `run-unreachable-${Date.now()}@rakazo.test`, "password12", "Run Unreachable");
@@ -218,7 +214,7 @@ test("a model server Rakazo cannot reach says so, with what the check found", as
   // What the worker records when the user's own server never took the connection.
   const runError = [
     "Request timed out.: Connect Timeout Error (attempted address: 192.168.1.20:8000, timeout: 30000ms) (UND_ERR_CONNECT_TIMEOUT)",
-    "Checked again from inside Rakazo: no answer within 8 seconds.",
+    "Checked again from inside ALMA: no answer within 8 seconds.",
   ].join("\n");
   await page.route("**/rpc/threads/get", async (route) => {
     const response = await route.fetch();

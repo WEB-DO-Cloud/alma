@@ -388,17 +388,6 @@ it("opens a mentioned group without running anything", async () => {
   expect(rpc.threads.send).not.toHaveBeenCalled();
 });
 
-<<<<<<< ours
-it("reloads the trial countdown after a chat message is accepted", async () => {
-  billing.status = { access: true, almaTrial: { messagesLeft: 50 } };
-  act(() => root.render(<Harness />));
-  rpc.threads.send.mockResolvedValue({ runId: "run-1", taskId: "task-1" });
-
-  expect(await send("hello", [])).toBe(true);
-
-  expect(billing.refresh).toHaveBeenCalledTimes(1);
-});
-=======
 it.each(["bot-2", "bot-1"])(
   "keeps the selected chat %s when a group send finishes late",
   async (selectedChat) => {
@@ -419,7 +408,6 @@ it.each(["bot-2", "bot-1"])(
     expect(navigate).not.toHaveBeenCalled();
   },
 );
->>>>>>> theirs
 
 it("asks the chat to follow on submit, before the send lands", async () => {
   let finishSend!: () => void;

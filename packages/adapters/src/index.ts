@@ -77,10 +77,18 @@ export * from "./computers/screens/computer-support.js";
 export { teamWorkspaceInstruction } from "./computers/screens/computer-support.prompt.js";
 export * from "./computers/screens/computer-tools.js";
 export * from "./computers/sign-in/computer-sign-in.js";
+export * from "./create-managed-runtime.js";
+export * from "./deployment-memory.js";
+export * from "./draft-dispatch.js";
 export * from "./email/email-emulator.js";
 export * from "./email/email-provider.js";
 export * from "./email/inbound-email.js";
 export * from "./email/lifecycle-email.js";
+export { EmailImapConnector } from "./email-imap-connector.js";
+export { MailboxFailure } from "./email-imap-mailbox.js";
+export * from "./google-oauth.js";
+export * from "./google-workspace.js";
+export * from "./grok-build-runtime.js";
 export * from "./ingress/ingress-factory.js";
 export * from "./integrations/connection-cleanup.js";
 export {
@@ -96,6 +104,7 @@ export * from "./integrations/plugin-connectors.js";
 export * from "./integrations/plugin-marketplace.js";
 export * from "./integrations/third-party-connector-emulator.js";
 export * from "./locks/advisory-lock.js";
+export * from "./managed-model.js";
 export * from "./mcp/events/event-client.js";
 export * from "./mcp/mcp-connector.js";
 export * from "./mcp/mcp-emulator.js";
@@ -105,6 +114,7 @@ export * from "./mcp/mcp-server-removal.js";
 export * from "./mcp/mcp-server-tool.js";
 export * from "./mcp/mcp-transport.js";
 export * from "./mcp/remote-mcp.js";
+export * from "./mcp-oauth-presets.js";
 export * from "./media/media-generation-factory.js";
 export * from "./media/media-generation-provider.js";
 export * from "./media/media-model-choices.js";
@@ -161,6 +171,7 @@ export { dispatcherFetch } from "./network/undici-fetch.js";
 export * from "./notifications/expo-push.js";
 export * from "./notifications/push-token-store.js";
 export * from "./notifications/realtime.js";
+export * from "./notify-flush.js";
 export * from "./pages/page-app-icon.js";
 export * from "./pages/page-revision.js";
 export * from "./payments/paid-services-factory.js";
@@ -298,13 +309,6 @@ export {
   VaultFullError,
   VaultItemRefusedError,
   VaultRetryError,
-ComputerProviderDefinition
-SandboxProviderOptions
-SettingsComputerProvider
-CUT_REPLY_CONTINUATION_PROMPT
-cutReplyAtLimitPrompt
-SILENT_ALLOWED_TOOL_CONTINUATION_PROMPT
-SILENT_TOOL_CONTINUATION_PROMPT
 } from "./secrets/bot-secrets.js";
 export * from "./secrets/key-provider-factory.js";
 export * from "./secrets/run-secret.js";
@@ -331,6 +335,7 @@ export * from "./storage/home-object-store.js";
 export { ObjectStorageUnavailableError } from "./storage/object-storage-common.js";
 export * from "./storage/storage-migration.js";
 export { workspaceSaveLimits } from "./storage/workspace-save-policy.js";
+export * from "./support-chatwoot.js";
 export * from "./tasks/api-key-access.js";
 export { returnHelperOutcome, startBackgroundHelper } from "./tasks/background-helpers.js";
 export * from "./tasks/public-task.js";
@@ -347,6 +352,7 @@ export * from "./tools/fleet-tools.js";
 export { isLazyCatalogControlRoute } from "./tools/lazy-tool-catalog.js";
 export * from "./tools/schedule-tools.js";
 export * from "./tools/skill-tools.js";
+export * from "./unavailable-managed-runtime.js";
 export * from "./voice/voice-factory.js";
 export { VoiceProviderRefusedError, VoiceProviderUnavailableError } from "./voice/voice-http.js";
 export * from "./voice/voice-model-connection.js";

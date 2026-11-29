@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 function routerEnvBlock(): string {
-  const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "app.ts"), "utf8");
-  const block = source.slice(source.indexOf("const router = createRouter({"));
-  return block.slice(block.indexOf("env: {"), block.indexOf("},\n  });"));
+  const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "router.ts"), "utf8");
+  const start = source.indexOf("export function routerEnv");
+  return source.slice(start, source.indexOf("\n}", start));
 }
 
 describe("createRouter env", () => {

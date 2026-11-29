@@ -3,12 +3,6 @@ import {
   browsablePlugins,
   buildFeaturedConnectorTiles,
   CONNECTION_CATALOG_PAGE_SIZE,
-<<<<<<< ours
-  catalogCategoryNames,
-  catalogItemKey,
-  catalogItemsInCategory,
-=======
->>>>>>> theirs
   filterConnectionCatalogItems,
   filterPluginBrands,
   filterPlugins,
@@ -67,60 +61,6 @@ export function useCatalogBrowse({
     pluginsLoaded: pluginCatalog.isSuccess,
     pluginsUnavailable: !!pluginCatalog.data?.unavailableRegistries.length,
   });
-<<<<<<< ours
-  // One row per brand: a plugin for a managed app lends that app its skills instead of being
-  // listed again. Skill packs with nothing to connect belong to Skills, not here.
-  const { plugins, pluginForApp } = useMemo(() => {
-    const forApp = new Map<string, PluginMarketplaceEntry>();
-    const listed: PluginMarketplaceEntry[] = [];
-    for (const entry of catalogEntries) {
-      const app = managedAppFor(entry, catalog);
-      if (app) {
-        if (entry.skillCount && !forApp.has(catalogItemKey(app)))
-          forApp.set(catalogItemKey(app), entry);
-      } else if (entry.hasConnector) listed.push(entry);
-    }
-    return { plugins: listed, pluginForApp: forApp };
-  }, [catalog, catalogEntries]);
-  const categoryLabels: Record<PluginCategory, string> = {
-    productivity: t`Productivity`,
-    communication: t`Communication`,
-    sales: t`Sales & CRM`,
-    marketing: t`Marketing`,
-    finance: t`Finance`,
-    people: t`Recruiting & HR`,
-    design: t`Design`,
-    code: t`Developer`,
-    data: t`Data`,
-    ops: t`Security & Ops`,
-  };
-  const categoryLabel = (name: string) => categoryLabels[name as PluginCategory] ?? name;
-  // Managed apps standing in for a plugin keep that plugin's category, so a category lists them too.
-  const mergedBrands = catalog.flatMap((item) => {
-    const entry = pluginForApp.get(catalogItemKey(item));
-    return entry ? [{ item, entry }] : [];
-  });
-  const pluginCategories: string[] = PLUGIN_CATEGORIES.filter(
-    (name) =>
-      plugins.some((entry) => entry.category === name) ||
-      mergedBrands.some(({ entry }) => entry.category === name),
-  );
-  // Directory categories replace the plugin chips when the catalog sent any.
-  const catalogCategories = catalogCategoryNames(catalog);
-  const categories = catalogCategories.length > 0 ? catalogCategories : pluginCategories;
-  const categoryItems =
-    category && catalogCategories.includes(category)
-      ? catalogItemsInCategory(catalog, category, query)
-      : [];
-  const brandMatches = category
-    ? mergedBrands.filter(
-        ({ item, entry }) =>
-          entry.category === (category === OTHER_PLUGINS ? null : category) &&
-          (matchesWordPrefixes(item.name, query) ||
-            matchesPluginQuery(entry, query, categoryLabel(entry.category ?? ""))),
-      )
-    : [];
-=======
   const { plugins, pluginForApp } = useMemo(
     () => browsablePlugins(catalogEntries, catalog),
     [catalog, catalogEntries],
@@ -131,7 +71,6 @@ export function useCatalogBrowse({
     ...mergedBrands.map(({ entry }) => entry),
   ]);
   const brandMatches = filterPluginBrands(mergedBrands, query, category, pluginCategoryLabel);
->>>>>>> theirs
   const searching = query.trim().length > 0;
   const pluginMatches = filterPlugins(plugins, query, category, pluginCategoryLabel);
 
@@ -156,7 +95,6 @@ export function useCatalogBrowse({
     pluginForApp,
     categoryLabel: pluginCategoryLabel,
     categories,
-    categoryItems,
     brandMatches,
     searching,
     pluginMatches,

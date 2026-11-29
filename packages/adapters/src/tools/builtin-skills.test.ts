@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { MAX_SKILL_FILES, MAX_SKILL_FILES_BYTES } from "../integrations/plugin-connectors.js";
 import { BUILTIN_AGENT_SKILLS, RAKAZO_DOCS_URLS } from "./builtin-skills.prompt.js";
-import { MAX_SKILL_FILES, MAX_SKILL_FILES_BYTES } from "./plugin-connectors.js";
 
 const repoFile = (path: string) => new URL(`../../../../${path}`, import.meta.url);
 const publishedSlugs = [
@@ -29,7 +29,7 @@ describe("ALMA skill", () => {
 /** Same cap as a plugin companion file. Not exported from the plugin installer. */
 const MAX_SKILL_FILE_BYTES = 100_000;
 const IMPORTED = ["frontend-design", "hyperframes", "hyperframes-cli"] as const;
-const skillRoot = fileURLToPath(new URL("./builtin-skills/", import.meta.url));
+const skillRoot = fileURLToPath(new URL("../builtin-skills/", import.meta.url));
 
 function filesIn(directory: string): string[] {
   const found: string[] = [];

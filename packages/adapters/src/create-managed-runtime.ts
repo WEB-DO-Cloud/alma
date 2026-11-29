@@ -2,7 +2,7 @@ import type { AgentRuntime } from "@rakazo/adapter-kit";
 import { GrokBuildAgentRuntime } from "./grok-build-runtime.js";
 import type { ManagedModelConfig } from "./managed-model.js";
 import { managedChatModel, managedModelActive, resolveManagedModel } from "./managed-model.js";
-import { ScriptedAgentRuntime } from "./scripted-runtime.js";
+import { ScriptedAgentRuntime } from "./runtime/scripted-runtime.js";
 import { UnavailableManagedRuntime } from "./unavailable-managed-runtime.js";
 
 export function createManagedAgentRuntime(config: ManagedModelConfig): AgentRuntime {

@@ -1,7 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Button } from "@rakazo/ui-web";
 import { useState } from "react";
-import { speaker } from "../lib/tts";
+import { speaker } from "../lib/calls/tts";
 
 /** The record and speak controls. Dev preview of the composer states. */
 export function VoicePreviewPage() {

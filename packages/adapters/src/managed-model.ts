@@ -2,7 +2,7 @@ import { accessSync, constants } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { resolveDeploymentModel } from "./deployment-model.js";
+import { resolveDeploymentModel } from "./models/deployment-model.js";
 
 const OFF = new Set(["0", "false", "no", "off"]);
 

@@ -147,8 +147,6 @@ export default function SpaceSettings() {
           accessibilityLabel={t`Settings for this Space`}
           label={t`Settings for this Space`}
         >
-          {row("models", t`Models`)}
-          {row("voice", t`Voice`)}
           {row("confirmations", t`Approvals`)}
           {row("credentials", t`Vault`)}
         </SettingsGroup>

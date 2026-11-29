@@ -41,7 +41,6 @@ export const ZH_CN_MESSAGES: Record<string, string> = {
   "Restart to Update…": "重新启动以更新…",
   "Downloading ALMA {version}…": "正在下载 ALMA {version}…",
   "ALMA {version} is ready to install.": "ALMA {version} 已可安装。",
-  "ALMA {version} is ready to install.": "ALMA {version} 已可安装。",
   Restart: "重新启动",
   Later: "稍后",
   "Could not install the update.": "无法安装更新。",
@@ -113,7 +112,7 @@ export const ZH_CN_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "自定义请求头无效",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "该地址会重定向到其他位置。请输入 ALMA 服务器的最终地址。",
-  "That address did not respond like an ALMA server.": "该地址的响应不像 ALMA 服务器。",
+  "That address did not respond like a ALMA server.": "该地址的响应不像 ALMA 服务器。",
   "The server answered with HTTP {status}.": "服务器返回了 HTTP {status}。",
   "Timed out reaching that address.": "连接该地址超时。",
   "Nothing is listening at that address yet.": "该地址上暂时没有任何服务在监听。",

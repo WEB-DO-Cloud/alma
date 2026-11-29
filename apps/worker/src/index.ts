@@ -1,7 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
-<<<<<<< ours
-import type { JobPublisher, JobWorkerHost } from "@rakazo/adapter-kit";
-import { unwrapEnvFromKeyManager } from "@rakazo/adapters";
+import type { JobPublisher, JobQueueOrder, JobWorkerHost } from "@rakazo/adapter-kit";
+import { liveModelCatalogEnabled, unwrapEnvFromKeyManager } from "@rakazo/adapters";
 import {
   digestPushBody,
   readDigestConfig,
@@ -15,10 +14,6 @@ import {
   readUndoDispatchConfig,
   readVoiceNotesConfig,
 } from "@rakazo/core";
-=======
-import type { JobPublisher, JobQueueOrder, JobWorkerHost } from "@rakazo/adapter-kit";
-import { liveModelCatalogEnabled, unwrapEnvFromKeyManager } from "@rakazo/adapters";
->>>>>>> theirs
 import { loadRootEnv } from "@rakazo/core/node/load-root-env";
 import { stopOnShutdownSignals } from "@rakazo/core/node/shutdown-signals";
 import { startWorkerHealth } from "./health.js";
@@ -41,11 +36,8 @@ import {
   createDeadJobPruner,
   createLifecycleEmailSender,
   createMediaGenerationProvider,
-<<<<<<< ours
-  createMemoryProviderResolver,
-=======
   createMeetingServices,
->>>>>>> theirs
+  createMemoryProviderResolver,
   createPaymentWalletProvider,
   createPostgresReconciliationLeadership,
   createPushDelivery,
@@ -56,12 +48,8 @@ import {
   createRunSandbox,
   createTicketChangeNotifier,
   drainRuns,
-<<<<<<< ours
-  ExpoPushProvider,
-  flushNotificationBatches,
-=======
   emailProviderConfigFromEnv,
->>>>>>> theirs
+  flushNotificationBatches,
   GraphileJobPublisher,
   homeStorageSweeper,
   InMemoryJobQueue,
@@ -100,26 +88,11 @@ import {
   createDb,
   databaseCapacityBackoffMs,
   databaseOutage,
-<<<<<<< ours
-  describeRowSecurity,
   dispatchDueDrafts,
-  holdRoutinePush,
-  installAuditEventStore,
-  installSecurityEventStore,
-  loadNotifyPolicy,
-  observeThreadChanges,
   parsePositiveInteger,
-  pushSessionExpiresAt,
   readAlmaFlags,
-  rowSecurityWarning,
   runAsSystem,
   scanDigests,
-  timeZoneWarning,
-  verifyContentKeys,
-=======
-  parsePositiveInteger,
-  runAsSystem,
->>>>>>> theirs
 } from "@rakazo/db";
 import { bestEffort, SERVICE_NAMES } from "@rakazo/logging";
 import { createRootLogger } from "@rakazo/logging/axiom";
@@ -182,24 +155,8 @@ async function main() {
   );
   const sandboxProvider = resolveSandboxProvider(process.env);
   const sandboxOptions = sandboxProviderOptionsFromEnv(process.env);
-<<<<<<< ours
-  // Never poll inbound here: Telegram allows a single getUpdates consumer,
-  // and that is the API process, which owns the inbound sink.
-  const messagingPlatforms = messagingPlatformsFromEnv(messagingEnvFromProcess(process.env)).filter(
-    (platform) => platform.provider !== "slack" || !process.env.SLACK_CLIENT_ID,
-  );
-  const legacyMessaging = isMessagingSurfaceEnabled(messagingPlatforms, {
-    deploymentModelConfigured: env.deploymentModelConfigured,
-    openSignup: process.env.MESSAGING_OPEN_SIGNUP === "true",
-  })
-    ? new ChatSdkMessagingSurface(messagingPlatforms)
-    : undefined;
   const memoryProviders = createMemoryProviderResolver(prisma, secrets);
-  const home = createAgentHomeStore(env.dataDir, prisma);
-=======
-  const memoryProviders = new SpaceMemoryProviderResolver(prisma, secrets);
   const home = createAgentHomeStore(env.dataDir, prisma, process.env, env.workspaceSaveLimits);
->>>>>>> theirs
   void home.removeStaleStaging().catch((error) => logger.error("home staging cleanup", error));
   const artifacts = createArtifactStore(env.dataDir, prisma);
   const shutdown = new AbortController();
@@ -253,16 +210,9 @@ async function main() {
   const { notifications, workActivities } = await createPushDelivery({
     prisma,
     jobs,
-<<<<<<< ours
-    accessToken: process.env.EXPO_ACCESS_TOKEN,
-    voip: await createApnsVoipProvider(apnsVoipConfig(process.env)),
-    notifyPolicyFor: (userId) => loadNotifyPolicy(prisma, userId),
-    onQuietHold: (userId) => holdRoutinePush(prisma, userId),
-=======
     encryptionKey: env.encryptionKey,
     expoAccessToken: process.env.EXPO_ACCESS_TOKEN,
     apnsVoip: apnsVoipConfig(process.env),
->>>>>>> theirs
   });
   foundation.useWorkActivities(workActivities);
   const email = configuredBotEmailProvider({
@@ -378,7 +328,11 @@ async function main() {
     { messagingDelivery, teamChat },
   );
   const notifyFlush = setInterval(() => {
-    void flushNotificationBatches(prisma, notifications, (userId) => ({
+    if (!("deliver" in notifications) || typeof notifications.deliver !== "function") return;
+    const push = notifications as {
+      deliver: Parameters<typeof flushNotificationBatches>[1]["deliver"];
+    };
+    void flushNotificationBatches(prisma, push, (userId) => ({
       operationId: "notify-flush",
       traceId: "notify-flush",
       spaceId: "",

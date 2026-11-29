@@ -92,7 +92,6 @@ const ArtifactsPage = lazyComponent(() =>
 const BoardPage = lazyComponent(() =>
   import("./pages/space/Board").then((module) => module.BoardPage),
 );
-<<<<<<< ours
 const QueuePage = lazyComponent(() =>
   import("./pages/QueuePage").then((module) => module.QueuePage),
 );
@@ -112,9 +111,6 @@ const ReportPage = lazyComponent(() =>
 const ReferralPage = lazyComponent(() =>
   import("./pages/ReferralPage").then((module) => module.ReferralPage),
 );
-const BoardPage = lazyComponent(() => import("./pages/Board").then((module) => module.BoardPage));
-=======
->>>>>>> theirs
 const AdminPluginsPage = lazyComponent(() =>
   import("./pages/plugins/AdminPluginsPage").then((module) => module.AdminPluginsPage),
 );
@@ -303,24 +299,6 @@ function SessionApp() {
               />
               <Route path="/reset-password" element={<PasswordResetPage />} />
               <Route path="/p/:slugToken" element={<SharedPagePage />} />
-<<<<<<< ours
-              {import.meta.env.DEV ? (
-                <Route path="/preview/notify" element={<QuietHoursPage />} />
-              ) : null}
-              {import.meta.env.DEV ? <Route path="/preview/undo" element={<UndoPage />} /> : null}
-              {import.meta.env.DEV ? (
-                <Route path="/preview/voice" element={<VoicePreviewPage />} />
-              ) : null}
-              {import.meta.env.DEV ? (
-                <Route path="/preview/digest" element={<DigestPage />} />
-              ) : null}
-              {import.meta.env.DEV ? (
-                <Route path="/preview/report" element={<ReportPage />} />
-              ) : null}
-              {import.meta.env.DEV ? (
-                <Route path="/preview/referral" element={<ReferralPage />} />
-              ) : null}
-=======
               {["/page/:pageId", "/page/:pageId/email"].map((path) => (
                 <Route
                   key={path}
@@ -345,7 +323,6 @@ function SessionApp() {
                   }
                 />
               ))}
->>>>>>> theirs
               <Route
                 path="/review/:pageId?"
                 element={

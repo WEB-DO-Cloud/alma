@@ -2,7 +2,12 @@ import type { AdapterContext } from "@rakazo/adapter-kit";
 import { draftFromToolArgs, externalSendHold } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { describe, expect, it } from "vitest";
-import { GOOGLE_SCOPES, readGooglePickerEnv, readGoogleScopeMode } from "./google-scope-mode.js";
+import {
+  GOOGLE_SCOPES,
+  grantUsable,
+  readGooglePickerEnv,
+  readGoogleScopeMode,
+} from "./google-scope-mode.js";
 import {
   GOOGLE_RECONNECT_MESSAGE,
   GOOGLE_TOOL_HIDDEN_MESSAGE,
@@ -10,14 +15,13 @@ import {
   googleAppNotice,
   googleAppScopes,
   googleWorkspaceClient,
-  grantUsable,
   isWorkspacePreviewHost,
   toolVisible,
   WORKSPACE_PREVIEW_MESSAGE,
 } from "./google-workspace.js";
 import { ComposioConnector } from "./providers/integration/composio/composio-connector.js";
 import { FakeComposioClient } from "./providers/integration/composio/composio-fake.js";
-import { EncryptedSecretStore } from "./secrets.js";
+import { EncryptedSecretStore } from "./secrets/secrets.js";
 
 const CLIENT_ID = "100-abc.apps.googleusercontent.com";
 const SECRET = "preset-secret-value";

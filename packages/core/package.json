@@ -11,9 +11,9 @@
       "default": "./src/index.ts"
     },
     "./computer-home": {
-      "types": "./src/computer-home.ts",
-      "development": "./src/computer-home.ts",
-      "default": "./src/computer-home.ts"
+      "types": "./src/alma/computer-home.ts",
+      "development": "./src/alma/computer-home.ts",
+      "default": "./src/alma/computer-home.ts"
     },
     "./user-error": {
       "types": "./src/primitives/user-error.ts",
@@ -69,6 +69,11 @@
       "types": "./src/node/shutdown-signals.ts",
       "development": "./src/node/shutdown-signals.ts",
       "default": "./src/node/shutdown-signals.ts"
+    },
+    "./node/phase2a-hash": {
+      "types": "./src/node/phase2a-hash.ts",
+      "development": "./src/node/phase2a-hash.ts",
+      "default": "./src/node/phase2a-hash.ts"
     },
     "./node/aes-gcm": {
       "types": "./src/node/aes-gcm.ts",

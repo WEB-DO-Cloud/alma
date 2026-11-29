@@ -41,7 +41,6 @@ export const JA_MESSAGES: Record<string, string> = {
   "Restart to Update…": "再起動してアップデート…",
   "Downloading ALMA {version}…": "ALMA {version}をダウンロード中…",
   "ALMA {version} is ready to install.": "ALMA {version}をインストールする準備ができました。",
-  "ALMA {version} is ready to install.": "ALMA {version}をインストールする準備ができました。",
   Restart: "再起動",
   Later: "あとで",
   "Could not install the update.": "アップデートをインストールできませんでした。",
@@ -127,7 +126,7 @@ export const JA_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "カスタムヘッダーが無効です",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "そのアドレスは別の場所にリダイレクトされます。最終的なALMAサーバのアドレスを入力してください。",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "そのアドレスはALMAサーバとして応答しませんでした。",
   "The server answered with HTTP {status}.": "サーバがHTTP {status}で応答しました。",
   "Timed out reaching that address.": "そのアドレスへの接続がタイムアウトしました。",

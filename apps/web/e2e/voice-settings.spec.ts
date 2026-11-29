@@ -5,7 +5,7 @@ import {
   completeOnboarding,
   openUserSettings,
   signup,
-} from "./helpers";
+} from "./helpers/helpers";
 
 // ALMA does not show Voice in settings.
 test.skip("a self-hosted voice connection offers a separate transcription server", async ({

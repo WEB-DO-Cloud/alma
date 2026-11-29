@@ -1,7 +1,4 @@
 import { expect, test } from "@playwright/test";
-<<<<<<< ours
-import { activeBotId, completeOnboarding, rpc, signup } from "./helpers";
-=======
 import {
   activeBotId,
   captureScreenshot,
@@ -9,7 +6,6 @@ import {
   rpc,
   signup,
 } from "../helpers/helpers";
->>>>>>> theirs
 
 test("does not ask for a GitHub star", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });

@@ -1,6 +1,6 @@
 import type { AgentRunRequest, AgentRuntimeEvent } from "@rakazo/adapter-kit";
 import { describe, expect, it } from "vitest";
-import { PiAgentRuntime } from "./pi-runtime.js";
+import { PiAgentRuntime } from "./runtime/pi/pi-runtime.js";
 
 const REASONING = "Check the statute before answering.";
 

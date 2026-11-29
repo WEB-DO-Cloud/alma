@@ -995,7 +995,7 @@ describe("managed xAI transcription", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     const app = new Hono();
-    mountVoiceHttpRoutes(app, {} as VoiceDeps, async () => actor);
+    mountVoiceHttpRoutes(app, {} as VoiceDeps, async () => actor, voiceOriginEnv);
     const response = await app.request("/api/voice/transcribe", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -1024,6 +1024,7 @@ describe("managed xAI transcription", () => {
         },
       } as unknown as VoiceDeps,
       async () => actor,
+      voiceOriginEnv,
     );
     const response = await app.request("/api/voice/transcribe", {
       method: "POST",
@@ -1070,7 +1071,7 @@ describe("managed xAI transcription", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     const app = new Hono();
-    mountVoiceHttpRoutes(app, {} as VoiceDeps, async () => actor);
+    mountVoiceHttpRoutes(app, {} as VoiceDeps, async () => actor, voiceOriginEnv);
     const response = await app.request("/api/voice/speak", {
       method: "POST",
       headers: { "content-type": "application/json" },

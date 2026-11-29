@@ -4,11 +4,9 @@ import {
   claimNativeCalendar,
   finishNativeCalendar,
   getActiveTeachingSession,
+  managedModelActive,
   nativeCalendarDeviceDigest,
   pendingNativeCalendar,
-  loadSupportChatwootConfig,
-  managedModelActive,
-  retrySupportDelivery,
   settleCallRequest,
   wakeRun,
 } from "@rakazo/adapters";
@@ -24,8 +22,8 @@ import {
 import type { Prisma } from "@rakazo/db";
 import {
   AnswerTooLongError,
-  answerToolQuestion,
   admitUserRun,
+  answerToolQuestion,
   appendEventInTransaction,
   createExternalConversationRepos,
   createThreadMessageInTransaction,
@@ -37,13 +35,16 @@ import {
   touchGroupUpdatedAt,
   withTransactionRetry,
 } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import { HANG_UP_PROMPT } from "../bots/hidden-turns.prompt.js";
 import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
+import { reportAssistantMessage } from "../message-report.js";
 import {
   createRoutineTestRun,
   routineTestRunNonce,
   routineTestTarget,
 } from "../routines/routines.js";
+import { forwardSupportSend } from "../support-chatwoot-send.js";
 import { purgeClearedThreadMemory } from "../threads/thread-memory.js";
 import {
   createThreadRunClassifier,
@@ -277,7 +278,8 @@ export function threadsRoutes(ctx: RouterContext) {
             : null;
         const mayStartTurn =
           supportKind !== "support" &&
-          (!(await modelSetup(deps, context.actor)).needsModel ||
+          (managedModelActive() ||
+            !(await modelSetup(deps, context.actor)).needsModel ||
             (await botsRunOwnModels(deps, context.actor, [
               await reactedBotId(target, input.messageId),
             ]))) &&
@@ -396,12 +398,13 @@ export function threadsRoutes(ctx: RouterContext) {
             );
             if (admitted === "limit") {
               if (sent.runId) {
-                await deps.prisma.run
-                  .updateMany({
+                await bestEffort(
+                  "cancel a trial-capped run",
+                  deps.prisma.run.updateMany({
                     where: { id: sent.runId, status: "queued" },
                     data: { status: "cancelled" },
-                  })
-                  .catch(() => undefined);
+                  }),
+                );
               }
               throw new ORPCError("FORBIDDEN", { message: TRIAL_LIMIT_ERROR });
             }

@@ -124,8 +124,8 @@ describe("desktop language", () => {
     expect(startDesktopLocale("th-TH", "en-US")).toBe("th");
     expect(desktopMessages()).toBe(TH_MESSAGES);
     expect(t("Check for Updates…")).toBe("ตรวจสอบการอัปเดต…");
-    expect(t("Rakazo {version} is ready to install.", { version: "1.2.0" })).toBe(
-      "Rakazo 1.2.0 พร้อมติดตั้งแล้ว",
+    expect(t("ALMA {version} is ready to install.", { version: "1.2.0" })).toBe(
+      "ALMA 1.2.0 พร้อมติดตั้งแล้ว",
     );
   });
 

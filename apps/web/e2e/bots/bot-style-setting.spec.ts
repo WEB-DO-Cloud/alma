@@ -3,14 +3,9 @@ import {
   captureScreenshot,
   completeOnboarding,
   openUserSettings,
-<<<<<<< ours
   readRouteJson,
   signup,
-} from "./helpers";
-=======
-  signup,
 } from "../helpers/helpers";
->>>>>>> theirs
 
 test("bot style stays available when bootstrap omits the saved preference", async ({
   page,

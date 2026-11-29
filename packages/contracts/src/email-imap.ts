@@ -4,7 +4,7 @@ import {
   isInternalHostname,
   isNonPublicAddress,
   normalizeHost,
-} from "./network-host.js";
+} from "./clients/network-host.js";
 
 /** Catalog id for the self-hosted mailbox connector. */
 export const EMAIL_IMAP_CONNECTOR_ID = "email-imap";

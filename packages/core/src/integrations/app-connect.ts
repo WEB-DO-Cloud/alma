@@ -1,9 +1,9 @@
 import type { Connection, ConnectionCatalogItem, MessageBlock } from "@rakazo/contracts";
+import type { MailConnectorTarget } from "../alma/mail-connector-aliases.js";
+import { itemMatchesMailTarget, mailTargetsForQuery } from "../alma/mail-connector-aliases.js";
 import { sliceWellFormed } from "../primitives/utf8.js";
 import { connectionLabelFrom } from "./connection-catalog.js";
 import { featuredConnectorProvidersMatch } from "./featured-connectors.js";
-import type { MailConnectorTarget } from "./mail-connector-aliases.js";
-import { itemMatchesMailTarget, mailTargetsForQuery } from "./mail-connector-aliases.js";
 
 export type AppConnectBlock = Extract<MessageBlock, { kind: "app_connect" }>;
 
@@ -71,6 +71,7 @@ export function appConnectCard(entry: ConnectionCatalogItem): AppConnectBlock {
     (catalogDescription.length > 200
       ? `${sliceWellFormed(catalogDescription, 199).trimEnd()}…`
       : catalogDescription);
+  const notice = entry.notice?.trim();
   return {
     kind: "app_connect",
     connectorId: entry.connectorId,

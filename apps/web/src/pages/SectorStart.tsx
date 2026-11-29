@@ -3,7 +3,7 @@ import { ALMA_WORK_SECTORS, almaLanguage, almaText } from "@rakazo/contracts";
 import { Button, Input } from "@rakazo/ui-web";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { rpc } from "../lib/rpc";
+import { rpc } from "../lib/query/rpc";
 
 /** First question: personal use, then a sector. Skip leaves the assistant unchanged. */
 export function SectorStartPage() {

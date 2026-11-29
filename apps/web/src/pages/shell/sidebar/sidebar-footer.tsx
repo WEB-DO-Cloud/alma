@@ -32,16 +32,10 @@ import {
   UserRound,
 } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
-<<<<<<< ours
-import { desktopBridge } from "../lib/desktop";
-import type { Organization } from "../lib/organizations";
-import { useSidebarUpdate } from "./DesktopUpdates";
-import { IconTooltip } from "./IconTooltip";
-=======
 import { useSidebarUpdate } from "../../../components/DesktopUpdates";
 import { IconTooltip } from "../../../components/IconTooltip";
+import { desktopBridge } from "../../../lib/platform/desktop";
 import type { Organization } from "../../../lib/spaces/organizations";
->>>>>>> theirs
 
 type AppDownload = { kind: "desktop" | "mobile"; href: string };
 
@@ -85,11 +79,8 @@ type Props = {
   links?: NavLink[];
   onLink?: (link: NavLink) => void;
   onArtifacts: () => void;
-<<<<<<< ours
-  onQueue?: () => void;
-=======
   onSharedPages?: () => void;
->>>>>>> theirs
+  onQueue?: () => void;
   onSettings: () => void;
   onWork?: () => void;
   onSetup?: () => void;
@@ -126,11 +117,8 @@ export function SidebarFooter({
   links = [],
   onLink,
   onArtifacts,
-<<<<<<< ours
-  onQueue,
-=======
   onSharedPages,
->>>>>>> theirs
+  onQueue,
   onSettings,
   onWork,
   onSetup,
@@ -295,17 +283,17 @@ export function SidebarFooter({
               <FolderOpen className="text-muted-foreground" strokeWidth={1.75} />
               <Trans>Artifacts</Trans>
             </Button>
-<<<<<<< ours
             {onQueue ? (
               <Button
                 variant="ghost"
-                className="h-9 w-full justify-start gap-2.5 font-normal"
+                size="lg"
+                className="w-full justify-start gap-2.5 font-normal"
                 onClick={onQueue}
               >
+                <ListChecks className="text-muted-foreground" strokeWidth={1.75} />
                 <Trans>Queue</Trans>
               </Button>
             ) : null}
-=======
             {onSharedPages ? (
               <Button
                 variant="ghost"
@@ -318,7 +306,6 @@ export function SidebarFooter({
               </Button>
             ) : null}
             {/* From md up the rail opens the Board, so only the phone drawer lists it here. */}
->>>>>>> theirs
             {onBoard ? (
               <Button
                 variant="ghost"
@@ -354,15 +341,10 @@ export function SidebarFooter({
             )}
             <div className="my-1 border-t border-border" />
             <a
-<<<<<<< ours
-              className={`${buttonVariants({ variant: "ghost" })} h-9 w-full justify-start gap-2.5 font-normal`}
-              href={appDownload.href}
-=======
               className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
               href={
                 /Android/i.test(navigator.userAgent) ? ANDROID_APP_STORE_URL : IOS_APP_STORE_URL
               }
->>>>>>> theirs
               target="_blank"
               rel="noreferrer"
             >
@@ -390,13 +372,8 @@ export function SidebarFooter({
               </Button>
             ) : null}
             <a
-<<<<<<< ours
-              className={`${buttonVariants({ variant: "ghost" })} h-9 w-full justify-start gap-2.5 font-normal`}
-              href="https://app.alma.com.do/docs"
-=======
               className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href="https://github.com/elie222/rakazo/blob/main/docs/self-host.md"
->>>>>>> theirs
+              href="https://app.alma.com.do/docs"
               target="_blank"
               rel="noreferrer"
             >

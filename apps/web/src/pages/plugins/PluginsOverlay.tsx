@@ -39,28 +39,6 @@ import { IntegrationSetup } from "../../components/integrations/IntegrationSetup
 import type {
   ManagedAppLink,
   PluginSelection,
-<<<<<<< ours
-} from "../components/integrations/plugin-marketplace";
-import { PluginDetail, pluginSelection } from "../components/integrations/plugin-marketplace";
-import { reachesOtherSpaces, useOwnSpaces } from "../components/integrations/space-availability";
-import type { connectedAppMarks } from "../lib/connected-apps";
-import { connectMcpOauth } from "../lib/mcp-connect";
-import { rpc } from "../lib/rpc";
-import { errorCode, errorText } from "../lib/user-error";
-import { AddMenu } from "./plugins/add-menu";
-import { ConnectorDetail } from "./plugins/connector-detail";
-import { DomainSearch, useDomainSearch } from "./plugins/domain-search";
-import { EmailImapForm } from "./plugins/email-imap-form";
-import { GithubImport } from "./plugins/github-import";
-import { ManageView } from "./plugins/manage-view";
-import type { TileContext } from "./plugins/parts";
-import { ViewTitle } from "./plugins/parts";
-import { PluginBrowse } from "./plugins/plugin-browse";
-import type { SourceKind } from "./plugins/source-form";
-import { SourceFormView, useSourceForm } from "./plugins/source-form";
-import { PLUGIN_PAGE_SIZE, useCatalogBrowse } from "./plugins/use-catalog-browse";
-import { usePluginConnections } from "./plugins/use-plugin-connections";
-=======
 } from "../../components/integrations/plugin-marketplace";
 import { PluginDetail, pluginSelection } from "../../components/integrations/plugin-marketplace";
 import { reachesOtherSpaces, useOwnSpaces } from "../../components/integrations/space-availability";
@@ -81,7 +59,6 @@ import type { SourceKind } from "./source-form";
 import { SourceFormView, useSourceForm } from "./source-form";
 import { PLUGIN_PAGE_SIZE, useCatalogBrowse } from "./use-catalog-browse";
 import { usePluginConnections } from "./use-plugin-connections";
->>>>>>> theirs
 
 type OverlayView = "browse" | "manage" | "github" | "source" | "browseMcp" | "domain" | "email";
 
@@ -273,16 +250,8 @@ export function PluginsOverlay({
     pluginForApp,
     onOpenApp: openApp,
     onOpenDetail: openDetail,
-<<<<<<< ours
-    onEmailImap: () => {
-      setPlugin(null);
-      setDetailKey(null);
-      setView("email");
-    },
-=======
     organizationName,
     onOpenChatApp: onOpenMessaging,
->>>>>>> theirs
   };
 
   function beginSource(kind: SourceKind, preset: McpSourcePreset | null = null) {
@@ -636,31 +605,12 @@ export function PluginsOverlay({
             />
           ) : detailItem ? (
             <ConnectorDetail
-<<<<<<< ours
-              item={detailItem}
-              state={state}
-              onBack={closeDetail}
-              onAdd={detailItem.connectorId === "email-imap" ? () => setView("email") : undefined}
-            />
-          ) : view === "email" ? (
-            <EmailImapForm
-              onBack={() => setView("browse")}
-              onSaved={() => {
-                setView("browse");
-                void state
-                  .refresh()
-                  .catch((err: unknown) =>
-                    setCatalogError(errorText(err, t`Could not load integrations`)),
-                  );
-              }}
-=======
               key={catalogItemKey(detailItem)}
               item={detailItem}
               organizationName={organizationName}
               state={state}
               onBack={closeDetail}
               onOpenChatApp={onOpenMessaging}
->>>>>>> theirs
             />
           ) : view === "manage" ? (
             <ManageView

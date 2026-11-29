@@ -85,7 +85,7 @@ export async function openBrowserAuth(
           // The user declined at the provider: nothing will ever arrive, so stop listening.
           if (ours && mcpLoopbackRefusalFrom(target.href)) {
             consumed = true;
-            response.end(t("You can close this tab and return to Rakazo."), close);
+            response.end(t("You can close this tab and return to ALMA."), close);
             return;
           }
           if (

@@ -522,3 +522,17 @@ export function consecutiveImageRun<T extends { kind: string }>(
   }
   return pictures;
 }
+
+/** A person can report a finished assistant reply, not a live progress row or a support transcript. */
+export function canReportAssistantMessage(message: {
+  id: string;
+  role: string;
+  blocks?: readonly object[];
+}): boolean {
+  return (
+    message.role === "bot" &&
+    !message.blocks?.some((block) => "source" in block && block.source === "chatwoot") &&
+    !message.id.startsWith("progress:") &&
+    !message.id.startsWith("subagent:")
+  );
+}

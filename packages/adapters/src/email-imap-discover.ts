@@ -11,7 +11,7 @@ import {
   serversFromMx,
 } from "@rakazo/core";
 import { resolvePublicMailHost } from "./email-imap-guard.js";
-import { fetchSafeHttpRequest, fetchSafeWebText } from "./web-ssrf.js";
+import { fetchSafeHttpRequest, fetchSafeWebText } from "./web/web-ssrf.js";
 
 const STEP_TIMEOUT_MS = 5_000;
 const DETECT_TIMEOUT_MS = 20_000;

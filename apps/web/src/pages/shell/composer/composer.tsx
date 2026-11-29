@@ -16,7 +16,7 @@ import {
 } from "@rakazo/core";
 import { Button } from "@rakazo/ui-web";
 import { Box, Plus } from "lucide-react";
-import type { ClipboardEvent, ComponentProps, ReactNode, RefObject } from "react";
+import type { ClipboardEvent, ReactNode, RefObject } from "react";
 import {
   memo,
   useEffect,
@@ -26,18 +26,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { createPortal } from "react-dom";
-<<<<<<< ours
-import { HoldToTalkStrip, useHoldToTalk } from "../../components/composer/HoldToTalk";
-import { recordMessageSent } from "../../components/GitHubStarPrompt";
-import { SendUndoBar } from "../../components/SendUndoBar";
-import type { ArtifactTarget } from "../../lib/artifact-open";
-import { attachmentPickerAccept } from "../../lib/attachment-picker-accept";
-import { useCallSession } from "../../lib/call-session";
-=======
 import { useCallSession } from "../../../lib/calls/call-session";
 import { attachmentPickerAccept } from "../../../lib/composer/attachment-picker-accept";
->>>>>>> theirs
 import {
   appendComposerDraftText,
   beginComposerDraftSubmission,
@@ -81,7 +71,7 @@ export const LARGE_PASTE_THRESHOLD = 4_000;
 
 const ATTACHMENT_ACCEPT = attachmentPickerAccept(navigator.userAgent);
 const COMPOSER_TEXT = "rk-scroll whitespace-pre-wrap break-words px-0.5 py-0.5 text-body-lg";
-const ComposerBody = memo(function Composer({
+export const ComposerBody = memo(function Composer({
   artifactTarget,
   activeName,
   running,
@@ -319,7 +309,10 @@ const ComposerBody = memo(function Composer({
   };
   // An open page rewrites what this chat sends (pageReply), so it is part of the payload.
   const pageSession = usePageSession();
-  const dock = pageSession?.dock ?? noDock;
+  const dock = pageSession?.dock ?? {
+    subscribe: () => () => {},
+    get: () => ({ node: null, page: null }),
+  };
   const openPageId = useSyncExternalStore(dock.subscribe, () => dock.get().page?.id ?? null);
   // A draft reloaded without edits may still belong to a send whose answer never
   // came; its nonce is stored beside it. Anything that would change the next
@@ -752,11 +745,7 @@ const ComposerBody = memo(function Composer({
           onAction={runSlashAction}
         />
       ) : null}
-<<<<<<< ours
-      <SendUndoBar />
-=======
       {/* biome-ignore lint/a11y/noStaticElementInteractions: Padding redirects to the keyboard-accessible textarea. */}
->>>>>>> theirs
       <div
         ref={composerBarRef}
         data-testid="composer-bar"
@@ -990,35 +979,3 @@ const ComposerBody = memo(function Composer({
     </fieldset>
   );
 });
-
-const noDockState = { node: null, page: null };
-const noDock = { subscribe: () => () => {}, get: () => noDockState };
-
-/**
- * The chat's composer, floated over the open page while one is open. It stays one mount: its
- * element moves between the chat and the page, so a draft's chips, focus and dictation carry over.
- */
-export function Composer(props: Omit<ComponentProps<typeof ComposerBody>, "docked">) {
-  const dock = usePageSession()?.dock ?? noDock;
-  const { node: dockNode } = useSyncExternalStore(dock.subscribe, dock.get);
-  const [host] = useState(() => {
-    const element = document.createElement("div");
-    element.style.display = "contents";
-    return element;
-  });
-  const slot = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const target = dockNode ?? slot.current;
-    if (!target || host.parentNode === target) return;
-    const focused = host.contains(document.activeElement) ? document.activeElement : null;
-    target.append(host);
-    if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
-  }, [dockNode, host]);
-  useEffect(() => () => host.remove(), [host]);
-  return (
-    <>
-      <div ref={slot} className="contents" />
-      {createPortal(<ComposerBody {...props} docked={dockNode !== null} />, host)}
-    </>
-  );
-}

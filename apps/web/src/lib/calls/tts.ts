@@ -234,11 +234,7 @@ export class Speaker {
             voiceId: opts.voiceId,
             botId: opts.botId,
             scope: opts.scope,
-<<<<<<< ours
-            language: i18n.locale,
-=======
             callId: opts.callId,
->>>>>>> theirs
           }),
           signal: deadline.signal,
         }),

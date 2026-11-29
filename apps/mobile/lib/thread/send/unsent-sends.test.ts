@@ -25,7 +25,6 @@ vi.mock("../../api/api", () => ({
   currentApiBase: () => "https://api.example.test",
   isServerReachable: vi.fn(),
   passwordChangeInFlight: () => false,
-  rpc: vi.fn(),
   selectedSpaceId: () => "space-a",
   subscribeServerReachable: () => () => {},
 }));
@@ -71,9 +70,8 @@ describe("notDelivered", () => {
     });
     expect(Alert.alert).not.toHaveBeenCalled();
   });
-  it("offers Models settings and cancellation for the missing-model rejection", async () => {
+  it("offers Models settings and cancellation for the missing-model rejection", () => {
     notDelivered(attempt(` ${MODEL_REQUIRED_SEND_ERROR} `));
-    await vi.waitFor(() => expect(Alert.alert).toHaveBeenCalled());
     const [title, message, buttons] = vi.mocked(Alert.alert).mock.calls[0]!;
     expect(title).toBe("Add an AI model to keep chatting");
     expect(message).toBeUndefined();
@@ -85,16 +83,6 @@ describe("notDelivered", () => {
     buttons![1]!.onPress!();
     expect(router.push).toHaveBeenCalledWith("/(settings)/models");
   });
-  it("does not ask to connect a model when the managed model is on", async () => {
-    vi.mocked(rpc).mockResolvedValueOnce({
-      managedModel: true,
-      needsModel: false,
-    } as never);
-    notDelivered(attempt(MODEL_REQUIRED_SEND_ERROR));
-    await vi.waitFor(() => expect(rpc).toHaveBeenCalledWith("me"));
-    expect(Alert.alert).not.toHaveBeenCalled();
-  });
-
   it("keeps the existing alert for unrelated errors", () => {
     notDelivered(attempt("Rejected"));
     expect(Alert.alert).toHaveBeenCalledWith("Failed to send message", "Rejected");

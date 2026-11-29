@@ -1,6 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { ipVersion, isNonPublicAddress, isUnsafeMailHost, normalizeHost } from "@rakazo/contracts";
-import type { ResolveHostname } from "./network-address.js";
+import type { ResolveHostname } from "./network/network-address.js";
 
 export class MailHostRejected extends Error {
   readonly code: "private_host" | "invalid";

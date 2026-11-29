@@ -1,6 +1,6 @@
 import { presentCatalogEntry, resolveModelId } from "@rakazo/core";
 import { describe, expect, it } from "vitest";
-import { listPiCatalog } from "./pi-models.js";
+import { listPiCatalog } from "./runtime/pi/models/pi-models.js";
 
 describe("ALMA catalog presentation", () => {
   it("shows alma ids and labels for every upstream deepseek model", () => {

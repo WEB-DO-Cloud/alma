@@ -41,7 +41,6 @@ export const HE_MESSAGES: Record<string, string> = {
   "Restart to Update…": "הפעלה מחדש לעדכון…",
   "Downloading ALMA {version}…": "מוריד את ALMA {version}…",
   "ALMA {version} is ready to install.": "ALMA {version} מוכן להתקנה.",
-  "ALMA {version} is ready to install.": "ALMA {version} מוכן להתקנה.",
   Restart: "הפעלה מחדש",
   Later: "אחר כך",
   "Could not install the update.": "לא ניתן היה להתקין את העדכון.",
@@ -121,7 +120,7 @@ export const HE_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "כותרות מותאמות אישית לא תקינות",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "הכתובת הזו מפנה למקום אחר. יש להזין את הכתובת הסופית של שרת ALMA.",
-  "That address did not respond like an ALMA server.": "הכתובת הזו לא הגיבה כמו שרת ALMA.",
+  "That address did not respond like a ALMA server.": "הכתובת הזו לא הגיבה כמו שרת ALMA.",
   "The server answered with HTTP {status}.": "השרת הגיב עם HTTP {status}.",
   "Timed out reaching that address.": "תם הזמן לחיבור לכתובת הזו.",
   "Nothing is listening at that address yet.": "עדיין אין שום דבר שמאזין בכתובת הזו.",

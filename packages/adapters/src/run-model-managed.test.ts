@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveModelKey } from "./run-model.js";
+import { resolveModelKey } from "./runs/turn/run-model.js";
 
 const MANAGED = { provider: "xai", id: "subscription-default" };
 

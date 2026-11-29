@@ -441,17 +441,6 @@ it("stops a background helper from its saved running card, never a turn's live o
   });
 });
 
-<<<<<<< ours
-it("names an automated support reply ALMA Support and a person by their first name", () => {
-  renderView("bot", [
-    { kind: "text", text: "We reply during business hours.", source: "chatwoot" },
-  ]);
-  expect(container.textContent).toContain("ALMA Support");
-  expect(container.textContent).not.toContain("· ALMA");
-
-  renderView("bot", [{ kind: "text", text: "On it.", source: "chatwoot", agentName: "Ada" }]);
-  expect(container.textContent).toContain("Ada · ALMA");
-=======
 it("draws a reply's pictures in one row instead of one under another", async () => {
   vi.mocked(rpc.artifacts.get).mockResolvedValue({
     contentBase64: btoa("image"),
@@ -474,5 +463,4 @@ it("draws a reply's pictures in one row instead of one under another", async () 
     "Show c.png",
   ]);
   expect(new Set(tiles.map((tile) => tile.parentElement)).size).toBe(1);
->>>>>>> theirs
 });

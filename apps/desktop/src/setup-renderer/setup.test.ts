@@ -67,7 +67,6 @@ interface Harness {
   resolveCheck: (result: DesktopReachability) => void;
   /** What every `stack.start` call this mount receives resolves with. */
   startResult: Deferred<DesktopLocalStackState>;
-  starts: () => number;
   links: string[];
   /** Resolves the oldest pending `state` call, in call order. */
   resolveAppState: (saved: DesktopSetup | null) => void;
@@ -235,7 +234,7 @@ describe("setup", () => {
     check.click();
     ui.resolveCheck({ ok: true, url: "https://two.example" });
     await flush();
-    expect(status.textContent).toBe("Rakazo answered at https://two.example.");
+    expect(status.textContent).toBe("ALMA answered at https://two.example.");
   });
 
   it("does not clear an unrelated save error when an address is edited", async () => {

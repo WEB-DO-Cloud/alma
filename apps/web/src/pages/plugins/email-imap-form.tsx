@@ -9,7 +9,7 @@ import {
 } from "@rakazo/contracts";
 import { Button, Field, FieldDescription, FieldLabel, Input, OptionSelect } from "@rakazo/ui-web";
 import { useState } from "react";
-import { rpc } from "../../lib/rpc";
+import { rpc } from "../../lib/query/rpc";
 import { ViewTitle } from "./parts";
 
 type ServerFields = { host: string; port: string; security: EmailImapSecurity };

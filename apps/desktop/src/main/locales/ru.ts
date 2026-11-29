@@ -41,7 +41,6 @@ export const RU_MESSAGES: Record<string, string> = {
   "Restart to Update…": "Перезапустить для обновления…",
   "Downloading ALMA {version}…": "Загрузка ALMA {version}…",
   "ALMA {version} is ready to install.": "ALMA {version} готов к установке.",
-  "ALMA {version} is ready to install.": "ALMA {version} готов к установке.",
   Restart: "Перезапустить",
   Later: "Позже",
   "Could not install the update.": "Не удалось установить обновление.",
@@ -126,8 +125,7 @@ export const RU_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "Недопустимые пользовательские заголовки",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "Этот адрес перенаправляет в другое место. Введите конечный адрес сервера ALMA.",
-  "That address did not respond like an ALMA server.":
-    "Этот адрес ответил не так, как сервер ALMA.",
+  "That address did not respond like a ALMA server.": "Этот адрес ответил не так, как сервер ALMA.",
   "The server answered with HTTP {status}.": "Сервер ответил с кодом HTTP {status}.",
   "Timed out reaching that address.": "Истекло время ожидания ответа по этому адресу.",
   "Nothing is listening at that address yet.": "По этому адресу пока ничего не отвечает.",

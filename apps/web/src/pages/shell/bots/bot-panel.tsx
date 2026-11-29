@@ -7,18 +7,8 @@ import type {
   ThinkingLevel,
 } from "@rakazo/contracts";
 import { BOT_NAME_MAX_LENGTH, isBuiltinToolName, resolveBotAvatarSet } from "@rakazo/contracts";
-<<<<<<< ours
-import {
-  catalogModelLabel,
-  credentialForModel,
-  modelOptionKey,
-  modelThinkingLevels,
-  resolveSelectableModelId,
-} from "@rakazo/core";
-=======
-import { botModelState, modelOptionKey } from "@rakazo/core";
+import { botModelState, catalogModelLabel, modelOptionKey } from "@rakazo/core";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
->>>>>>> theirs
 import {
   Button,
   DropdownMenu,
@@ -291,37 +281,6 @@ export function BotSettings({
     selectedModel,
     shownKey,
     choices: modelChoices,
-<<<<<<< ours
-  } = botModelChoices({
-    credentials,
-    catalog,
-    me,
-    modelKey,
-    spaceDefaultLabel: t`Space default`,
-  });
-  const managedModel = me?.managedModel === true;
-  const managedLabel = managedModel
-    ? catalogModelLabel(catalog, me?.defaultProvider, me?.defaultModel)
-    : null;
-
-  const effectiveProvider = selectedModel?.provider ?? me?.defaultProvider ?? null;
-  const effectiveModelId = selectedModel?.modelId ?? me?.defaultModel ?? null;
-  const effectiveEntry =
-    effectiveProvider && effectiveModelId
-      ? catalog.find(
-          (entry) =>
-            entry.provider === effectiveProvider &&
-            resolveSelectableModelId(catalog, entry.provider, entry.id) === effectiveModelId,
-        )
-      : undefined;
-  const effectiveCredential = credentialForModel(credentials, effectiveProvider, effectiveModelId);
-  const thinkingOptions = modelThinkingLevels(
-    effectiveCredential,
-    effectiveEntry,
-    effectiveModelId,
-  ).filter((level) => level !== "off");
-  const defaultThinkingLevel = effectiveCredential?.thinkingLevel ?? "medium";
-=======
     thinkingLevels: thinkingOptions,
     defaultThinkingLevel,
     savedModelKey,
@@ -332,7 +291,10 @@ export function BotSettings({
     me,
     modelKey,
   });
->>>>>>> theirs
+  const managedModel = me?.managedModel === true;
+  const managedLabel = managedModel
+    ? catalogModelLabel(catalog, me?.defaultProvider, me?.defaultModel)
+    : null;
 
   async function executeSave(
     patchOverrides?: {
@@ -699,7 +661,6 @@ export function BotSettings({
           {/* Stays mounted so an instructions or description draft survives folding it away. */}
           <div id={`${ids}-settings`} hidden={!settingsOpen} className="space-y-6 pt-2">
             <SettingsCard>
-<<<<<<< ours
               {managedModel ? (
                 <div ref={modelRef}>
                   <p className="text-label font-medium text-muted-foreground">
@@ -714,34 +675,18 @@ export function BotSettings({
                   ids={ids}
                   containerRef={modelRef}
                   choices={modelChoices}
-                  value={selectedModelKey}
+                  value={shownKey}
                   onModelChange={(key) => {
-                    setModelKey(key);
+                    setModelKey(savedModelKey(key));
                     setThinkingLevel("");
                   }}
                   thinkingOptions={thinkingOptions}
-                  thinkingLevel={thinkingLevel}
-                  defaultThinkingLevel={defaultThinkingLevel}
-                  onThinkingLevelChange={setThinkingLevel}
+                  thinkingLevel={(thinkingLevel || defaultThinkingLevel) as ThinkingLevel}
+                  onThinkingLevelChange={(level) =>
+                    setThinkingLevel(savedThinkingLevel(level as ThinkingLevel) ?? "")
+                  }
                 />
               )}
-=======
-              <ModelRow
-                ids={ids}
-                containerRef={modelRef}
-                choices={modelChoices}
-                value={shownKey}
-                onModelChange={(key) => {
-                  setModelKey(savedModelKey(key));
-                  setThinkingLevel("");
-                }}
-                thinkingOptions={thinkingOptions}
-                thinkingLevel={(thinkingLevel || defaultThinkingLevel) as ThinkingLevel}
-                onThinkingLevelChange={(level) =>
-                  setThinkingLevel(savedThinkingLevel(level as ThinkingLevel) ?? "")
-                }
-              />
->>>>>>> theirs
               <SwitchRow
                 id={`${ids}-notify-finish`}
                 label={<Trans>Notifications</Trans>}

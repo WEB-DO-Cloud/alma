@@ -55,7 +55,7 @@ import {
   modelSupportsRole,
   OPENAI_COMPATIBLE_PROVIDER_ID,
 } from "@rakazo/contracts";
-import { presentCatalogEntry, presentModelChoice, resolveModelId, sameModelId } from "@rakazo/core";
+import { sameModelId } from "@rakazo/core";
 import { createGroupRepos, createRepos, recordSecurityEvent, runAsTenant } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { procedureSecurityEvent } from "../auth/security-audit.js";
@@ -516,7 +516,7 @@ export function createRouterContext(deps: RouterDeps) {
       const entry = catalog.find(
         (entry) =>
           entry.provider === canonicalPiProviderId(choice.provider) &&
-          sameModelId(choice.provider, entry.id, modelId),
+          sameModelId(choice.provider, entry.id, choice.modelId),
       );
       if (choice.creditOfferingId) {
         if (
@@ -544,6 +544,7 @@ export function createRouterContext(deps: RouterDeps) {
         continue;
       }
       // A row pinned to a connection runs only there, never on the deployment's.
+      const modelId = choice.modelId;
       const resolution = { credentialId: choice.credentialId };
       const credential = await findConnectedModelCredential(
         deps.prisma,

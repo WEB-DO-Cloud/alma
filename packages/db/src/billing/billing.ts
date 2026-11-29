@@ -1,6 +1,7 @@
 import type { BillingSubscriptionSnapshot } from "@rakazo/adapter-kit";
 import type { ByokTier } from "@rakazo/contracts";
-import { BYOK_TIERS, ByokTierSchema } from "@rakazo/contracts";
+import { ByokTierSchema, resolveByokMonthlyPriceCents } from "@rakazo/contracts";
+import { readAlmaFlags } from "../alma-flags.js";
 import type { BillingAccount, PrismaClient } from "../database/client.js";
 import { Prisma } from "../database/client.js";
 import { isUniqueViolation } from "../database/prisma-errors.js";
@@ -36,11 +37,12 @@ export function hasModelAccess(
   if (hasBillingAccess(subscriptionStatus)) return true;
   if (credits.mode === "byok")
     return (
-      BYOK_TIERS.standard.monthlyPriceCents === null ||
+      resolveByokMonthlyPriceCents() === null ||
       (!needsBillingPortal(subscriptionStatus) && byokFreeUntil(credits, now) !== null)
     );
   if (credits.balanceMicros > 0n) return true;
-  return BYOK_TIERS.standard.monthlyPriceCents === null && credits.mode === "credits";
+  if (resolveByokMonthlyPriceCents() === null && credits.mode === "credits") return true;
+  return almaTrialActive(trial, now);
 }
 
 /** The free period's end while it is still running. */

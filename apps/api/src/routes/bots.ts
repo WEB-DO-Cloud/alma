@@ -22,9 +22,8 @@ import {
   stopCancelledGroupRuns,
   storeBotSecret,
   storeBotWebhookKey,
-  switchBotComputer,
   supportBotActive,
-  toComputerRef,
+  switchBotComputer,
   VaultFullError,
   VaultItemRefusedError,
   VaultRetryError,
@@ -51,18 +50,12 @@ import {
   vaultImportLogin,
   vaultImportOrigin,
 } from "@rakazo/contracts";
-import { ClientError, displayName } from "@rakazo/core";
-ACTIVE_RUN_STATUSES
-ClientError
-computerUsingRuns
-displayName
-resolveModelId
+import { ClientError, displayName, resolveModelId } from "@rakazo/core";
 import type { Prisma } from "@rakazo/db";
 import {
   botProfileLabelsChanged,
   commitBotUpdate,
   ensureSupportBot,
-  expireComputerExecutionLeases,
   IsolationError,
   isRecordNotFound,
   recordSecurityEvent,
@@ -91,12 +84,14 @@ import {
 } from "../email/bot-email-address.js";
 import type { RouterDeps } from "../router.js";
 import { resumeRoutinesAfterRestore } from "../routines/routine-resume.js";
+import {
+  rejectSupportBotLock,
+  SupportBotLockedError,
+  supportBotMutationLocked,
+} from "../support-chatwoot-lock.js";
 import { changedBotSettings } from "../telemetry/bot-setting-analytics.js";
 import { purgeClearedThreadMemory } from "../threads/thread-memory.js";
 import { loadMessagePage } from "../threads/thread-message-pages.js";
-rejectSupportBotLock
-SupportBotLockedError
-supportBotMutationLocked
 import type { RouterContext } from "./context.js";
 import { computerContext, modelSetup, THREAD_MESSAGE_PAGE_SIZE } from "./shared.js";
 

@@ -7,13 +7,8 @@ import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-<<<<<<< ours
-import { DesktopUpdatesProvider } from "./DesktopUpdates";
-import { appDownloadFor, SidebarFooter, sidebarMarkCount } from "./SidebarFooter";
-=======
 import { DesktopUpdatesProvider } from "../../../components/DesktopUpdates";
-import { SidebarFooter, sidebarMarkCount } from "./sidebar-footer";
->>>>>>> theirs
+import { appDownloadFor, SidebarFooter, sidebarMarkCount } from "./sidebar-footer";
 
 vi.mock("@lingui/react/macro", () => ({
   useLingui: () => ({

@@ -1,7 +1,7 @@
 import { hostname } from "node:os";
 import type {
-  AgentRuntime,
   AdapterContext,
+  AgentRuntime,
   ArtifactStore,
   BackgroundJobPayloads,
   ConnectorProvider,
@@ -33,6 +33,10 @@ import { cliModelRuntime } from "../../cli-models/runtime.js";
 import { reconcileCloudAgents } from "../../cloud-agents/cloud-agent-service.js";
 import { createIdleComputerSweeper } from "../../computers/computer-idle.js";
 import { reconcileComputerUpdates } from "../../computers/computer-update.js";
+import { EmailImapConnector } from "../../email-imap-connector.js";
+import { deploymentGoogleClientId, googleRunAuthConfigs } from "../../google-oauth.js";
+import { readGooglePickerEnv, readGoogleScopeMode } from "../../google-scope-mode.js";
+import { GoogleWorkspaceConnector, googleWorkspaceClient } from "../../google-workspace.js";
 import { createConnectorStack } from "../../integrations/connector-registry.js";
 import type { RemoteConnectorDependencies } from "../../integrations/installed-connectors.js";
 import { InstalledConnectorProvider } from "../../integrations/installed-connectors.js";
@@ -40,6 +44,8 @@ import { IntegrationProviderSettings } from "../../integrations/integration-prov
 import { McpEventClient } from "../../mcp/events/event-client.js";
 import { McpConnector, mcpStdioOptionsFromEnv } from "../../mcp/mcp-connector.js";
 import { McpOAuthBroker } from "../../mcp/mcp-oauth.js";
+import type { McpOAuthPreset } from "../../mcp-oauth-presets.js";
+import { parseMcpOAuthPresetClients } from "../../mcp-oauth-presets.js";
 import { reconcileMediaVideos } from "../../media/media-video-poll.js";
 import { createMessagingContextLoader } from "../../messaging/messaging-context.js";
 import { MessagingDelivery } from "../../messaging/messaging-delivery.js";
@@ -101,8 +107,6 @@ export interface RunRuntimeEnv extends PipedreamEnvironmentValues {
   googleScopeMode: "limited" | "restricted";
   /** Browser key and Cloud project number for choosing Drive files. Null when unset. */
   googlePicker: { apiKey: string; appId: string } | null;
-  /** Browser origin. The Google redirect is this origin plus /mcp/oauth/callback. */
-  webOrigin?: string;
   cursorApiKey: string | undefined;
   deploymentModelKey: string | undefined;
   deploymentModelConfigured: boolean;
@@ -144,7 +148,6 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
     googleOAuthClientId: deploymentGoogleClientId(source.ALMA_GOOGLE_OAUTH_CLIENT_ID) ?? undefined,
     googleScopeMode: readGoogleScopeMode(source),
     googlePicker: readGooglePickerEnv(source),
-    webOrigin: source.WEB_ORIGIN?.trim() || undefined,
     cursorApiKey: source.CURSOR_API_KEY,
     deploymentModelKey: deploymentModel.key,
     deploymentModelConfigured: deploymentModel.configured,
@@ -308,7 +311,7 @@ export function createConnectorRuntime(
     installed,
     integrationSettings,
     stack,
-  google,
+    google,
     userCloudAgents,
   };
 }

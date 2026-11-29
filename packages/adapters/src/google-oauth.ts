@@ -1,7 +1,7 @@
 import type { AdapterContext, SecretStore } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
-import { advisoryLock } from "./advisory-lock.js";
+import { advisoryLock } from "./locks/advisory-lock.js";
 
 /** Composio's OAuth callback. The admin registers this one URI on the Google client. */
 export const GOOGLE_OAUTH_REDIRECT_URI =

@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/server";
 import { readMonthlyReportConfig } from "@rakazo/core";
 import { adminMonthlyReport, userMonthlyReport } from "@rakazo/db";
-import { requireAdmin } from "../admins.js";
+import { requireAdmin } from "../auth/admins.js";
 import type { RouterContext } from "./context.js";
 
 function requireReport(): void {

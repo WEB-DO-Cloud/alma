@@ -81,6 +81,16 @@ WORKDIR /app
 COPY --link --from=deps /app /app
 COPY --link --from=build /app /app
 RUN install -d -m 750 -o node -g node /data /app/apps/web/node_modules/.vite-temp /app/apps/web/asset-archive /run/ingress
+# The API runs as node. A root-owned 755 /tmp makes Grok scratch (and other
+# runtime temp files) fail when ALMA_GROK_SCRATCH is unset.
+RUN chmod 1777 /tmp
+# Optional. The default image does not download grok. Device login is
+# `docker compose exec api grok login --device-auth` with GROK_HOME on /data.
+ARG INSTALL_GROK_CLI=0
+RUN if [ "$INSTALL_GROK_CLI" = "1" ]; then \
+      curl -fsSL https://x.ai/cli/install.sh | bash; \
+      if [ -x /root/.local/bin/grok ]; then install -m 755 /root/.local/bin/grok /usr/local/bin/grok; fi; \
+    fi
 # Last root step, so a cached earlier layer cannot be the filesystem that ships.
 RUN /tmp/apt-security.sh --check && rm -f /tmp/apt-security.sh
 ARG GIT_SHA

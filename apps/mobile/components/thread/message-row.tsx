@@ -6,14 +6,7 @@ import type {
   MessageBlock,
   MessageReaction,
 } from "@rakazo/contracts";
-import {
-  canReactToThreadMessage,
-  canReportAssistantMessage,
-  MESSAGE_REACTIONS,
-  SUPPORT_DESK_NAME,
-  supportAgentName,
-  supportDeliveryFailed,
-} from "@rakazo/contracts";
+import { canReactToThreadMessage, MESSAGE_REACTIONS } from "@rakazo/contracts";
 import type { ChildBotBlock, PeerExchange } from "@rakazo/core";
 import {
   canMarkMessageUnread,
@@ -282,13 +275,13 @@ export const MessageRow = memo(function MessageRow({
       labels: {
         reply: t`Reply`,
         copy: t`Copy`,
-        report: t`Report response`,
         react: t`React`,
         quote: t`Quote`,
         speak: t`Speak message`,
         select: t`Select text`,
         selectMessages: t`Select messages`,
         unread: t`Mark as unread`,
+        report: t`Report`,
       },
       reactions: MESSAGE_REACTIONS,
       include: {
@@ -299,7 +292,6 @@ export const MessageRow = memo(function MessageRow({
         select: includeSelect,
         selectMessages: includeSelectMessages,
         unread: includeUnread,
-        report: canReportAssistantMessage(message),
       },
     });
     const openSheet = (event: GestureResponderEvent) =>
@@ -430,7 +422,6 @@ export const MessageRow = memo(function MessageRow({
     hasLike,
     optimisticLike,
   ]);
-  const supportName = supportAgentName(message.blocks);
   const layout = messageRowLayout(message.blocks, { activityBotId, inGroup, columnWidth });
   const choosable = selecting && canSelectMessage(message);
   const selectionInset = choosable ? 30 : 0;
@@ -444,18 +435,6 @@ export const MessageRow = memo(function MessageRow({
         width: "100%",
       }}
     >
-      {supportName ? (
-        <Text
-          style={{ color: tokens.foreground, fontSize: 13, fontWeight: "600", marginBottom: 4 }}
-        >
-          {supportName === SUPPORT_DESK_NAME ? t`ALMA Support` : `${supportName} · ALMA`}
-        </Text>
-      ) : null}
-      {message.role === "user" && supportDeliveryFailed(message.blocks) ? (
-        <Text style={{ color: tokens.destructive, fontSize: 12, marginBottom: 4 }}>
-          {t`Not delivered. Tap to retry.`}
-        </Text>
-      ) : null}
       {separator ? <TimeSeparator createdAt={message.createdAt} /> : null}
       {unreadDivider ? <UnreadDivider afterSeparator={separator} /> : null}
       <View

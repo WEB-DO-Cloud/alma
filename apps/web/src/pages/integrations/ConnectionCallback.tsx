@@ -41,13 +41,8 @@ export function ConnectionCallbackPage({
         <div className="text-heading3 text-foreground">
           <Trans>Could not connect</Trans>
         </div>
-<<<<<<< ours
-        <Button type="button" className="mt-5" onClick={() => navigate("/app?settings=messaging")}>
-          <Trans>Return to ALMA</Trans>
-=======
         <Button type="button" className="mt-5" onClick={() => navigate(settingsPath)}>
-          <Trans>Return to Rakazo</Trans>
->>>>>>> theirs
+          <Trans>Return to ALMA</Trans>
         </Button>
       </div>
     </div>

@@ -1,19 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-<<<<<<< ours
-import type {
-  ConnectionCatalogItem,
-  McpServer,
-  McpServerConnection,
-  PluginMarketplaceEntry,
-} from "@rakazo/contracts";
-import { EMAIL_IMAP_CONNECTOR_ID, mcpServerConnection } from "@rakazo/contracts";
-import { catalogItemKey } from "@rakazo/core";
-=======
 import type { ConnectionCatalogItem, McpServer, PluginMarketplaceEntry } from "@rakazo/contracts";
 import { mcpServerConnection } from "@rakazo/contracts";
 import { catalogItemAccounts, catalogItemKey } from "@rakazo/core";
 import { mcpServerStatusLabel } from "@rakazo/i18n/plugin-catalog";
->>>>>>> theirs
 import { Button, SectionHeading } from "@rakazo/ui-web";
 import { Check, ChevronLeft, CircleAlert, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
@@ -98,13 +87,8 @@ export type TileContext = {
   onOpenApp: (item: ConnectionCatalogItem) => void;
   organizationName?: string | null;
   onOpenDetail: (item: ConnectionCatalogItem) => void;
-<<<<<<< ours
-  /** The mailbox connector opens a form instead of a browser sign-in. */
-  onEmailImap?: () => void;
-=======
   /** Opens where a chat app is set up; absent where that cannot be reached. */
   onOpenChatApp?: () => void;
->>>>>>> theirs
 };
 
 /** An app in the catalog with its Add or Added button; a connected app opens its page. */
@@ -171,10 +155,6 @@ export function CatalogTile({
   );
 }
 
-<<<<<<< ours
-function CatalogActions({ item, context }: { item: ConnectionCatalogItem; context: TileContext }) {
-  const { connections, onOpenDetail, onEmailImap } = context;
-=======
 /** Leads from an app's tools to messaging the bot from that app. */
 export function ChatAppLink({ name, onOpen }: { name: string; onOpen: () => void }) {
   return (
@@ -199,7 +179,6 @@ function CatalogActions({
 }) {
   const { t } = useLingui();
   const { connections, onOpenDetail } = context;
->>>>>>> theirs
   const key = catalogItemKey(item);
   const connected = connections.itemConnected(item);
   const connecting = connections.pending === key;
@@ -228,13 +207,8 @@ function CatalogActions({
       disabled={connecting}
       onClick={(event) => {
         event.stopPropagation();
-<<<<<<< ours
-        if (item.connectorId === EMAIL_IMAP_CONNECTOR_ID) onEmailImap?.();
-        else void connections.connect(item);
-=======
         if (context.organizationName) onOpenDetail(item);
         else connections.connect(item);
->>>>>>> theirs
       }}
     >
       {connecting ? <Trans>Adding…</Trans> : <Trans>Add</Trans>}

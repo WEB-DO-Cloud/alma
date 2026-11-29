@@ -5,14 +5,9 @@ import {
   captureScreenshot,
   completeOnboarding,
   openIntegrationsAdd,
-<<<<<<< ours
   readRouteJson,
   signup,
-} from "./helpers";
-=======
-  signup,
 } from "../helpers/helpers";
->>>>>>> theirs
 
 const credentialsTemplate = `{
   "installed": {

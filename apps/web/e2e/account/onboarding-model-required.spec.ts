@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
-<<<<<<< ours
-import { captureScreenshot, readRouteJson, signup } from "./helpers";
-=======
-import { captureScreenshot, signup } from "../helpers/helpers";
->>>>>>> theirs
+import { captureScreenshot, readRouteJson, signup } from "../helpers/helpers";
 
 test.afterEach(async ({ page }) => {
   // Not "wait": a handler whose fulfill() lost a race to the route teardown never settles,
@@ -117,13 +113,9 @@ test("ALMA credits are chosen like a provider, with nothing else to fill in", as
     timeout: 20_000,
   });
   await page.getByRole("combobox", { name: "Provider" }).click();
-<<<<<<< ours
-  await page.getByRole("option", { name: "ALMA credits", exact: true }).click();
-=======
-  await expect(page.getByRole("option", { name: "Rakazo credits", exact: true })).toBeVisible();
+  await expect(page.getByRole("option", { name: "ALMA credits", exact: true })).toBeVisible();
   await captureScreenshot(page, testInfo, "onboarding-provider-choices");
-  await page.getByRole("option", { name: "Rakazo credits", exact: true }).click();
->>>>>>> theirs
+  await page.getByRole("option", { name: "ALMA credits", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Model", exact: true })).toHaveCount(0);
   await expect(page.getByLabel(/API key/)).toHaveCount(0);
   await captureScreenshot(page, testInfo, "onboarding-rakazo-credits");

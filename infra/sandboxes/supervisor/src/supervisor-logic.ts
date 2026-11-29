@@ -795,10 +795,7 @@ export function computerCommandEnv(
     ...(layout
       ? [`DISPLAY=${layout.display}`, `RAKAZO_CDP_PORT=${layout.debugPort}`]
       : ["DISPLAY="]),
-    "HOME=/home/rakazo",
-    "PATH=/home/rakazo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-    "NPM_CONFIG_PREFIX=/home/rakazo/.local",
-    "PIP_USER=1",
+    ...computerHomeEnvironment(),
   ];
 }
 

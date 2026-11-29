@@ -4,6 +4,7 @@ import type { Deferred } from "@rakazo/core/test-async";
 import { deferred } from "@rakazo/core/test-async";
 import { getLogger } from "@rakazo/logging";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseMcpOAuthPresetClients } from "../mcp-oauth-presets.js";
 import type { OAuthMaterial } from "./mcp-oauth.js";
 import {
   launchArgSecrets,
@@ -17,7 +18,6 @@ import {
   oauthMaterialSecrets,
   StoredMcpOAuthProvider,
 } from "./mcp-oauth.js";
-import { parseMcpOAuthPresetClients } from "./mcp-oauth-presets.js";
 import { needsMcpOAuthClient, recordMcpServerHealth } from "./mcp-server-health.js";
 import { MAX_AUTHORIZATION_URL_LENGTH, McpSession } from "./mcp-transport.js";
 

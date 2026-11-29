@@ -4,15 +4,10 @@ import {
   activeBotId,
   captureScreenshot,
   completeOnboarding,
-<<<<<<< ours
+  expectStoredSend,
   readRouteJson,
   signup,
-} from "./helpers";
-=======
-  expectStoredSend,
-  signup,
 } from "../helpers/helpers";
->>>>>>> theirs
 
 /** Submit from the Send control so an in-flight prior send cannot swallow Enter. */
 async function sendComposerMessage(page: Page, composer: Locator, text: string) {

@@ -36,8 +36,9 @@ import {
 import {
   ClientError,
   clampCatalogThinkingLevel,
+  presentCatalogEntry,
   presentCredential,
-  presentModelId,
+  presentModelChoice,
   publicProviderLabel,
   resolveModelId,
   sanitizeUserModelError,
@@ -176,21 +177,25 @@ export function modelsRoutes(ctx: RouterContext) {
     models: {
       organizationConnections: organizationModelConnectionRoutes(ctx),
       list: authed.models.list.handler(async ({ context }) =>
-        withServingConnections(context.actor, await chatCatalog(context.actor)),
+        (await withServingConnections(context.actor, await chatCatalog(context.actor))).map(
+          presentCatalogEntry,
+        ),
       ),
       credentials: authed.models.credentials.handler(async ({ context }) => {
         try {
-          return await listModelCredentials(
-            { prisma: deps.prisma, secretStore: deps.secrets },
-            context.actor,
-            { showMainModel: true },
-          );
+          return (
+            await listModelCredentials(
+              { prisma: deps.prisma, secretStore: deps.secrets },
+              context.actor,
+              { showMainModel: true },
+            )
+          ).map(presentCredential);
         } catch (error) {
           throw secretStoreOutage(error);
         }
       }),
       forRole: authed.models.forRole.handler(async ({ context, input }) =>
-        modelRoleCatalog(context.actor, input.role),
+        (await modelRoleCatalog(context.actor, input.role)).map(presentCatalogEntry),
       ),
       role: authed.models.role.handler(async ({ context, input }) => {
         if (input.expectedUserId && input.expectedUserId !== context.actor.userId)
@@ -203,12 +208,22 @@ export function modelsRoutes(ctx: RouterContext) {
           ),
           deploymentDefault(actor, role),
         ]);
-        return withImageInput(actor, role, { ...settings, ...deployment });
+        return withImageInput(actor, role, {
+          ...settings,
+          primary: settings.primary ? presentModelChoice(settings.primary) : settings.primary,
+          backups: settings.backups.map(presentModelChoice),
+          ...deployment,
+          deploymentPrimary: deployment.deploymentPrimary
+            ? presentModelChoice(deployment.deploymentPrimary)
+            : deployment.deploymentPrimary,
+        });
       }),
       setRole: authed.models.setRole.handler(async ({ context, input }) => {
         if (input.expectedUserId && input.expectedUserId !== context.actor.userId)
           throw new ORPCError("FORBIDDEN");
-        const { role, primary, backups, scope } = input;
+        const { role, scope } = input;
+        const primary = input.primary ? upstreamModelChoice(input.primary) : input.primary;
+        const backups = input.backups?.map(upstreamModelChoice);
         const reads: CatalogReads = new Map();
         await validateRoleChoices(
           context.actor,
@@ -223,7 +238,20 @@ export function modelsRoutes(ctx: RouterContext) {
           role,
           { primary, backups },
         );
-        return withImageInput(context.actor, role, { ...settings, ...deployment }, reads);
+        const saved = await withImageInput(
+          context.actor,
+          role,
+          { ...settings, ...deployment },
+          reads,
+        );
+        return {
+          ...saved,
+          primary: saved.primary ? presentModelChoice(saved.primary) : saved.primary,
+          backups: saved.backups.map(presentModelChoice),
+          deploymentPrimary: saved.deploymentPrimary
+            ? presentModelChoice(saved.deploymentPrimary)
+            : saved.deploymentPrimary,
+        };
       }),
       media: authed.models.media.handler(async ({ context, input }) => {
         if (input.expectedUserId && input.expectedUserId !== context.actor.userId)

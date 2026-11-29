@@ -19,9 +19,10 @@ export function useThreadRunError(
     groupId?: string;
     userId: string;
     isCurrentTarget: (botId?: string, groupId?: string) => boolean;
+    managedModel?: boolean;
   },
 ) {
-  const { botId } = thread;
+  const { botId, managedModel = false } = thread;
   const router = useRouter();
   const [detailsOpen, setDetailsOpen] = useState(false);
   // Hide the old failure while the live retry signal refreshes the thread.

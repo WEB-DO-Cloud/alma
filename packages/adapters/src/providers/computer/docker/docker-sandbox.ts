@@ -33,6 +33,7 @@ import {
   readResponseWithin,
   requestDeadline,
 } from "@rakazo/core";
+import { COMPUTER_HOME } from "@rakazo/core/computer-home";
 import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import { resolveSupervisorToken } from "@rakazo/core/node/secrets-guard";
 import { outgoingCorrelationHeaders } from "@rakazo/logging";

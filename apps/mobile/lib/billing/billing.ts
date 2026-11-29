@@ -6,19 +6,6 @@ import type { SaveSend } from "../query/query";
 
 export type Plan = "byok" | "credits";
 
-/** Whole USD amounts. Spanish uses es-DO so 5900 cents is `US$59`. */
-export function formatUsdAmount(cents: number, locale: string): string {
-  const formatLocale = locale === "es" ? "es-DO" : locale;
-  const value = cents / 100;
-  const whole = Number.isInteger(value);
-  return new Intl.NumberFormat(formatLocale, {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2,
-  }).format(value);
-}
-
 /** What the own-key plan's button does: a first trial, a paid checkout, or no payment at all. */
 export function ownKeyOffer(status: BillingStatus): "trial" | "subscribe" | "free" {
   if (!status.byokPriceCents) return "free";
@@ -80,18 +67,13 @@ export function isPaywallShown() {
  * app does not wait on the webhook.
  */
 export async function openBillingPage(url: string, send: SaveSend): Promise<BillingStatus> {
-  // Android uses Chrome's Auth Tab, which closes when the page jumps back to the app.
-  // Older binaries and browsers keep the in-app browser; the return page's button closes that.
-  const opened = await openAndroidBillingAuth(url);
-  if (!opened) {
-    // Defer the native module so billing still opens (in Safari) on older binaries.
-    const browser = await import("expo-web-browser").catch(() => null);
-    // Ephemeral, so iOS opens checkout without asking to "sign in" with the payment site first.
-    if (browser)
-      await browser.openAuthSessionAsync(url, MOBILE_BILLING_CALLBACK_URL, {
-        preferEphemeralSession: true,
-      });
-    else await Linking.openURL(url);
-  }
+  // Defer the native module so billing still opens (in Safari) on older binaries.
+  const browser = await import("expo-web-browser").catch(() => null);
+  // Ephemeral, so iOS opens checkout without asking to "sign in" with the payment site first.
+  if (browser)
+    await browser.openAuthSessionAsync(url, MOBILE_BILLING_CALLBACK_URL, {
+      preferEphemeralSession: true,
+    });
+  else await Linking.openURL(url);
   return send("billing/refresh", undefined);
 }

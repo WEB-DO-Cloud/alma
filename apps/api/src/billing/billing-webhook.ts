@@ -2,10 +2,10 @@ import type { BillingProvider } from "@rakazo/adapter-kit";
 import type { Actor } from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
 import type { Hono } from "hono";
+import { billingReturnPage } from "../billing-return-page.js";
 import { readBoundedBody } from "../http/http-body.js";
 import type { BillingService } from "./billing.js";
 import { BILLING_RETURN_PATH } from "./billing.js";
-import { billingReturnPage } from "../billing-return-page.js";
 
 export const BILLING_WEBHOOK_PATH = "/api/v1/billing/webhook";
 export const BILLING_WEBHOOK_MAX_BODY_BYTES = 512 * 1024;

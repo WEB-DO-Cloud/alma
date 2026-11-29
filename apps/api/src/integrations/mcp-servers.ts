@@ -9,12 +9,12 @@ import {
   recordMcpServerHealth,
   removeMcpServerInTransaction,
 } from "@rakazo/adapters";
-import type { Actor, McpServer, McpServerConfigInput } from "@rakazo/contracts";
+import type { Actor, McpServer, McpServerConfigInput, McpServerHealth } from "@rakazo/contracts";
 import {
   ConnectionSetupError,
+  MCP_OAUTH_CLIENT_REQUIRED,
   MCP_SERVER_IN_ORGANIZATION,
   mcpOAuthEnvReferences,
-  MCP_OAUTH_CLIENT_REQUIRED,
 } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import type { McpServer as McpServerRow, Prisma } from "@rakazo/db";
@@ -105,7 +105,7 @@ export function mcpServerDto(
     enabled: row.enabled,
     verbatimResults: row.verbatimResults ?? false,
     revision: row.revision,
-    health: mcpServerHealthDto(row),
+    health: healthForClient(row, oauth),
     availability: spaceAvailability({
       ...row,
       spaceId: row.spaceId ?? viewer.spaceId,

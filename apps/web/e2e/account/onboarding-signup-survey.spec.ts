@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
-<<<<<<< ours
-import { captureScreenshot, chooseOption, readRouteJson, signup } from "./helpers";
-=======
-import { captureScreenshot, chooseOption, signup } from "../helpers/helpers";
->>>>>>> theirs
+import { captureScreenshot, chooseOption, readRouteJson, signup } from "../helpers/helpers";
 
 test("new users answer the signup survey before their first chat", async ({ page }, testInfo) => {
   // Local and CI servers do not bill, so stand in for a billing deployment's flag.

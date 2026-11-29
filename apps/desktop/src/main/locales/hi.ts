@@ -41,7 +41,6 @@ export const HI_MESSAGES: Record<string, string> = {
   "Restart to Update…": "अपडेट के लिए रीस्टार्ट करें…",
   "Downloading ALMA {version}…": "ALMA {version} डाउनलोड हो रहा है…",
   "ALMA {version} is ready to install.": "ALMA {version} इंस्टॉल होने के लिए तैयार है।",
-  "ALMA {version} is ready to install.": "ALMA {version} इंस्टॉल होने के लिए तैयार है।",
   Restart: "रीस्टार्ट करें",
   Later: "बाद में",
   "Could not install the update.": "अपडेट इंस्टॉल नहीं हो सका।",
@@ -121,7 +120,7 @@ export const HI_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "कस्टम हेडर अमान्य हैं",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "वह पता कहीं और रीडायरेक्ट करता है। ALMA सर्वर का अंतिम पता डालें।",
-  "That address did not respond like an ALMA server.": "उस पते ने ALMA सर्वर की तरह जवाब नहीं दिया।",
+  "That address did not respond like a ALMA server.": "उस पते ने ALMA सर्वर की तरह जवाब नहीं दिया।",
   "The server answered with HTTP {status}.": "सर्वर ने HTTP {status} के साथ जवाब दिया।",
   "Timed out reaching that address.": "उस पते तक पहुँचने में समय सीमा खत्म हो गई।",
   "Nothing is listening at that address yet.": "उस पते पर अभी कुछ भी सुन नहीं रहा है।",

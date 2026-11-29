@@ -3,7 +3,7 @@ import {
   StripeBillingProvider,
   stripeBillingConfigFromEnv,
 } from "./providers/billing/stripe/stripe-billing.js";
-import { StripeEmulator } from "./testing/stripe-emulator.js";
+import { StripeEmulator } from "./providers/billing/stripe/stripe-emulator.js";
 
 const urls = { successUrl: "https://app.example/ok", cancelUrl: "https://app.example/no" };
 const owner = { email: "owner@example.com", organizationId: "org_1" };

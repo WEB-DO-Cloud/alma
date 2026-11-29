@@ -351,16 +351,8 @@ export function GeneralSettingsPanels({
                   <ToggleGroupItem value="organic">
                     <Trans>Original</Trans>
                   </ToggleGroupItem>
-<<<<<<< ours
-                  <ToggleGroupItem
-                    value="rakazo"
-                    className="text-body-sm aria-pressed:bg-background aria-pressed:shadow-sm"
-                  >
-                    <Trans>ALMA</Trans>
-=======
                   <ToggleGroupItem value="rakazo">
-                    <Trans>Rakazo</Trans>
->>>>>>> theirs
+                    <Trans>ALMA</Trans>
                   </ToggleGroupItem>
                 </ToggleGroup>
                 {botStyleError ? (

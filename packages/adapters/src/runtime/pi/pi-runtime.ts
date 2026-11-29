@@ -26,7 +26,7 @@ import {
   modelFallbackFailure,
 } from "@rakazo/core";
 import { getLogger } from "@rakazo/logging";
-import { almaAssistantCopy } from "./alma-assistant-copy.js";
+import { almaAssistantCopy } from "../../alma-assistant-copy.js";
 import {
   isTerminatingReplyResult,
   terminatingReplyText,

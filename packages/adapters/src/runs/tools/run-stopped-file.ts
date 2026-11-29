@@ -12,6 +12,7 @@ export async function readStoppedRunFile(ctx: RunContext, storedPath: string, ma
   const { bot, computer, context, deps, run } = ctx;
   const stored = computer.stored;
   if (
+    !stored ||
     computer.lazy.ready ||
     computer.kind !== stored.kind ||
     !sandboxKindCapabilities(stored.kind).readStoppedFiles ||

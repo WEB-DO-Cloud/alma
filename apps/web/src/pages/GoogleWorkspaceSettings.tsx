@@ -4,9 +4,9 @@ import type { GoogleOAuthView } from "@rakazo/contracts";
 import { Button, Input, useCopyText } from "@rakazo/ui-web";
 import { useEffect, useId, useState } from "react";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { SettingsGroup, SettingsRow } from "../components/SettingsRows";
-import { rpc } from "../lib/rpc";
-import { errorText } from "../lib/user-error";
+import { SettingsGroup, SettingsRow } from "../components/settings/SettingsRows";
+import { rpc } from "../lib/query/rpc";
+import { errorText } from "../lib/query/user-error";
 
 /** Trusted-app steps and, for an owner or admin, the organization's own Google client. */
 export function GoogleWorkspaceSettings({ organizationId }: { organizationId: string }) {

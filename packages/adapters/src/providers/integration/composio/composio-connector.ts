@@ -15,23 +15,28 @@ import type {
 import { ConnectorAuthUnavailableError } from "@rakazo/adapter-kit";
 import { isVitestRuntime } from "@rakazo/core/node/test-runtime";
 import { bestEffort, getLogger } from "@rakazo/logging";
+import type { GoogleOAuthRemote } from "../../../google-oauth.js";
+import { isGoogleToolkit } from "../../../google-oauth.js";
+import type { GoogleAuthRemoteClient } from "../../../google-oauth-remote.js";
+import {
+  credentialsFor,
+  deleteGoogleAuthConfig,
+  scopesFromToolkit,
+  testGoogleAuthorization,
+  upsertGoogleAuthConfig,
+} from "../../../google-oauth-remote.js";
+import { omitWorkspaceCatalogItem } from "../../../google-workspace.js";
 import { collectPages, filterCatalog } from "../../../integrations/connector-catalog.js";
 import { isLazyCatalogControlRoute } from "../../../tools/lazy-tool-catalog.js";
 import { connectedCalendarProvider } from "./calendar.js";
 import { composioAccountIdentity } from "./composio-account-identity.js";
 import { composioAccountTools, composioOwner, scopedAccounts } from "./composio-account-tools.js";
 import { COMPOSIO_MULTI_EXECUTE_TOOL } from "./composio-batch.js";
-credentialsFor
-deleteGoogleAuthConfig
-scopesFromToolkit
-testGoogleAuthorization
-upsertGoogleAuthConfig
 import type { ToolkitDirectoryEntry } from "./composio-catalog-cache.js";
 import {
   composioToolkitDirectory,
   createToolkitDirectoryCache,
   mergeCatalogWithConnected,
-  signInSetupSlugs,
 } from "./composio-catalog-cache.js";
 import { composioSlugKey } from "./composio-connection-state.js";
 import {
@@ -157,70 +162,6 @@ const TOOLKIT_NAMES = new Map([["whatsapp", "WhatsApp Business"]]);
 
 export function toolkitDisplayName(toolkit: { slug: string; name: string }): string {
   return TOOLKIT_NAMES.get(composioSlugKey(toolkit.slug)) ?? toolkit.name;
-}
-
-/** The toolkit index's category name, capped for the catalog contract. */
-function categoryFrom(toolkit: {
-  meta?: { categories?: Array<{ name?: string | null } | string> };
-}): string | undefined {
-  const first = toolkit.meta?.categories?.[0];
-  const name = (typeof first === "string" ? first : first?.name)?.trim();
-  return name ? name.slice(0, 80) : undefined;
-}
-
-type DirectoryToolkit = {
-  slug: string;
-  name: string;
-  logo?: string | null;
-  isNoAuth?: boolean;
-  composioManagedAuthSchemes?: string[];
-};
-
-type ToolkitIndex = {
-  categories: Map<string, string>;
-  configured: Set<string>;
-  schemes: Map<string, string[]>;
-  apps: DirectoryToolkit[];
-};
-
-type RawToolkitPage = {
-  items?: Array<Record<string, unknown>>;
-  next_cursor?: string | null;
-  nextCursor?: string | null;
-};
-
-function emptyToolkitIndex(): ToolkitIndex {
-  return {
-    categories: new Map(),
-    configured: new Set(),
-    schemes: new Map(),
-    apps: [],
-  };
-}
-
-function stringList(value: unknown): string[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  return value.filter((item): item is string => typeof item === "string");
-}
-
-function directoryToolkitFromRaw(item: Record<string, unknown>): DirectoryToolkit[] {
-  const slug = typeof item.slug === "string" ? item.slug.trim() : "";
-  if (!slug) return [];
-  const name = typeof item.name === "string" && item.name.trim() ? item.name : slug;
-  const meta = item.meta && typeof item.meta === "object" ? (item.meta as { logo?: unknown }) : {};
-  const logo =
-    typeof item.logo === "string" ? item.logo : typeof meta.logo === "string" ? meta.logo : null;
-  const schemes =
-    stringList(item.composio_managed_auth_schemes) ?? stringList(item.composioManagedAuthSchemes);
-  return [
-    {
-      slug,
-      name,
-      logo,
-      isNoAuth: Boolean(item.is_no_auth ?? item.isNoAuth),
-      ...(schemes !== undefined ? { composioManagedAuthSchemes: schemes } : {}),
-    },
-  ];
 }
 
 function catalogSessionKey(userId: string, authConfigIds?: Record<string, string>): string {
@@ -383,12 +324,6 @@ export class ComposioConnector implements ComposioProvider {
   private readonly omitWorkspaceCatalog: boolean;
   /** An injected client or a stored key has its own catalog, so it must not share the process-wide cache. */
   private readonly directoryCache: typeof composioToolkitDirectory;
-  /**
-   * Managed schemes from the last directory load, keyed by slug.
-   * An empty array is meaningful only while `managedAuthIndexTrusted` is set.
-   */
-  private managedSchemesBySlug = new Map<string, string[]>();
-  private managedAuthIndexTrusted = false;
 
   constructor(
     options: {
@@ -501,12 +436,14 @@ export class ComposioConnector implements ComposioProvider {
       connectedAccounts[toolkit] = [...ids].sort();
     }
     if (toolkits.length === 0) return { reconnect, connectedAccounts };
+    const authConfigs =
+      context && this.authConfigIdsFor ? await this.authConfigIdsFor(context, toolkits) : undefined;
     let accounts = connectedAccounts;
     let remaining = toolkits;
     let stale = reconnect;
     for (;;) {
       try {
-        return await this.executeSession(userId, remaining, stale, accounts);
+        return await this.executeSession(userId, remaining, stale, accounts, authConfigs);
       } catch (error) {
         if (!isStaleConnectedAccountError(error) || Object.keys(accounts).length === 0) throw error;
         // The account list was unavailable, so a deleted account slipped through. Drop the
@@ -539,12 +476,22 @@ export class ComposioConnector implements ComposioProvider {
     toolkits: string[],
     reconnect: string[],
     connectedAccounts: Record<string, string[]>,
+    authConfigs?: Record<string, string>,
   ): Promise<{
     session?: ComposioSession;
     reconnect: string[];
     connectedAccounts: Record<string, string[]>;
   }> {
-    const key = executeSessionKey(toolkits, connectedAccounts);
+    const authKey =
+      authConfigs && Object.keys(authConfigs).length > 0
+        ? Object.entries(authConfigs)
+            .sort(([left], [right]) => left.localeCompare(right))
+            .map(([toolkit, id]) => `${toolkit}:${id}`)
+            .join(",")
+        : "";
+    const key = authKey
+      ? `${executeSessionKey(toolkits, connectedAccounts)}|${authKey}`
+      : executeSessionKey(toolkits, connectedAccounts);
     const composio = await this.sdk();
     const existing = this.executeSessions.get(userId);
     if (existing?.key === key) {
@@ -739,7 +686,7 @@ export class ComposioConnector implements ComposioProvider {
 
   private readonly accountTools = composioAccountTools(
     (context, app) => this.listAppTools(context, app),
-    (context, connection) => this.sessionForExecute(composioOwner(context), [connection]),
+    (context, connection) => this.sessionForExecute(composioOwner(context), [connection], context),
     async (app) => {
       try {
         return (await this.directory()).some(
@@ -772,7 +719,7 @@ export class ComposioConnector implements ComposioProvider {
     const connections = connectedComposioConnections(context).filter(({ id }) => !scoped.has(id));
     if (connections.length === 0) return [];
     try {
-      const { session } = await this.sessionForExecute(context.userId, connections);
+      const { session } = await this.sessionForExecute(context.userId, connections, context);
       if (!session) return [];
       return asConnectorTools(await session.tools());
     } catch (error) {
@@ -876,7 +823,7 @@ export class ComposioConnector implements ComposioProvider {
     request: { provider: string; redirectUrl: string; authConfigIds?: Record<string, string> },
     context: AdapterContext,
   ): ReturnType<ManagedConnectorProvider["begin"]> {
-    const session = await this.sessionFor(composioOwner(context));
+    const session = await this.sessionFor(composioOwner(context), request.authConfigIds);
     try {
       const connectionRequest = await session.authorize(request.provider, {
         callbackUrl: request.redirectUrl,
@@ -901,12 +848,6 @@ export class ComposioConnector implements ComposioProvider {
         return { authorizationUrl: null, state: request.provider };
       }
       if (isNoManagedAuthError(error)) {
-        const schemes = this.managedSchemesBySlug.get(composioSlugKey(request.provider));
-        const unmanaged = this.managedAuthIndexTrusted && schemes?.length === 0;
-        if (!unmanaged && !retried && (await this.ensureManagedAuthConfig(request.provider))) {
-          this.catalogSessions.delete(catalogSessionKey(context.userId, request.authConfigIds));
-          return this.authorizeProvider(request, context, true);
-        }
         throw new ConnectorAuthUnavailableError({ cause: sanitizeIntegrationError(error) });
       }
       throw new Error(sanitizeIntegrationError(error));

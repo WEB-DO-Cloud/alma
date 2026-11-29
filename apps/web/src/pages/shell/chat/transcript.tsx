@@ -774,27 +774,6 @@ export const Transcript = memo(function Transcript({
                                   : "w-fit"
                               } min-w-0 ${bubbleFrameWidth(message.role)}`
                       }
-<<<<<<< ours
-                      onJumpToMessage={jumpToMessage}
-                      onRefresh={onRefresh}
-                      onBotChanged={onBotChanged}
-                      onAddRoutine={onAddRoutine}
-                      voiceReady={voiceReady}
-                      speaking={speakingMessageId === message.id}
-                      callHoldsSpeaker={callHoldsSpeaker}
-                      onSpeak={onSpeak}
-                      onOpenComputer={onOpenComputer}
-                      onReleaseComputer={onReleaseComputer}
-                      onOpenImportSetup={onOpenImportSetup}
-                      rpc={rpc}
-                      showToolActivity={showToolActivity}
-                      onReply={onReply}
-                      onMarkUnread={onMarkUnread}
-                      onReport={onReport}
-                      onRetrySupport={onRetrySupport}
-                      onReact={onReact}
-                    />
-=======
                     >
                       <MessageView
                         artifactTarget={artifactTarget}
@@ -842,10 +821,11 @@ export const Transcript = memo(function Transcript({
                         showToolActivity={showToolActivity}
                         onReply={onReply}
                         onMarkUnread={onMarkUnread}
+                        onReport={onReport}
+                        onRetrySupport={onRetrySupport}
                         onReact={onReact}
                       />
                     </div>
->>>>>>> theirs
                   </div>
                   {!peerReceipt && messageReactions ? (
                     <div

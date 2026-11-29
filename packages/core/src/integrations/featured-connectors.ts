@@ -1,6 +1,6 @@
 import type { ConnectionCatalogItem } from "@rakazo/contracts";
 import { EMAIL_IMAP_CONNECTOR_ID, emailImapCatalogName } from "@rakazo/contracts";
-import { catalogItemMatchesQuery, mailTargetsForQuery } from "./mail-connector-aliases.js";
+import { catalogItemMatchesQuery, mailTargetsForQuery } from "../alma/mail-connector-aliases.js";
 
 export const FEATURED_CONNECTOR_IDS = [
   "gmail",

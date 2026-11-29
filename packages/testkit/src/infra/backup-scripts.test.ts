@@ -902,7 +902,7 @@ describe("production backup deployment and archive behavior", () => {
       if (override) write(path.join(f.checkout, "docker-compose.override.yml"), "services: {}\n");
       const result = f.run("infra/compose/backup-prod.sh", [], { RAKAZO_DEPLOY_DIR: f.checkout });
       expect(result.status, result.stderr).toBe(0);
-      expect(result.stdout).toContain("Verified Rakazo backup");
+      expect(result.stdout).toContain("Verified ALMA backup");
       const commands = f.commands().filter((args) => args[0] === "compose");
       expect(commands.length).toBeGreaterThan(0);
       for (const command of commands) {

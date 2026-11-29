@@ -13,25 +13,6 @@ import {
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { ReactNode, Ref, UIEvent } from "react";
 import { useState } from "react";
-<<<<<<< ours
-import { CreateOrganizationDialog } from "../../components/CreateOrganizationDialog";
-import { InviteDialog } from "../../components/InviteDialog";
-import { PasskeyOffer } from "../../components/PasskeyOffer";
-import { useUsageHint } from "../../components/PlanUsage";
-import { SidebarFooter } from "../../components/SidebarFooter";
-import { useBilling } from "../../components/SubscriptionGate";
-import { formatBillingDate } from "../../lib/billing";
-import type { BotsSidebarDensity } from "../../lib/bots-sidebar-density-pref";
-import { switchOrganization, useOrganizations } from "../../lib/organizations";
-import { useQueryUserId } from "../../lib/query";
-import type { Panel } from "../../lib/right-panel-state";
-import { rpc } from "../../lib/rpc";
-import { useSignOut } from "../../lib/sign-out";
-import { ActivityList } from "../ActivityList";
-import { SpaceSearchResults } from "../SpaceSearch";
-import type { SettingsSection } from "../shell-overlay";
-import type { ChatMenuState } from "./chat-context-menu";
-=======
 import { PasskeyOffer } from "../../../components/account/PasskeyOffer";
 import { useUsageHint } from "../../../components/billing/PlanUsage";
 import { useBilling } from "../../../components/billing/SubscriptionGate";
@@ -40,6 +21,7 @@ import { InviteDialog } from "../../../components/spaces/InviteDialog";
 import { useSignOut } from "../../../lib/auth/sign-out";
 import type { BotsSidebarDensity } from "../../../lib/preferences/bots-sidebar-density-pref";
 import { useQueryUserId } from "../../../lib/query/query";
+import { rpc } from "../../../lib/query/rpc";
 import { switchOrganization, useOrganizations } from "../../../lib/spaces/organizations";
 import { ActivityList } from "../../space/ActivityList";
 import { SpaceSearchResults } from "../../space/SpaceSearch";
@@ -48,7 +30,6 @@ import type { ChatMenuState } from "../chat/chat-context-menu";
 import type { Panel } from "../right-panel-state";
 import type { SettingsSection } from "../shell-overlay-url";
 import { SidebarFooter } from "./sidebar-footer";
->>>>>>> theirs
 import { SidebarHeader } from "./sidebar-header";
 import type { SidebarSearch } from "./use-sidebar-search";
 

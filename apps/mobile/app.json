@@ -60,15 +60,15 @@
       [
         "expo-media-library",
         {
-          "savePhotosPermission": "Rakazo saves photos and videos you download from Artifacts to your photo library.",
+          "savePhotosPermission": "ALMA saves photos and videos you download from Artifacts to your photo library.",
           "granularPermissions": []
         }
       ],
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow Rakazo to read and add events in calendars you choose for your bots.",
-          "remindersPermission": "Allow Rakazo to create and complete reminders in lists you choose for your bots."
+          "calendarPermission": "Allow ALMA to read and add events in calendars you choose for your bots.",
+          "remindersPermission": "Allow ALMA to create and complete reminders in lists you choose for your bots."
         }
       ],
       "@react-native-vector-icons/ionicons",
@@ -130,6 +130,7 @@
       "./plugins/with-android-no-gwp-asan",
       "./plugins/with-agent-notifications",
       "./plugins/with-app-intents",
+      "./plugins/with-credential-versions",
       "./plugins/with-alternate-app-icons",
       "./plugins/with-apple-watch",
       "expo-apple-authentication"
@@ -200,6 +201,20 @@
           "experimental": {
             "ios": {
               "appExtensions": [
+                {
+                  "targetName": "RakazoWatch",
+                  "bundleIdentifier": "do.alma.app.watchkitapp",
+                  "entitlements": {
+                    "com.apple.security.application-groups": ["group.do.alma.app"]
+                  }
+                },
+                {
+                  "targetName": "RakazoWatchComplications",
+                  "bundleIdentifier": "do.alma.app.watchkitapp.complications",
+                  "entitlements": {
+                    "com.apple.security.application-groups": ["group.do.alma.app"]
+                  }
+                },
                 {
                   "targetName": "RakazoWidgets",
                   "bundleIdentifier": "do.alma.app.widgets"

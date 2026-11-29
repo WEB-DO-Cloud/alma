@@ -41,7 +41,6 @@ export const FR_MESSAGES: Record<string, string> = {
   "Restart to Update…": "Redémarrer pour mettre à jour…",
   "Downloading ALMA {version}…": "Téléchargement de ALMA {version}…",
   "ALMA {version} is ready to install.": "ALMA {version} est prêt à être installé.",
-  "ALMA {version} is ready to install.": "ALMA {version} est prêt à être installé.",
   Restart: "Redémarrer",
   Later: "Plus tard",
   "Could not install the update.": "Impossible d’installer la mise à jour.",
@@ -124,7 +123,7 @@ export const FR_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "En-têtes personnalisés non valides",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "Cette adresse redirige ailleurs. Saisissez l’adresse finale du serveur ALMA.",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "Cette adresse n’a pas répondu comme un serveur ALMA.",
   "The server answered with HTTP {status}.": "Le serveur a répondu avec HTTP {status}.",
   "Timed out reaching that address.": "Délai dépassé pour joindre cette adresse.",

@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/server";
 import type { ConnectorCatalogItem } from "@rakazo/adapter-kit";
 import {
   connectedContext,
+  GoogleWorkspaceConnector,
   isLazyCatalogControlRoute,
   loadOrganizationReconnectCheck,
   planLiveConnectionSync,

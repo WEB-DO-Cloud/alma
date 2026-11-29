@@ -23,7 +23,6 @@ export function fixture({
   stalledDelivery?: boolean;
 } & Pick<
   AuthEnv,
-  | "singleAccount"
   | "afterDeleteSession"
   | "afterReplaceSession"
   | "beforeDeleteUser"

@@ -191,7 +191,7 @@ export function homeStructuredData(input: HomeStructuredDataInput) {
       "@id": ORGANIZATION_ID,
       name: SITE_NAME,
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/brand/alma-mark.png`,
+      logo: `${SITE_URL}/brand/rakazo-mark.png`,
       email: "hello@alma.com.do",
       contactPoint: {
         "@type": "ContactPoint",
@@ -208,7 +208,7 @@ export function homeStructuredData(input: HomeStructuredDataInput) {
         postalCode: "19713",
         addressCountry: "US",
       },
-      sameAs: [GITHUB_URL, X_URL, DISCORD_URL],
+      sameAs: [GITHUB_URL],
       parentOrganization: {
         "@type": "Organization",
         name: LEGAL_NAME,

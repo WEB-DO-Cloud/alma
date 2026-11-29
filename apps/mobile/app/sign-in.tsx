@@ -13,7 +13,6 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
-  Image,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -22,7 +21,6 @@ import {
   Text,
   TextInput,
   TouchableWithoutFeedback,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -82,8 +80,6 @@ export default function SignIn() {
   const [codeSent, setCodeSent] = useState(false);
   const [emailStep, setEmailStep] = useState(false);
   const [passkeys, setPasskeys] = useState(false);
-  const { width: windowWidth } = useWindowDimensions();
-  const logoWidth = Math.round(windowWidth * 0.45);
 
   useEffect(() => {
     setPasswordVisible(false);
@@ -244,9 +240,7 @@ export default function SignIn() {
   async function openApp() {
     if (hasIncomingShare()) return router.replace("/share");
     const me = await fetchFresh(queryClient, rpcQuery("me")).catch(() => null);
-    router.replace(
-      me?.needsSectorChoice ? "/sector" : me?.needsSignupSurvey ? "/signup-survey" : "/",
-    );
+    router.replace(me?.needsSignupSurvey ? "/signup-survey" : "/");
   }
 
   function startProvider(provider: (typeof providers)[number]) {
@@ -342,20 +336,6 @@ export default function SignIn() {
                       {t`Back`}
                     </Text>
                   </Pressable>
-                ) : null}
-                {showLogo ? (
-                  <Image
-                    accessibilityLabel="ALMA"
-                    source={require("../assets/alma-logo-black.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: logoWidth,
-                      height: Math.round((logoWidth * 67) / 259),
-                      alignSelf: "center",
-                      marginBottom: 28,
-                      tintColor: tokens.foreground,
-                    }}
-                  />
                 ) : null}
                 <Text
                   accessibilityRole="header"

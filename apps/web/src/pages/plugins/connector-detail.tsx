@@ -1,15 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ConnectionCatalogItem } from "@rakazo/contracts";
-<<<<<<< ours
 import { CONNECTION_LABEL_MAX_LENGTH, catalogItemLabel } from "@rakazo/contracts";
-import { appToolLabel, catalogItemAccounts, catalogItemKey } from "@rakazo/core";
-import { Badge, Button, Disclosure, Input } from "@rakazo/ui-web";
-=======
-import { CONNECTION_LABEL_MAX_LENGTH } from "@rakazo/contracts";
 import type { ConnectionOwnerChoice } from "@rakazo/core";
 import { catalogItemAccounts, catalogItemKey } from "@rakazo/core";
 import { Button, FieldGroup, Input, Spinner } from "@rakazo/ui-web";
->>>>>>> theirs
 import { ChevronLeft, Plus } from "lucide-react";
 import { useState } from "react";
 import { ConnectionOwnerPicker } from "../../components/integrations/connection-owner-picker";
@@ -23,22 +17,13 @@ export function ConnectorDetail({
   organizationName,
   state,
   onBack,
-<<<<<<< ours
-  onAdd,
-=======
   onOpenChatApp,
->>>>>>> theirs
 }: {
   item: ConnectionCatalogItem;
   organizationName?: string | null;
   state: PluginConnections;
   onBack: () => void;
-<<<<<<< ours
-  /** When set, Add another opens this instead of the browser sign-in. */
-  onAdd?: () => void;
-=======
   onOpenChatApp?: () => void;
->>>>>>> theirs
 }) {
   const { i18n, t } = useLingui();
   const name = catalogItemLabel(item, i18n.locale);
@@ -187,11 +172,7 @@ export function ConnectorDetail({
           className="px-2 text-body text-muted-foreground"
           size="lg"
           disabled={connecting || uninstalling}
-<<<<<<< ours
-          onClick={() => (onAdd ? onAdd() : void connect(item))}
-=======
           onClick={() => connect(item, organizationName ? owner : "me")}
->>>>>>> theirs
         >
           <Plus />
           {connecting ? (

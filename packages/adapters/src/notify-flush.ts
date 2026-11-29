@@ -2,7 +2,7 @@ import type { AdapterContext, NotificationMessage } from "@rakazo/adapter-kit";
 import { claimableBatchIds, readNotifyPolicyConfig } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { runAsSystem } from "@rakazo/db";
-import type { ExpoPushDelivery } from "./expo-push.js";
+import type { ExpoPushDelivery } from "./notifications/expo-push.js";
 
 const LEASE_MS = 5 * 60_000;
 

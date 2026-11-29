@@ -391,6 +391,28 @@ x-app-environment: &app-environment # Runtime
   no_proxy: ${no_proxy:-${NO_PROXY:-}}
   # Hosts the proxy must be asked for by name instead of the checked address.
   RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
+  # Phase 1 activation. Off unless set to the exact string true.
+  ALMA_TRIAL_ENABLED:
+  ALMA_TRIAL_DAYS:
+  ALMA_TRIAL_MESSAGE_CAP:
+  ALMA_ONBOARDING_V2:
+  # Phase 2A foundation. Off unless set to the exact string true.
+  ALMA_PHASE2A:
+  ALMA_PHASE2A_DISPATCH_DELAY_SECONDS:
+  ALMA_NOTIFY_POLICY:
+  ALMA_SEND_UNDO:
+  ALMA_UNDO_DISPATCH:
+  ALMA_VOICE_NOTES:
+  ALMA_DIGEST:
+  ALMA_MONTHLY_REPORT:
+  ALMA_REFERRAL_PROMPT:
+  ALMA_REFERRAL_REWARDS:
+  ALMA_MOBILE_ACTIONS:
+  # The worker refreshes Gmail, Calendar, and Drive tokens, so it needs the same client, origin, and scope mode.
+  ALMA_GOOGLE_OAUTH_CLIENT_ID:
+  ALMA_GOOGLE_SCOPE_MODE:
+  ALMA_GOOGLE_PICKER_API_KEY:
+  ALMA_GOOGLE_PICKER_APP_ID:
 
 services:
   postgres:
@@ -787,7 +809,7 @@ services:
       - no-new-privileges:true
     environment:
       TS_AUTHKEY: ${TAILSCALE_AUTH_KEY:-}
-      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-rakazo}
+      TS_HOSTNAME: ${TAILSCALE_HOSTNAME:-alma}
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
       TS_SERVE_CONFIG: /tmp/serve.json
@@ -806,7 +828,7 @@ services:
   # Opt-in only: this process has root-equivalent Docker access, never a published port.
   updater:
     profiles: [updater]
-    image: ${RAKAZO_UPDATER_IMAGE:-ghcr.io/elie222/rakazo/updater}:${RAKAZO_UPDATER_IMAGE_TAG:-latest}
+    image: ${RAKAZO_UPDATER_IMAGE:-ghcr.io/web-do-cloud/alma/updater}:${RAKAZO_UPDATER_IMAGE_TAG:-latest}
     restart: unless-stopped
     # Allow a 10-minute pull, 90-minute recreate and 90-minute recovery, plus checks.
     stop_grace_period: 4h
@@ -821,8 +843,8 @@ services:
       RAKAZO_UPDATER_TOKEN: ${RAKAZO_UPDATER_TOKEN:-}
       RAKAZO_UPDATER_HOST: "0.0.0.0"
       RAKAZO_UPDATER_PORT: "7092"
-      RAKAZO_IMAGE: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}
-      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}
+      RAKAZO_IMAGE: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}
+      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/web-do-cloud/alma/computer}
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-rakazo}
       RAKAZO_DEPLOY_DIR: ${RAKAZO_DEPLOY_DIR:-/srv/rakazo}
       RAKAZO_COMPOSE_FILE: ${RAKAZO_COMPOSE_FILE:-docker-compose.images.yml}

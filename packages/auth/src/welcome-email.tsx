@@ -8,6 +8,9 @@ import { emailCopy } from "./email-copy/deployment-copy.js";
 const APPS: Readonly<Record<string, string>> = {
   iPhone: IOS_APP_STORE_URL,
   Android: ANDROID_APP_STORE_URL,
+  Mac: "https://app.alma.com.do/api/download?platform=mac",
+  Windows: "https://app.alma.com.do/api/download?platform=windows",
+  Linux: "https://app.alma.com.do/api/download?platform=linux",
 };
 
 const stepStyle = { margin: "20px 0 4px" };
@@ -59,7 +62,8 @@ export function welcomeEmail(
                 Discord
               </Link>
             ),
-        })}
+          },
+        )}
       </Text>
       <Text style={stepStyle}>
         <strong>2. {copy("communityTitle")}</strong>
@@ -89,5 +93,6 @@ export function welcomeEmail(
       <Text>{copy("signature")}</Text>
     </>,
     unsubscribeUrl,
+    { src: "https://alma.com.do/email/welcome.jpg", alt: "ALMA" },
   );
 }

@@ -2,7 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { undoCountdown } from "@rakazo/core";
 import { Button } from "@rakazo/ui-web";
 import { useEffect, useState } from "react";
-import { rpc } from "../lib/rpc";
+import { rpc } from "../lib/query/rpc";
 
 type Row = { id: string; contextId: string; dispatchAfter: string | null };
 

@@ -41,7 +41,6 @@ export const NL_MESSAGES: Record<string, string> = {
   "Restart to Update…": "Herstart om bij te werken…",
   "Downloading ALMA {version}…": "ALMA {version} downloaden…",
   "ALMA {version} is ready to install.": "ALMA {version} is klaar om te installeren.",
-  "ALMA {version} is ready to install.": "ALMA {version} is klaar om te installeren.",
   Restart: "Herstart",
   Later: "Later",
   "Could not install the update.": "De update kon niet worden geïnstalleerd.",
@@ -126,7 +125,7 @@ export const NL_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "Ongeldige aangepaste headers",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "Dat adres verwijst door naar een andere plek. Voer het uiteindelijke adres van de ALMA-server in.",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "Dat adres antwoordde niet als een ALMA-server.",
   "The server answered with HTTP {status}.": "De server antwoordde met HTTP {status}.",
   "Timed out reaching that address.": "Time-out bij het bereiken van dat adres.",

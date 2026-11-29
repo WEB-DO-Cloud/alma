@@ -1,17 +1,12 @@
 import { i18n } from "@lingui/core";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { MessageReaction, ThreadMessage } from "@rakazo/contracts";
-<<<<<<< ours
 import {
   canReactToThreadMessage,
   canReportAssistantMessage,
   MESSAGE_REACTIONS,
 } from "@rakazo/contracts";
-import { canMarkMessageUnread, copyableMessageText } from "@rakazo/core";
-=======
-import { canReactToThreadMessage, MESSAGE_REACTIONS } from "@rakazo/contracts";
 import { canMarkMessageUnread, copyableMessageText, formatTimeSeparator } from "@rakazo/core";
->>>>>>> theirs
 import {
   CopyTextFallback,
   DropdownMenu,
@@ -23,12 +18,10 @@ import {
   PopoverTrigger,
   useCopyText,
 } from "@rakazo/ui-web";
-<<<<<<< ours
-import { Check, Copy, Flag, MessageSquareDot, MoreHorizontal, Reply, Smile } from "lucide-react";
-=======
 import {
   Check,
   Copy,
+  Flag,
   MessageSquareDot,
   MoreHorizontal,
   Reply,
@@ -36,7 +29,6 @@ import {
   Square,
   Volume2,
 } from "lucide-react";
->>>>>>> theirs
 import { useState } from "react";
 import { MessageHoverMetadata } from "../../../components/messages/MessageHoverMetadata";
 import { isPendingSendMessage } from "../../../lib/composer/pending-send";
@@ -49,11 +41,8 @@ export function MessageHoverActions({
   onMarkUnread,
   markedUnread = false,
   onReact,
-<<<<<<< ours
-  onReport,
-=======
   speech,
->>>>>>> theirs
+  onReport,
 }: {
   message: ThreadMessage;
   side: "start" | "end";
@@ -63,11 +52,8 @@ export function MessageHoverActions({
   onMarkUnread: (message: ThreadMessage) => void;
   markedUnread?: boolean;
   onReact: (message: ThreadMessage, reaction: MessageReaction) => Promise<void>;
-<<<<<<< ours
-  onReport?: (message: ThreadMessage) => Promise<void>;
-=======
   speech?: { speaking: boolean; disabled: boolean; onSpeak: () => void };
->>>>>>> theirs
+  onReport?: (message: ThreadMessage) => Promise<void>;
 }) {
   const { t } = useLingui();
   const [copiedNow, copy, copyFailed, resetCopy, copyFailedText] = useCopyText();
@@ -193,7 +179,6 @@ export function MessageHoverActions({
               <Copy size={14} strokeWidth={1.7} />
               <Trans>Copy</Trans>
             </DropdownMenuItem>
-<<<<<<< ours
             {onReport && canReportAssistantMessage(message) ? (
               <DropdownMenuItem
                 onClick={() => {
@@ -203,7 +188,8 @@ export function MessageHoverActions({
               >
                 <Flag size={14} strokeWidth={1.7} />
                 <Trans>Report response</Trans>
-=======
+              </DropdownMenuItem>
+            ) : null}
             {speech && !speech.speaking ? (
               <DropdownMenuItem
                 disabled={speech.disabled}
@@ -214,7 +200,6 @@ export function MessageHoverActions({
               >
                 <Volume2 size={14} strokeWidth={1.7} />
                 <Trans>Read aloud</Trans>
->>>>>>> theirs
               </DropdownMenuItem>
             ) : null}
           </DropdownMenuContent>

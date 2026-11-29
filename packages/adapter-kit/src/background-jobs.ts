@@ -171,6 +171,7 @@ const payloadSchemas = {
     ticketId: z.string().min(1),
     tokenDigest: z.string().min(1),
   }),
+  "support.forward": z.object({ messageId: z.string().min(1) }),
   "email.lifecycle": z.object({
     kind: LifecycleEmailKind,
     organizationId: z.string().min(1),

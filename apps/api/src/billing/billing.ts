@@ -19,11 +19,7 @@ import {
 } from "@rakazo/adapter-kit";
 import {
   holdsBillingSubscription,
-  mediaBalance,
-  mediaWithinAllowance,
   sandboxAllowance,
-  sandboxDisplayedHourMicros,
-  sandboxHoursLeft,
   sandboxKindCapabilities,
 } from "@rakazo/adapters";
 import type {
@@ -38,27 +34,21 @@ import {
   BYOK_TIERS,
   byokTierPriceCents,
   INVITED_TRIAL_WEEKS,
-  SANDBOX_SIZE_HOURLY_COST_MICROS,
   resolveByokMonthlyPriceCents,
-  sandboxAllowanceHours,
   TRIAL_DAYS,
 } from "@rakazo/contracts";
 import { ClientError, retry } from "@rakazo/core";
 import type { BillingAccount, PrismaClient } from "@rakazo/db";
 import {
-  activeFreeByokTier,
   billingAccountForOrganization,
-  byokFreeUntil,
   createBillingAccount,
   creditAccount,
-  ensureAlmaTrial,
   expireModelCredits,
   extendByokTrialCheckout,
   hasBillingAccess,
   hasModelAccess,
   MICROS_PER_DOLLAR,
   needsBillingPortal,
-  noteTrialClock,
   organizationForMember,
   organizationOwnerHadTrial,
   organizationOwnerId,
@@ -66,7 +56,6 @@ import {
   ownedBillingAccounts,
   personalOrganizationIds,
   publishOrganizationChange,
-  readAlmaFlags,
   recordActivationEvent,
   releaseByokTrialCheckout,
   releaseByokTrialCheckouts,
@@ -75,14 +64,12 @@ import {
   runAsSystem,
   syncBillingSnapshot,
   syncCreditPurchases,
-  trialCountdown,
-  unexpiredCreditAccount,
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
-import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
+import { grantCreditCode } from "../auth/access-grants.js";
 import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
+import { readBillingStatus } from "./billing-status.js";
 import {
-  byokTierOffers,
   byokTrialAvailable,
   planAtTier,
   planTerms,
@@ -794,132 +781,21 @@ export function createBillingService(deps: {
       await publishOrganizationChange(prisma, deps.realtime, organizationId);
     },
 
-    async status(actor) {
-      if (modelCredits) {
-        const { organizationId, isOwner } = await organization(actor);
-        if (isOwner)
-          await applyAccessGrants(prisma, { ...actor, organizationId }).catch((error) =>
-            getLogger().error("access grant failed", error),
-          );
-        const sized = supportsComputerSizing();
-        const media = deps.mediaGeneration;
-        const fits = media && mediaWithinAllowance(media);
-        const [credits, account, computerAllowance, mediaLeft, days, hadTrial] = await Promise.all([
-          unexpiredCreditAccount(prisma, organizationId),
-          billingAccountForOrganization(prisma, organizationId),
-          deps.sandbox ? sandboxAllowance({ prisma, sandbox: deps.sandbox }, organizationId) : null,
-          media &&
-          ((fits?.images && media.prices.imageMicros > 0) ||
-            (fits?.video && media.prices.videoMicros > 0))
-            ? mediaBalance(prisma, organizationId)
-            : null,
-          trialDays(organizationId),
-          organizationOwnerHadTrial(prisma, organizationId, "byok"),
-        ]);
-        const now = new Date();
-        const subscriptionStatus = account?.status ?? null;
-        const free = activeFreeByokTier(credits, subscriptionStatus, now);
-        const freeAccessUntil = byokFreeUntil(credits, now);
-        const freeUntil =
-          credits.mode === "byok" &&
-          BYOK_TIERS.standard.monthlyPriceCents !== null &&
-          !hasBillingAccess(subscriptionStatus) &&
-          !needsBillingPortal(subscriptionStatus)
-            ? freeAccessUntil
-            : null;
-        const access = hasModelAccess(credits, subscriptionStatus, now);
-        const freePeriodEnded =
-          !access && !account?.subscribedAt && credits.byokFreeUntil !== null && !freeAccessUntil;
-        const subscribed = subscribedByokPrice(account);
-        const tier = free?.tier ?? subscribed?.tier ?? "standard";
-        const hourMicros = deps.sandbox && sandboxDisplayedHourMicros(deps.sandbox);
-        const offers = byokTierOffers(Boolean(sized), hourMicros);
-        return {
-          access,
-          ...(freePeriodEnded && { freePeriodEnded: true as const }),
-          funding:
-            credits.mode === "byok"
-              ? "byok"
-              : credits.balanceMicros > 0n || credits.mode === "credits"
-                ? "credits"
-                : null,
-          balanceUsd: Number(credits.balanceMicros) / MICROS_PER_DOLLAR,
-          monthlyAmountCents: account?.creditAmountCents ?? null,
-          creditPurchasesEnabled: deps.managedModelsAvailable ?? true,
-          byokPriceCents:
-            BYOK_TIERS.standard.monthlyPriceCents &&
-            (free
-              ? byokTierPriceCents(free.tier, "month")
-              : (subscribed?.cents ?? BYOK_TIERS.standard.monthlyPriceCents)),
-          byokInterval: free ? "month" : (subscribed?.interval ?? "month"),
-          byokAnnualPriceCents: byokTierPriceCents(tier, "year"),
-          byokTier: tier,
-          ...(offers.length ? { byokTiers: offers } : {}),
-          byokPromo,
-          // New organizations only, so a returning subscriber's choice stays out of the comparison.
-          ...(offers.length > 1 && !account?.subscribedAt && experiments.running("plan-layout")
-            ? { planLayout: experiments.variant("plan-layout", organizationId) }
-            : {}),
-          byokFreeUntil: freeUntil?.toISOString() ?? null,
-          canManage: isOwner,
-          trialAvailable,
-          trialDays: days,
-          state: (account?.status ?? "none") as BillingStatus["state"],
-          price: account?.creditAmountCents
-            ? {
-                amount: account.creditAmountCents,
-                currency: "usd",
-                interval: "month" as const,
-                intervalCount: 1,
-              }
-            : null,
-          seats: 1,
-          trialEndsAt: account?.trialEndsAt?.toISOString() ?? null,
-          currentPeriodEndsAt: account?.currentPeriodEndsAt?.toISOString() ?? null,
-          cancelAtPeriodEnd: account?.cancelAtPeriodEnd ?? false,
-          hasCustomer: Boolean(account),
-          computerHoursLeft:
-            computerAllowance &&
-            sandboxHoursLeft(
-              computerAllowance,
-              sized ? SANDBOX_SIZE_HOURLY_COST_MICROS.standard : hourMicros,
-            ),
-          ...(sized && { standardComputerHours: true as const }),
-          computerHoursResetAt: computerAllowance?.resetsAt?.toISOString() ?? null,
-          ...(mediaLeft?.limitMicros && {
-            media: {
-              // A cent is 10,000 micros; a part-spent cent shows as spent.
-              leftCents: Math.max(
-                0,
-                Math.floor((mediaLeft.limitMicros - mediaLeft.usedMicros) / 10_000),
-              ),
-              limitCents: mediaLeft.limitMicros / 10_000,
-            },
-          }),
-          referral: await referrals.status(organizationId, isOwner),
-        };
-      }
-      const { organizationId, isOwner } = await organization(actor);
-      const [account, currentPrice, days, hadTrial] = await Promise.all([
-        billingAccountForOrganization(prisma, organizationId),
-        price(),
-        trialDays(organizationId),
-        organizationOwnerHadTrial(prisma, organizationId, "managed"),
-      ]);
-      const status = account?.status ?? null;
-      return {
-        access: hasBillingAccess(status),
-        canManage: isOwner,
-        trialAvailable: !account?.subscribedAt && !hadTrial,
-        trialDays: days,
-        state: (status ?? "none") as BillingStatus["state"],
-        price: currentPrice,
-        seats: account?.seats ?? (await organizationSeatCount(prisma, organizationId)),
-        trialEndsAt: account?.trialEndsAt?.toISOString() ?? null,
-        currentPeriodEndsAt: account?.currentPeriodEndsAt?.toISOString() ?? null,
-        cancelAtPeriodEnd: account?.cancelAtPeriodEnd ?? false,
-        hasCustomer: Boolean(account),
-      };
+    status(actor) {
+      return readBillingStatus(actor, {
+        modelCredits,
+        organization,
+        prisma,
+        sandbox: deps.sandbox,
+        media: deps.mediaGeneration,
+        managedModelsAvailable: deps.managedModelsAvailable,
+        supportsComputerSizing,
+        trialDays,
+        price,
+        provider,
+        referrals,
+        promoForSubscriber: byokPromoForSubscriber,
+      });
     },
 
     async checkout(actor, client, interval, tier) {

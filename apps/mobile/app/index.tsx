@@ -112,12 +112,9 @@ import {
   organizationSwitchEpoch,
   subscribeOrganizationSwitch,
   useOrganizations,
-currentReadySessionGeneration
-currentSessionGeneration
-loadSessionToken
-subscribeSessionGeneration
 } from "../lib/spaces/organizations";
 import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
+import { trialUsageLabel } from "../lib/trial-usage";
 
 /** A row counts as on screen as soon as any of it shows. */
 const AVATAR_VIEWABILITY = { itemVisiblePercentThreshold: 1 };

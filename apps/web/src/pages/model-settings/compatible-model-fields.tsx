@@ -83,46 +83,6 @@ export function CompatibleModelFields({
   const hasSearchQuery = query.trim().length > 0;
   return (
     <div className="block text-body text-muted-foreground">
-<<<<<<< ours
-      <label className="block" htmlFor="model-base-url">
-        <Trans>Server URL</Trans>
-        <Input
-          id="model-base-url"
-          value={baseUrl}
-          onChange={(event) => updateBaseUrl(event.target.value)}
-          aria-label={t`OpenAI-compatible server URL`}
-          placeholder="http://127.0.0.1:8000/v1"
-          autoComplete="off"
-          className="mt-2 h-10 text-foreground"
-        />
-      </label>
-      <div className="mt-3 flex items-center gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={busy || probing || !effectiveBaseUrl}
-          onClick={() => void probeServerModels()}
-        >
-          {probing ? <Trans>Finding…</Trans> : <Trans>Find models</Trans>}
-        </Button>
-      </div>
-      {!endpointPreset ? (
-        <Disclosure
-          className="mt-3 text-body text-muted-foreground"
-          summary={<Trans>Setup help</Trans>}
-        >
-          <p className="mt-1">
-            {t`Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed.`}
-          </p>
-        </Disclosure>
-      ) : null}
-      <div className="mt-4 block">
-        <label className="block" htmlFor="model-protocol">
-          <Trans>Protocol</Trans>
-          <OptionSelect<ModelSettingsState["apiProtocol"]>
-            id="model-protocol"
-=======
       {endpointPreset ? null : (
         <label className="block" htmlFor="model-base-url">
           <Trans>Server URL</Trans>
@@ -134,7 +94,6 @@ export function CompatibleModelFields({
             placeholder="http://127.0.0.1:8000/v1"
             autoComplete="off"
             size="lg"
->>>>>>> theirs
             className="mt-2 text-foreground"
           />
         </label>

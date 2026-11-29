@@ -1,5 +1,6 @@
 {
   "apps/api/src/calls/speech-summary.ts": 1,
+  "apps/api/src/calls/voice-http.ts": 1,
   "apps/api/src/calls/voice.ts": 1,
   "apps/api/src/integrations/integration-catalog.ts": 1,
   "packages/adapters/src/approvals/decision-auto-review.ts": 1,

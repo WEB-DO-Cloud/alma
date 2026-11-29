@@ -16,13 +16,14 @@ import {
   resolveBotAvatarSet,
   SandboxKind,
 } from "@rakazo/contracts";
-import { displayName, phoneCallSettings, ringingCall } from "@rakazo/core";
+import {
+  displayName,
+  phoneCallSettings,
+  presentModelId,
+  resolveModelId,
+  ringingCall,
+} from "@rakazo/core";
 import type { ComputerMode } from "../computers/computers.js";
-displayName
-phoneCallSettings
-presentModelId
-resolveModelId
-ringingCall
 import {
   ensureComputerRecord,
   newComputerKind,

@@ -42,7 +42,6 @@ import { replaceWithSignIn } from "../lib/auth/auth-routing";
 import type { Plan } from "../lib/billing/billing";
 import {
   currentPlan,
-  formatUsdAmount,
   openBillingPage,
   ownKeyOffer,
   planEndsAt,
@@ -125,11 +124,6 @@ export default function Paywall() {
   const statusQuery = useScreenQuery(statusRead);
   const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
   const loadFailed = Boolean(statusQuery.error) && !statusQuery.isFetching;
-
-  useEffect(() => {
-    if (!status?.planClarity) return;
-    void rpc("onboarding/event", { name: "plan_viewed" }).catch(() => undefined);
-  }, [status?.planClarity]);
   const { refetch } = statusQuery;
   const load = () => void refetch();
   useEffect(() => {
@@ -397,20 +391,18 @@ export default function Paywall() {
     },
   ];
   const cta =
-    plan === "byok" && launch
-      ? t`${ph({ price: launch.promo })} / month`
-      : plan === "credits" || offer === "subscribe"
-        ? t`Subscribe`
-        : offer === "trial"
-          ? t`Start free trial`
-          : t`Continue`;
+    plan === "credits" || offer === "subscribe"
+      ? t`Subscribe`
+      : offer === "trial"
+        ? t`Start free trial`
+        : t`Continue`;
   const terms =
     plan === "credits"
       ? t`${ph({ price: creditPrice })} / month. Cancel anytime.`
       : offer === "trial" && ownKeyPrice
         ? yearly
           ? t`${ph({ days: status.trialDays })} days free, then ${ph({ price: ownKeyPrice })} / year. Cancel anytime.`
-          : t`${ph({ days: status.trialDays })} days free, then ${ph({ price: launch?.promo ?? ownKeyPrice })} / month. Cancel anytime.`
+          : t`${ph({ days: status.trialDays })} days free, then ${ph({ price: ownKeyPrice })} / month. Cancel anytime.`
         : ownKeyPrice
           ? yearly
             ? t`${ph({ price: ownKeyPrice })} / year. Cancel anytime.`
@@ -447,7 +439,7 @@ export default function Paywall() {
           {status.freePeriodEnded ? (
             <>
               <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
-                {t`Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you self-host.`}
+                {t`Thanks for being an early user. Running ALMA in the cloud has real costs, so it's now paid. It's still free if you self-host.`}
               </Text>
               <LegalLink label={t`Self-hosting guide`} url={SELF_HOST_URL} />
             </>
@@ -505,33 +497,12 @@ export default function Paywall() {
               ) : undefined
             }
             detail={t`Works with your ChatGPT or Claude plan.`}
-            note={
-              status.planClarity && monthlyPrice
-                ? [
-                    launch
-                      ? t`${ph({ promo: launch.promo })}/month for your first ${ph({ months: launch.months })} months, then ${ph({ price: launch.price })}/month`
-                      : t`${ph({ price: monthlyPrice })}/month, billed in US dollars.`,
-                    launch
-                      ? t`After that, the plan renews at ${ph({ price: launch.price })}/month until you cancel.`
-                      : t`The plan renews monthly until you cancel.`,
-                    t`Billed in US dollars.`,
-                    t`Cancel in the billing portal. Access lasts through the period already paid.`,
-                    status.almaTrial && !status.access ? t`The trial ended.` : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")
-                : launch
-                  ? t`${ph({ promo: launch.promo })}/month for your first ${ph({ months: launch.months })} months, then ${ph({ price: launch.price })}/month`
-                  : undefined
-            }
             badge={
               subscribed === "byok"
                 ? t`Current plan`
-                : launch
-                  ? t`Launch offer`
-                  : offer === "trial"
-                    ? t`${ph({ days: status.trialDays })} days free`
-                    : undefined
+                : offer === "trial"
+                  ? t`${ph({ days: status.trialDays })} days free`
+                  : undefined
             }
           />
           {status.creditPurchasesEnabled === false ? null : (
@@ -594,7 +565,7 @@ export default function Paywall() {
               detail={
                 yearly
                   ? t`${ph({ price: ownKeyPrice })} / year begins`
-                  : t`${ph({ price: launch?.promo ?? ownKeyPrice })} / month begins`
+                  : t`${ph({ price: ownKeyPrice })} / month begins`
               }
             />
           </View>
@@ -644,7 +615,6 @@ function PlanCard({
   title,
   price,
   detail,
-  note,
   badge,
   accessory,
 }: {
@@ -654,7 +624,6 @@ function PlanCard({
   /** Text, or a control that picks it with its text as the label read for the plan. */
   price: string | { label: string; control: ReactNode };
   detail: string;
-  note?: string;
   badge?: string;
   accessory?: ReactNode;
 }) {
@@ -704,9 +673,6 @@ function PlanCard({
             ) : null}
           </View>
           <Text style={[styles.planDetail, { color: tokens.mutedForeground }]}>{detail}</Text>
-          {note ? (
-            <Text style={[styles.planDetail, { color: tokens.mutedForeground }]}>{note}</Text>
-          ) : null}
         </View>
       </Pressable>
       {/* Controls sit outside the radio, so VoiceOver can reach each one. */}

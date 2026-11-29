@@ -1,33 +1,17 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { CapabilityInstall, ConnectionCatalogItem } from "@rakazo/contracts";
-import { SUBMIT_PLUGIN_URL } from "@rakazo/contracts";
-CapabilityInstall
-Connection
-ConnectionCatalogItem
-McpServer
-McpServerConnection
-McpSourcePreset
-PluginMarketplaceEntry
-catalogItemLabel
-EMAIL_IMAP_CONNECTOR_ID
-mcpServerConnection
-mcpServerNeedsSignIn
-SUBMIT_PLUGIN_URL
+import { catalogItemLabel, EMAIL_IMAP_CONNECTOR_ID, SUBMIT_PLUGIN_URL } from "@rakazo/contracts";
 import {
   addedMcpEndpoints,
   browsablePlugins,
   browseMcpPresets,
   buildFeaturedConnectorTiles,
   CONNECTION_CATALOG_PAGE_SIZE,
-  catalogCategoryNames,
   catalogItemAccounts,
   catalogItemKey,
   catalogWithOrganizationConnections,
   connectionSharingOrganization,
-  catalogItemsInCategory,
-  connectCatalogItem,
-  customMcpServerInput,
   filterConnectionCatalogItems,
   filterPluginBrands,
   filterPlugins,
@@ -43,10 +27,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BotTemplateIcon } from "../../components/bots/bot-template-icon";
+import { EmailImapForm } from "../../components/email-imap-form";
 import { AddCustomForm, AddCustomMenu } from "../../components/integrations/add-custom-integration";
-AddCustomOption
-SourceAuth
-SourceKind
 import {
   ConnectedApps,
   ConnectionStatus,
@@ -90,7 +72,7 @@ export default function Integrations() {
   // A merged brand's plugin page sends people back here to manage the app's accounts.
   const { app: appToOpen } = useLocalSearchParams<{ app?: string }>();
   const styles = useThemedStyles(createIntegrationsStyles);
-  const { t } = useLingui();
+  const { i18n, t } = useLingui();
   useLiveStream(useIsFocused());
   const { width } = useWindowDimensions();
   const catalogColumns = width >= 480 ? 2 : 1;
@@ -98,18 +80,8 @@ export default function Integrations() {
   const [visibleCount, setVisibleCount] = useState(CONNECTION_CATALOG_PAGE_SIZE);
   const [category, setCategory] = useState("");
   const [pluginCount, setPluginCount] = useState(PLUGIN_PAGE_SIZE);
-  const [gitUrl, setGitUrl] = useState("");
-  const [sourceKind, setSourceKind] = useState<SourceKind | null>(null);
-  const [sourcePresets, setSourcePresets] = useState<McpSourcePreset[]>([]);
-  const [sourcePreset, setSourcePreset] = useState<McpSourcePreset | null>(null);
-  const [adding, setAdding] = useState<"github" | "source" | null>(null);
-  const [emailForm, setEmailForm] = useState(false);
-  const [name, setName] = useState("");
-  const [url, setUrl] = useState("");
-  const [credential, setCredential] = useState("");
-  const [sourceAuth, setSourceAuth] = useState<SourceAuth>("none");
-  const [authHeader, setAuthHeader] = useState("x-api-key");
   const [oauthServerId, setOauthServerId] = useState<string | null>(null);
+  const [emailForm, setEmailForm] = useState(false);
   const [lastBotId, setLastBotId] = useState("");
   const [labelDrafts, setLabelDrafts] = useState<Record<string, string>>({});
   const [openApp, setOpenApp] = useState<{
@@ -202,7 +174,7 @@ export default function Integrations() {
   }
 
   const {
-    connect,
+    connect: connectAccount,
     revokeAccount,
     renameAccount,
     uninstall,
@@ -225,6 +197,14 @@ export default function Integrations() {
     closeDetail,
     captureFocus,
   });
+  function connect(item: ConnectionCatalogItem, target?: Parameters<typeof connectAccount>[1]) {
+    if (item.connectorId === EMAIL_IMAP_CONNECTOR_ID) {
+      closeDetail();
+      setEmailForm(true);
+      return;
+    }
+    return connectAccount(item, target);
+  }
   const {
     addOptions,
     adding,
@@ -369,226 +349,6 @@ export default function Integrations() {
     return isCatalogItemConnected(connections, item);
   }
 
-  async function notifyAppConnected(item: ConnectionCatalogItem, isCurrent: () => boolean) {
-    const botId = lastBotId || (await loadLastBotId());
-    if (!botId || !isCurrent()) return;
-    if (botId !== lastBotId) setLastBotId(botId);
-    void rpc("onboarding/appConnected", {
-      botId,
-      provider: item.slug,
-      connectorId: item.connectorId,
-    }).catch(() => undefined);
-  }
-
-  async function connect(item: ConnectionCatalogItem) {
-    if (item.connectorId === EMAIL_IMAP_CONNECTOR_ID) {
-      closeDetail();
-      setEmailForm(true);
-      return;
-    }
-    const isCurrent = captureConnectionScope();
-    if (!isCurrent()) return;
-    connectionAttempt.current?.abort();
-    const controller = new AbortController();
-    connectionAttempt.current = controller;
-    const key = catalogItemKey(item);
-    setPending(key);
-    setCatalogError(null);
-    try {
-      const result = await connectCatalogItem(item, connections, {
-        begin: (input) => rpc("connections/begin", input),
-        complete: (input) => rpc("connections/complete", input),
-        openUrl: (url) => Linking.openURL(url),
-        signal: controller.signal,
-        isCurrent,
-      });
-      if (result.status === "aborted") return;
-      if (result.status === "connected") {
-        if (result.row) updateAccount(result.row);
-        void notifyAppConnected(item, isCurrent);
-        await retryRefresh(isCurrent);
-        if (isCurrent()) setToolsTick((tick) => tick + 1);
-        return;
-      }
-      Alert.alert(
-        t`Connection pending`,
-        t`Finish connecting in the browser, then refresh this page.`,
-      );
-    } catch (reason) {
-      if (controller.signal.aborted || !isCurrent()) return;
-      setCatalogError(errorText(reason, t`Could not connect`));
-    } finally {
-      if (connectionAttempt.current === controller) {
-        connectionAttempt.current = null;
-        if (isCurrent()) setPending(null);
-      }
-    }
-  }
-
-  async function revokeAccount(row: Connection) {
-    const isCurrent = captureConnectionScope();
-    if (!isCurrent()) return;
-    setPending(row.id);
-    setCatalogError(null);
-    try {
-      await rpc("connections/revoke", { connectionId: row.id });
-      if (!isCurrent()) return;
-      updateAccount({ ...row, status: "revoked" });
-      await retryRefresh(isCurrent);
-      if (isCurrent()) setToolsTick((tick) => tick + 1);
-    } catch (reason) {
-      if (!isCurrent()) return;
-      setCatalogError(errorText(reason, t`Could not revoke connection`));
-    } finally {
-      if (isCurrent()) setPending(null);
-    }
-  }
-
-  async function renameAccount(row: Connection) {
-    const displayName = (labelDrafts[row.id] ?? row.displayName).trim();
-    if (!displayName || displayName === row.displayName) return;
-    const isCurrent = captureConnectionScope();
-    if (!isCurrent()) return;
-    setPending(`rename:${row.id}`);
-    setCatalogError(null);
-    try {
-      const updated = await rpc("connections/rename", {
-        connectionId: row.id,
-        displayName,
-      });
-      if (!isCurrent()) return;
-      updateAccount(updated);
-      setLabelDrafts((current) => ({ ...current, [row.id]: updated.displayName }));
-    } catch (reason) {
-      if (!isCurrent()) return;
-      setCatalogError(errorText(reason, t`Could not rename connection`));
-    } finally {
-      if (isCurrent()) setPending(null);
-    }
-  }
-
-  async function uninstall(item: ConnectionCatalogItem) {
-    const isCurrent = captureConnectionScope();
-    if (!isCurrent()) return;
-    const matches = accountsFor(item);
-    const key = catalogItemKey(item);
-    if (matches.length === 0) {
-      closeDetail();
-      return;
-    }
-    setPending(`uninstall:${key}`);
-    setCatalogError(null);
-    try {
-      for (const row of matches) {
-        await rpc("connections/revoke", { connectionId: row.id });
-        if (!isCurrent()) return;
-        updateAccount({ ...row, status: "revoked" });
-      }
-      await retryRefresh(isCurrent);
-      if (isCurrent()) closeDetail();
-    } catch (reason) {
-      if (!isCurrent()) return;
-      await refresh().catch(() => undefined);
-      if (isCurrent()) setCatalogError(errorText(reason, t`Could not revoke connection`));
-    } finally {
-      if (isCurrent()) setPending(null);
-    }
-  }
-
-  function beginSource(kind: SourceKind, preset: McpSourcePreset | null = null) {
-    setAdding("source");
-    setSourceKind(kind);
-    setSourcePreset(preset);
-    setSourceError(null);
-    setName(preset?.name ?? "");
-    setUrl(preset?.url ?? "");
-    setCredential("");
-    setSourceAuth(preset ? "bearer" : "none");
-    setAuthHeader("x-api-key");
-  }
-
-  async function authorizeMcp(serverId: string) {
-    const isCurrent = captureConnectionScope();
-    if (!isCurrent()) return;
-    setPending(`oauth:${serverId}`);
-    setMcpError(null);
-    try {
-      // The API picks the registered web callback; native clients cannot supply one.
-      const result = await rpc("mcp/oauth/begin", { serverId });
-      if (!isCurrent()) return;
-      if (result.status === "authorization_required") {
-        oauthBrowserOpen.current = true;
-        await Linking.openURL(result.authorizationUrl);
-      } else {
-        await retryRefresh(isCurrent);
-      }
-    } catch (reason) {
-      if (isCurrent()) setMcpError(errorText(reason, t`Could not start MCP OAuth`));
-    } finally {
-      if (isCurrent()) setPending(null);
-    }
-  }
-
-  async function addSource() {
-    if (!sourceKind) return;
-    const isCurrent = captureConnectionScope();
-    if (!isCurrent()) return;
-    setPending("source");
-    setSourceError(null);
-    const displayName =
-      name.trim() ||
-      (sourcePreset?.name ?? (sourceKind === "graphql" ? "GraphQL" : t`Custom connector`));
-    const auth =
-      sourceAuth === "header"
-        ? { type: "header", name: authHeader.trim() }
-        : { type: sourceAuth === "bearer" ? "bearer" : "none" };
-    let created: McpServer | null = null;
-    try {
-      if (sourceAuth === "oauth") {
-        created = await rpc("mcp/servers/create", customMcpServerInput(displayName, url));
-        if (!isCurrent()) return;
-        setOauthServerId(created.id);
-      } else {
-        await rpc("capabilities/install", {
-          kind: sourceKind,
-          name: displayName,
-          source: url.trim(),
-          credential: (sourceAuth !== "none" && credential.trim()) || undefined,
-          config: sourcePreset
-            ? { preset: sourcePreset.id }
-            : sourceKind === "api"
-              ? { openApi: true, auth }
-              : sourceKind === "graphql"
-                ? { auth }
-                : { preset: "custom", auth },
-        });
-        if (!isCurrent()) return;
-      }
-      setCredential("");
-      setSourceKind(null);
-      setAdding(null);
-      await retryRefresh(isCurrent);
-      if (created) await authorizeMcp(created.id);
-    } catch (reason) {
-      if (isCurrent()) setSourceError(errorText(reason, t`Could not add source`));
-    } finally {
-      if (isCurrent()) setPending(null);
-    }
-  }
-
-  async function removeSource(source: CapabilityInstall) {
-    setPending(source.id);
-    setSourceError(null);
-    try {
-      await rpc("capabilities/remove", { id: source.id });
-      setSources((current) => current.filter((item) => item.id !== source.id));
-    } catch (reason) {
-      setSourceError(errorText(reason, t`Could not remove source`));
-    } finally {
-      setPending(null);
-    }
-  }
-
   function renderCatalogActions(item: ConnectionCatalogItem, label: string) {
     const key = catalogItemKey(item);
     const connected = itemConnected(item);
@@ -667,7 +427,7 @@ export default function Integrations() {
   // The add form has nothing to search, so the bar leaves while it is open.
   useHeaderSearch({
     placeholder: t`Search apps`,
-    shown: !adding,
+    shown: !adding && !emailForm,
     onChange: (value) => {
       if (value === query) return;
       closeDetail();
@@ -737,7 +497,7 @@ export default function Integrations() {
             {!detailItem && !filtering ? (
               <ConnectedApps
                 connectedCatalog={connectedCatalog.map((item) =>
-                  renderCatalogTile(item, item.name, false),
+                  renderCatalogTile(item, catalogItemLabel(item, i18n.locale), false),
                 )}
                 connectorPlugins={connectorPlugins}
                 mcpServers={mcpServers}
@@ -871,7 +631,7 @@ export default function Integrations() {
 
                 {catalogReady && catalog.length > 0 && !category ? (
                   <View style={catalogColumns === 2 ? styles.catalogGrid : styles.catalogStack}>
-                    {!category && showFeatured
+                    {showFeatured
                       ? featuredTiles.map((tile) => {
                           const item = tile.item;
                           if (!item && directPresets.some(({ name }) => name === tile.label))
@@ -906,7 +666,7 @@ export default function Integrations() {
                           );
                         })
                       : null}
-                    {renderedListed.map((item) =>
+                    {renderedApps.map((item) =>
                       renderCatalogTile(item, catalogItemLabel(item, i18n.locale)),
                     )}
                   </View>
@@ -965,7 +725,9 @@ export default function Integrations() {
                   <NativeActionButton
                     fill={false}
                     label={t`Submit a plugin`}
-                    onPress={() => void openExternalUrl(SUBMIT_PLUGIN_URL)}
+                    onPress={() => {
+                      if (SUBMIT_PLUGIN_URL) void openExternalUrl(SUBMIT_PLUGIN_URL);
+                    }}
                     prominence="quiet"
                     size="compact"
                     variant="text"

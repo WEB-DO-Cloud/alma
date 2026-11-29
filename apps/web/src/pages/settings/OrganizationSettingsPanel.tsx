@@ -12,17 +12,6 @@ import {
 } from "@rakazo/ui-web";
 import { ChevronRight, MoreHorizontal } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-<<<<<<< ours
-import { ConfirmDialog } from "../components/ConfirmDialog";
-import { OrganizationMembersSettings } from "../components/OrganizationMembersSettings";
-import { SettingsGroup, SettingsRow } from "../components/SettingsRows";
-import type { Organization } from "../lib/organizations";
-import { organizationsQuery, useOrganizations } from "../lib/organizations";
-import { useQueryUserId, useSave } from "../lib/query";
-import { clearSpaceSelection, rpc, selectSpace } from "../lib/rpc";
-import { errorText } from "../lib/user-error";
-import { GoogleWorkspaceSettings } from "./GoogleWorkspaceSettings";
-=======
 import { AuditLog } from "../../components/audit/AuditLog";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { SettingsGroup, SettingsRow } from "../../components/settings/SettingsRows";
@@ -34,7 +23,6 @@ import { errorText } from "../../lib/query/user-error";
 import type { Organization } from "../../lib/spaces/organizations";
 import { organizationsQuery, useOrganizations } from "../../lib/spaces/organizations";
 import { OrganizationVaultSettings } from "./OrganizationVaultSettings";
->>>>>>> theirs
 
 export type OrganizationPage = "main" | "members" | "log" | "vault";
 
@@ -245,26 +233,6 @@ function OrganizationSettings({
           </button>
         )}
       </SettingsGroup>
-<<<<<<< ours
-      {canDelete ? (
-        <Button
-          variant="destructive"
-          className="rounded-full"
-          onClick={() => setConfirmingDelete(true)}
-        >
-          <Trans>Delete organization</Trans>
-        </Button>
-      ) : null}
-      <GoogleWorkspaceSettings organizationId={organization.id} />
-      {confirmingDelete ? (
-        <DeleteOrganizationDialog
-          organization={organization}
-          onCancel={() => setConfirmingDelete(false)}
-          onConfirm={() => removeOrganization(organization)}
-        />
-      ) : null}
-=======
->>>>>>> theirs
     </div>
   );
 }

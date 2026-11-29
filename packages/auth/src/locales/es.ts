@@ -56,24 +56,17 @@ export const ES_MESSAGES: Record<string, string> = {
   "Your saved computer files will be deleted on {date} unless you choose a plan.":
     "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que elijas un plan.",
   "{inviter} invited you to {organization} on ALMA": "{inviter} te invitó a {organization} en ALMA",
-  "{inviter} invited you to {organization} on ALMA":
-    "{inviter} te invitó a {organization} en ALMA",
-  "{inviter} invited you to join {organization} on ALMA.":
-    "{inviter} te invitó a unirte a {organization} en ALMA.",
   "{inviter} invited you to join {organization} on ALMA.":
     "{inviter} te invitó a unirte a {organization} en ALMA.",
   "Join {organization}": "Unirte a {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Esta invitación caduca en 7 días. Inicia sesión con esta dirección de correo para aceptarla.",
   "{inviter} invited you to {space} on ALMA": "{inviter} te invitó a {space} en ALMA",
-  "{inviter} invited you to {space} on ALMA": "{inviter} te invitó a {space} en ALMA",
-  "{inviter} invited you to join {space} on ALMA.":
-    "{inviter} te invitó a unirte a {space} en ALMA.",
   "{inviter} invited you to join {space} on ALMA.":
     "{inviter} te invitó a unirte a {space} en ALMA.",
   "Join {space}": "Unirte a {space}",
   "This invitation expires in 7 days.": "Esta invitación caduca en 7 días.",
-  "Have any questions? Reply to this email.": "Have any questions? Reply to this email.",
-  "Self-host ALMA": "Self-host ALMA",
-  "Want to run it on your own servers?": "Want to run it on your own servers?",
+  "Join the community": "Join the community",
+  "See what others are building, get help fast, and tell us what to build next on {discord}.":
+    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

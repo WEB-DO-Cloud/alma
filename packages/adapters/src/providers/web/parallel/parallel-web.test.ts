@@ -244,7 +244,7 @@ describe("optional Parallel web provider", () => {
       expect(request.url).toBe("https://search.parallel.ai/mcp");
       expect(request.headers.get("authorization")).toBe("Bearer synthetic-key");
       expect(request.headers.get("user-agent")).toBe(
-        "Rakazo/0.1 (+https://github.com/elie222/rakazo; web tools)",
+        "ALMA/0.1 (+https://alma.com.do; web tools)",
       );
     }
   });

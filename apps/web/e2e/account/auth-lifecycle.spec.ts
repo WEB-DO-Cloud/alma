@@ -156,7 +156,7 @@ test("a browser outside the desktop app opens sign-in on its local server", asyn
   );
   await page.goto("/");
   await expect(page).toHaveURL(/\/sign-in$/);
-  await expect(page.getByRole("heading", { name: "Sign in to Rakazo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sign up", exact: true })).toHaveCount(0);
   await captureScreenshot(page, testInfo, "local-account-sign-in");
 
@@ -237,13 +237,8 @@ test("logout protects bot deep links and sign-in restores the session", async ({
   const isProtectedSignIn = (url: URL) =>
     url.pathname === "/sign-in" && url.searchParams.get("next") === protectedBotPath;
   await page.goto(protectedBotPath);
-<<<<<<< ours
-  await page.waitForURL((url) => url.pathname === "/sign-in");
-  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
-=======
   await expect(page).toHaveURL(isProtectedSignIn);
-  await expect(page.getByRole("heading", { name: "Sign in to Rakazo" })).toBeVisible();
->>>>>>> theirs
+  await expect(page.getByRole("heading", { name: "Sign in to ALMA" })).toBeVisible();
   await expect(page.getByText("Chief", { exact: true })).toHaveCount(0);
   await expect(page.getByText(userName, { exact: true })).toHaveCount(0);
   await openEmailSignIn(page);

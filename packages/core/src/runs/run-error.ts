@@ -9,7 +9,7 @@ import {
   isComputerAllowanceUsed,
   providerQuotaResetAt,
 } from "@rakazo/contracts";
-import { sanitizeUserModelError } from "./alma-model-alias.js";
+import { sanitizeUserModelError } from "../alma/alma-model-alias.js";
 import { stuckWorkStatusMessages } from "./stuck-work.js";
 
 export const MISSING_TOOL_FINAL_RESPONSE_ERROR =

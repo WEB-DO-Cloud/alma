@@ -104,6 +104,7 @@ import { finishStalledOrganizationDeletions } from "./account/account-deletion.j
 import { mountAccountExportRoute } from "./account/account-export.js";
 import { mountAccountImportRoute } from "./account/account-import.js";
 import { mountAuditExportRoute } from "./account/audit-export.js";
+import { mountAlmaHttp } from "./alma-http.js";
 import { mountAuthCapabilities } from "./auth/auth-capabilities.js";
 import {
   authLibraryLogger,
@@ -158,9 +159,6 @@ import { mountMeetingWebhook } from "./meetings/meeting-routes.js";
 import { startMessagingRuntime } from "./messaging/messaging-runtime.js";
 import { settleWithTimeout } from "./messaging/team-chat-startup.js";
 import { recordSignInEnded } from "./models/model-connect-analytics.js";
-import { googleDrivePickerRoutes } from "./google-drive-picker.js";
-import { helpIndexHtml, helpIndexMarkdown, readHelpDoc } from "./help-docs.js";
-import { mountSupportWebhook } from "./support-chatwoot-webhook.js";
 import type { RouterDeps } from "./router.js";
 import { createRouter, routerEnv } from "./router.js";
 import { handleHttpError } from "./rpc-errors.js";
@@ -188,9 +186,7 @@ export interface AppHandles extends AppLifecycle {
   runtime: AgentRuntime;
 }
 
-// Startup and everything it schedules (pollers, team chat, the in-memory job
-// queue, retries) runs across tenants. Requests start without a context and get
-// one per route: tenant for signed-in procedures, system for auth and webhooks.
+// Startup runs across tenants. Each request gets a tenant or system context.
 export function createApp(overrides: CreateAppOverrides = {}): Promise<AppHandles> {
   return runAsSystem("api startup and background work", () => buildApp(overrides));
 }
@@ -742,37 +738,11 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
       resolveAddresses: messaging?.resolveAddresses?.bind(messaging),
       openSignup: env.messagingOpenSignup,
     },
-    env: {
-      ...routerEnv(env),
-      deploymentMemory: env.deploymentMemory,
-      phase2aEnabled: env.phase2aEnabled,
-      googleByoOauth: env.googleByoOauth,
-      composioIntegrations: env.composioIntegrations,
-      emailImapConnector: env.emailImapConnector,
-      googleOAuthClientId: env.googleOAuthClientId,
-      notifyPolicyEnabled: env.notifyPolicyEnabled,
-      sendUndoEnabled: env.sendUndoEnabled,
-      undoDispatchEnabled: env.undoDispatchEnabled,
-      voiceNotesEnabled: env.voiceNotesEnabled,
-      digestEnabled: env.digestEnabled,
-      monthlyReportEnabled: env.monthlyReportEnabled,
-      referralPromptEnabled: env.referralPromptEnabled,
-      mobileActionsEnabled: env.mobileActionsEnabled,
-    },
+    env: routerEnv(env),
   };
   const router = createRouter(routerDeps);
   const app = new Hono();
-  app.get("/docs", (c) =>
-    c.body(helpIndexHtml(), 200, { "content-type": "text/html; charset=utf-8" }),
-  );
-  app.get("/docs.md", (c) => c.text(helpIndexMarkdown()));
-  app.get("/docs/:file", (c) => {
-    const file = c.req.param("file");
-    if (!file.endsWith(".md")) return c.notFound();
-    const page = readHelpDoc(file.slice(0, -3));
-    if (!page) return c.notFound();
-    return c.text(page.markdown);
-  });
+  mountAlmaHttp(app, { google: connectors.google, prisma, events, artifacts, notifications });
   app.onError(handleHttpError);
   const inFlight = trackInFlightRequests();
   app.use("*", inFlight.middleware);
@@ -823,7 +793,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     ),
   );
   app.route("/", cspReportRoutes(requestClientIp));
-  if (connectors.google) app.route("/", googleDrivePickerRoutes(connectors.google));
   app.route(
     "/",
     pluginSubmissionRoutes({
@@ -952,8 +921,6 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
           teamChat,
         })
       : undefined;
-
-  mountSupportWebhook(app, { prisma, events, artifacts, notifications });
 
   app.route(
     "/",

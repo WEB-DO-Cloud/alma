@@ -41,7 +41,6 @@ export const TR_MESSAGES: Record<string, string> = {
   "Restart to Update…": "Güncellemek İçin Yeniden Başlat…",
   "Downloading ALMA {version}…": "ALMA {version} indiriliyor…",
   "ALMA {version} is ready to install.": "ALMA {version} yüklenmeye hazır.",
-  "ALMA {version} is ready to install.": "ALMA {version} yüklenmeye hazır.",
   Restart: "Yeniden Başlat",
   Later: "Daha Sonra",
   "Could not install the update.": "Güncelleme yüklenemedi.",
@@ -122,7 +121,7 @@ export const TR_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "Geçersiz özel üst bilgiler",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "Bu adres başka bir yere yönlendiriyor. ALMA sunucusunun son adresini girin.",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "Bu adres bir ALMA sunucusu gibi yanıt vermedi.",
   "The server answered with HTTP {status}.": "Sunucu HTTP {status} ile yanıt verdi.",
   "Timed out reaching that address.": "Bu adrese ulaşırken zaman aşımı oluştu.",

@@ -61,7 +61,6 @@ import { createAccessGrant, listAccessGrants, revokeAccessGrant } from "../auth/
 import { requireAdmin } from "../auth/admins.js";
 import type { BillingService } from "../billing/billing.js";
 import {
-  accountVoiceCatalog,
   assertVoiceWritable,
   currentVoiceStatus,
   disconnectVoiceCredential,
@@ -648,10 +647,15 @@ export function accountRoutes(ctx: RouterContext) {
       ),
     },
     voice: {
-      catalog: authed.voice.catalog.handler(async ({ context }) =>
-        accountVoiceCatalog(deps, context.actor),
-      ),
+      catalog: authed.voice.catalog.handler(async ({ context }) => {
+        if (managedVoiceEnabled()) return [];
+        return accountVoiceCatalog(deps, context.actor);
+      }),
       status: authed.voice.status.handler(async ({ context, input }) => {
+        if (managedVoiceEnabled()) {
+          const cred = await findDefaultVoiceCredential(deps.prisma, context.actor, input?.scope);
+          return currentVoiceStatus(cred);
+        }
         return effectiveVoiceStatus(deps, context.actor, input?.scope);
       }),
       credentials: authed.voice.credentials.handler(async ({ context, input }) => {

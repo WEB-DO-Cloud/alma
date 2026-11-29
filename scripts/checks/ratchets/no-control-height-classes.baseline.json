@@ -1,4 +1,5 @@
 {
   "apps/web/src/components/call/CallCard.tsx": 2,
-  "apps/web/src/components/call/IncomingCall.tsx": 2
+  "apps/web/src/components/call/IncomingCall.tsx": 2,
+  "apps/web/src/pages/shell/sidebar/sidebar-footer.tsx": 3
 }

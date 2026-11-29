@@ -1,5 +1,5 @@
-import type { Prisma, PrismaClient } from "./client.js";
-import { runAsSystem } from "./row-security.js";
+import type { Prisma, PrismaClient } from "./database/client.js";
+import { runAsSystem } from "./database/row-security.js";
 
 export type StoredNotifyPolicy = {
   timezone: string | null;

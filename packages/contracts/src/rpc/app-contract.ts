@@ -4,6 +4,7 @@ import type {
   InferContractRouterOutputs,
 } from "@orpc/contract";
 import { accountRpc } from "../account/account-rpc.js";
+import { almaProductRpc } from "../alma-product-rpc.js";
 import { artifactsRpc } from "../artifacts/artifacts-rpc.js";
 import { billingRpc } from "../billing/billing-rpc.js";
 import { botsRpc } from "../bots/bots-rpc.js";
@@ -13,6 +14,7 @@ import { integrationsRpc } from "../integrations/integrations-rpc.js";
 import { meetingCalendarRpc } from "../meetings/calendar.js";
 import { meetingsRpc } from "../meetings/meetings.js";
 import { modelsRpc } from "../models/models-rpc.js";
+import { phase2aRpc } from "../phase2a-rpc.js";
 import { routinesRpc } from "../routines/routines-rpc.js";
 import { runsRpc } from "../runs/runs-rpc.js";
 import { skillsRpc } from "../skills/skills-rpc.js";
@@ -35,6 +37,8 @@ export const appContract = {
   ...skillsRpc,
   ...integrationsRpc,
   ...runsRpc,
+  ...phase2aRpc,
+  ...almaProductRpc,
 };
 
 export type AppContract = typeof appContract;

@@ -11,17 +11,12 @@ import {
   decisiveActionApprovalRules,
   displayName,
   externalSendHold,
-  HELPER_RESULT_TRIGGER,
-  humanizeToolName,
-  memoryWriteNeedsApproval,
-  newSiteOutcome,
   outboundSiteGate,
   outsideRunToolRequiresApproval,
   ownComputerActionNeedsReview,
   planActionGate,
   readPhase2aConfig,
   readSendUndoConfig,
-  redactSecrets,
   repeatsDeniedAction,
   resolveActionApprovalForTools,
   SITE_SENDING_TOOLS,
@@ -31,7 +26,8 @@ import {
 } from "@rakazo/core";
 import { normalizedHttpUrl, urlSite } from "@rakazo/core/egress";
 import { approvalEffectKey, toolEffectIdempotencyKey } from "@rakazo/core/node/approval-effect-key";
-import { runSecretKind } from "@rakazo/db";
+import { holdExternalSend, runSecretKind } from "@rakazo/db";
+import { bestEffort } from "@rakazo/logging";
 import type { ApprovalCardOptions } from "../../approvals/approval-ask.js";
 import {
   approvalActionName,
@@ -182,12 +178,15 @@ export async function gateToolCall(
     });
     if (hold) {
       if (hold.code === "phase2a_external_hold") {
-        await holdExternalSend(deps.prisma, {
-          userId: run.userId,
-          spaceId: run.spaceId,
-          toolName: approvalName,
-          args,
-        }).catch(() => undefined);
+        await bestEffort(
+          "hold an external send",
+          holdExternalSend(deps.prisma, {
+            userId: run.userId,
+            spaceId: run.spaceId,
+            toolName: approvalName,
+            args,
+          }),
+        );
       }
       return { result: { error: hold.code } };
     }

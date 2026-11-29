@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
-<<<<<<< ours
-import { captureScreenshot, completeOnboarding, readRouteJson, signup } from "./helpers";
-=======
-import { captureScreenshot, completeOnboarding, signup } from "../helpers/helpers";
->>>>>>> theirs
+import { captureScreenshot, completeOnboarding, readRouteJson, signup } from "../helpers/helpers";
 
 test("incoming calls show answer and decline controls in both themes", async ({
   page,

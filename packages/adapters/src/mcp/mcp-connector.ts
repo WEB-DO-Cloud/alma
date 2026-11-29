@@ -32,6 +32,7 @@ import { personalOrOrganizationItemIn, serverSecretIn } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { sanitizedError } from "@rakazo/logging/monitoring";
 import { catalogToolPrefix } from "../approvals/approval-effect.js";
+import { isWorkspacePreviewHost, WORKSPACE_PREVIEW_MESSAGE } from "../google-workspace.js";
 import {
   combineSignals,
   redactConnectorPayload,

@@ -96,11 +96,6 @@ export function CompatibleEndpointForm({
             style={styles.keyInput}
             value={baseUrl}
           />
-          {showEndpointHelp ? (
-            <Text
-              style={styles.hint}
-            >{t`Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed.`}</Text>
-          ) : null}
         </>
       )}
       {keyField}

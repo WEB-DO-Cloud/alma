@@ -201,7 +201,6 @@ it("follows the account until a setting is customized, then opens the same scree
   expect(container.querySelector("section")?.getAttribute("aria-label")).toBe(
     "Settings for this Space",
   );
-  expect(detail("Models")).toBe("Same as your account");
 
   await press(control("Customize Approvals")!);
   expect(state.rpc).toHaveBeenCalledWith(
@@ -209,12 +208,8 @@ it("follows the account until a setting is customized, then opens the same scree
     { setting: "confirmations", enabled: true },
     spaceContext,
   );
-  expect(state.push).toHaveBeenCalledWith({
-    pathname: "/models",
-    params: { spaceId: "space-other" },
-  });
-  expect(control("Customize Models")?.checked).toBe(true);
-  expect(detail("Models")).toBeNull();
+  expect(state.push).not.toHaveBeenCalled();
+  expect(control("Customize Approvals")?.checked).toBe(true);
 
   await press(control("Customize Approvals")!);
   expect(state.rpc).toHaveBeenLastCalledWith(
@@ -380,9 +375,9 @@ it("reads each failed save out, so a repeat of the same failure is heard again",
     if (proc === "spaceSettings/setOverride") throw new Error("offline");
     return base(proc, input);
   });
-  await press(control("Customize Models")!);
+  await press(control("Customize Approvals")!);
   expect(state.announce.mock.calls).toEqual([["Could not save that preference"]]);
-  await press(control("Customize Models")!);
+  await press(control("Customize Approvals")!);
   expect(state.announce.mock.calls).toEqual([
     ["Could not save that preference"],
     ["Could not save that preference"],
@@ -506,7 +501,7 @@ it.each([
 
 it("reads nothing out when a save fails after the screen has gone", async () => {
   const save = holdSave();
-  await press(control("Customize Models")!);
+  await press(control("Customize Approvals")!);
   await act(async () => root.render(createElement("div")));
   await act(async () => save.finish(new Error("offline")));
   expect(state.announce).not.toHaveBeenCalled();
