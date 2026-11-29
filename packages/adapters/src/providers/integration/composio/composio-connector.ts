@@ -37,6 +37,7 @@ import {
   composioToolkitDirectory,
   createToolkitDirectoryCache,
   mergeCatalogWithConnected,
+  signInSetupSlugs,
 } from "./composio-catalog-cache.js";
 import { composioSlugKey } from "./composio-connection-state.js";
 import {
@@ -136,6 +137,40 @@ export type ComposioClient = {
     ): Promise<{ id: string }>;
   };
 };
+
+type RawToolkit = {
+  slug: string;
+  no_auth?: boolean;
+  noAuth?: boolean;
+  composio_managed_auth_schemes?: string[] | null;
+  composioManagedAuthSchemes?: string[] | null;
+  meta?: { description?: unknown; logo?: unknown };
+};
+
+function managedAuthSchemes(toolkit: RawToolkit): string[] | null | undefined {
+  if (
+    Array.isArray(toolkit.composio_managed_auth_schemes) ||
+    toolkit.composio_managed_auth_schemes === null
+  ) {
+    return toolkit.composio_managed_auth_schemes;
+  }
+  if (
+    Array.isArray(toolkit.composioManagedAuthSchemes) ||
+    toolkit.composioManagedAuthSchemes === null
+  ) {
+    return toolkit.composioManagedAuthSchemes;
+  }
+  return undefined;
+}
+
+function categoryName(
+  categories: Array<{ name?: string | null } | string> | undefined,
+): string | undefined {
+  const first = categories?.[0];
+  if (!first) return undefined;
+  if (typeof first === "string") return first || undefined;
+  return first.name ?? undefined;
+}
 
 /** Account states the user can only leave by reconnecting. */
 const RECONNECT_STATUSES: ConnectedAccountStatus[] = ["EXPIRED", "INACTIVE", "FAILED", "REVOKED"];
@@ -583,9 +618,10 @@ export class ComposioConnector implements ComposioProvider {
       return {
         slug: toolkit.slug,
         name: toolkitDisplayName(toolkit),
-        logo: toolkit.logo ?? null,
+        logo: details?.logo ?? toolkit.logo ?? null,
         noAuth: Boolean(toolkit.isNoAuth),
         ...(details?.description ? { description: details.description } : {}),
+        ...(details?.category ? { category: details.category } : {}),
         ...(!toolkit.isNoAuth && details?.needsSignInSetup ? { needsSignInSetup: true } : {}),
       };
     });
@@ -594,15 +630,13 @@ export class ComposioConnector implements ComposioProvider {
   /**
    * The session list is the directory. Its raw payload carries
    * `composio_managed_auth_schemes`, which the SDK's mapped `session.toolkits`
-   * drops. The toolkit index is the fallback when that list is empty.
+   * drops. The toolkit index is the fallback when that list is empty, and it
+   * is also where a category name comes from.
    */
   private async loadToolkitMetadata() {
     const composio = await this.sdk();
-    const [toolkits, authConfigs] = await Promise.all([
-      collectPages(async (cursor) => {
-        const page = await composio.getClient().toolkits.list({ limit: 1000, cursor });
-        return { items: page.items, cursor: page.next_cursor ?? undefined };
-      }),
+    const [toolkits, authConfigs, index] = await Promise.all([
+      this.rawToolkitDirectory(composio),
       bestEffort(
         "load composio sign-in setup",
         collectPages(async (cursor) => {
@@ -610,14 +644,25 @@ export class ComposioConnector implements ComposioProvider {
           return { items: page.items, cursor: page.nextCursor ?? undefined };
         }).catch(rethrowSanitizedIntegrationError),
       ),
+      bestEffort(
+        "load composio toolkit index",
+        Promise.resolve(composio.toolkits.get({})).catch(rethrowSanitizedIntegrationError),
+      ),
     ]);
-    const configured =
-      authConfigs &&
-      new Set(
-        authConfigs
-          .filter((config) => config.status === "ENABLED")
-          .map((config) => composioSlugKey(config.toolkit.slug)),
-      );
+    const configured = (authConfigs ?? [])
+      .filter((config) => config.status === "ENABLED")
+      .map((config) => config.toolkit.slug);
+    const { needsSetup } = signInSetupSlugs(
+      toolkits.map((toolkit) => ({
+        slug: toolkit.slug,
+        noAuth: Boolean(toolkit.no_auth ?? toolkit.noAuth),
+        composioManagedAuthSchemes: managedAuthSchemes(toolkit),
+      })),
+      configured,
+    );
+    const indexed = new Map(
+      (index ?? []).map((toolkit) => [composioSlugKey(toolkit.slug), toolkit]),
+    );
     return new Map(
       toolkits.map((toolkit) => {
         const slug = composioSlugKey(toolkit.slug);
@@ -626,15 +671,29 @@ export class ComposioConnector implements ComposioProvider {
           slug,
           {
             description: typeof description === "string" ? description : undefined,
-            // A missing field is unknown, not "no managed sign-in".
-            needsSignInSetup:
-              !toolkit.no_auth &&
-              toolkit.composio_managed_auth_schemes?.length === 0 &&
-              configured?.has(slug) === false,
+            logo: typeof toolkit.meta?.logo === "string" ? toolkit.meta.logo : undefined,
+            category: categoryName(indexed.get(slug)?.meta?.categories),
+            needsSignInSetup: needsSetup.has(slug),
           },
         ];
       }),
     );
+  }
+
+  /** Prefer the raw session directory; the mapped toolkit list drops auth schemes. */
+  private async rawToolkitDirectory(composio: ComposioClient): Promise<RawToolkit[]> {
+    const client = composio.getClient() as ReturnType<ComposioClient["getClient"]> & {
+      toolRouter?: { session?: { toolkits?: () => Promise<{ items?: RawToolkit[] }> } };
+    };
+    const sessionList = client.toolRouter?.session?.toolkits;
+    if (sessionList) {
+      const page = await sessionList();
+      if (page.items && page.items.length > 0) return page.items;
+    }
+    return collectPages(async (cursor) => {
+      const page = await composio.getClient().toolkits.list({ limit: 1000, cursor });
+      return { items: page.items, cursor: page.next_cursor ?? undefined };
+    });
   }
 
   async listConnectedSlugs(userId: string): Promise<string[]> {
@@ -848,6 +907,29 @@ export class ComposioConnector implements ComposioProvider {
         return { authorizationUrl: null, state: request.provider };
       }
       if (isNoManagedAuthError(error)) {
+        const known =
+          (await bestEffort("read the composio directory", this.directory())) ?? [];
+        const blocked = known.some(
+          (item) =>
+            composioSlugKey(item.slug) === composioSlugKey(request.provider) &&
+            item.needsSignInSetup,
+        );
+        const created =
+          blocked || request.authConfigIds?.[request.provider]
+            ? undefined
+            : await (await this.sdk()).authConfigs.create?.(request.provider, {
+                type: "use_composio_managed_auth",
+                name: request.provider,
+              });
+        if (created?.id) {
+          return this.begin(
+            {
+              ...request,
+              authConfigIds: { ...request.authConfigIds, [request.provider]: created.id },
+            },
+            context,
+          );
+        }
         throw new ConnectorAuthUnavailableError({ cause: sanitizeIntegrationError(error) });
       }
       throw new Error(sanitizeIntegrationError(error));

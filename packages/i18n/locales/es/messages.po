@@ -19,11 +19,11 @@ msgstr " (sin leer)"
 
 #: apps/web/src/components/activation.tsx
 msgid "1 day left"
-msgstr ""
+msgstr "Queda 1 día"
 
 #: apps/web/src/components/activation.tsx
 msgid "1 message"
-msgstr ""
+msgstr "1 mensaje"
 
 #: apps/web/src/pages/model-settings/use-model-settings.ts
 msgid "A subscription credential is stored securely."
@@ -40,7 +40,7 @@ msgstr "ALMA"
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/message-view.tsx
 msgid "ALMA Support"
-msgstr ""
+msgstr "Soporte de ALMA"
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
@@ -49,20 +49,20 @@ msgstr "Créditos de ALMA"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
-msgstr ""
+msgstr "Agrega todos los permisos que aparecen aquí."
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add the redirect URI shown here as an authorized redirect URI."
-msgstr ""
+msgstr "Agrega el URI de redirección que aparece aquí como URI de redirección autorizado."
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/activation.tsx
 msgid "After that, the plan renews at {price}/month until you cancel."
-msgstr ""
+msgstr "Después, el plan se renueva a {price}/mes hasta que lo canceles."
 
 #: apps/web/src/pages/ReportPage.tsx
 msgid "All customers"
-msgstr ""
+msgstr "Todos los clientes"
 
 #: apps/web/src/lib/dictation.ts
 msgid "Allow ALMA to use Speech Recognition and the microphone in System Settings."
@@ -74,12 +74,12 @@ msgstr "Hay una clave de API guardada para este proveedor, no un inicio de sesi�
 
 #: apps/web/src/components/activation.tsx
 msgid "Assistant"
-msgstr ""
+msgstr "Asistente"
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/activation.tsx
 msgid "Billed in US dollars."
-msgstr ""
+msgstr "Se factura en dólares estadounidenses."
 
 #: apps/web/src/pages/shell/computer-panel.tsx
 msgid "Bot screen preview"
@@ -87,20 +87,20 @@ msgstr "Vista previa de la pantalla del bot"
 
 #: apps/web/src/components/activation.tsx
 msgid "Calendar"
-msgstr ""
+msgstr "Calendario"
 
 #: apps/web/src/components/activation.tsx
 msgid "Calendar and email connect in Settings. They are not connected."
-msgstr ""
+msgstr "El calendario y el correo se conectan en Ajustes. No están conectados."
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/activation.tsx
 msgid "Cancel in the billing portal. Access lasts through the period already paid."
-msgstr ""
+msgstr "Cancela en el portal de facturación. El acceso dura hasta el final del período ya pagado."
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Choose Test connection."
-msgstr ""
+msgstr "Elige Probar conexión."
 
 #: apps/web/src/components/ModelCredits.tsx
 #: apps/web/src/components/SubscriptionGate.tsx
@@ -109,16 +109,16 @@ msgstr "Elige cómo usar ALMA"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Client ID"
-msgstr ""
+msgstr "ID de cliente"
 
 #. placeholder {0}: view.clientIdLast4
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Client ID ending in {0}. Secret saved."
-msgstr ""
+msgstr "ID de cliente que termina en {0}. El secreto quedó guardado."
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Client secret"
-msgstr ""
+msgstr "Secreto de cliente"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -131,11 +131,11 @@ msgstr "Los resúmenes de conversaciones, las memorias, las búsquedas y los ID 
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Copy client ID"
-msgstr ""
+msgstr "Copiar ID de cliente"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Copy redirect URI"
-msgstr ""
+msgstr "Copiar URI de redirección"
 
 #: apps/web/src/lib/model-connection-preflight.ts
 msgid "Could not check stored credentials."
@@ -143,7 +143,7 @@ msgstr "No se pudieron comprobar las credenciales guardadas."
 
 #: apps/web/src/pages/Shell.tsx
 msgid "Could not report this response"
-msgstr ""
+msgstr "No se pudo reportar esta respuesta"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -152,7 +152,7 @@ msgstr "No se pudo detener la computadora"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Create an OAuth client ID of type Web application."
-msgstr ""
+msgstr "Crea un ID de cliente OAuth de tipo aplicación web."
 
 #: apps/mobile/components/thread/thread-screen.tsx
 #: apps/web/src/pages/Shell.tsx
@@ -173,7 +173,7 @@ msgstr "Editar primero"
 
 #: apps/web/src/pages/QuietHoursPage.tsx
 msgid "End"
-msgstr ""
+msgstr "Fin"
 
 #: apps/mobile/components/routine-schedule-editor.tsx
 msgid "Every month"
@@ -185,7 +185,7 @@ msgstr "Cada semana"
 
 #: apps/web/src/pages/shell/chat-header.tsx
 msgid "Feedback"
-msgstr ""
+msgstr "Comentarios"
 
 #: apps/web/src/pages/routine-editor/trigger-cards.tsx
 msgid "Fields that mark a change"
@@ -201,23 +201,23 @@ msgstr "Termina el inicio de sesión por suscripción y vuelve a probar."
 
 #: apps/web/src/components/activation.tsx
 msgid "First file"
-msgstr ""
+msgstr "Primer archivo"
 
 #: apps/web/src/components/activation.tsx
 msgid "First task"
-msgstr ""
+msgstr "Primera tarea"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Full steps"
-msgstr ""
+msgstr "Pasos completos"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Google Workspace"
-msgstr ""
+msgstr "Google Workspace"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Google apps connected with it may need to be connected again."
-msgstr ""
+msgstr "Las apps de Google conectadas con él pueden necesitar conectarse de nuevo."
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/SignupSurvey.tsx
@@ -226,19 +226,19 @@ msgstr "¿Cómo usarás ALMA?"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
-msgstr ""
+msgstr "En Google Cloud, abre la pantalla de consentimiento de OAuth de tu proyecto de Workspace y elige el tipo de usuario Interno."
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In the Google Admin console, open Security, Access and data control, API controls, Manage third-party app access, then Configure new app."
-msgstr ""
+msgstr "En la consola de administración de Google, abre Seguridad, Acceso y control de datos, Controles de API, Administrar el acceso de apps de terceros y luego Configurar app nueva."
 
 #: apps/web/src/pages/QuietHoursPage.tsx
 msgid "In the app"
-msgstr ""
+msgstr "En la app"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "In the app and push"
-msgstr ""
+msgstr "En la app y por notificación"
 
 #: apps/web/src/pages/shell/bot-settings-sections.tsx
 msgid "Inherit default"
@@ -247,7 +247,7 @@ msgstr "Heredar predeterminado"
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/ModelCredits.tsx
 msgid "Launch offer"
-msgstr ""
+msgstr "Oferta de lanzamiento"
 
 #: apps/web/src/pages/MemorySettingsOverlay.tsx
 msgid "Lets bots save and recall facts by meaning, alongside MEMORY.md."
@@ -264,7 +264,7 @@ msgstr "Gestionar {provider}"
 
 #: apps/web/src/pages/MemorySettingsOverlay.tsx
 msgid "Memory is managed by ALMA"
-msgstr ""
+msgstr "ALMA administra la memoria"
 
 #: apps/web/src/pages/shell/bot-settings-sections.tsx
 msgid "Memory scope"
@@ -281,7 +281,7 @@ msgstr "Conexiones de modelos"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Monday summary"
-msgstr ""
+msgstr "Resumen del lunes"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -290,20 +290,20 @@ msgstr "Más acciones de computadora"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Morning summary"
-msgstr ""
+msgstr "Resumen de la mañana"
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
 msgid "New draft"
-msgstr ""
+msgstr "Borrador nuevo"
 
 #: apps/mobile/app/(settings)/messaging.tsx
 msgid "No chat apps are connected on this server"
-msgstr ""
+msgstr "No hay apps de chat conectadas en este servidor"
 
 #: apps/web/src/components/activation.tsx
 msgid "No files yet."
-msgstr ""
+msgstr "Aún no hay archivos."
 
 #: apps/mobile/lib/passkey.ts
 msgid "No passkey found on this device. Sign in with your password, then add a passkey in your account."
@@ -312,7 +312,7 @@ msgstr "No se encontró una llave de acceso en este dispositivo. Inicia sesión 
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/message-view.tsx
 msgid "Not delivered. Tap to retry."
-msgstr ""
+msgstr "No se envió. Toca para reintentar."
 
 #: apps/web/src/pages/shell/import-status.ts
 msgid "Not in ALMA's catalog"
@@ -329,20 +329,20 @@ msgstr "ALMA no lo usa"
 
 #: apps/web/src/components/activation.tsx
 msgid "Nothing due today."
-msgstr ""
+msgstr "Nada vence hoy."
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
 msgid "Nothing waiting"
-msgstr ""
+msgstr "Nada en espera"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Off"
-msgstr ""
+msgstr "Desactivado"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "On"
-msgstr ""
+msgstr "Activado"
 
 #: apps/web/src/components/pages/PublicPageShell.tsx
 #: apps/web/src/pages/Invite.tsx
@@ -357,12 +357,12 @@ msgstr "Pega la dirección compatible con OpenAI de tu servidor. ALMA agrega /v1
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Paste the client ID and client secret, then save."
-msgstr ""
+msgstr "Pega el ID de cliente y el secreto, y guarda."
 
 #: apps/mobile/app/sector.tsx
 #: apps/web/src/pages/SectorStart.tsx
 msgid "Personal use"
-msgstr ""
+msgstr "Uso personal"
 
 #: apps/web/src/pages/routine-editor/trigger-cards.tsx
 msgid "Post \"No changes\" in chat"
@@ -370,11 +370,11 @@ msgstr "Publicar «Sin cambios» en el chat"
 
 #: apps/web/src/pages/ReportPage.tsx
 msgid "Practice"
-msgstr ""
+msgstr "Práctica"
 
 #: apps/web/src/pages/QuietHoursPage.tsx
 msgid "Push"
-msgstr ""
+msgstr "Notificación"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -382,11 +382,11 @@ msgstr ""
 #: apps/web/src/components/SidebarFooter.tsx
 #: apps/web/src/pages/QueuePage.tsx
 msgid "Queue"
-msgstr ""
+msgstr "Cola"
 
 #: apps/web/src/pages/QuietHoursPage.tsx
 msgid "Quiet hours"
-msgstr ""
+msgstr "Horas de silencio"
 
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -401,15 +401,15 @@ msgstr "Consultar este peer; guardar en los propios peers de ALMA."
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
 msgid "Recipient"
-msgstr ""
+msgstr "Destinatario"
 
 #: apps/web/src/pages/VoicePreviewPage.tsx
 msgid "Record"
-msgstr ""
+msgstr "Registro"
 
 #: apps/web/src/pages/VoicePreviewPage.tsx
 msgid "Recording"
-msgstr ""
+msgstr "Grabación"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -426,7 +426,7 @@ msgstr "Ceder el control"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Remove this Google client?"
-msgstr ""
+msgstr "¿Quitar este cliente de Google?"
 
 #: apps/web/src/pages/ScratchpadSection.tsx
 msgid "Removed, but list refresh failed"
@@ -434,7 +434,7 @@ msgstr "Eliminado, pero falló la actualización de la lista"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Removing the client uses ALMA's Google sign-in again. Google apps already connected with this client may need to be connected again."
-msgstr ""
+msgstr "Al quitar el cliente, se vuelve a usar el inicio de sesión de Google de ALMA. Las apps de Google ya conectadas con este cliente pueden necesitar conectarse de nuevo."
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bot-settings-sections.tsx
@@ -449,11 +449,11 @@ msgstr "Respondiendo a {0}"
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/message-hover-actions.tsx
 msgid "Report response"
-msgstr ""
+msgstr "Reportar respuesta"
 
 #: apps/web/src/pages/Shell.tsx
 msgid "Report sent"
-msgstr ""
+msgstr "Reporte enviado"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -476,11 +476,11 @@ msgstr "Guardado, pero falló la actualización de la lista"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Scopes"
-msgstr ""
+msgstr "Permisos"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Search for this client ID and set access to Trusted."
-msgstr ""
+msgstr "Busca este ID de cliente y pon el acceso en Confiable."
 
 #: apps/web/src/components/AskCard.tsx
 msgid "Send it"
@@ -493,15 +493,15 @@ msgstr "El endpoint de Serenity es obligatorio."
 #: apps/web/src/components/activation.tsx
 #: apps/web/src/components/SidebarFooter.tsx
 msgid "Setup"
-msgstr ""
+msgstr "Configuración"
 
 #: apps/web/src/pages/ReferralPage.tsx
 msgid "Share ALMA"
-msgstr ""
+msgstr "Compartir ALMA"
 
 #: apps/web/src/pages/ReferralPage.tsx
 msgid "Share text"
-msgstr ""
+msgstr "Compartir texto"
 
 #: apps/mobile/lib/user-error.ts
 #: apps/web/src/lib/user-error.ts
@@ -532,36 +532,36 @@ msgstr "Deteniendo…"
 #: apps/web/src/pages/shell/chat-header.tsx
 #: apps/web/src/pages/shell/sidebar-roster.tsx
 msgid "Support"
-msgstr ""
+msgstr "Soporte"
 
 #: apps/mobile/lib/endpoint.ts
 msgid "That URL did not look like an ALMA server"
-msgstr ""
+msgstr "Esa URL no parece un servidor de ALMA"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "The client ID is not set on this server."
-msgstr ""
+msgstr "El ID de cliente no está configurado en este servidor."
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/activation.tsx
 msgid "The plan renews monthly until you cancel."
-msgstr ""
+msgstr "El plan se renueva cada mes hasta que lo canceles."
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "The scope list could not be loaded."
-msgstr ""
+msgstr "No se pudo cargar la lista de permisos."
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/activation.tsx
 msgid "The trial ended."
-msgstr ""
+msgstr "La prueba terminó."
 
 #: apps/mobile/lib/unsent-sends.ts
 #: apps/mobile/lib/user-error.ts
 #: apps/web/src/lib/user-error.ts
 #: apps/web/src/pages/shell/use-composer-actions.ts
 msgid "The trial has reached its limit."
-msgstr ""
+msgstr "La prueba llegó a su límite."
 
 #: apps/web/src/lib/model-connection-preflight.ts
 msgid "This provider is not connected yet."
@@ -574,11 +574,11 @@ msgstr "Este inicio de sesión por suscripción aún no está disponible en ALMA
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Time"
-msgstr ""
+msgstr "Hora"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Trusted app"
-msgstr ""
+msgstr "App de confianza"
 
 #: apps/web/src/lib/model-connection-preflight.ts
 msgid "Try the test again."
@@ -587,7 +587,7 @@ msgstr "Vuelve a intentar la prueba."
 #: apps/web/src/pages/QueuePage.tsx
 #: apps/web/src/pages/UndoPage.tsx
 msgid "Undo send"
-msgstr ""
+msgstr "Deshacer envío"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -605,15 +605,15 @@ msgstr "Usar créditos de ALMA"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Use your own Google client"
-msgstr ""
+msgstr "Usa tu propio cliente de Google"
 
 #: apps/web/src/components/SidebarFooter.tsx
 msgid "View usage"
-msgstr ""
+msgstr "Ver uso"
 
 #: apps/web/src/pages/Shell.tsx
 msgid "We'll review this response."
-msgstr ""
+msgstr "Vamos a revisar esta respuesta."
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/web/src/components/SignupSurvey.tsx
@@ -628,17 +628,17 @@ msgstr "¿Con qué quieres que ALMA te ayude más?"
 #: apps/mobile/app/sector.tsx
 #: apps/web/src/pages/SectorStart.tsx
 msgid "What do you want ALMA for first?"
-msgstr ""
+msgstr "¿Para qué quieres ALMA primero?"
 
 #: apps/mobile/app/sector.tsx
 #: apps/web/src/pages/SectorStart.tsx
 msgid "What kind of work?"
-msgstr ""
+msgstr "¿Qué tipo de trabajo?"
 
 #: apps/mobile/components/thread/thread-screen.tsx
 #: apps/web/src/pages/Shell.tsx
 msgid "Write to the ALMA team. A person will reply here."
-msgstr ""
+msgstr "Escribe al equipo de ALMA. Una persona responderá aquí."
 
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/lib/computer.ts
@@ -648,11 +648,11 @@ msgstr "Tienes el control"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Your Google client"
-msgstr ""
+msgstr "Tu cliente de Google"
 
 #: apps/web/src/components/SidebarFooter.tsx
 msgid "Your work"
-msgstr ""
+msgstr "Tu trabajo"
 
 #: apps/web/src/pages/memory-providers/HonchoSettingsForm.tsx
 msgid "rakazo-shared and IDs starting with bot- are reserved for ALMA."
@@ -739,12 +739,12 @@ msgstr "{0} (más de {1})"
 #. placeholder {0}: trial.daysLeft
 #: apps/web/src/components/activation.tsx
 msgid "{0} days left"
-msgstr ""
+msgstr "Quedan {0} días"
 
 #. placeholder {0}: trial.messagesLeft
 #: apps/web/src/components/activation.tsx
 msgid "{0} messages"
-msgstr ""
+msgstr "{0} mensajes"
 
 #. placeholder {0}: preset.n
 #: apps/web/src/lib/cron.ts
@@ -1261,12 +1261,12 @@ msgstr "{price} / año. Cancela cuando quieras."
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/activation.tsx
 msgid "{price}/month, billed in US dollars."
-msgstr ""
+msgstr "{price}/mes, facturado en dólares estadounidenses."
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/ModelCredits.tsx
 msgid "{promo}/month for your first {months} months, then {price}/month"
-msgstr ""
+msgstr "{promo}/mes durante los primeros {months} meses, luego {price}/mes"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts

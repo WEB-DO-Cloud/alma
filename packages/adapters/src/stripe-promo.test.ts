@@ -101,7 +101,7 @@ function byokProvider(promoCouponId?: string) {
       if (url.pathname === "/v1/prices" && init?.method === "POST")
         return Response.json({ id: "price_byok" });
       if (url.pathname === "/v1/checkout/sessions" && init?.method === "POST")
-        return Response.json({ url: "https://checkout.example.test/session" });
+        return Response.json({ id: "cs_fixture", url: "https://checkout.example.test/session" });
       return Response.json({ data: [], has_more: false });
     },
   });

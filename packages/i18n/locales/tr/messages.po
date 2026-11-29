@@ -338,7 +338,7 @@ msgstr ""
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Off"
-msgstr ""
+msgstr "Kapalı"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "On"

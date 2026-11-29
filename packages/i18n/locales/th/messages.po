@@ -13869,3 +13869,15 @@ msgstr "ไม่เก็บข้อมูล"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "รหัสไปรษณีย์"
+
+msgid "Not in ALMA's catalog"
+msgstr "ไม่อยู่ในแคตตาล็อกของ ALMA"
+
+msgid "Not supported in ALMA"
+msgstr "ALMA ไม่รองรับ"
+
+msgid "Not used by ALMA"
+msgstr "ALMA ไม่ได้ใช้"
+
+msgid "This export is newer than ALMA can read. Update ALMA and try again."
+msgstr "ไฟล์ส่งออกนี้ใหม่กว่าที่ ALMA อ่านได้ อัปเดต ALMA แล้วลองอีกครั้ง"

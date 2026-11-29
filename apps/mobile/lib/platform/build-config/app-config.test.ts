@@ -53,8 +53,20 @@ describe("mobile app config", () => {
       android: { ...config.android, googleServicesFile: "./custom-google-services.json" },
     };
 
-    expect(appConfig(context(existing))).toBe(existing);
-    expect(appConfig(context(config))).toBe(config);
+    const productionPasskeys = {
+      ios: { associatedDomains: ["webcredentials:app.alma.com.do"] },
+      extra: { passkeyRpIds: ["app.alma.com.do"] },
+    };
+    expect(appConfig(context(existing))).toEqual({
+      ...existing,
+      ios: { ...existing.ios, ...productionPasskeys.ios },
+      extra: { ...existing.extra, ...productionPasskeys.extra },
+    });
+    expect(appConfig(context(config))).toEqual({
+      ...config,
+      ios: { ...config.ios, ...productionPasskeys.ios },
+      extra: { ...config.extra, ...productionPasskeys.extra },
+    });
   });
 
   it("adds Android config when none exists", () => {

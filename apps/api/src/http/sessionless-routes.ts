@@ -11,6 +11,7 @@ export const INBOUND_DELIVERY_ROUTES = {
   "ALL /api/v1/messaging/webhook/:provider": "the platform's signature, checked by its adapter",
   "POST /api/v1/phone/webhook": "the platform's signature, checked by its adapter",
   "POST /api/v1/billing/webhook": "the billing provider's signature, checked by its adapter",
+  "POST /api/support/chatwoot/webhook/:secret": "the support desk's shared secret in the path",
 } as const satisfies Readonly<Record<string, string>>;
 
 /**
@@ -76,7 +77,6 @@ export const SESSIONLESS_ROUTES: Readonly<Record<string, string>> = {
   "GET /docs": "public: the documentation index, the same for every caller",
   "GET /docs.md": "public: the documentation index as markdown, the same for every caller",
   "GET /docs/:file": "public: one documentation page, the same for every caller",
-  "POST /api/support/chatwoot/webhook/:secret": "the support desk's shared secret in the path",
   "GET /health": "public: liveness, a constant body",
   "GET /ready": "public: readiness, no deployment details",
   "GET /internal/health":

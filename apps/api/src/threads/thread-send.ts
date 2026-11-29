@@ -1,6 +1,6 @@
 import { ORPCError } from "@orpc/server";
 import type { CodexLiveCatalog } from "@rakazo/adapters";
-import { nativeCalendarDeviceDigest } from "@rakazo/adapters";
+import { managedModelActive, nativeCalendarDeviceDigest } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
 import { AttachmentValidationError, ClientError, MODEL_REQUIRED_SEND_ERROR } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
@@ -39,6 +39,7 @@ export async function sendAsUser(
   const replied =
     target.kind === "group" ? await replyParentBotId(deps.prisma, target, input) : undefined;
   const noModel =
+    !managedModelActive() &&
     setup.needsModel &&
     !(await botsRunOwnModels(deps, actor, sendTargetBotIds(target, input, replied)));
   if (noModel && !isStopMessage(input)) {

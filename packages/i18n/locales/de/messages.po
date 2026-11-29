@@ -83,7 +83,7 @@ msgstr ""
 
 #: apps/web/src/pages/shell/computer-panel.tsx
 msgid "Bot screen preview"
-msgstr "Bot-Bildschirmvorschau"
+msgstr "Vorschau des Bot-Bildschirms"
 
 #: apps/web/src/components/activation.tsx
 msgid "Calendar"
@@ -338,7 +338,7 @@ msgstr ""
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Off"
-msgstr ""
+msgstr "Aus"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "On"

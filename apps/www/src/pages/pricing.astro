@@ -1,0 +1,58 @@
+---
+import Button from "../components/Button.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { CREDITS_PLAN, PRICING_PLANS } from "../pricing";
+import { pricingStructuredData } from "../structured-data";
+---
+
+<BaseLayout
+  title="Pricing · ALMA"
+  structuredData={pricingStructuredData()}
+  description="Self-host ALMA for free, or let us host it with your own model or ALMA credits."
+>
+  <div class="container">
+    <Header />
+    <main id="main" class="privacy-copy">
+      <h1>Pricing</h1>
+      {
+        PRICING_PLANS.map((plan) => (
+          <section>
+            <h2>
+              {plan.name}
+              {plan.price ? ` ${plan.price}` : ""}
+            </h2>
+            {plan.note ? <p>{plan.note}</p> : null}
+            <ul>
+              {plan.features.map((feature) => (
+                <li>{feature}</li>
+              ))}
+            </ul>
+            <p>
+              <Button href={plan.action.href}>{plan.action.label}</Button>
+            </p>
+          </section>
+        ))
+      }
+      <section>
+        <h2>
+          {CREDITS_PLAN.name}
+          {` ${CREDITS_PLAN.price}`}
+        </h2>
+        {CREDITS_PLAN.note ? <p>{CREDITS_PLAN.note}</p> : null}
+        <ul>
+          {CREDITS_PLAN.features.map((feature) => (
+            <li>{feature}</li>
+          ))}
+        </ul>
+        <p>
+          <Button href={CREDITS_PLAN.action.href} variant="secondary">
+            {CREDITS_PLAN.action.label}
+          </Button>
+        </p>
+      </section>
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>

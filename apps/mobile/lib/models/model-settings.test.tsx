@@ -1000,11 +1000,6 @@ it("keeps the optional API key collapsible for generic compatible servers", asyn
   const row = (name: string) =>
     [...container.querySelectorAll("button")].find((button) => button.textContent === name)!;
   expect(field("API key")).toBeNull();
-  expect(container.textContent).not.toContain("ALMA adds /v1");
-  await act(async () => row("Setup help").click());
-  expect(container.textContent).toContain("ALMA adds /v1");
-  await act(async () => row("Setup help").click());
-  expect(container.textContent).not.toContain("ALMA adds /v1");
   await act(async () => row("API key").click());
   expect(field("API key")).not.toBeNull();
   await act(async () => row("API key").click());

@@ -66,7 +66,7 @@ describe("iOS signing targets", () => {
     expect(sharing.extensionBundleIdentifier).toBe("do.alma.app.expo-sharing-extension");
     expect(app.ios.entitlements["com.apple.security.application-groups"]).toEqual([GROUP]);
     expect(read("lib/composer/incoming-share.ts")).toContain(
-      `export const IOS_SHARE_APP_GROUP = "${GROUP}";`,
+      `const DEFAULT_IOS_SHARE_APP_GROUP = "${GROUP}";`,
     );
     for (const path of [
       "app.json",

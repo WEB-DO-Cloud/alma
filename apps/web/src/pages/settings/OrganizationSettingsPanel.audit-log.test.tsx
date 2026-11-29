@@ -258,7 +258,7 @@ it("exports the log with the Space header", async () => {
     async () =>
       new Response("{}\n", {
         headers: {
-          "content-disposition": 'attachment; filename="rakazo-audit-log-2026-01-01.jsonl"',
+          "content-disposition": 'attachment; filename="alma-audit-log-2026-01-01.jsonl"',
         },
       }),
   );

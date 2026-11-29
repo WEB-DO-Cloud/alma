@@ -52,7 +52,7 @@ RUN /tmp/apt-security.sh
 # deployment passes one in (SANDBOX_COMPUTER_GPU); vulkaninfo tells whether that
 # GPU works. Without a node nothing loads them.
 # Debian names fd-find's binary fdfind, so the image links it as fd.
-# ffmpeg is pinned to the Bookworm package (ffprobe comes with it) for HyperFrames.
+# ffmpeg comes from Trixie (ffprobe comes with it) for HyperFrames.
 ARG BROWSER
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends \
     xvfb \
@@ -98,7 +98,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get inst
     fd-find \
     file \
     sqlite3 \
-    ffmpeg=7:5.1.9-0+deb12u1 \
+    ffmpeg \
     nftables \
   && rm -rf /var/lib/apt/lists/* \
   && pdftotext -v \

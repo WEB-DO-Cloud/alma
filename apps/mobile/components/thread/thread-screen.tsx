@@ -24,6 +24,7 @@ import { KeyboardAvoidingView, useKeyboardContext } from "react-native-keyboard-
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLiveStream } from "../../lib/api/roster-signals";
+import { reportAssistantMessage } from "../../lib/thread/report-message";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import type { MobileArtifactTarget } from "../../lib/artifacts/artifact-open";
 import { CallKeyboardContext } from "../../lib/calls/call-keyboard-context";
@@ -480,7 +481,11 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     speak,
     react: composer.react,
     markUnread: markUnreadFrom,
-    report: () => undefined,
+    report: (message) => {
+      const target = groupId ? { groupId } : botId ? { botId } : null;
+      if (!target) return;
+      void reportAssistantMessage(target, message.id);
+    },
     answer: composer.answer,
     openBot,
     openComputer,

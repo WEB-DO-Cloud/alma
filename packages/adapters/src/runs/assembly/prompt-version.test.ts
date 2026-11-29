@@ -57,7 +57,7 @@ it("embeds the development fingerprint in production bundles", () => {
         "-e",
         `
       import { build } from "esbuild";
-      import { serverBuildOptions } from "../../../../../scripts/build-server.mjs";
+      import { serverBuildOptions } from "./scripts/build-server.mjs";
       await build({
         ...serverBuildOptions(${JSON.stringify(path.join(root, "packages/adapters/src/runs/assembly/prompt-version.ts"))}, ${JSON.stringify(outfile)}),
         sourcemap: false,

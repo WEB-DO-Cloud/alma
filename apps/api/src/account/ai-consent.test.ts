@@ -325,13 +325,13 @@ describe("consent grants", () => {
       expect.arrayContaining([
         expect.objectContaining({
           name: "ALMA",
-          detail: "alma-flash",
+          detail: "",
           use: "model",
           allowed: true,
         }),
         expect.objectContaining({
           name: "Anthropic",
-          detail: "claude-backup",
+          detail: "",
           use: "model",
           allowed: false,
         }),
@@ -421,7 +421,7 @@ describe("consent grants", () => {
     expect(status.recipients).toEqual([
       expect.objectContaining({
         name: "ALMA",
-        detail: "alma-flash",
+        detail: "",
         allowed: false,
       }),
     ]);

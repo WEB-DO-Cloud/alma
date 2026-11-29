@@ -110,6 +110,19 @@ describe("standalone web server", () => {
     expect((await get(port, "/", { host: "evil.example" })).status).toBe(403);
   });
 
+  it("sends privacy, terms, and pricing on the app host to the marketing pages", async () => {
+    const port = await start();
+    for (const [path, location] of [
+      ["/privacy", "https://alma.com.do/privacy/"],
+      ["/terms/", "https://alma.com.do/terms/"],
+      ["/pricing", "https://alma.com.do/pricing/"],
+    ] as const) {
+      const response = await get(port, path, { accept: "text/html" });
+      expect(response.status).toBe(302);
+      expect(response.headers.location).toBe(location);
+    }
+  });
+
   it("forwards API requests with the hop it saw", async () => {
     const port = await start();
 

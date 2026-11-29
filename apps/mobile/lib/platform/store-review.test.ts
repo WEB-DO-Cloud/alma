@@ -193,12 +193,12 @@ describe("store review prompt", () => {
     const review = await load();
     review.openWriteReview();
     expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://apps.apple.com/app/rakazo/id6801531099?action=write-review",
+      "https://apps.apple.com/app/id6829162072?action=write-review",
     );
     native.os = "android";
     review.openWriteReview();
     expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://play.google.com/store/apps/details?id=com.rakazo.app",
+      "https://play.google.com/store/apps/details?id=do.alma.app",
     );
     native.appId = "com.example.fork";
     expect(review.writeReviewUrl()).toBeNull();

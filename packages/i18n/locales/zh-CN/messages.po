@@ -338,7 +338,7 @@ msgstr "没有等待中的事项"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Off"
-msgstr "关"
+msgstr "关闭"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "On"

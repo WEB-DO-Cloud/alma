@@ -84,7 +84,7 @@ msgstr "以美元計費。"
 
 #: apps/web/src/pages/shell/computer-panel.tsx
 msgid "Bot screen preview"
-msgstr "機器人螢幕預覽"
+msgstr "機器人畫面預覽"
 
 #: apps/web/src/components/activation.tsx
 msgid "Calendar"
@@ -339,7 +339,7 @@ msgstr "沒有等待中的事項"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Off"
-msgstr "關"
+msgstr "關閉"
 
 #: apps/web/src/pages/DigestPage.tsx
 msgid "On"
