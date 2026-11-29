@@ -7,21 +7,8 @@ import { ENTERPRISE_MARKDOWN } from "./enterprise";
 import { GROK_ALTERNATIVE_MARKDOWN } from "./grok-alternative";
 import { OPENCLAW_MARKDOWN, SELF_HOST_MARKDOWN } from "./guide";
 import { getHomeCopy, HOME_CHANNELS, HOME_FEATURE_KINDS, HOME_MODEL_PROVIDERS } from "./i18n/home";
-import {
-  INTEGRATION_PLATFORMS,
-  integrationPlatformMarkdown,
-  integrationPlatformPath,
-  integrationPlatformsHubMarkdown,
-} from "./integration-platforms";
-import { roundupMarkdown } from "./roundup";
-import { SANDBOXES, sandboxesHubMarkdown, sandboxMarkdown, sandboxPath } from "./sandboxes";
-import { APP_URL, DESKTOP_DOWNLOADS, GITHUB_URL, IOS_APP_URL, PLUGIN_SUBMISSIONS_URL } from "./site";
-import {
-  VOICE_PROVIDERS,
-  voiceProviderMarkdown,
-  voiceProviderPath,
-  voiceProvidersHubMarkdown,
-} from "./voice-providers";
+import { DEFAULT_LOCALE, isLocale } from "./i18n/locales";
+import { APP_URL } from "./site";
 
 export const AGENT_DISCOVERY_LINKS =
   '</llms.txt>; rel="describedby"; type="text/plain", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"';
@@ -326,35 +313,21 @@ export function negotiateRepresentation(acceptHeader: string | null): Representa
   return "html";
 }
 
-export function getMarkdownDocument(pathname: string): string | undefined {
-  return MARKDOWN_DOCUMENTS.get(normalizePathname(pathname));
+/** Pages built without a Markdown twin: translations, which share the English one, and claim forms. */
+function hasNoTwin(pathname: string): boolean {
+  const [, first] = pathname.split("/");
+  return (
+    (first !== DEFAULT_LOCALE && isLocale(first)) || /^\/integrations\/[^/]+\/claim$/.test(pathname)
+  );
 }
 
-const STATIC_MARKDOWN_HUBS = new Set(["/blog", "/docs", "/integrations", "/pricing"]);
-const BLOG_CATEGORY_SET = new Set<string>(BLOG_CATEGORIES);
-const DOCS_DETAIL_SLUGS = new Set(DOCS_SLUGS.slice(1));
-
-/**
- * Pages whose Markdown is only built as a static `.md` file: blog posts and docs come from content
- * collections, integrations from the remote catalog, and pricing from workspace packages, none of
- * which the edge middleware can bundle. The middleware rewrites to that file instead.
- */
-export function getStaticMarkdownPath(pathname: string): string | undefined {
-  const normalizedPathname = normalizePathname(pathname);
-  if (STATIC_MARKDOWN_HUBS.has(normalizedPathname)) return `${normalizedPathname}.md`;
-  const [, section, slug, ...rest] = normalizedPathname.split("/");
-  if (!slug || rest.length > 0) return undefined;
-  const covered =
-    (section === "blog" && !BLOG_CATEGORY_SET.has(slug)) ||
-    (section === "docs" && DOCS_DETAIL_SLUGS.has(slug)) ||
-    section === "integrations";
-  return covered ? `${normalizedPathname}.md` : undefined;
-}
-
+/** The path of a page's Markdown twin, which every other page has beside its HTML. */
 export function getMarkdownAlternate(pathname: string): string | undefined {
   const normalizedPathname = normalizePathname(pathname);
-  if (!MARKDOWN_DOCUMENTS.has(normalizedPathname)) return getStaticMarkdownPath(normalizedPathname);
-  return normalizedPathname === "/" ? "/index.md" : `${normalizedPathname}.md`;
+  if (normalizedPathname === "/") return "/index.md";
+  // A path such as `//host/x` would name another origin once resolved as a URL.
+  if (!/^\/[^/\\]/.test(normalizedPathname) || normalizedPathname.includes("\\")) return undefined;
+  return hasNoTwin(normalizedPathname) ? undefined : `${normalizedPathname}.md`;
 }
 
 export function markdownResponse(body: string, method = "GET", status = 200): Response {

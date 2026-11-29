@@ -26,7 +26,7 @@ and remote providers. This stack credential does not replace a remote provider's
 ## Settings configuration
 
 Set `COMPUTER_SETTINGS_ENABLED=true` on the API to turn this on. Admins can then choose
-**Settings → Computer → New computers run on** and save a supported provider's fields.
+**Settings → Computers → New computers run on** and save a supported provider's fields.
 The API supplies the provider's field descriptors and validates values server-side. Credentials are encrypted in the secret store and
 never returned; a blank secret field keeps its saved value for the same provider and destination.
 Changing a URL requires credentials again. **Default** uses `SANDBOX_PROVIDER`.
@@ -35,6 +35,22 @@ for desktop and fake deployments.
 
 The account form offers only providers that declare support for account-owned computers.
 Team Computers follow their owner's account choice; Private Computers use the deployment choice. See [Wuying setup](./wuying-computers.md) for that adapter's fields and requirements.
+
+A computer on an account's own provider connection is billed by that provider to the account.
+Its running time is still recorded, but it costs nothing against the organization's computer
+allowance.
+
+### Signing in instead of pasting keys
+
+A provider can offer OAuth sign-in for accounts. Once the deployment registers an app with that
+provider, the account form shows **Sign in to <provider>** in place of the key fields. ALMA
+keeps the tokens encrypted, refreshes them once across all processes, and ends the sign-in at the
+provider when the account switches away from it.
+
+Boat supports this. Register an app with the redirect URI `<WEB_ORIGIN>/computers/sign-in/callback`
+(`boat app create "<name>" --redirect-uri <that URI>`), then set `BOAT_OAUTH_CLIENT_ID` and
+`BOAT_OAUTH_CLIENT_SECRET` on the API and worker. ALMA asks only for the scopes it uses, and may
+delete only sandboxes it created.
 
 ## Choosing a provider
 
@@ -383,7 +399,7 @@ a computer from spoofing addresses or sending router advertisements to the host.
 
 ## `local-vm`
 
-Each computer is one lightweight Linux VM on the Mac running Rakazo, started from the published
+Each computer is one lightweight Linux VM on the Mac running ALMA, started from the published
 computer image by Apple's [`container`](https://github.com/apple/container) runtime
 (Virtualization.framework). It needs Apple silicon and macOS 26 or newer, with the `container`
 system service started; no Docker, supervisor or socket is involved.
@@ -401,7 +417,7 @@ start command and every command run as uid 1000 with no capabilities and no priv
 As with Incus, VMs are removed when they stop: the saved workspace is copied in when a computer
 starts and saved back when it stops. The API, worker and web reach the screen on the VM's address.
 
-Before a computer is used, Rakazo loads an nftables firewall into the VM as root and checks it is
+Before a computer is used, ALMA loads an nftables firewall into the VM as root and checks it is
 in place; if that fails, the VM is removed and the start fails. The firewall allows the public
 internet and DNS to the VM's gateway, and rejects everything else to the Mac, the LAN,
 link-local and cloud-metadata, CGNAT, multicast and other private addresses (the same list as the
@@ -411,7 +427,7 @@ bot's uid 1000 cannot change it.
 ## `wuying`
 
 Bot computers run on one existing Wuying (无影) cloud computer. An admin can also set this up in
-**Settings → Computer** instead of these variables; see [Wuying cloud computers](./wuying-computers.md)
+**Settings → Computers** instead of these variables; see [Wuying cloud computers](./wuying-computers.md)
 for the full setup. Each computer's home is a folder
 under the desktop user's profile (`%USERPROFILE%\rakazo\<home>`), and the desktop's own disk
 keeps it between stops, so nothing is copied in or out. Commands run in PowerShell; files,
@@ -662,14 +678,14 @@ provisioning and desktop access.
 Set `RAKAZO_COMPUTER_PROXY` on the API and worker to send the browser on every Railway computer
 through an upstream proxy, for example `http://user:pass@proxy.example.com:8080` or
 `socks5://user:pass@proxy.example.com:1080`. Chrome cannot send proxy credentials from policy, so
-when a computer is prepared Rakazo installs `tinyproxy`, writes its config (credentials included)
+when a computer is prepared ALMA installs `tinyproxy`, writes its config (credentials included)
 to a root-only file, starts it on `127.0.0.1:18080`, and adds a managed Chrome policy that points
 the browser there. Loopback stays direct so the bot's page tools still reach the browser.
 
 The credentials are not secret from the people using your bots. Bot commands run as root on the
 computer, so a user can ask a bot to read the config, and any program on the computer can send
 traffic through the loopback proxy. Set it only when you trust everyone who can use a bot on this
-deployment, and give Rakazo its own proxy login with a usage cap so a leak is limited and easy to
+deployment, and give ALMA its own proxy login with a usage cap so a leak is limited and easy to
 revoke.
 
 The setting applies to every bot. It covers the browser only: terminal commands go direct. The

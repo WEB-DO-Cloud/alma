@@ -3,6 +3,7 @@ import type { TransactionalEmail } from "@rakazo/adapter-kit";
 import { ANDROID_APP_STORE_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
 import { Link, Text } from "react-email";
 import { emailText, greeting, linkStyle, message, withNodes } from "./email.js";
+import { emailCopy } from "./email-copy/deployment-copy.js";
 
 const APPS: Readonly<Record<string, string>> = {
   iPhone: IOS_APP_STORE_URL,
@@ -17,18 +18,19 @@ export function welcomeEmail(
   locale = "en",
 ): Promise<TransactionalEmail> {
   const say = emailText(locale);
+  const copy = emailCopy("welcome", locale);
   return message(
     user.email,
     locale,
-    say("Welcome to ALMA"),
+    copy("subject"),
     <>
       <Text>{greeting(say, user.name)}</Text>
-      <Text>{say("Welcome to ALMA. The people who get the most out of it do three things:")}</Text>
+      <Text>{copy("intro")}</Text>
       <Text style={stepStyle}>
-        <strong>1. {say("Get the apps")}</strong>
+        <strong>1. {copy("appsTitle")}</strong>
       </Text>
       <Text style={{ marginTop: 0 }}>
-        {withNodes(say("ALMA runs on {platforms}, so your bots can reach you wherever you are."), {
+        {withNodes(copy("apps"), {
           // The language's own list ("A, B, and C", "A, B y C"), with each app a link.
           platforms: new Intl.ListFormat(locale, { type: "conjunction" })
             .formatToParts(Object.keys(APPS))
@@ -57,18 +59,34 @@ export function welcomeEmail(
                 Discord
               </Link>
             ),
-          },
-        )}
+        })}
       </Text>
-      <Text>
-        {say("Want to run it on your own servers?")}{" "}
-        <Link href="https://alma.com.do/self-hosted-ai-agent/" style={linkStyle}>
-          {say("Self-host ALMA")}
-        </Link>
-        .
+      <Text style={stepStyle}>
+        <strong>2. {copy("communityTitle")}</strong>
       </Text>
-      <Text>{say("Have any questions? Reply to this email.")}</Text>
-      <Text>ALMA</Text>
+      <Text style={{ marginTop: 0 }}>
+        {withNodes(copy("community"), {
+          discord: (
+            <Link href="https://discord.gg/RWwKa2Sn7h" style={linkStyle}>
+              Discord
+            </Link>
+          ),
+        })}
+      </Text>
+      <Text style={stepStyle}>
+        <strong>3. {copy("starTitle")}</strong>
+      </Text>
+      <Text style={{ marginTop: 0 }}>
+        {withNodes(copy("star"), {
+          star: (
+            <Link href="https://github.com/WEB-DO-Cloud/alma" style={linkStyle}>
+              {copy("starLink")}
+            </Link>
+          ),
+        })}
+      </Text>
+      <Text style={{ marginTop: "28px" }}>{copy("closing")}</Text>
+      <Text>{copy("signature")}</Text>
     </>,
     unsubscribeUrl,
   );

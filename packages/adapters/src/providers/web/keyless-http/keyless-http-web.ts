@@ -7,10 +7,15 @@ import type {
   WebSearchHit,
   WebSearchRequest,
 } from "@rakazo/adapter-kit";
-import { JSDOM } from "jsdom";
-import { clampMaxChars, clampMaxResults, clampOffset, pageWindow } from "../../../web-limits.js";
-import type { ResolveHostname } from "../../../web-ssrf.js";
-import { fetchSafeWebText } from "../../../web-ssrf.js";
+import { isToolImage } from "../../../media/tool-result-image.js";
+import {
+  clampMaxChars,
+  clampMaxResults,
+  clampOffset,
+  pageWindow,
+} from "../../../web/web-limits.js";
+import type { ResolveHostname } from "../../../web/web-ssrf.js";
+import { decodeWebText, fetchSafeWebBytes, fetchSafeWebText } from "../../../web/web-ssrf.js";
 
 export {
   clampMaxChars,
@@ -20,14 +25,14 @@ export {
   MAX_WEB_FETCH_MAX_CHARS,
   MAX_WEB_SEARCH_RESULTS,
   MIN_WEB_FETCH_MAX_CHARS,
-} from "../../../web-limits.js";
+} from "../../../web/web-limits.js";
 
 const DEFAULT_SEARCH_ENDPOINT = "https://html.duckduckgo.com/html/";
 
 export type KeylessHtmlSearchBackend = {
   id: string;
   endpoint: string;
-  parse(html: string, maxResults: number): WebSearchHit[];
+  parse(html: string, maxResults: number): Promise<WebSearchHit[]>;
 };
 
 export type KeylessHttpWebOptions = {
@@ -46,6 +51,11 @@ export const duckDuckGoHtmlSearchBackend: KeylessHtmlSearchBackend = {
   endpoint: DEFAULT_SEARCH_ENDPOINT,
   parse: parseDuckDuckGoResults,
 };
+
+/** Every PDF starts with `%PDF-`, whatever type the server labels it. */
+function isPdf(body: Uint8Array): boolean {
+  return new TextDecoder().decode(body.subarray(0, 5)) === "%PDF-";
+}
 
 /** No API key, no sandbox, no JS execution. */
 export class KeylessHttpWebProvider implements WebProvider {
@@ -102,7 +112,7 @@ export class KeylessHttpWebProvider implements WebProvider {
   async fetch(request: WebFetchRequest, context: AdapterContext): Promise<WebFetchResult> {
     const maxChars = clampMaxChars(request.maxChars);
     const offset = clampOffset(request.offset);
-    const { url, body, contentType } = await fetchSafeWebText(request.url, {
+    const response = await fetchSafeWebBytes(request.url, {
       fetch: this.fetchImpl,
       resolveHostname: this.resolveHostname,
       timeoutMs: this.fetchTimeoutMs,
@@ -110,15 +120,23 @@ export class KeylessHttpWebProvider implements WebProvider {
       userAgent: this.userAgent,
       signal: request.signal ?? context.signal,
     });
-    if (!body.trim()) throw new Error(`Failed to fetch content from ${url}`);
+    const { url, contentType } = response;
+    // The bytes decide, not the label: servers often send pictures as octet-stream.
+    if (isToolImage(response.body))
+      return { url, title: "", text: "", truncated: false, image: response.body };
     const mediaType = contentType?.split(";", 1)[0]?.trim().toLowerCase();
+    if (mediaType?.startsWith("image/") && mediaType !== "image/svg+xml")
+      throw new Error(`${url} is an image in a format that cannot be read (${mediaType}).`);
+    if (isPdf(response.body)) throw new Error(`${url} is a PDF, which cannot be read as text.`);
+    const body = decodeWebText(response.body, contentType);
+    if (!body.trim()) throw new Error(`Failed to fetch content from ${url}`);
     const extracted =
       mediaType === "text/plain" ||
       mediaType === "text/markdown" ||
       mediaType === "application/json" ||
       mediaType?.endsWith("+json")
         ? { title: "Untitled", text: body }
-        : extractReadableText(body, url);
+        : await extractReadableText(body, url);
     return {
       url,
       title: extracted.title,
@@ -127,7 +145,11 @@ export class KeylessHttpWebProvider implements WebProvider {
   }
 }
 
-export function parseDuckDuckGoResults(html: string, maxResults: number): WebSearchHit[] {
+export async function parseDuckDuckGoResults(
+  html: string,
+  maxResults: number,
+): Promise<WebSearchHit[]> {
+  const { JSDOM } = await import("jsdom");
   const dom = new JSDOM(html, { url: DEFAULT_SEARCH_ENDPOINT });
   const document = dom.window.document;
   const results: WebSearchHit[] = [];
@@ -163,8 +185,11 @@ function unwrapDuckDuckGoUrl(rawUrl: string): string {
   }
 }
 
-export function extractReadableText(html: string, url: string): { title: string; text: string } {
-  const readable = extractWithReadability(html, url);
+export async function extractReadableText(
+  html: string,
+  url: string,
+): Promise<{ title: string; text: string }> {
+  const readable = await extractWithReadability(html, url);
   if (readable) return readable;
   return stripHtmlFallback(html);
 }
@@ -173,7 +198,11 @@ export function extractReadableText(html: string, url: string): { title: string;
 // tens of thousands of elements), freezing the server. Bigger pages take the linear fallback.
 const MAX_READABILITY_ELEMENTS = 10_000;
 
-function extractWithReadability(html: string, url: string): { title: string; text: string } | null {
+async function extractWithReadability(
+  html: string,
+  url: string,
+): Promise<{ title: string; text: string } | null> {
+  const { JSDOM } = await import("jsdom");
   try {
     const dom = new JSDOM(html, { url });
     const article = new Readability(dom.window.document, {
@@ -191,8 +220,12 @@ function extractWithReadability(html: string, url: string): { title: string; tex
   }
 }
 
-/** Visible text of an HTML document: entities decoded, scripts and styles dropped, blocks on lines. */
-export function htmlToPlainText(html: string): string {
+/** Read visible text before and after removing elements selected by the caller. */
+export async function htmlTextWithOmissions(
+  html: string,
+  omitSelector: string,
+): Promise<{ text: string; filteredText: string }> {
+  const { JSDOM } = await import("jsdom");
   // JSDOM runs no scripts and loads nothing unless asked to.
   const { document } = new JSDOM(html).window;
   for (const element of document.querySelectorAll("head, script, style, template")) {
@@ -202,7 +235,11 @@ export function htmlToPlainText(html: string): string {
   for (const element of document.querySelectorAll("p, div, li, tr, h1, h2, h3, h4, h5, h6")) {
     element.append("\n");
   }
-  return normalizeArticleText(document.body?.textContent ?? "");
+  const text = normalizeArticleText(document.body?.textContent ?? "");
+  const omitted = document.querySelectorAll(omitSelector);
+  if (!omitted.length) return { text, filteredText: text };
+  for (const element of omitted) element.remove();
+  return { text, filteredText: normalizeArticleText(document.body?.textContent ?? "") };
 }
 
 // These scans give the same result as the obvious regexes (/<title[^>]*>([\s\S]*?)<\/title>/i,

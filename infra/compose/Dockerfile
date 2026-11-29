@@ -13,6 +13,7 @@ COPY --chmod=755 package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs .
 RUN corepack install && pnpm --version >/dev/null && chmod -R a+rX "${COREPACK_HOME}"
 COPY --chmod=755 patches patches
 COPY --chmod=755 apps/api/package.json apps/api/
+COPY --chmod=755 apps/cli/package.json apps/cli/
 COPY --chmod=755 apps/desktop/package.json apps/desktop/
 COPY --chmod=755 apps/mobile/package.json apps/mobile/
 COPY --chmod=755 apps/web/package.json apps/web/
@@ -64,8 +65,11 @@ RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
 FROM node:24.22.3-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54
 COPY infra/sandboxes/computer/apt-security.sh /tmp/apt-security.sh
 RUN /tmp/apt-security.sh
-# Prisma's migration engine detects and links against OpenSSL.
-RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get install -y --no-install-recommends openssl \
+# Prisma's migration engine detects and links against OpenSSL. A stdio MCP server that runs on
+# another machine is launched over ssh, which the slim base image does not ship.
+# The server rasterizes plot labels with Fontconfig and needs an installed font.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+  && apt-get install -y --no-install-recommends openssl openssh-client fontconfig fonts-dejavu-core \
   && rm -rf /var/lib/apt/lists/*
 # Managed stdio package installs need npm; the Node image bundles an older copy.
 RUN npm install --global --ignore-scripts npm@11.21.2 && npm cache clean --force
@@ -76,24 +80,15 @@ WORKDIR /app
 # --link keeps each layer independent of the ones below, so an unchanged one is reused as is.
 COPY --link --from=deps /app /app
 COPY --link --from=build /app /app
-RUN install -d -m 750 -o node -g node /data /app/apps/web/node_modules/.vite-temp /app/apps/web/asset-archive
-# The API runs as node. A root-owned 755 /tmp makes Grok scratch (and other
-# runtime temp files) fail when ALMA_GROK_SCRATCH is unset.
-RUN chmod 1777 /tmp
-# Optional. The default image does not download grok. Device login is
-# `docker compose exec api grok login --device-auth` with GROK_HOME on /data.
-ARG INSTALL_GROK_CLI=0
-RUN if [ "$INSTALL_GROK_CLI" = "1" ]; then \
-      curl -fsSL https://x.ai/cli/install.sh | bash; \
-      if [ -x /root/.local/bin/grok ]; then install -m 755 /root/.local/bin/grok /usr/local/bin/grok; fi; \
-    fi
+RUN install -d -m 750 -o node -g node /data /app/apps/web/node_modules/.vite-temp /app/apps/web/asset-archive /run/ingress
 # Last root step, so a cached earlier layer cannot be the filesystem that ships.
 RUN /tmp/apt-security.sh --check && rm -f /tmp/apt-security.sh
 ARG GIT_SHA
 ENV NODE_ENV=production
+ENV EMAIL_COPY_DIR=/app/email-copy
 ENV GIT_SHA=$GIT_SHA
 EXPOSE 3100 5173 7091
-# The signal on which a replaced API lets its chat turns end before it exits (apps/api/src/drain.ts).
+# The signal on which a replaced API lets its chat turns end before it exits (apps/api/src/http/drain.ts).
 # deploy-main.sh sends it only to an API whose image names one.
 LABEL org.rakazo.run-drain-signal=SIGUSR2
 USER node

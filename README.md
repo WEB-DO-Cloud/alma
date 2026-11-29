@@ -100,7 +100,8 @@ Web, desktop, iPhone, iPad, and Android, all talking to the same server.
 
 ## Quick start (published images)
 
-You need Docker Engine, the Compose plugin, curl, and OpenSSL. No clone or Node install.
+You need Docker Engine, the Compose plugin, curl, and OpenSSL. No clone or Node install. On Linux,
+the installer installs Docker for you when run as root.
 
 ```bash
 mkdir -p alma && cd alma &&
@@ -115,7 +116,8 @@ Open [http://127.0.0.1:5173](http://127.0.0.1:5173), create an account, and conn
 Local Docker computers are on by default. Optional remote providers: `e2b`, `novita`, `daytona`, `createos`, `boat`, `boxd`, `instabox`, or `railway`
 with the matching API key.
 
-Default image tag is `edge` (main builds, `linux/amd64` + `linux/arm64`). Details and tags:
+New installs default to `latest` (stable releases, `linux/amd64` + `linux/arm64`). A stable
+release must exist; setup does not fall back to main builds. Details and tags:
 [self-hosting guide](./docs/self-host.md#published-images-no-checkout).
 
 On restricted networks, override the installer download base (`RAKAZO_DOWNLOAD_BASE`), skip
@@ -127,8 +129,8 @@ For an agent-assisted install, use [SETUP_PROMPT.md](./SETUP_PROMPT.md).
 
 ## Run on a server
 
-Bots stay on when the backend runs on a server. Use the same installer on a VPS, then connect from
-the desktop app, the mobile app, or a browser.
+Bots stay on when the backend runs on a server. Use the same installer on a VPS with 2 vCPUs and
+4 GB of RAM, then connect from the desktop app, the mobile app, or a browser.
 
 ```bash
 bash install-images.sh --prepare-only
@@ -140,7 +142,8 @@ Put HTTPS in front of port 5173; [docs/self-host-production.md](./docs/self-host
 covers the Caddy setup and host hardening. In the desktop app choose **Existing instance** and enter
 the `https://` address.
 
-Or [deploy on Railway](https://railway.com/new/template/rakazo-template); see the [Railway setup guide](./infra/railway/README.md).
+Or [deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](./infra/railway/README.md))
+or [deploy to Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma) ([setup guide](./infra/render/README.md)).
 
 ## Local development (source checkout)
 
@@ -186,7 +189,9 @@ pnpm dev
 ```
 
 `pnpm dev` uses the Postgres in `DATABASE_URL` when it accepts a connection. Otherwise it starts a
-local `rakazo-dev-postgres` container with Docker, and every checkout reuses that one. It applies
+local `rakazo-dev-postgres` container with Docker, and every checkout reuses that one. Without
+Docker, it runs a local Postgres cluster with your installed Postgres (on `PATH` or from Homebrew)
+instead, also shared by every checkout. It applies
 migrations and generates the Prisma client before starting. A branch that adds migrations main
 doesn't have gets its own database on the same server, copied from the shared one when possible,
 so unmerged schema changes stay out of it. When the default ports are taken, for example by
@@ -254,6 +259,10 @@ Workspace exports reject files above 64 MiB without truncating them. Set `RAILWA
 
 The Electron and Expo apps are clients of the same ALMA API used by the web app.
 
+The Rust-based ALMA client built with Exact is in **alpha** for macOS, iOS and web.
+See [macOS alpha packaging](./apps/exact/README.md#build-a-macos-alpha-download) or
+[run the Exact client from source](./apps/exact/README.md#run-the-macos-alpha).
+
 With the development stack running, launch Electron with:
 
 ```bash
@@ -303,12 +312,12 @@ Mobile build and release instructions live in [docs/mobile-release.md](./docs/mo
 ## UI language
 
 The web (and Electron-hosted) UI supports English, Deutsch, 한국어, Türkçe, हिन्दी,
-Português (Brasil), 简体中文, 繁體中文, Español, Русский, Français, עברית, Nederlands, 日本語, and Polski under
-**Settings → Language**. The Expo app ships the same 15 languages under
+Português (Brasil), 简体中文, 繁體中文, Español, Русский, Français, עברית, Nederlands, 日本語, Polski, and ไทย under
+**Settings → Language**. The Expo app ships the same 16 languages under
 **Account → Language**. A device language or
 `EXPO_PUBLIC_DEFAULT_UI_LOCALE` still selects the starting catalog before a saved choice.
 Native Electron setup and menus also support the web UI's languages, following the saved app
-choice or, on first launch, the system language. The marketing homepage (`apps/www`) offers all
+choice or, on first launch, the system language. The marketing homepage (`apps/www`) offers
 15 languages through footer links, including `/zh/` and `/zh-tw/`; other marketing pages remain
 primarily English.
 
@@ -365,6 +374,14 @@ Chinese guides cover [self-hosting](./docs/zh-CN/self-host.md), [models](./docs/
 ## How ALMA compares
 
 - [Grok Bot](https://alma.com.do/grok-bot-alternative/)
+- [Claude Duet](https://alma.com.do/claude-duet-alternative/)
+- [Muse](https://alma.com.do/muse-alternative/)
+- [Dots](https://alma.com.do/dots-alternative/)
+- [Instinct](https://alma.com.do/instinct-alternative/)
+- [OpenClaw](https://alma.com.do/openclaw-alternative/)
+- [Hermes Agent](https://alma.com.do/hermes-alternative/)
+- [All comparisons](https://alma.com.do/alternatives/)
+- [Grok Bot](https://alma.com.do/grok-bot-alternative/)
 - [Muse](https://alma.com.do/muse-alternative/)
 - [Dots](https://alma.com.do/dots-alternative/)
 - [Instinct](https://alma.com.do/instinct-alternative/)
@@ -375,12 +392,13 @@ Chinese guides cover [self-hosting](./docs/zh-CN/self-host.md), [models](./docs/
 ## Thanks
 
 - [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [PromptLayer](https://promptlayer.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 - [ConnectorMap](https://connectormap.luinbytes.dev/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 - [CodeRabbit](https://www.coderabbit.ai/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 - [Greptile](https://www.greptile.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 - [Snyk](https://snyk.io/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 - [Incredibuild](https://www.incredibuild.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
+- [OpenSourceAlternatives.to](https://www.opensourcealternatives.to/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
+- [Enclave](https://enclave.ai/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
 
 ## Stack
 

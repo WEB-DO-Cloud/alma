@@ -1,17 +1,25 @@
 import { ORPCError } from "@orpc/server";
+import type { Actor, Bot } from "@rakazo/contracts";
 import { signupSurveyAsksTeamSize } from "@rakazo/contracts";
-import { almaOnboarding } from "../alma-onboarding.js";
+import { ensureFirstBot } from "../account/first-bot.js";
 import {
   chooseFocus,
   dismissFocus,
   markAppConnected,
   promptFocus,
   startOnboarding,
-} from "../onboarding.js";
+} from "../account/onboarding.js";
+import { enqueueBotIntroRun } from "./bots.js";
 import type { RouterContext } from "./context.js";
 
 export function onboardingRoutes(ctx: RouterContext) {
-  const { deps, onboardingDeps, authed } = ctx;
+  const { deps, onboardingDeps, repos, authed } = ctx;
+  const firstBotDeps = {
+    prisma: deps.prisma,
+    createBot: repos.createBot,
+    introduce: (actor: Actor, bot: Bot) => enqueueBotIntroRun(deps, actor, bot),
+    promptFocus: (actor: Actor, botId: string) => promptFocus(onboardingDeps, actor, botId),
+  };
   return {
     onboarding: {
       signupSurvey: authed.onboarding.signupSurvey.handler(async ({ context, input }) => {
@@ -39,20 +47,8 @@ export function onboardingRoutes(ctx: RouterContext) {
         );
         return { ok: true as const };
       }),
-      sector: authed.onboarding.sector.handler(async ({ context, input }) =>
-        almaOnboarding(deps).sector(context.actor, input),
-      ),
-      checklist: authed.onboarding.checklist.handler(async ({ context }) =>
-        almaOnboarding(deps).checklist(context.actor),
-      ),
-      checklistDismiss: authed.onboarding.checklistDismiss.handler(async ({ context }) =>
-        almaOnboarding(deps).checklistDismiss(context.actor),
-      ),
-      checklistReopen: authed.onboarding.checklistReopen.handler(async ({ context }) =>
-        almaOnboarding(deps).checklistReopen(context.actor),
-      ),
-      event: authed.onboarding.event.handler(async ({ context }) =>
-        almaOnboarding(deps).event(context.actor),
+      firstBot: authed.onboarding.firstBot.handler(async ({ context }) =>
+        ensureFirstBot(firstBotDeps, context.actor),
       ),
       start: authed.onboarding.start.handler(async ({ context, input }) => {
         await startOnboarding(onboardingDeps, context.actor, input.botId);
@@ -79,6 +75,7 @@ export function onboardingRoutes(ctx: RouterContext) {
           input.connectorId,
           input.threadId,
           input.messageId,
+          input.organizationConnectionId,
         );
         return { ok: true as const };
       }),

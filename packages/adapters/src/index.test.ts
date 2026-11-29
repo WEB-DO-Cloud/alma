@@ -1,14 +1,21 @@
 import { createCipheriv, createHash } from "node:crypto";
-import { BUILTIN_TOOL_NAMES, FLEET_TOOL_NAMES } from "@rakazo/contracts";
+import {
+  BUILTIN_TOOL_NAMES,
+  DisabledBuiltinToolsSchema,
+  FLEET_TOOL_NAMES,
+} from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
+import {
+  offersAgentConnectionTools,
+  selectBuiltinToolsForRun,
+} from "./runs/tools/run-tool-selection.js";
+import { inferScript, ScriptedAgentRuntime } from "./runtime/scripted-runtime.js";
+import { EncryptedSecretStore } from "./secrets/secrets.js";
 import {
   agentConnectionTools,
   builtinAgentTools,
   DELEGATION_TOOL_NAMES,
-} from "./builtin.tool-definition.js";
-import { offersAgentConnectionTools, selectBuiltinToolsForRun } from "./run-tool-selection.js";
-import { inferScript, ScriptedAgentRuntime } from "./scripted-runtime.js";
-import { EncryptedSecretStore } from "./secrets.js";
+} from "./tools/builtin.tool-definition.js";
 
 describe("secret store", () => {
   it("round-trips and never stores plaintext in ciphertext", async () => {
@@ -252,6 +259,21 @@ describe("builtin tools", () => {
     ).toBe(false);
   });
 
+  it("preserves paid-service opt-outs recorded under the old search tool", () => {
+    const disabledBuiltinTools = ["service_search"];
+    const tools = selectBuiltinToolsForRun({
+      graphicalToolsAllowed: false,
+      groupId: null,
+      trigger: "user",
+      semanticMemoryEnabled: false,
+      messagingChannelRun: false,
+      paidServicesEnabled: true,
+      disabledBuiltinTools,
+    });
+    expect(tools.map((tool) => tool.name)).not.toContain("service_call");
+    expect(DisabledBuiltinToolsSchema.parse(disabledBuiltinTools)).toEqual(["service_call"]);
+  });
+
   it("exposes the tools the executor actually applies", async () => {
     expect([...BUILTIN_TOOL_NAMES].sort()).toEqual(
       [...builtinAgentTools, ...agentConnectionTools].map((tool) => tool.name).sort(),
@@ -295,12 +317,25 @@ describe("builtin tools", () => {
         .map((tool) => tool.name)
         .filter((name) => purchaseNames.includes(name)),
     ).toEqual(purchaseNames);
-    const serviceNames = ["service_search", "service_call"];
+    const serviceNames = ["service_call"];
     const services = (extra: Partial<Parameters<typeof selectBuiltinToolsForRun>[0]>) =>
       selectBuiltinToolsForRun({ ...options, ...extra })
         .map((tool) => tool.name)
         .filter((name) => serviceNames.includes(name));
     expect(services({})).toEqual([]);
     expect(services({ paidServicesEnabled: true })).toEqual(serviceNames);
+    expect(enabled).not.toContain("read_meeting_transcript");
+    expect(
+      selectBuiltinToolsForRun({ ...options, meetingTranscriptsAvailable: true }).map(
+        (tool) => tool.name,
+      ),
+    ).toContain("read_meeting_transcript");
+    expect(
+      selectBuiltinToolsForRun({
+        ...options,
+        meetingTranscriptsAvailable: true,
+        disabledBuiltinTools: ["read_meeting_transcript"],
+      }).map((tool) => tool.name),
+    ).not.toContain("read_meeting_transcript");
   });
 });

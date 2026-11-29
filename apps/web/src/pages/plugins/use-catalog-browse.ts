@@ -1,20 +1,23 @@
-import { useLingui } from "@lingui/react/macro";
 import type { ConnectionCatalogItem, PluginMarketplaceEntry } from "@rakazo/contracts";
-import type { PluginCategory } from "@rakazo/core";
 import {
+  browsablePlugins,
   buildFeaturedConnectorTiles,
   CONNECTION_CATALOG_PAGE_SIZE,
+<<<<<<< ours
   catalogCategoryNames,
   catalogItemKey,
   catalogItemsInCategory,
+=======
+>>>>>>> theirs
   filterConnectionCatalogItems,
+  filterPluginBrands,
+  filterPlugins,
   integrationCatalogsReady,
-  managedAppFor,
-  matchesPluginQuery,
   matchesWordPrefixes,
-  OTHER_PLUGINS,
-  PLUGIN_CATEGORIES,
+  pluginBrands,
+  pluginCategories,
 } from "@rakazo/core";
+import { pluginCategoryLabel } from "@rakazo/i18n/plugin-catalog";
 import { useMemo, useState } from "react";
 import type { PluginConnections } from "./use-plugin-connections";
 
@@ -38,7 +41,6 @@ export function useCatalogBrowse({
   loadError: string | null;
   pluginCatalog: PluginConnections["pluginCatalog"];
 }) {
-  const { t } = useLingui();
   const [query, setQuery] = useState("");
   const [visibleCount, setVisibleCount] = useState(CONNECTION_CATALOG_PAGE_SIZE);
   const [category, setCategory] = useState<string | null>(null);
@@ -65,6 +67,7 @@ export function useCatalogBrowse({
     pluginsLoaded: pluginCatalog.isSuccess,
     pluginsUnavailable: !!pluginCatalog.data?.unavailableRegistries.length,
   });
+<<<<<<< ours
   // One row per brand: a plugin for a managed app lends that app its skills instead of being
   // listed again. Skill packs with nothing to connect belong to Skills, not here.
   const { plugins, pluginForApp } = useMemo(() => {
@@ -117,12 +120,20 @@ export function useCatalogBrowse({
             matchesPluginQuery(entry, query, categoryLabel(entry.category ?? ""))),
       )
     : [];
-  const searching = query.trim().length > 0;
-  const pluginMatches = plugins.filter(
-    (entry) =>
-      (!category || entry.category === (category === OTHER_PLUGINS ? null : category)) &&
-      matchesPluginQuery(entry, query, entry.category ? categoryLabel(entry.category) : ""),
+=======
+  const { plugins, pluginForApp } = useMemo(
+    () => browsablePlugins(catalogEntries, catalog),
+    [catalog, catalogEntries],
   );
+  const mergedBrands = pluginBrands(catalog, pluginForApp);
+  const categories: string[] = pluginCategories([
+    ...plugins,
+    ...mergedBrands.map(({ entry }) => entry),
+  ]);
+  const brandMatches = filterPluginBrands(mergedBrands, query, category, pluginCategoryLabel);
+>>>>>>> theirs
+  const searching = query.trim().length > 0;
+  const pluginMatches = filterPlugins(plugins, query, category, pluginCategoryLabel);
 
   return {
     query,
@@ -143,7 +154,7 @@ export function useCatalogBrowse({
     catalogsReady,
     plugins,
     pluginForApp,
-    categoryLabel,
+    categoryLabel: pluginCategoryLabel,
     categories,
     categoryItems,
     brandMatches,

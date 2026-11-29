@@ -15,10 +15,9 @@ appId: do.alma.app
 - inputText: ${RAKAZO_ACTIVE_EMAIL}
 - tapOn: "Password"
 - inputText: ${RAKAZO_SCREENSHOT_PASSWORD}
-- hideKeyboard
-- tapOn:
-    text: "^Sign in$"
-    below: "Password"
+# hideKeyboard fails on newer simulators; tapping the title dismisses the keyboard everywhere.
+- tapOn: "Sign in to ALMA"
+- tapOn: "Sign in"
 - tapOn:
     text: "Not Now"
     optional: true
@@ -30,5 +29,5 @@ appId: do.alma.app
     optional: true
 # A new account answers the signup survey before the inbox.
 - extendedWaitUntil:
-    visible: "Account|.*How did you hear about us.*"
+    visible: "Account|Settings|.*How did you hear about us.*"
     timeout: 40000

@@ -7,9 +7,12 @@ import {
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
   MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
+  paymentOverdue,
+  SELF_HOST_URL,
 } from "@rakazo/contracts";
 import { canDeleteOrganization } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
+import { formatBillingAmount } from "@rakazo/i18n/billing";
 import { botColors, botEyeColor, typeScale } from "@rakazo/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
@@ -18,7 +21,6 @@ import {
   ActivityIndicator,
   Alert,
   BackHandler,
-  Linking,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -26,18 +28,18 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAccountDeletion } from "../components/account-deletion";
-import { BotAvatar } from "../components/bot-avatar";
-import { GlassIconButton } from "../components/glass-icon-button";
-import { NativeActionButton } from "../components/native-action-button";
-import { NativeSegmentedControl } from "../components/native-segmented-control";
-import { NativeSymbol } from "../components/native-symbol";
-import { useOrganizationMenuAction } from "../components/organization-menu";
-import { FORM_COLUMN_WIDTH } from "../lib/adaptive-layout";
-import { rpc } from "../lib/api";
-import { signOut } from "../lib/api-auth";
-import { replaceWithSignIn } from "../lib/auth-routing";
-import type { Plan } from "../lib/billing";
+import { BotAvatar } from "../components/bots/bot-avatar";
+import { useOrganizationMenuAction } from "../components/inbox/organization-menu";
+import { GlassIconButton } from "../components/native/glass-icon-button";
+import { NativeActionButton } from "../components/native/native-action-button";
+import { NativeSegmentedControl } from "../components/native/native-segmented-control";
+import { NativeSymbol } from "../components/native/native-symbol";
+import { useAccountDeletion } from "../components/settings/account-deletion";
+import { errorText } from "../lib/api/user-error";
+import { translucentColor } from "../lib/appearance/color";
+import { signOut } from "../lib/auth/api-auth";
+import { replaceWithSignIn } from "../lib/auth/auth-routing";
+import type { Plan } from "../lib/billing/billing";
 import {
   currentPlan,
   formatUsdAmount,
@@ -47,21 +49,21 @@ import {
   purchaseCompleted,
   setPaywallShown,
   subscribedPlan,
-} from "../lib/billing";
-import { endCallBeforeSessionEnd } from "../lib/call-session";
-import { translucentColor } from "../lib/color";
-import { useContentBottomInset } from "../lib/content-bottom-inset";
-import { dateLocaleForUi, useUiLocale } from "../lib/i18n";
-import { useMobileTokens } from "../lib/native";
+} from "../lib/billing/billing";
+import { endCallBeforeSessionEnd } from "../lib/calls/call-session";
+import { useDateLocale } from "../lib/i18n/i18n";
+import { FORM_COLUMN_WIDTH } from "../lib/layout/adaptive-layout";
+import { useContentBottomInset } from "../lib/layout/content-bottom-inset";
+import { useMobileTokens } from "../lib/native/native";
+import { openExternalUrl } from "../lib/platform/open-url";
+import { formRead, queryClient, rpcQuery, useSave } from "../lib/query/query";
+import { useScreenQuery } from "../lib/query/screen-query";
 import {
   activeOrganization,
   organizationSwitchActions,
   useOrganizations,
-} from "../lib/organizations";
-import { formRead, queryClient, rpcQuery, useSave } from "../lib/query";
-import { useScreenQuery } from "../lib/screen-query";
-import { confirmUnsentSendLoss } from "../lib/unsent-send-warning";
-import { errorText } from "../lib/user-error";
+} from "../lib/spaces/organizations";
+import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
 
 type Amount = (typeof MODEL_CREDIT_AMOUNTS)[number];
 type SymbolName = ComponentProps<typeof NativeSymbol>["android"];
@@ -83,7 +85,7 @@ const CREW = [
  */
 export default function Paywall() {
   const { t } = useLingui();
-  const locale = useUiLocale();
+  const dateLocale = useDateLocale();
   const tokens = useMobileTokens();
   const insets = useSafeAreaInsets();
   const contentBottomInset = useContentBottomInset();
@@ -177,6 +179,15 @@ export default function Paywall() {
     onFailed: (err) => Alert.alert(errorText(err, t`Could not open billing`)),
   });
   const pending = checkout.pending;
+  const portal = useSave({
+    save: async (_, send) => {
+      const { url } = await send("billing/portal", { client: "mobile" });
+      const next = await openBillingPage(url, send);
+      await writeSaved(queryClient, statusRead.queryKey, () => next);
+      return next;
+    },
+    onFailed: (err) => Alert.alert(errorText(err, t`Could not open billing`)),
+  });
 
   function choose() {
     if (status) checkout.run({ before: status, plan, amount, interval });
@@ -238,6 +249,9 @@ export default function Paywall() {
             else if (nativeEvent.event === "sign-out") void leave();
             else organizationAction(nativeEvent.event);
           }}
+          // The 44-point target reaches 2 points past the bar's inset so the icon stays put; the
+          // menu host drops its child's margin, so the offset sits on the host.
+          style={{ marginEnd: -2 }}
         >
           <View
             accessible
@@ -281,7 +295,7 @@ export default function Paywall() {
   if (started) {
     const endsAt = planEndsAt(status);
     const freeUntil = endsAt
-      ? new Date(endsAt).toLocaleDateString(dateLocaleForUi(), { month: "long", day: "numeric" })
+      ? new Date(endsAt).toLocaleDateString(dateLocale, { month: "long", day: "numeric" })
       : null;
     return (
       <View
@@ -323,27 +337,45 @@ export default function Paywall() {
     );
   }
 
+  // A new plan would bill beside the overdue one, so only the billing portal is offered.
+  if (paymentOverdue(status) && !dismissible) {
+    return (
+      <View
+        style={[
+          styles.screen,
+          { backgroundColor: tokens.background, paddingBottom: contentBottomInset + 16 },
+        ]}
+      >
+        {topBar}
+        <View style={styles.done}>
+          <Text accessibilityRole="header" style={[styles.title, { color: tokens.foreground }]}>
+            {t`Payment failed`}
+          </Text>
+        </View>
+        {status.canManage ? (
+          <View style={styles.footer}>
+            <NativeActionButton
+              label={t`Manage billing`}
+              busy={portal.pending}
+              onPress={() => portal.run()}
+            />
+          </View>
+        ) : null}
+      </View>
+    );
+  }
+
   const offer = ownKeyOffer(status);
   // From Billing, the plan already paid for is marked and cannot be bought again.
   const subscribed = dismissible ? subscribedPlan(status) : null;
   const annualCents = status.byokPriceCents ? status.byokAnnualPriceCents : null;
   const yearly = interval === "year" && annualCents;
-  const monthlyPrice = status.byokPriceCents
-    ? formatUsdAmount(status.byokPriceCents, locale)
-    : null;
-  const launch =
-    status.byokPromo && !yearly && monthlyPrice
-      ? {
-          promo: formatUsdAmount(status.byokPromo.priceCents, locale),
-          months: status.byokPromo.months,
-          price: monthlyPrice,
-        }
-      : null;
-  const annualMonthlyPrice = annualCents
-    ? formatUsdAmount(Math.round(annualCents / 12), locale)
-    : null;
-  const ownKeyPrice = yearly ? formatUsdAmount(yearly, locale) : monthlyPrice;
-  const creditPrice = `$${amount / 100}`;
+  const usd = (cents: number) => formatBillingAmount(cents, "usd", dateLocale);
+  const monthlyPrice = status.byokPriceCents ? usd(status.byokPriceCents) : null;
+  const annualMonthlyPrice = annualCents ? usd(Math.round(annualCents / 12)) : null;
+  // What the chosen plan bills each period, as the terms and trial timeline state it.
+  const ownKeyPrice = yearly ? usd(yearly) : monthlyPrice;
+  const creditPrice = usd(amount);
   const features: { label: string; ios: string; android: SymbolName; color: string }[] = [
     {
       label: t`Bots with their own computer`,
@@ -412,6 +444,14 @@ export default function Paywall() {
           <Text accessibilityRole="header" style={[styles.title, { color: tokens.foreground }]}>
             {t`Put your bots to work`}
           </Text>
+          {status.freePeriodEnded ? (
+            <>
+              <Text style={[styles.lead, { color: tokens.mutedForeground }]}>
+                {t`Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's now paid. It's still free if you self-host.`}
+              </Text>
+              <LegalLink label={t`Self-hosting guide`} url={SELF_HOST_URL} />
+            </>
+          ) : null}
         </View>
         <View style={styles.features}>
           {features.map((feature) => (
@@ -506,7 +546,7 @@ export default function Paywall() {
                   <MenuView
                     actions={MODEL_CREDIT_AMOUNTS.map((value) => ({
                       id: String(value),
-                      title: t`${ph({ price: `$${value / 100}` })} / month`,
+                      title: t`${ph({ price: usd(value) })} / month`,
                       state: amount === value ? ("on" as const) : ("off" as const),
                     }))}
                     onPressAction={({ nativeEvent }) => {
@@ -717,7 +757,7 @@ function TimelineStep({
 function LegalLink({ label, url }: { label: string; url: string }) {
   const tokens = useMobileTokens();
   return (
-    <Pressable accessibilityRole="link" hitSlop={8} onPress={() => void Linking.openURL(url)}>
+    <Pressable accessibilityRole="link" hitSlop={8} onPress={() => void openExternalUrl(url)}>
       <Text style={[styles.legalLabel, { color: tokens.mutedForeground }]}>{label}</Text>
     </Pressable>
   );
@@ -732,7 +772,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
   },
-  account: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  account: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   content: {
     width: "100%",
     maxWidth: FORM_COLUMN_WIDTH,

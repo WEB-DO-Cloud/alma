@@ -23,28 +23,8 @@ export const FR_MESSAGES: Record<string, string> = {
   "Your ALMA confirmation code": "Votre code de confirmation ALMA",
   "Enter this code in ALMA to confirm it's you:":
     "Saisissez ce code dans ALMA pour confirmer que c’est bien vous :",
-  "Welcome to ALMA": "Bienvenue dans ALMA",
-  "Welcome to ALMA. The people who get the most out of it do three things:":
-    "Bienvenue dans ALMA. Ceux qui en tirent le meilleur parti font trois choses :",
-  "Get the apps": "Installez les apps",
-  "ALMA runs on {platforms}, so your bots can reach you wherever you are.":
-    "ALMA fonctionne sur {platforms}, pour que vos bots puissent vous joindre où que vous soyez.",
-  "Join the community": "Rejoignez la communauté",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "Découvrez ce que les autres créent, obtenez de l’aide rapidement et dites-nous quoi créer ensuite sur {discord}.",
-  "Star us on GitHub": "Ajoutez une étoile sur GitHub",
-  "ALMA is open source. {star} helps more people find it.":
-    "ALMA est open source. {star} aide plus de monde à le découvrir.",
-  "A star on GitHub": "Une étoile sur GitHub",
-  "Questions? Just reply. I read every one.":
-    "Des questions ? Répondez simplement. Je lis tous les messages.",
   Unsubscribe: "Se désabonner",
-  "Invite a friend": "Invitez un ami",
-  "Invite a friend to ALMA: they get {weeks} weeks free, and you earn a free month when they start a qualifying subscription with a new card.":
-    "Invitez un ami sur ALMA : il profite de {weeks} semaines gratuites, et vous gagnez un mois offert quand il démarre un abonnement éligible avec une nouvelle carte.",
   "Open ALMA": "Ouvrez ALMA",
-  "and choose Invite friends for your link.":
-    "et choisissez Inviter des amis pour obtenir votre lien.",
   "We received your ALMA plugin": "Nous avons reçu votre plugin ALMA",
   "Thanks for submitting a plugin to the ALMA marketplace.":
     "Merci d’avoir proposé un plugin sur la marketplace ALMA.",
@@ -77,22 +57,22 @@ export const FR_MESSAGES: Record<string, string> = {
     "Les fichiers enregistrés de votre ordinateur seront supprimés le {date}, sauf si vous choisissez une offre.",
   "{inviter} invited you to {organization} on ALMA":
     "{inviter} vous a invité à rejoindre {organization} sur ALMA",
-  "{inviter} invited you to {organization} on Rakazo":
+  "{inviter} invited you to {organization} on ALMA":
     "{inviter} vous a invité à rejoindre {organization} sur ALMA",
   "{inviter} invited you to join {organization} on ALMA.":
     "{inviter} vous a invité à rejoindre {organization} sur ALMA.",
-  "{inviter} invited you to join {organization} on Rakazo.":
+  "{inviter} invited you to join {organization} on ALMA.":
     "{inviter} vous a invité à rejoindre {organization} sur ALMA.",
   "Join {organization}": "Rejoindre {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Cette invitation expire dans 7 jours. Connectez-vous avec cette adresse e-mail pour l’accepter.",
   "{inviter} invited you to {space} on ALMA":
     "{inviter} vous a invité à rejoindre {space} sur ALMA",
-  "{inviter} invited you to {space} on Rakazo":
+  "{inviter} invited you to {space} on ALMA":
     "{inviter} vous a invité à rejoindre {space} sur ALMA",
   "{inviter} invited you to join {space} on ALMA.":
     "{inviter} vous a invité à rejoindre {space} sur ALMA.",
-  "{inviter} invited you to join {space} on Rakazo.":
+  "{inviter} invited you to join {space} on ALMA.":
     "{inviter} vous a invité à rejoindre {space} sur ALMA.",
   "Join {space}": "Rejoindre {space}",
   "This invitation expires in 7 days.": "Cette invitation expire dans 7 jours.",

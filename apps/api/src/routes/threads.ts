@@ -1,7 +1,11 @@
 import { ORPCError } from "@orpc/server";
 import { createAdapterContext, runJobKey } from "@rakazo/adapter-kit";
 import {
+  claimNativeCalendar,
+  finishNativeCalendar,
   getActiveTeachingSession,
+  nativeCalendarDeviceDigest,
+  pendingNativeCalendar,
   loadSupportChatwootConfig,
   managedModelActive,
   retrySupportDelivery,
@@ -11,17 +15,16 @@ import {
 import type { Actor } from "@rakazo/contracts";
 import { TRIAL_LIMIT_ERROR } from "@rakazo/contracts";
 import {
-  AttachmentValidationError,
   CALL_CLIENT_NONCE_PREFIX,
   ClientError,
   callClientNonce,
   expandSkillReferencesInPrompt,
-  MODEL_REQUIRED_SEND_ERROR,
   QUEUE_HOLDING_RUN_STATUSES,
 } from "@rakazo/core";
 import type { Prisma } from "@rakazo/db";
 import {
   AnswerTooLongError,
+  answerToolQuestion,
   admitUserRun,
   appendEventInTransaction,
   createExternalConversationRepos,
@@ -34,39 +37,35 @@ import {
   touchGroupUpdatedAt,
   withTransactionRetry,
 } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
-import { answerComputerRequest } from "../computer-control.js";
-import { HANG_UP_PROMPT } from "../hidden-turns.prompt.js";
-import { reportAssistantMessage } from "../message-report.js";
-import type { RouterDeps } from "../router.js";
-import { createRoutineTestRun, routineTestRunNonce, routineTestTarget } from "../routines.js";
-import { forwardSupportSend } from "../support-chatwoot-send.js";
-import { assertTeachingSendAllowed } from "../taught-skills.js";
-import { purgeClearedThreadMemory } from "../thread-memory.js";
+import { HANG_UP_PROMPT } from "../bots/hidden-turns.prompt.js";
+import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
 import {
-  isBackgroundRun,
-  isPeerRun,
+  createRoutineTestRun,
+  routineTestRunNonce,
+  routineTestTarget,
+} from "../routines/routines.js";
+import { purgeClearedThreadMemory } from "../threads/thread-memory.js";
+import {
+  createThreadRunClassifier,
   loadMessagePage,
   shouldForwardBackgroundThreadEvent,
   shouldForwardPeerThreadEvent,
-} from "../thread-message-pages.js";
-import { reactToThreadMessage } from "../thread-reactions.js";
+} from "../threads/thread-message-pages.js";
+import { reactToThreadMessage } from "../threads/thread-reactions.js";
 import {
   markThreadRead,
   markThreadUnreadFrom,
   setThreadSnooze,
   setThreadUnreadState,
-} from "../thread-read-state.js";
-import { threadSnapshot } from "../thread-snapshot.js";
-import { isStopMessage, stopThreadRuns } from "../thread-stop.js";
-import type { ThreadTarget } from "../thread-target.js";
-import {
-  replyParentBotId,
-  resolveThreadTarget,
-  sendTargetBotIds,
-  sendThreadMessage,
-  threadHead,
-} from "../thread-target.js";
+} from "../threads/thread-read-state.js";
+import { retryThreadRun } from "../threads/thread-retry.js";
+import type { UserSendInput } from "../threads/thread-send.js";
+import { sendAsUser } from "../threads/thread-send.js";
+import { threadSnapshot } from "../threads/thread-snapshot.js";
+import { stopThreadRuns } from "../threads/thread-stop.js";
+import { takeoverReleaser } from "../threads/thread-takeover.js";
+import type { ThreadTarget } from "../threads/thread-target.js";
+import { resolveThreadTarget, threadHead } from "../threads/thread-target.js";
 import type { RouterContext } from "./context.js";
 import {
   botsRunOwnModels,
@@ -86,24 +85,18 @@ export function callMarkerClientNonce(callId: string): string {
 /** A send with routines that already has runs saved under its nonce. */
 class SavedSubmission extends Error {}
 
-/** A chat reply hands the screen back to the bot whose run it steers, in a group as in a DM. */
-export function takeoverReleaser(deps: RouterDeps, actor: Actor, target: ThreadTarget) {
-  return async (runId: string) => {
-    const botId =
-      target.kind === "bot"
-        ? target.botId
-        : (
-            await deps.prisma.run.findUnique({
-              where: { id: runId, spaceId: actor.spaceId },
-              select: { botId: true },
-            })
-          )?.botId;
-    if (!botId) return;
-    // A reply from someone the bot did not ask still steers it, but answers nothing.
-    await answerComputerRequest(deps, actor, botId, "done", runId).catch((error: unknown) => {
-      if (!(error instanceof ORPCError)) throw error;
-    });
-  };
+function calendarDevice(
+  { actor, nativeSessionId }: { actor: Actor; nativeSessionId?: string },
+  key: string,
+) {
+  return nativeSessionId
+    ? {
+        spaceId: actor.spaceId,
+        userId: actor.userId,
+        sessionId: nativeSessionId,
+        deviceDigest: nativeCalendarDeviceDigest(key),
+      }
+    : undefined;
 }
 
 export function threadsRoutes(ctx: RouterContext) {
@@ -118,66 +111,12 @@ export function threadsRoutes(ctx: RouterContext) {
             select: { botId: true },
           })
         )?.botId ?? target.memberBotIds[0]!);
-  const send = async (
+  const send = (
     actor: Actor,
-    input: Parameters<typeof sendThreadMessage>[3] & { botId?: string; groupId?: string },
-    startRoutines?: Parameters<typeof sendThreadMessage>[5],
-  ) => {
-    const setup = await modelSetup(deps, actor);
-    const target = await resolveThreadTarget(deps.prisma, actor, input);
-    if (target.kind === "bot") {
-      const support = await deps.prisma.bot.findFirst({
-        where: { id: target.botId, spaceId: actor.spaceId, userId: actor.userId },
-        select: { kind: true },
-      });
-      if (support?.kind === "support") {
-        return forwardSupportSend(deps, actor, target, input);
-      }
-    }
-    // A bot with its own runnable model needs no main model, and stopping work needs none.
-    const replied =
-      target.kind === "group" ? await replyParentBotId(deps.prisma, target, input) : undefined;
-    const noModel =
-      !managedModelActive() &&
-      setup.needsModel &&
-      !(await botsRunOwnModels(deps, actor, sendTargetBotIds(target, input, replied)));
-    if (noModel && !isStopMessage(input)) {
-      throw new ORPCError("BAD_REQUEST", { message: MODEL_REQUIRED_SEND_ERROR });
-    }
-    if (target.kind === "bot") {
-      await assertTeachingSendAllowed(deps.prisma, actor.spaceId, target.botId);
-    }
-    const confirmingImages =
-      input.imageHandling === "confirm" && Boolean(input.artifactIds?.length);
-    // Reuse the funding modelSetup resolved; a send never asks billing twice.
-    const deployment = setup.hasDeployment
-      ? { provider: deps.env.defaultProvider, model: deps.env.defaultModel }
-      : null;
-    return sendThreadMessage(
-      {
-        ...deps,
-        maxAttachmentsPerMessage: deps.env.maxAttachmentsPerMessage,
-        imageAdmission: confirmingImages
-          ? {
-              secrets: deps.secrets,
-              deployment,
-              hostedProvider: setup.creditsAvailable ? deployment?.provider : undefined,
-              codexCatalog,
-            }
-          : undefined,
-      },
-      actor,
-      target,
-      { ...input, noModel },
-      takeoverReleaser(deps, actor, target),
-      startRoutines,
-    ).catch((error: unknown) => {
-      if (error instanceof AttachmentValidationError) {
-        throw new ClientError("BAD_REQUEST", error.message);
-      }
-      throw error;
-    });
-  };
+    input: UserSendInput,
+    startRoutines?: Parameters<typeof sendAsUser>[3],
+    nativeSessionId?: string,
+  ) => sendAsUser({ ...deps, codexCatalog }, actor, input, startRoutines, nativeSessionId);
   return {
     threads: {
       head: authed.threads.head.handler(async ({ context, input }) => {
@@ -206,10 +145,22 @@ export function threadsRoutes(ctx: RouterContext) {
       }),
       subscribe: authed.threads.subscribe.handler(async function* ({ context, input }) {
         const target = await resolveThreadTarget(deps.prisma, context.actor, input);
-        const peerRunCache = new Map<string, Promise<boolean>>();
-        const backgroundRunCache = new Map<string, Promise<boolean>>();
-        const events = withHeartbeats(context, (signal) =>
-          deps.events.follow(target.threadId, input.cursor, signal),
+        const classifyRun = createThreadRunClassifier(deps.prisma);
+        // Filter before the event becomes a frame. A dropped peer or background event still
+        // re-checks the session, and it must not restart the silence window.
+        const events = withHeartbeats(
+          context,
+          (signal) => deps.events.follow(target.threadId, input.cursor, signal),
+          async (event) => {
+            switch (await classifyRun(event.runId)) {
+              case "peer":
+                return shouldForwardPeerThreadEvent(event);
+              case "background":
+                return shouldForwardBackgroundThreadEvent(event);
+              case "ordinary":
+                return true;
+            }
+          },
         );
         for await (const event of events) {
           if (event === HEARTBEAT) {
@@ -226,15 +177,30 @@ export function threadsRoutes(ctx: RouterContext) {
             };
             continue;
           }
-          if (await isPeerRun(deps.prisma, event.runId, peerRunCache)) {
-            if (!shouldForwardPeerThreadEvent(event)) continue;
-          } else if (await isBackgroundRun(deps.prisma, event.runId, backgroundRunCache)) {
-            if (!shouldForwardBackgroundThreadEvent(event)) continue;
-          }
           yield event;
         }
       }),
-      send: authed.threads.send.handler(({ context, input }) => send(context.actor, input)),
+      send: authed.threads.send.handler(({ context, input }) =>
+        send(context.actor, input, undefined, context.nativeSessionId),
+      ),
+      nativeCalendarPending: authed.threads.nativeCalendarPending.handler(({ context, input }) => {
+        const device = calendarDevice(context, input.deviceKey);
+        return device ? pendingNativeCalendar(deps.prisma, device, input.botId) : [];
+      }),
+      nativeCalendarClaim: authed.threads.nativeCalendarClaim.handler(({ context, input }) => {
+        const device = calendarDevice(context, input.deviceKey);
+        return device ? claimNativeCalendar(deps.prisma, device, input) : null;
+      }),
+      nativeCalendarResult: authed.threads.nativeCalendarResult.handler(
+        async ({ context, input }) => {
+          const device = calendarDevice(context, input.deviceKey);
+          return {
+            accepted: device
+              ? await finishNativeCalendar(deps, device, input, input.response)
+              : false,
+          };
+        },
+      ),
       sendWithRoutines: authed.threads.sendWithRoutines.handler(async ({ context, input }) => {
         const { actor } = context;
         // The same checks as routines/testRun, all before anything is written.
@@ -275,7 +241,7 @@ export function threadsRoutes(ctx: RouterContext) {
         try {
           if (input.text?.trim() || input.artifactIds?.length) {
             // A saved message for this nonce is replayed before any of this runs.
-            sent = await send(actor, input, startRoutines);
+            sent = await send(actor, input, startRoutines, context.nativeSessionId);
           } else {
             // Only the routines: they all commit or none does.
             const started = await withTransactionRetry(() =>
@@ -325,9 +291,7 @@ export function threadsRoutes(ctx: RouterContext) {
           takeoverReleaser(deps, context.actor, target),
         );
         if (result.eventSeq != null) {
-          await deps.events.notify(target.threadId, result.eventSeq).catch((error) => {
-            getLogger().error("thread reaction realtime notification", error);
-          });
+          await deps.events.notify(target.threadId, result.eventSeq);
         }
         return { ok: true as const, runIds: result.runIds };
       }),
@@ -355,16 +319,10 @@ export function threadsRoutes(ctx: RouterContext) {
         await stopThreadRuns(deps, context.actor, target);
         return { ok: true as const };
       }),
-      retrySupport: authed.threads.retrySupport.handler(async ({ context, input }) => {
-        const config = loadSupportChatwootConfig();
-        if (!config?.enabled) throw new ORPCError("NOT_FOUND");
-        const retried = await retrySupportDelivery(deps, {
-          spaceId: context.actor.spaceId,
-          userId: context.actor.userId,
-          messageId: input.messageId,
-        });
-        if (!retried) throw new ORPCError("NOT_FOUND");
-        return { ok: true as const };
+      retry: authed.threads.retry.handler(async ({ context, input }) => {
+        const { actor } = context;
+        const target = await resolveThreadTarget(deps.prisma, actor, input);
+        return retryThreadRun(deps, actor, target, input.runId);
       }),
       stopHelper: authed.threads.stopHelper.handler(async ({ context, input }) => {
         const target = await resolveThreadTarget(deps.prisma, context.actor, input);
@@ -544,9 +502,7 @@ export function threadsRoutes(ctx: RouterContext) {
             { name: "message_sent", trigger: "follow_up" },
             { id: committed.message.id, at: committed.message.createdAt },
           );
-          await deps.events.notify(target.threadId, committed.eventSeq).catch((error) => {
-            getLogger().error("group follow-up realtime notification", error);
-          });
+          await deps.events.notify(target.threadId, committed.eventSeq);
           if (committed.runId) {
             await wakeRun(deps.jobs, committed.runId);
           }
@@ -678,9 +634,7 @@ export function threadsRoutes(ctx: RouterContext) {
             return null;
           });
         if (!committed) return { ok: true as const };
-        await deps.events.notify(threadId, committed.eventSeq).catch((error) => {
-          getLogger().error("call end realtime notification", error);
-        });
+        await deps.events.notify(threadId, committed.eventSeq);
         await wakeRun(deps.jobs, committed.runId);
         return { ok: true as const };
       }),
@@ -711,6 +665,21 @@ export function threadsRoutes(ctx: RouterContext) {
           });
         }
         await wakeRun(deps.jobs, input.runId);
+        return { ok: true as const };
+      }),
+      answerToolQuestion: authed.threads.answerToolQuestion.handler(async ({ context, input }) => {
+        const target = await resolveThreadTarget(deps.prisma, context.actor, input);
+        const committed = await answerToolQuestion(deps.prisma, {
+          spaceId: context.actor.spaceId,
+          threadId: target.threadId,
+          messageId: input.messageId,
+          userId: context.actor.userId,
+          action: input.action,
+          values: input.values,
+        });
+        // The call waiting on this card hears it through the thread's events, wherever it runs.
+        // The answer is saved: a missed signal only delays it to the waiting call's re-read.
+        if (committed) await deps.events.notify(committed.threadId, committed.seq);
         return { ok: true as const };
       }),
       markRead: authed.threads.markRead.handler(async ({ context, input }) => {
