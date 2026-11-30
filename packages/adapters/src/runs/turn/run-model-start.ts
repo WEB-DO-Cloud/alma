@@ -16,6 +16,7 @@ import { isRetiredModelCredentialError } from "../../runtime/pi/models/pi-oauth.
 import type { restoreComputerModels } from "../../runtime/pi/tools/pi-runtime-computer-mode.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
 import {
+  includedHostedModel,
   isTerminalModelSetupError,
   modelCreditBillingEnabled,
   resolveConnectedModelKey,
@@ -98,11 +99,18 @@ export async function startRunModel(
     thinkingLevel: AgentRunRequest["model"]["thinkingLevel"];
     connectionId?: string;
     adminSettings?: SavedDeploymentModel | null;
+    /** A pinned model stays the member's choice. Otherwise the plan's hosted model runs. */
+    modelPinned?: boolean;
   },
   pinned: Awaited<ReturnType<typeof restoreComputerModels>>["main"] | undefined,
   backups: ReturnType<typeof runModelBackups>,
   registerSecrets: (values: string[]) => void,
 ) {
+  const hosted = selected.modelPinned ? null : includedHostedModel(deps.runtime, selected);
+  if (hosted) {
+    selected.provider = hosted.provider;
+    selected.id = hosted.id;
+  }
   const modelAccessDenied = async () =>
     (await modelCreditBillingEnabled(deps)) && !(await memberHasModelAccess(deps.prisma, run));
   let start: Awaited<ReturnType<typeof backups.startOnBackup>>;

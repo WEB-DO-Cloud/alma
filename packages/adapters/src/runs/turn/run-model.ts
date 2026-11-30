@@ -85,6 +85,24 @@ export function runtimeFallbackModel(runtime: AgentRuntime | undefined) {
   return capabilities?.managed ?? null;
 }
 
+/**
+ * The operator-hosted model a trial or paid plan runs when the member brought no key of their
+ * own. It is paid by the plan, so it replaces a deployment model that would otherwise be metered
+ * as credits. A model the member chose (their connection, an organization connection, or a credit
+ * offering) is left alone.
+ */
+export function includedHostedModel(
+  runtime: AgentRuntime | undefined,
+  selected: { credential?: unknown; connectionId?: string | null },
+): { provider: string; id: string } | null {
+  const managed = runtime?.describe().capabilities.managed;
+  if (!managed?.provider || !managed.id) return null;
+  if (selected.credential) return null;
+  if (creditOfferingFromConnectionId(selected.connectionId)) return null;
+  if (selected.connectionId?.startsWith(ORGANIZATION_MODEL_CONNECTION_PREFIX)) return null;
+  return { provider: managed.provider, id: managed.id };
+}
+
 export function isTerminalModelSetupError(error: unknown): boolean {
   return (
     error instanceof UnavailableModelForAuthError ||
@@ -768,7 +786,11 @@ export async function resolveRunModel(
   });
   const { credential, thinkingLevel } = selected;
   let { provider, id } = selected;
-  if (!provider || !id) {
+  const included = includedHostedModel(deps.runtime, selected);
+  if (included) {
+    provider = included.provider;
+    id = included.id;
+  } else if (!provider || !id) {
     const runtimeFallback = runtimeFallbackModel(deps.runtime);
     provider ??= runtimeFallback?.provider;
     id ??= runtimeFallback?.id ?? null;

@@ -59,7 +59,6 @@ import {
   RunJobPublisher,
   RunStarter,
   resolveDeploymentModel,
-  ScriptedAgentRuntime,
   SpaceMemoryProviderResolver,
   StripeBillingProvider,
   startServerFoundation,
@@ -122,6 +121,8 @@ import { mountBillingRoutes } from "./billing/billing-webhook.js";
 import { mountBotAccess, prepareMcpAuthorization } from "./bot-access/public-api-routes.js";
 import { createSpeechSummarizer } from "./calls/speech-summary.js";
 import { mountVoiceHttpRoutes } from "./calls/voice.js";
+import { apiChatRuntime } from "./chat-runtime.js";
+import { backfillConfiguredSupportBots } from "./cli/backfill-support-bots.js";
 import { homeRetentionSweep } from "./computers/home-retention.js";
 import { localSignupAdmitter, mountLocalComputerHost } from "./computers/local-settings.js";
 import { mountScreenTarget } from "./computers/screen-proxy.js";
@@ -169,8 +170,7 @@ import { cspReportRoutes } from "./telemetry/csp-report.js";
 import { monitoringRoutes } from "./telemetry/monitoring.js";
 import { mountWebhookHttpRoutes } from "./webhooks/webhook.js";
 
-// A stop that hands runs back is allowed 30 seconds before the process is killed.
-const REQUEST_DRAIN_MS = 20_000;
+const REQUEST_DRAIN_MS = 20_000; // Hands running turns back before the process is killed.
 
 export interface AppHandles extends AppLifecycle {
   app: Hono;
@@ -401,6 +401,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     },
     update: { modelCreditsEnabled },
   });
+  void bestEffort("support bot backfill", backfillConfiguredSupportBots(prisma));
   const connectors = createConnectorRuntime(
     runtimeEnv,
     { prisma, secrets, events, jobs },
@@ -414,11 +415,10 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   const { mcpOAuth, mcp, pipedream, integrationSettings, stack, userCloudAgents } = connectors;
   const baseRuntime =
     runtimeOverride ??
-    (env.agentRuntime === "scripted"
-      ? new ScriptedAgentRuntime()
-      : new PiAgentRuntime({
-          sessionRoot: env.piSessionRecording ? piSessionsRoot(env.dataDir) : undefined,
-        }));
+    apiChatRuntime(
+      env.agentRuntime,
+      env.piSessionRecording ? piSessionsRoot(env.dataDir) : undefined,
+    );
   const { pushTokens, notifications, workActivities } = await createPushDelivery({
     prisma,
     jobs,

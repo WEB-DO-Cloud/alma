@@ -1,6 +1,9 @@
 import { ORPCError } from "@orpc/server";
+import { loadSupportChatwootConfig, supportBotActive } from "@rakazo/adapters";
 import type { Actor, Bot } from "@rakazo/contracts";
 import { signupSurveyAsksTeamSize } from "@rakazo/contracts";
+import { ensureSupportBot } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { ensureFirstBot } from "../account/first-bot.js";
 import {
   chooseFocus,
@@ -49,9 +52,20 @@ export function onboardingRoutes(ctx: RouterContext) {
         );
         return { ok: true as const };
       }),
-      firstBot: authed.onboarding.firstBot.handler(async ({ context }) =>
-        ensureFirstBot(firstBotDeps, context.actor),
-      ),
+      firstBot: authed.onboarding.firstBot.handler(async ({ context }) => {
+        const created = await ensureFirstBot(firstBotDeps, context.actor);
+        // Chief is created here, not through bots.create, which is the other place the
+        // support bot is ensured. A later open of an existing Chief fills one that is missing.
+        if (supportBotActive(loadSupportChatwootConfig(), context.actor.userId)) {
+          await ensureSupportBot(deps.prisma, {
+            userId: context.actor.userId,
+            spaceId: context.actor.spaceId,
+          }).catch((error) => {
+            getLogger().error("support bot ensure", error);
+          });
+        }
+        return created;
+      }),
       start: authed.onboarding.start.handler(async ({ context, input }) => {
         await startOnboarding(onboardingDeps, context.actor, input.botId);
         return { ok: true as const };

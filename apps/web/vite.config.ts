@@ -19,6 +19,7 @@ import {
   attachDesktopStackProbe,
   attachNovncProxy,
   attachPreviewMiddleware,
+  legalPageRedirect,
   sharedPageHeaders,
   webServerSettings,
 } from "./server/preview-middleware.js";
@@ -101,6 +102,7 @@ export default defineConfig(({ command, mode }) => {
             }
             next();
           });
+          server.middlewares.use(legalPageRedirect());
           server.middlewares.use(sharedPageHeaders);
           if (instanceTheme) server.middlewares.use(instanceTheme);
           attachDesktopStackProbe(server, settings);
@@ -110,6 +112,8 @@ export default defineConfig(({ command, mode }) => {
         },
         configurePreviewServer(server) {
           proxyHosts = server.config.preview.allowedHosts;
+          // Before Vite's SPA fallback, or /privacy, /terms and /pricing render the app 404.
+          server.middlewares.use(legalPageRedirect());
           const { config } = server;
           const outDir = path.resolve(config.root, config.build.outDir);
           // Returned as a post hook, so it runs after Vite's SPA fallback has resolved the page.

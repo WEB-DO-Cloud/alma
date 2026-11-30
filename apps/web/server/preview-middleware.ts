@@ -69,6 +69,25 @@ export type WebServerHost = {
   } | null;
 };
 
+const LEGAL_PAGE_REDIRECTS: Record<string, string> = {
+  "/privacy": "https://alma.com.do/privacy/",
+  "/privacy/": "https://alma.com.do/privacy/",
+  "/terms": "https://alma.com.do/terms/",
+  "/terms/": "https://alma.com.do/terms/",
+  "/pricing": "https://alma.com.do/pricing/",
+  "/pricing/": "https://alma.com.do/pricing/",
+};
+
+/** Store listings and older links use the app host. The pages live on the marketing site. */
+export function legalPageRedirect(): Middleware {
+  return (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    const target = LEGAL_PAGE_REDIRECTS[req.url?.split("?", 1)[0] ?? "/"];
+    if (!target) return next();
+    res.writeHead(302, { location: target }).end();
+  };
+}
+
 const DESKTOP_STACK_PROBE_PATH = "/.well-known/rakazo-desktop-stack";
 const DESKTOP_STACK_TOKEN_HEADER = "x-rakazo-desktop-stack-token";
 const SCREEN_UPSTREAM_TIMEOUT_MS = 20_000;

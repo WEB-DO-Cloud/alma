@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveModelKey } from "./runs/turn/run-model.js";
+import { includedHostedModel, resolveModelKey } from "./runs/turn/run-model.js";
 
 const MANAGED = { provider: "xai", id: "subscription-default" };
 
@@ -40,6 +40,17 @@ describe("ALMA managed model and model credits", () => {
       expect(upsert).not.toHaveBeenCalled();
     },
   );
+
+  it("uses the plan's hosted model instead of an unfunded deployment model", () => {
+    const runtime = {
+      describe: () => ({ capabilities: { managed: MANAGED } }),
+    } as Parameters<typeof includedHostedModel>[0];
+    expect(includedHostedModel(runtime, { credential: null })).toEqual(MANAGED);
+    expect(
+      includedHostedModel(runtime, { credential: { id: "own" }, connectionId: "own" }),
+    ).toBeNull();
+    expect(includedHostedModel(runtime, { connectionId: "credits:offering" })).toBeNull();
+  });
 
   it("still gates a deployment model the managed runtime does not serve", async () => {
     vi.stubEnv("PI_DEFAULT_PROVIDER", "openrouter");
