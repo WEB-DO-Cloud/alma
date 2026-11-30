@@ -238,7 +238,7 @@ test("logout protects bot deep links and sign-in restores the session", async ({
     url.pathname === "/sign-in" && url.searchParams.get("next") === protectedBotPath;
   await page.goto(protectedBotPath);
   await expect(page).toHaveURL(isProtectedSignIn);
-  await expect(page.getByRole("heading", { name: "Sign in to ALMA" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   await expect(page.getByText("Chief", { exact: true })).toHaveCount(0);
   await expect(page.getByText(userName, { exact: true })).toHaveCount(0);
   await openEmailSignIn(page);

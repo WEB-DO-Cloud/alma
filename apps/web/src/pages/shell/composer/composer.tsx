@@ -26,6 +26,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { TrialBanner } from "../../../components/activation";
+import { useBilling } from "../../../components/billing/SubscriptionGate";
 import { useCallSession } from "../../../lib/calls/call-session";
 import { attachmentPickerAccept } from "../../../lib/composer/attachment-picker-accept";
 import {
@@ -652,6 +654,7 @@ export const ComposerBody = memo(function Composer({
     }
   }, [replyTarget, replyName, t]);
 
+  const billing = useBilling();
   return (
     <fieldset
       ref={setFieldset}
@@ -662,6 +665,7 @@ export const ComposerBody = memo(function Composer({
       <div role="status" data-testid="composer-announcement" className="sr-only">
         {replyAnnouncement}
       </div>
+      <TrialBanner status={billing.status} onUpgrade={onOpenBilling} />
       <ComposerError
         sendError={sendError}
         imageConfirmation={imageConfirmation}

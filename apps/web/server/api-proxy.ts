@@ -19,6 +19,7 @@ export const API_ROUTES: Readonly<Record<string, boolean>> = {
   "/api": false,
   [DEVICE_SOCKET]: true,
   "/rpc": false,
+  "/docs": false,
   // Native app domain association, served by the API from deployment settings.
   "/.well-known/apple-app-site-association": false,
   "/.well-known/assetlinks.json": false,

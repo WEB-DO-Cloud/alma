@@ -379,7 +379,7 @@ test("start a bigger own-key plan billed yearly", async ({ page }, testInfo) => 
   const plan = page.getByRole("combobox", { name: "Plan" });
   // Billed yearly unless changed, priced per month.
   await expect(plan).toContainText("$12 / month");
-  await expect(period.getByText("−20%", { exact: true })).toBeVisible();
+  await expect(period.getByText("−80%", { exact: true })).toBeVisible();
   await period.getByRole("button", { name: "Monthly" }).click();
   await expect(plan).toContainText("$59 / month");
   await period.getByRole("button", { name: /Yearly/ }).click();
