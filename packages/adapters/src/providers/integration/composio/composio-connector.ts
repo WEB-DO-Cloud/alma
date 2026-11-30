@@ -646,7 +646,11 @@ export class ComposioConnector implements ComposioProvider {
       ),
       bestEffort(
         "load composio toolkit index",
-        Promise.resolve(composio.toolkits.get({})).catch(rethrowSanitizedIntegrationError),
+        // A client without the toolkit index keeps the session directory. Reading it inside the
+        // promise keeps a missing method from abandoning the directory request beside it.
+        Promise.resolve()
+          .then(() => (composio.toolkits ? composio.toolkits.get({}) : []))
+          .catch(rethrowSanitizedIntegrationError),
       ),
     ]);
     const configured = (authConfigs ?? [])
@@ -690,8 +694,10 @@ export class ComposioConnector implements ComposioProvider {
       const page = await sessionList();
       if (page.items && page.items.length > 0) return page.items;
     }
+    const list = composio.getClient().toolkits?.list;
+    if (!list) return [];
     return collectPages(async (cursor) => {
-      const page = await composio.getClient().toolkits.list({ limit: 1000, cursor });
+      const page = await list({ limit: 1000, cursor });
       return { items: page.items, cursor: page.next_cursor ?? undefined };
     });
   }
@@ -907,8 +913,7 @@ export class ComposioConnector implements ComposioProvider {
         return { authorizationUrl: null, state: request.provider };
       }
       if (isNoManagedAuthError(error)) {
-        const known =
-          (await bestEffort("read the composio directory", this.directory())) ?? [];
+        const known = (await bestEffort("read the composio directory", this.directory())) ?? [];
         const blocked = known.some(
           (item) =>
             composioSlugKey(item.slug) === composioSlugKey(request.provider) &&

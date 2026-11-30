@@ -56,7 +56,13 @@ describe("preset OAuth clients in API responses", () => {
       managedOrganizationId: null,
     });
 
-    expect(summary).toEqual({ status: "none", clientId: null, preset: true, credential: false });
+    expect(summary).toEqual({
+      status: "none",
+      clientId: null,
+      preset: true,
+      credential: false,
+      hasBearerToken: false,
+    });
     expect(dto.oauthPreset).toBe(true);
     expect(dto.oauthClientId).toBeNull();
     expect(dto.health).toMatchObject({ status: "unknown", code: null });
@@ -86,7 +92,12 @@ describe("preset OAuth clients in API responses", () => {
       managedOrganizationId: null,
     });
 
-    expect(summary).toEqual({ status: "none", clientId: "user-client", credential: true });
+    expect(summary).toEqual({
+      status: "none",
+      clientId: "user-client",
+      credential: true,
+      hasBearerToken: false,
+    });
     expect(dto.oauthPreset).toBe(false);
     expect(dto.oauthClientId).toBe("user-client");
     const encoded = JSON.stringify(dto);

@@ -1,3 +1,4 @@
+import { BYOK_TIERS, SPEECH_ALLOWANCE_PERCENT } from "@rakazo/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { PrismaClient } from "../database/client.js";
 import { createDb } from "../database/client.js";
@@ -12,8 +13,10 @@ suite("operator speech costs (PostgreSQL)", () => {
   const suffix = `${process.pid}-${Date.now()}`;
   const organizationId = `speech-organization-${suffix}`;
   const actor = { userId: "speech-test-account", spaceId: `speech-space-${suffix}` };
-  // A $15 plan includes 20%: $3, or three of these reservations.
-  const limit = 3_000_000n;
+  // Speech is 20% of the standard plan's list price. The $59 plan includes $11.80.
+  const monthlyCents = BYOK_TIERS.standard.monthlyPriceCents ?? 0;
+  const limit = BigInt(monthlyCents) * BigInt(SPEECH_ALLOWANCE_PERCENT) * 100n;
+  const reservation = 1_000_000n;
   const price = {
     model: "speech-model",
     unit: "characters" as const,
@@ -53,7 +56,7 @@ suite("operator speech costs (PostgreSQL)", () => {
         customerId: `speech-customer-${suffix}`,
         status: "active",
         byokTier: "standard",
-        byokPriceCents: 1_500,
+        byokPriceCents: monthlyCents,
         byokInterval: "month",
         currentPeriodStartsAt: new Date(Date.now() - 86_400_000),
         currentPeriodEndsAt: new Date(Date.now() + 29 * 86_400_000),
@@ -90,10 +93,11 @@ suite("operator speech costs (PostgreSQL)", () => {
     expect(await system.speechCost.count({ where: { spaceId: actor.spaceId } })).toBe(1);
   });
   it("admits only the available allowance under concurrent database requests", async () => {
-    const results = await Promise.allSettled(Array.from({ length: 10 }, admit));
-    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(3);
-    expect(await used()).toBe(limit);
-    expect(await system.speechCost.count({ where: { spaceId: actor.spaceId } })).toBe(3);
+    const fits = Number(limit / reservation);
+    const results = await Promise.allSettled(Array.from({ length: fits + 4 }, admit));
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(fits);
+    expect(await used()).toBe(reservation * BigInt(fits));
+    expect(await system.speechCost.count({ where: { spaceId: actor.spaceId } })).toBe(fits);
   });
   it("settles once, records attribution and provenance, and confirms actual cost separately", async () => {
     const id = await admit();
@@ -260,9 +264,13 @@ suite("operator speech costs (PostgreSQL)", () => {
   it("counts observed overruns, renews with the plan's period and refuses without a plan", async () => {
     const id = await admit();
     await runAsTenant(actor, () =>
-      settleSpeech(db.prisma, id, { model: price.model, unit: price.unit, units: 2_000_000 }),
+      settleSpeech(db.prisma, id, {
+        model: price.model,
+        unit: price.unit,
+        units: Number(limit / 2n) + 1,
+      }),
     );
-    expect(await used()).toBe(4_000_000n);
+    expect(await used()).toBe(limit + 2n);
     await expect(admit()).rejects.toThrow("allowance unavailable");
     await system.billingAccount.update({
       where: { organizationId },

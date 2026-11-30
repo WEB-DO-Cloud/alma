@@ -10,6 +10,7 @@ export type AppConnectBlock = Extract<MessageBlock, { kind: "app_connect" }>;
 const APP_DESCRIPTIONS: Record<string, string> = {
   slack: "Search, read, and send messages.",
   gmail: "Search, read, draft, and send email.",
+  outlook: "Search, read, draft, and send email.",
   googlecalendar: "Search events and schedule meetings.",
   notion: "Search and edit pages and databases.",
   googledocs: "Draft and edit documents.",

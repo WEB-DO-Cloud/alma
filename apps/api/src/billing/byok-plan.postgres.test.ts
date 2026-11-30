@@ -105,17 +105,17 @@ dbTests("own-key plan", () => {
           status: "past_due",
           subscriptionId: `subscription-${stamp}`,
           subscribedAt: new Date(),
-          byokTier: "pro",
-          byokInterval: "year",
-          byokPriceCents: BYOK_TIERS.pro.annualPriceCents,
+          byokTier: "standard",
+          byokInterval: "month",
+          byokPriceCents: BYOK_TIERS.standard.monthlyPriceCents,
         },
       });
       await expect(service.status(actor)).resolves.toMatchObject({
         access: false,
         state: "past_due",
-        byokTier: "pro",
-        byokInterval: "year",
-        byokPriceCents: BYOK_TIERS.pro.annualPriceCents,
+        byokTier: "standard",
+        byokInterval: "month",
+        byokPriceCents: BYOK_TIERS.standard.monthlyPriceCents,
         byokFreeUntil: null,
       });
     } finally {
@@ -272,34 +272,37 @@ dbTests("own-key plan", () => {
     await expect(service.switchToYearly(actor)).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
-  it("renews a cancelled yearly trial on a monthly plan, and no other subscription", async () => {
-    const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
-    for (const subscription of provider.subscriptions) subscription.status = "canceled";
-    await service.sync(customer);
-    await service.selectFunding(actor, "byok", undefined, "year");
-    provider.completeByokCheckout(customer);
-    const plan = provider.subscriptions.at(-1)!;
-    plan.status = "trialing";
-    await service.sync(customer);
-    // A trial that is not cancelling has nothing to renew.
-    await expect(service.renewTrial(actor, "standard", "month")).rejects.toMatchObject({
-      code: "CONFLICT",
-    });
-    plan.cancelAtPeriodEnd = true;
-    await service.renewTrial(actor, "standard", "month");
-    await expect(service.status(actor)).resolves.toMatchObject({
-      state: "trialing",
-      cancelAtPeriodEnd: false,
-      byokPriceCents: BYOK_TIERS.standard.monthlyPriceCents,
-      byokInterval: "month",
-    });
-    // A paid plan set to cancel has a paid period to credit, so it resumes in the portal.
-    plan.status = "active";
-    plan.cancelAtPeriodEnd = true;
-    await expect(service.renewTrial(actor, "standard", "year")).rejects.toMatchObject({
-      code: "CONFLICT",
-    });
-  });
+  itYearly(
+    "renews a cancelled yearly trial on a monthly plan, and no other subscription",
+    async () => {
+      const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
+      for (const subscription of provider.subscriptions) subscription.status = "canceled";
+      await service.sync(customer);
+      await service.selectFunding(actor, "byok", undefined, "year");
+      provider.completeByokCheckout(customer);
+      const plan = provider.subscriptions.at(-1)!;
+      plan.status = "trialing";
+      await service.sync(customer);
+      // A trial that is not cancelling has nothing to renew.
+      await expect(service.renewTrial(actor, "standard", "month")).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+      plan.cancelAtPeriodEnd = true;
+      await service.renewTrial(actor, "standard", "month");
+      await expect(service.status(actor)).resolves.toMatchObject({
+        state: "trialing",
+        cancelAtPeriodEnd: false,
+        byokPriceCents: BYOK_TIERS.standard.monthlyPriceCents,
+        byokInterval: "month",
+      });
+      // A paid plan set to cancel has a paid period to credit, so it resumes in the portal.
+      plan.status = "active";
+      plan.cancelAtPeriodEnd = true;
+      await expect(service.renewTrial(actor, "standard", "year")).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+    },
+  );
 
   it("subscribes to a tier and moves between tiers at the same interval", async () => {
     const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
@@ -322,7 +325,7 @@ dbTests("own-key plan", () => {
         ];
       }),
     });
-    // ALMA offers the standard plan only. Moving between pro and max is upstream behavior.
+    // ALMA offers the standard plan monthly, and Ultra. Moving between Pro and Max is upstream.
     if (BYOK_TIERS.pro.annualPriceCents === null || BYOK_TIERS.max.annualPriceCents === null)
       return;
     await service.checkout(actor, undefined, "year", "pro");
@@ -470,6 +473,21 @@ dbTests("own-key plan", () => {
       where: { id: "default" },
       create: { id: "default", modelCreditsEnabled: true },
       update: { modelCreditsEnabled: true },
+    });
+    // The balance belongs to a live paid plan. Earlier cases leave the account on credits
+    // or cancelled, and Pro and Max are not sold, so this case sets the standard plan itself.
+    const periodStart = new Date(Date.now() - 86_400_000);
+    await prisma.billingAccount.update({
+      where: { organizationId },
+      data: {
+        status: "active",
+        byokTier: "standard",
+        byokInterval: "month",
+        byokPriceCents: BYOK_TIERS.standard.monthlyPriceCents,
+        cancelAtPeriodEnd: false,
+        currentPeriodStartsAt: periodStart,
+        currentPeriodEndsAt: new Date(Date.now() + 29 * 86_400_000),
+      },
     });
     try {
       await expect(withMedia.status(actor)).resolves.toMatchObject({
