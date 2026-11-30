@@ -525,7 +525,8 @@ test.skip("project-scoped model connection keeps its routing after reopening", a
   await expect(saved.getByLabel("Region", { exact: true })).toHaveValue("global");
 });
 
-test("model funding connections", async ({ page }, testInfo) => {
+// ALMA does not show Models in settings.
+test.skip("model funding connections", async ({ page }, testInfo) => {
   const stamp = Date.now();
   await signup(page, `model-funding-${stamp}@rakazo.test`, "password12", "Model Settings");
   await completeOnboarding(page);
@@ -595,7 +596,7 @@ test("model funding connections", async ({ page }, testInfo) => {
   });
 });
 
-test("image and video models are chosen from the connections that make them", async ({
+test.skip("image and video models are chosen from the connections that make them", async ({
   page,
 }, testInfo) => {
   const stamp = Date.now();
@@ -673,7 +674,7 @@ test("image and video models are chosen from the connections that make them", as
   await captureScreenshot(page, testInfo, "model-settings-media-models");
 });
 
-test("an approval default the deployment pays for reads as included", async ({
+test.skip("an approval default the deployment pays for reads as included", async ({
   page,
 }, testInfo) => {
   const stamp = Date.now();

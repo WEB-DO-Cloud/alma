@@ -50,6 +50,7 @@ import { useOrganizations } from "../../lib/spaces/organizations";
 import { AddMenu } from "./add-menu";
 import { ConnectorDetail } from "./connector-detail";
 import { DomainSearch, useDomainSearch } from "./domain-search";
+import { EmailImapForm } from "./email-imap-form";
 import { GithubImport } from "./github-import";
 import { ManageView } from "./manage-view";
 import type { TileContext } from "./parts";
@@ -102,6 +103,7 @@ export function PluginsOverlay({
     connectorId: string;
     slug: string;
   } | null>(null);
+  const [mailboxOpen, setMailboxOpen] = useState(false);
   const state = usePluginConnections({
     activeBotId,
     detailKey,
@@ -245,8 +247,22 @@ export function PluginsOverlay({
     setDetailKey(null);
   }
 
+  function openMailbox() {
+    setMailboxOpen(true);
+    setPlugin(null);
+    setDetailKey(null);
+  }
   const tileContext: TileContext = {
-    connections: state,
+    connections: {
+      ...state,
+      connect: (item, target) => {
+        if (item.connectorId === "email-imap") {
+          openMailbox();
+          return;
+        }
+        connect(item, target);
+      },
+    },
     pluginForApp,
     onOpenApp: openApp,
     onOpenDetail: openDetail,
@@ -591,7 +607,15 @@ export function PluginsOverlay({
             </div>
           ) : null}
 
-          {plugin ? (
+          {mailboxOpen ? (
+            <EmailImapForm
+              onBack={() => setMailboxOpen(false)}
+              onSaved={() => {
+                setMailboxOpen(false);
+                void refresh();
+              }}
+            />
+          ) : plugin ? (
             <PluginDetail
               key={plugin.installId ?? plugin.installedSource}
               selection={plugin}

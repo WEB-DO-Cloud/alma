@@ -53,8 +53,7 @@ test("the mailbox form shows detected servers, manual servers, and a password er
   });
 
   await page.getByRole("button", { name: "Connect apps", exact: true }).click();
-  const row = page.locator("div.flex.items-center").filter({ hasText: "Email (IMAP/SMTP)" }).last();
-  await row.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: "Add Email (IMAP/SMTP)", exact: true }).click();
   const form = page.getByTestId("email-imap-form");
   await expect(form.getByLabel("Email")).toBeVisible();
   await form.getByLabel("Email").fill("ada@example.test");
