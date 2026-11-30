@@ -9,7 +9,7 @@ const api = vi.hoisted(() => ({
   emailImap: { detect: vi.fn(), test: vi.fn(), save: vi.fn() },
 }));
 
-vi.mock("../../lib/rpc", () => ({ rpc: api }));
+vi.mock("../../lib/query/rpc", () => ({ rpc: api }));
 vi.mock("@lingui/react/macro", () => ({
   Trans: ({ children }: { children: ReactNode }) => children,
   useLingui: () => ({

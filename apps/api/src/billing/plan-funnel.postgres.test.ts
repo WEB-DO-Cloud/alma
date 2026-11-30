@@ -97,18 +97,19 @@ dbTests("plan choice funnel", () => {
 
   it("reports the chosen tier from checkout through the end of its trial, once each", async () => {
     await service.purchaseCredits(actor, { amountCents: 3000, monthly: true });
-    await service.selectFunding(actor, "byok", undefined, "year", "pro");
+    // The plan on sale is standard, billed monthly. Pro yearly is not offered.
+    await service.selectFunding(actor, "byok", undefined, "month", "standard");
     const customer = (await billingAccountForOrganization(prisma, organizationId))!.customerId;
     expect(provider.byokCheckouts.get(customer)).toMatchObject({
-      tier: "pro",
-      interval: "year",
+      tier: "standard",
+      interval: "month",
       trialDays: TRIAL_DAYS,
     });
     const terms = {
       plan: "own_key",
-      tier: "pro",
-      interval: "year",
-      amountCents: BYOK_TIERS.pro.annualPriceCents,
+      tier: "standard",
+      interval: "month",
+      amountCents: BYOK_TIERS.standard.monthlyPriceCents,
     } as const;
     const subscriptionId = provider.completeByokCheckout(customer);
     // The first payment is still pending when the checkout returns.

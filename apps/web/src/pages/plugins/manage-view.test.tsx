@@ -27,6 +27,7 @@ vi.mock("../../components/integrations/space-availability", () => ({
 vi.mock("@lingui/react/macro", () => ({
   Plural: () => null,
   Trans: ({ children }: { children: ReactNode }) => children,
+  useLingui: () => ({ i18n: { locale: "en" }, t: (text: string) => text }),
 }));
 vi.mock("@rakazo/ui-web", async () => {
   const { createElement } = await import("react");

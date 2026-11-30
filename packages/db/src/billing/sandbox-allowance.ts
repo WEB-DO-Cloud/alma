@@ -221,6 +221,11 @@ export async function speechAllowancePlan(
   const tier = byokTierOf(null, billing);
   const free = activeFreeByokTier(organization?.modelCredits, billing?.status ?? null, now);
   const ended = billing?.currentPeriodEndsAt != null && billing.currentPeriodEndsAt <= now;
+  // A tier still on the price list uses that monthly price. A tier no longer sold keeps the
+  // monthly price stored on the subscription, so an older plan is not left with no speech.
+  const listed = tier ? BYOK_TIERS[tier].monthlyPriceCents : null;
+  const subscribedMonthly =
+    billing?.byokInterval === "year" ? null : (billing?.byokPriceCents ?? null);
   const planCents = free
     ? (BYOK_TIERS[free.tier].monthlyPriceCents ?? 0)
     : !live || ended || (billing?.status === "trialing" && billing.cancelAtPeriodEnd)
@@ -228,7 +233,7 @@ export async function speechAllowancePlan(
       : billing?.status === "trialing"
         ? (BYOK_TIERS.standard.monthlyPriceCents ?? 0)
         : tier
-          ? (BYOK_TIERS[tier].monthlyPriceCents ?? 0)
+          ? (listed ?? subscribedMonthly ?? 0)
           : (billing?.creditAmountCents ?? 0);
   // One cent is 10,000 micros, so a percent of it is 100.
   const share = (cents: number) => BigInt(cents) * BigInt(SPEECH_ALLOWANCE_PERCENT) * 100n;

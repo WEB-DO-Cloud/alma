@@ -218,9 +218,9 @@ describe("computer command identity", () => {
         .at(-1)?.Env;
     };
     const workspace = [
-      "HOME=/home/rakazo",
-      "PATH=/home/rakazo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-      "NPM_CONFIG_PREFIX=/home/rakazo/.local",
+      "HOME=/home/alma",
+      "PATH=/home/alma/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "NPM_CONFIG_PREFIX=/home/alma/.local",
       "PIP_USER=1",
     ];
     expect(await shell("bot-b")).toEqual(["DISPLAY=:2", "RAKAZO_CDP_PORT=9223", ...workspace]);

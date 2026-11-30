@@ -143,9 +143,10 @@ describePostgres("computer allowance hours (PostgreSQL)", () => {
         limitCents: 2_000,
         extraCents: 0,
       });
-      // Speech gets a fifth of the tier's list price, renewing with the same period.
+      // Pro is not on the price list. Speech is a fifth of the monthly price stored on the
+      // subscription ($40), and it renews with the same period.
       expect(await speechAllowancePlan(prisma, organizationId, now)).toEqual({
-        limitMicros: 9_800_000n,
+        limitMicros: 8_000_000n,
         since: periodStart,
       });
       // Media gets its own dollar balance on the same period, apart from computer hours.
