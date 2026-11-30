@@ -23,28 +23,8 @@ export const TR_MESSAGES: Record<string, string> = {
   "Your ALMA confirmation code": "ALMA onay kodunuz",
   "Enter this code in ALMA to confirm it's you:":
     "Siz olduğunuzu onaylamak için bu kodu ALMA’ya girin:",
-  "Welcome to ALMA": "ALMA’ya hoş geldiniz",
-  "Welcome to ALMA. The people who get the most out of it do three things:":
-    "ALMA'ya hoş geldiniz. ALMA'dan en çok verimi alanlar üç şey yapıyor:",
-  "Get the apps": "Uygulamaları indirin",
-  "ALMA runs on {platforms}, so your bots can reach you wherever you are.":
-    "ALMA {platforms} üzerinde çalışır; böylece botlarınız size her yerde ulaşabilir.",
-  "Join the community": "Topluluğa katılın",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "Başkalarının neler yaptığını görün, hızlıca yardım alın ve sırada ne yapmamız gerektiğini {discord} üzerinden bize söyleyin.",
-  "Star us on GitHub": "GitHub'da bize yıldız verin",
-  "ALMA is open source. {star} helps more people find it.":
-    "ALMA açık kaynaklıdır. {star} daha fazla kişinin onu bulmasına yardımcı olur.",
-  "A star on GitHub": "GitHub'da bir yıldız",
-  "Questions? Just reply. I read every one.":
-    "Sorunuz mu var? Yanıtlamanız yeterli. Her birini okuyorum.",
   Unsubscribe: "Abonelikten çık",
-  "Invite a friend": "Bir arkadaşını davet et",
-  "Invite a friend to ALMA: they get {weeks} weeks free, and you earn a free month when they start a qualifying subscription with a new card.":
-    "Bir arkadaşını ALMA'ya davet et: {weeks} hafta ücretsiz kullanır, yeni bir kartla uygun bir aboneliğe başladığında da sen bir ay ücretsiz kazanırsın.",
   "Open ALMA": "ALMA’yu açın",
-  "and choose Invite friends for your link.":
-    "ve bağlantınızı almak için Arkadaşlarını davet et’i seçin.",
   "We received your ALMA plugin": "ALMA eklentinizi aldık",
   "Thanks for submitting a plugin to the ALMA marketplace.":
     "ALMA pazaryerine eklenti gönderdiğiniz için teşekkürler.",
@@ -76,24 +56,17 @@ export const TR_MESSAGES: Record<string, string> = {
     "Bir plan seçmezsen kayıtlı bilgisayar dosyaların {date} tarihinde silinecek.",
   "{inviter} invited you to {organization} on ALMA":
     "{inviter} sizi ALMA'da {organization} kuruluşuna davet etti",
-  "{inviter} invited you to {organization} on Rakazo":
-    "{inviter} sizi ALMA'da {organization} kuruluşuna davet etti",
   "{inviter} invited you to join {organization} on ALMA.":
-    "{inviter} sizi ALMA'da {organization} kuruluşuna katılmaya davet etti.",
-  "{inviter} invited you to join {organization} on Rakazo.":
     "{inviter} sizi ALMA'da {organization} kuruluşuna katılmaya davet etti.",
   "Join {organization}": "{organization} kuruluşuna katıl",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Bu davetin süresi 7 gün içinde dolar. Kabul etmek için bu e-posta adresiyle oturum açın.",
   "{inviter} invited you to {space} on ALMA": "{inviter} sizi ALMA'da {space} alanına davet etti",
-  "{inviter} invited you to {space} on Rakazo": "{inviter} sizi ALMA'da {space} alanına davet etti",
   "{inviter} invited you to join {space} on ALMA.":
-    "{inviter} sizi ALMA'da {space} alanına katılmaya davet etti.",
-  "{inviter} invited you to join {space} on Rakazo.":
     "{inviter} sizi ALMA'da {space} alanına katılmaya davet etti.",
   "Join {space}": "{space} alanına katıl",
   "This invitation expires in 7 days.": "Bu davetin süresi 7 gün içinde dolar.",
-  "Have any questions? Reply to this email.": "Have any questions? Reply to this email.",
-  "Self-host ALMA": "Self-host ALMA",
-  "Want to run it on your own servers?": "Want to run it on your own servers?",
+  "Join the community": "Join the community",
+  "See what others are building, get help fast, and tell us what to build next on {discord}.":
+    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

@@ -17,6 +17,7 @@ export const PT_BR_MESSAGES: Record<string, string> = {
   Redo: "Refazer",
   Cut: "Recortar",
   Copy: "Copiar",
+  "Copy Link Address": "Copiar endereço do link",
   Paste: "Colar",
   "Paste and Match Style": "Colar e Igualar Estilo",
   Delete: "Apagar",
@@ -35,6 +36,10 @@ export const PT_BR_MESSAGES: Record<string, string> = {
   Close: "Fechar",
   "Close Window": "Fechar Janela",
   "Bring All to Front": "Trazer Todas para a Frente",
+  "Checking for Updates…": "Buscando Atualizações…",
+  "Downloading Update…": "Baixando Atualização…",
+  "Restart to Update…": "Reiniciar para Atualizar…",
+  "Downloading ALMA {version}…": "Baixando o ALMA {version}…",
   "ALMA {version} is ready to install.": "O ALMA {version} está pronto para ser instalado.",
   Restart: "Reiniciar",
   Later: "Mais tarde",
@@ -95,6 +100,7 @@ export const PT_BR_MESSAGES: Record<string, string> = {
   "Almost ready…": "Quase pronto…",
   "ALMA is ready.": "O ALMA está pronto.",
   "{size} downloaded": "{size} baixados",
+  "{done} of {total}": "{done} de {total}",
   "Connecting…": "Conectando…",
   "Checking…": "Verificando…",
   "ALMA answered at {url}.": "O ALMA respondeu em {url}.",
@@ -118,7 +124,7 @@ export const PT_BR_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "Cabeçalhos personalizados inválidos",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "Esse endereço redireciona para outro lugar. Digite o endereço final do servidor do ALMA.",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "Esse endereço não respondeu como um servidor do ALMA.",
   "The server answered with HTTP {status}.": "O servidor respondeu com HTTP {status}.",
   "Timed out reaching that address.": "O tempo para acessar esse endereço se esgotou.",
@@ -226,4 +232,22 @@ export const PT_BR_MESSAGES: Record<string, string> = {
     "O Docker está instalado, mas não está em execução. Inicie o serviço do Docker para continuar.",
   "ALMA stopped unexpectedly.": "O ALMA parou inesperadamente.",
   Reload: "Recarregar",
+  "Mac app control": "Controle de apps do Mac",
+  "Set up Mac app control": "Configurar o controle de apps do Mac",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for ALMA in System Settings, then restart ALMA.":
+    "Os comandos já funcionam. Para usar apps, permita Acessibilidade e Gravação de Tela para o ALMA nos Ajustes do Sistema e reinicie o ALMA.",
+  "Open System Settings": "Abrir Ajustes do Sistema",
+  "Restart ALMA": "Reiniciar ALMA",
+  "Not Now": "Agora não",
+  "Restart ALMA to finish setup": "Reinicie o ALMA para concluir a configuração",
+  // Page apps
+  "Keep on Top": "Manter na frente",
+  "Open in ALMA": "Abrir no ALMA",
+  "Uninstall…": "Desinstalar…",
+  "Uninstall {name}?": "Desinstalar {name}?",
+  Uninstall: "Desinstalar",
+  "Allow {name} to ask its bot?": "Permitir que {name} pergunte ao bot?",
+  "Allow {name} to show notifications?": "Permitir que {name} mostre notificações?",
+  "{name} was removed.": "{name} foi removido.",
+  "Move to Trash": "Mover para o Lixo",
 };

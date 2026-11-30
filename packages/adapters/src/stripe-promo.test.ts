@@ -3,7 +3,7 @@ import {
   StripeBillingProvider,
   stripeBillingConfigFromEnv,
 } from "./providers/billing/stripe/stripe-billing.js";
-import { StripeEmulator } from "./testing/stripe-emulator.js";
+import { StripeEmulator } from "./providers/billing/stripe/stripe-emulator.js";
 
 const urls = { successUrl: "https://app.example/ok", cancelUrl: "https://app.example/no" };
 const owner = { email: "owner@example.com", organizationId: "org_1" };
@@ -101,7 +101,7 @@ function byokProvider(promoCouponId?: string) {
       if (url.pathname === "/v1/prices" && init?.method === "POST")
         return Response.json({ id: "price_byok" });
       if (url.pathname === "/v1/checkout/sessions" && init?.method === "POST")
-        return Response.json({ url: "https://checkout.example.test/session" });
+        return Response.json({ id: "cs_fixture", url: "https://checkout.example.test/session" });
       return Response.json({ data: [], has_more: false });
     },
   });

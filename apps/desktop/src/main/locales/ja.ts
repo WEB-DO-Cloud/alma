@@ -17,6 +17,7 @@ export const JA_MESSAGES: Record<string, string> = {
   Redo: "やり直す",
   Cut: "カット",
   Copy: "コピー",
+  "Copy Link Address": "リンクアドレスをコピー",
   Paste: "ペースト",
   "Paste and Match Style": "ペーストしてスタイルを合わせる",
   Delete: "削除",
@@ -35,6 +36,10 @@ export const JA_MESSAGES: Record<string, string> = {
   Close: "閉じる",
   "Close Window": "ウインドウを閉じる",
   "Bring All to Front": "すべてを手前に移動",
+  "Checking for Updates…": "アップデートを確認中…",
+  "Downloading Update…": "アップデートをダウンロード中…",
+  "Restart to Update…": "再起動してアップデート…",
+  "Downloading ALMA {version}…": "ALMA {version}をダウンロード中…",
   "ALMA {version} is ready to install.": "ALMA {version}をインストールする準備ができました。",
   Restart: "再起動",
   Later: "あとで",
@@ -96,6 +101,7 @@ export const JA_MESSAGES: Record<string, string> = {
   "Almost ready…": "まもなく完了…",
   "ALMA is ready.": "ALMAの準備ができました。",
   "{size} downloaded": "{size}ダウンロード済み",
+  "{done} of {total}": "{done} / {total}",
   "Connecting…": "接続しています…",
   "Checking…": "確認しています…",
   "ALMA answered at {url}.": "ALMAが{url}で応答しました。",
@@ -120,7 +126,7 @@ export const JA_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "カスタムヘッダーが無効です",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "そのアドレスは別の場所にリダイレクトされます。最終的なALMAサーバのアドレスを入力してください。",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "そのアドレスはALMAサーバとして応答しませんでした。",
   "The server answered with HTTP {status}.": "サーバがHTTP {status}で応答しました。",
   "Timed out reaching that address.": "そのアドレスへの接続がタイムアウトしました。",
@@ -228,4 +234,22 @@ export const JA_MESSAGES: Record<string, string> = {
     "Dockerはインストールされていますが、実行されていません。続行するにはDockerサービスを起動してください。",
   "ALMA stopped unexpectedly.": "ALMA が突然停止しました。",
   Reload: "再読み込み",
+  "Mac app control": "Macアプリの操作",
+  "Set up Mac app control": "Macアプリの操作を設定",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for ALMA in System Settings, then restart ALMA.":
+    "コマンドはすでに使用できます。アプリを操作するには、システム設定でALMAのアクセシビリティと画面収録を許可してから、ALMAを再起動してください。",
+  "Open System Settings": "システム設定を開く",
+  "Restart ALMA": "ALMAを再起動",
+  "Not Now": "今はしない",
+  "Restart ALMA to finish setup": "ALMAを再起動して設定を完了",
+  // Page apps
+  "Keep on Top": "常に手前に表示",
+  "Open in ALMA": "ALMAで開く",
+  "Uninstall…": "アンインストール…",
+  "Uninstall {name}?": "{name}をアンインストールしますか？",
+  Uninstall: "アンインストール",
+  "Allow {name} to ask its bot?": "{name}にボットへの質問を許可しますか？",
+  "Allow {name} to show notifications?": "{name}に通知の表示を許可しますか？",
+  "{name} was removed.": "{name}は削除されました。",
+  "Move to Trash": "ゴミ箱に入れる",
 };

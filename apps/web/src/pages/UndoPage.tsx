@@ -3,7 +3,7 @@ import type { UndoSeconds } from "@rakazo/core";
 import { undoSeconds } from "@rakazo/core";
 import { Button } from "@rakazo/ui-web";
 import { useEffect, useState } from "react";
-import { rpc } from "../lib/rpc";
+import { rpc } from "../lib/query/rpc";
 
 const CHOICES = [0, 10, 30, 60] as const;
 

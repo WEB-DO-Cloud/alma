@@ -1,6 +1,6 @@
 import type { GoogleWorkspaceConnector } from "@rakazo/adapters";
 import { Hono } from "hono";
-import { readBoundedBody } from "./http-body.js";
+import { readBoundedBody } from "./http/http-body.js";
 
 const MAX_BYTES = 8 * 1024;
 

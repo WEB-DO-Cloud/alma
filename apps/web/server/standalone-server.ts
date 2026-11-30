@@ -2,7 +2,7 @@
 // middleware, API proxy, static files and SPA fallback. Listens on WEB_HOST (127.0.0.1) and
 // WEB_PORT (5173), and reads the rest of its environment as `vite preview` does.
 import type { Stats } from "node:fs";
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, realpathSync, statSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import http from "node:http";
 import https from "node:https";
@@ -67,6 +67,26 @@ function staticFiles(dist: string): Middleware {
 }
 
 /** Vite's SPA fallback: a page request with no file of its own gets the app's index.html. */
+const LEGAL_PAGE_REDIRECTS: Record<string, string> = {
+  "/privacy": "https://alma.com.do/privacy/",
+  "/privacy/": "https://alma.com.do/privacy/",
+  "/terms": "https://alma.com.do/terms/",
+  "/terms/": "https://alma.com.do/terms/",
+  "/pricing": "https://alma.com.do/pricing/",
+  "/pricing/": "https://alma.com.do/pricing/",
+};
+
+/** Store listings and older links use the app host. The pages live on the marketing site. */
+function legalPageRedirect(): Middleware {
+  return (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    const pathname = req.url?.split("?", 1)[0] ?? "/";
+    const target = LEGAL_PAGE_REDIRECTS[pathname];
+    if (!target) return next();
+    res.writeHead(302, { location: target }).end();
+  };
+}
+
 function spaFallback(dist: string): Middleware {
   return (req, _res, next) => {
     const accept = req.headers.accept;
@@ -219,13 +239,23 @@ export function createWebServer(root: string, env: NodeJS.ProcessEnv): http.Serv
     assetsDir: path.join(dist, "assets"),
     assetsUrl: "/assets/",
   });
-  chain.push(forwardRequests(settings.api), staticFiles(dist), spaFallback(dist));
+  chain.push(
+    forwardRequests(settings.api),
+    legalPageRedirect(),
+    staticFiles(dist),
+    spaFallback(dist),
+  );
   afterFallback();
   chain.push(staticFiles(dist));
   return server;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/** Node loads the entry by its real path, so an install reached through a symlink must match too. */
+export function isEntrypoint(argv1: string | undefined, moduleUrl: string): boolean {
+  return argv1 !== undefined && moduleUrl === pathToFileURL(realpathSync(argv1)).href;
+}
+
+if (isEntrypoint(process.argv[1], import.meta.url)) {
   const server = createWebServer(path.resolve(import.meta.dirname, ".."), process.env);
   const host = process.env.WEB_HOST || "127.0.0.1";
   const port = Number(process.env.WEB_PORT || 5173);

@@ -52,8 +52,7 @@ export type HomeCopy = {
     setupWithAgent: string;
     copiedForAgent: string;
     copyFailed: string;
-    downloadNote: string;
-    windowsUnsigned: string;
+    usedBy: string;
   };
   selfHost: {
     heading: string;
@@ -129,6 +128,7 @@ export type HomeCopy = {
       sandboxes: string;
       integrationPlatforms: string;
       voiceProviders: string;
+      costCalculator: string;
       all: string;
       about: string;
       brand: string;
@@ -977,8 +977,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Skonfiguruj ze swoim agentem",
       copiedForAgent: "Skopiowano dla agenta",
       copyFailed: "Nie udało się skopiować. Spróbuj ponownie.",
-      downloadNote: "Jeśli pobieranie się nie zacznie, aplikacja na komputer nie jest jeszcze opublikowana.",
-      windowsUnsigned: "Windows może powiedzieć, że nie rozpoznaje tego instalatora. Nie jest jeszcze podpisany.",
+      usedBy: "Dołącz do ponad 13 000 profesjonalistów, w tym osób z:",
     },
     selfHost: {
       heading: "Na własnym serwerze",
@@ -1023,8 +1022,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Rozmowa i działanie",
       items: {
         call: {
-          title: "Dzwoni do Ciebie",
-          body: "Gdy potrzebuje Twojej decyzji, bot dzwoni przez aplikację. Możecie omówić sprawę.",
+          title: "Połączenia i spotkania",
+          body: "Bot dzwoni do Ciebie w aplikacji i dołącza do Zoom lub Google Meet, by sporządzić transkrypcję.",
         },
         apps: {
           title: "Pracuje w Twoich aplikacjach",
@@ -1068,7 +1067,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Czy mogę używać subskrypcji Claude Pro/Max lub ChatGPT Plus/Pro?",
           answer:
-            "Tak. Zaloguj się przez ChatGPT z odpowiednim planem. Aby używać Claude Pro lub Max, hostuj ALMA samodzielnie z kodu źródłowego tylko dla siebie i uruchamiaj je przez oficjalne Claude Code CLI zalogowane na Twoje konto. Możesz też połączyć klucz API. Szczegóły opisano na stronie Model subscriptions w dokumentacji.",
+            "Tak. W ustawieniach modeli ALMA zaloguj się planem Claude Pro lub Max albo odpowiednim planem ChatGPT. Możesz też połączyć klucz API. Szczegóły opisano na stronie Model subscriptions w dokumentacji.",
         },
         {
           question: "Czy mogę uruchomić model lokalnie?",
@@ -1084,7 +1083,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Otwarty kod źródłowy",
-      copy: "Licencja Apache-2.0. Uruchom ALMA i dostosuj kod do swoich potrzeb.",
+      copy: "Licencja Apache-2.0, bezpłatna także do użytku komercyjnego. Uruchom ALMA i dostosuj kod do swoich potrzeb.",
       starOnGithub: "Dodaj gwiazdkę na GitHubie",
       readTheDocs: "Przeczytaj dokumentację",
       cloudTitle: "Chmura",
@@ -1115,6 +1114,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Piaskownice",
         integrationPlatforms: "Platformy integracyjne",
         voiceProviders: "Dostawcy głosu",
+        costCalculator: "Kalkulator kosztów agenta AI",
         all: "Wszystkie",
         about: "O nas",
         brand: "Marka",
@@ -1163,8 +1163,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Set up with your agent",
       copiedForAgent: "Copied for your agent",
       copyFailed: "Copy failed. Try again.",
-      downloadNote: "If the download does not start, the desktop app is not published yet.",
-      windowsUnsigned: "Windows may say it does not recognize this installer. It is not signed yet.",
+      usedBy: "Join 13,000+ professionals, including people at:",
     },
     selfHost: {
       heading: "Self-hosted",
@@ -1206,8 +1205,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "More than chat",
       items: {
         call: {
-          title: "It calls you",
-          body: "When something needs you, your bot calls you in the app. Talk it through.",
+          title: "Calls and meetings",
+          body: "Your bot can call you in the app and join Zoom or Google Meet for a transcript.",
         },
         apps: {
           title: "Works in your apps",
@@ -1263,7 +1262,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Open source",
-      copy: "Apache-2.0. Run it, change it, make it yours.",
+      copy: "Apache-2.0, free for commercial use. Run it, change it, make it yours.",
       starOnGithub: "Star on GitHub",
       readTheDocs: "Read the docs",
       cloudTitle: "Cloud",
@@ -1294,6 +1293,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Sandboxes",
         integrationPlatforms: "Integration platforms",
         voiceProviders: "Voice providers",
+        costCalculator: "AI agent cost calculator",
         all: "All",
         about: "About",
         brand: "Brand",
@@ -1344,8 +1344,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Mit deinem Agenten einrichten",
       copiedForAgent: "Für deinen Agenten kopiert",
       copyFailed: "Kopieren fehlgeschlagen. Erneut versuchen.",
-      downloadNote: "Wenn der Download nicht startet, ist die Desktop-App noch nicht veröffentlicht.",
-      windowsUnsigned: "Windows kann melden, dass es dieses Installationsprogramm nicht erkennt. Es ist noch nicht signiert.",
+      usedBy: "Schließ dich über 13.000 Profis an, darunter Leute von:",
     },
     selfHost: {
       heading: "Self-hosted",
@@ -1393,8 +1392,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Mehr als Chat",
       items: {
         call: {
-          title: "Er ruft dich an",
-          body: "Wenn etwas dich braucht, ruft dein Bot dich in der App an. Sprecht es durch.",
+          title: "Anrufe und Meetings",
+          body: "Dein Bot ruft dich in der App an und erstellt Transkripte für Zoom- oder Google-Meet-Termine.",
         },
         apps: {
           title: "Arbeitet in deinen Apps",
@@ -1438,7 +1437,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Kann ich mein Claude Pro/Max- oder ChatGPT Plus/Pro-Abo nutzen?",
           answer:
-            "Ja. Melde dich mit einem passenden Plan über ChatGPT an. Für Claude Pro oder Max hostest du ALMA aus dem Quellcode nur für dich selbst und betreibst es über die offizielle Claude Code CLI, angemeldet mit deinem Konto. Du kannst auch einen API-Schlüssel verbinden. Details findest du unter Model subscriptions in der Dokumentation.",
+            "Ja. Melde dich in den Modelleinstellungen von ALMA mit deinem Claude Pro- oder Max-Plan oder einem passenden ChatGPT-Plan an. Du kannst auch einen API-Schlüssel verbinden. Details findest du unter Model subscriptions in der Dokumentation.",
         },
         {
           question: "Kann ich ein lokales Modell nutzen?",
@@ -1454,7 +1453,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Open Source",
-      copy: "Apache-2.0. Selbst betreiben, ändern und anpassen.",
+      copy: "Apache-2.0, auch kommerziell kostenlos nutzbar. Selbst betreiben, ändern und anpassen.",
       starOnGithub: "Auf GitHub mit Stern markieren",
       readTheDocs: "Docs lesen",
       cloudTitle: "Cloud",
@@ -1485,6 +1484,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Sandboxes",
         integrationPlatforms: "Integrationsplattformen",
         voiceProviders: "Sprachanbieter",
+        costCalculator: "KI-Agent-Kostenrechner",
         all: "Alle",
         about: "Über uns",
         brand: "Marke",
@@ -1534,8 +1534,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "에이전트로 설정하기",
       copiedForAgent: "에이전트용으로 복사됨",
       copyFailed: "복사 실패. 다시 시도하세요.",
-      downloadNote: "다운로드가 시작되지 않으면 데스크톱 앱이 아직 게시되지 않은 것입니다.",
-      windowsUnsigned: "Windows에서 이 설치 프로그램을 인식하지 못한다고 표시할 수 있습니다. 아직 서명되지 않았습니다.",
+      usedBy: "13,000명 이상의 전문가와 함께하세요. 다음 회사의 사람들도 사용합니다:",
     },
     selfHost: {
       heading: "셀프 호스트",
@@ -1572,8 +1571,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "채팅 그 이상",
       items: {
         call: {
-          title: "먼저 전화해요",
-          body: "당신이 필요할 때 봇이 앱에서 전화를 걸어요. 말로 해결하세요.",
+          title: "통화와 회의",
+          body: "봇이 앱에서 전화하거나 Zoom 또는 Google Meet에 참여해 회의록을 작성해요.",
         },
         apps: {
           title: "쓰던 앱에서 일해요",
@@ -1611,7 +1610,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Claude Pro/Max 또는 ChatGPT Plus/Pro 구독을 쓸 수 있나요?",
           answer:
-            "네. 해당 요금제로 ChatGPT에 로그인하세요. Claude Pro나 Max를 쓰려면 소스 코드에서 ALMA를 본인 전용으로 직접 호스팅하고, 본인 계정으로 로그인한 공식 Claude Code CLI를 통해 실행하세요. API 키를 연결해도 됩니다. 자세한 내용은 문서의 Model subscriptions를 확인하세요.",
+            "네. ALMA의 모델 설정에서 Claude Pro 또는 Max 요금제나 해당 ChatGPT 요금제로 로그인하세요. API 키를 연결해도 됩니다. 자세한 내용은 문서의 Model subscriptions를 확인하세요.",
         },
         {
           question: "로컬 모델을 쓸 수 있나요?",
@@ -1627,7 +1626,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "오픈소스",
-      copy: "Apache-2.0. 직접 실행하고 원하는 대로 수정하세요.",
+      copy: "Apache-2.0, 상업적 용도로도 무료입니다. 직접 실행하고 원하는 대로 수정하세요.",
       starOnGithub: "GitHub에서 Star",
       readTheDocs: "문서 읽기",
       cloudTitle: "Cloud",
@@ -1658,6 +1657,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "샌드박스",
         integrationPlatforms: "통합 플랫폼",
         voiceProviders: "음성 제공업체",
+        costCalculator: "AI 에이전트 비용 계산기",
         all: "전체",
         about: "소개",
         brand: "브랜드",
@@ -1707,8 +1707,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "用你的智能体安装",
       copiedForAgent: "已为你的智能体复制",
       copyFailed: "复制失败。请重试。",
-      downloadNote: "如果下载没有开始，说明桌面应用尚未发布。",
-      windowsUnsigned: "Windows 可能会提示无法识别此安装程序。它尚未签名。",
+      usedBy: "加入 13,000+ 位专业人士，其中包括来自以下公司的人：",
     },
     selfHost: {
       heading: "自托管",
@@ -1742,8 +1741,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "不止聊天",
       items: {
         call: {
-          title: "它会给你打电话",
-          body: "需要你的时候，机器人会在应用里给你打电话。当面说清楚。",
+          title: "通话和会议",
+          body: "机器人可以在应用里给你打电话，也能加入 Zoom 或 Google Meet 并生成文字记录。",
         },
         apps: {
           title: "在你的应用里工作",
@@ -1775,7 +1774,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "可以用我的 Claude Pro/Max 或 ChatGPT Plus/Pro 订阅吗？",
           answer:
-            "可以。使用符合条件的套餐登录 ChatGPT。若要使用 Claude Pro 或 Max，请从源码自行托管仅供你本人使用的 ALMA，并通过用你的账号登录的官方 Claude Code CLI 运行。你也可以连接 API 密钥。详情见文档中的 Model subscriptions。",
+            "可以。在 ALMA 的模型设置中，用你的 Claude Pro 或 Max 套餐，或符合条件的 ChatGPT 套餐登录。你也可以连接 API 密钥。详情见文档中的 Model subscriptions。",
         },
         {
           question: "可以用本地模型吗？",
@@ -1791,7 +1790,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "开源",
-      copy: "Apache-2.0。自由运行、修改，按需定制。",
+      copy: "Apache-2.0，可免费商用。自由运行、修改，按需定制。",
       starOnGithub: "在 GitHub 上点星",
       readTheDocs: "阅读文档",
       cloudTitle: "云端",
@@ -1822,6 +1821,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "沙箱",
         integrationPlatforms: "集成平台",
         voiceProviders: "语音服务商",
+        costCalculator: "AI 智能体费用计算器",
         all: "全部",
         about: "关于",
         brand: "品牌",
@@ -1872,8 +1872,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "エージェントでセットアップ",
       copiedForAgent: "エージェント用にコピーしました",
       copyFailed: "コピーできませんでした。もう一度お試しください。",
-      downloadNote: "ダウンロードが始まらない場合、デスクトップアプリはまだ公開されていません。",
-      windowsUnsigned: "Windows はこのインストーラーを認識しないと表示することがあります。まだ署名されていません。",
+      usedBy: "13,000人以上のプロフェッショナルが利用中。利用者の所属先:",
     },
     selfHost: {
       heading: "セルフホスト",
@@ -1913,8 +1912,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "チャットだけじゃない",
       items: {
         call: {
-          title: "ボットから電話",
-          body: "あなたが必要なとき、ボットがアプリで電話をかけてきます。話して片付けましょう。",
+          title: "通話と会議",
+          body: "ボットはアプリから電話をかけ、Zoom や Google Meet に参加して文字起こしもできます。",
         },
         apps: {
           title: "いつものアプリで",
@@ -1952,7 +1951,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Claude Pro/Max や ChatGPT Plus/Pro のサブスクリプションを使えますか？",
           answer:
-            "はい。対象プランで ChatGPT にサインインしてください。Claude Pro または Max を使う場合は、ALMA をソースコードから自分専用にセルフホストし、自分のアカウントでサインインした公式の Claude Code CLI 経由で動かします。API キーを接続することもできます。詳しくはドキュメントの Model subscriptions をご覧ください。",
+            "はい。ALMA のモデル設定で、Claude Pro または Max のプラン、あるいは対象の ChatGPT プランでサインインしてください。API キーを接続することもできます。詳しくはドキュメントの Model subscriptions をご覧ください。",
         },
         {
           question: "ローカルモデルを使えますか？",
@@ -1968,7 +1967,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "オープンソース",
-      copy: "Apache-2.0。自由に実行し、変更して、自分のものに。",
+      copy: "Apache-2.0、商用利用も無料。自由に実行し、変更して、自分のものに。",
       starOnGithub: "GitHub で Star する",
       readTheDocs: "ドキュメントを読む",
       cloudTitle: "クラウド",
@@ -1999,6 +1998,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "サンドボックス",
         integrationPlatforms: "連携プラットフォーム",
         voiceProviders: "音声プロバイダー",
+        costCalculator: "AI エージェント費用計算ツール",
         all: "すべて",
         about: "概要",
         brand: "ブランド",
@@ -2049,8 +2049,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Configurar con tu agente",
       copiedForAgent: "Copiado para tu agente",
       copyFailed: "No se pudo copiar. Inténtalo de nuevo.",
-      downloadNote: "Si la descarga no empieza, la app de escritorio todavía no está publicada.",
-      windowsUnsigned: "Windows puede avisar que no reconoce este instalador. Todavía no está firmado.",
+      usedBy: "Únete a más de 13.000 profesionales, incluidas personas de:",
     },
     selfHost: {
       heading: "Autoalojado",
@@ -2092,8 +2091,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Más que un chat",
       items: {
         call: {
-          title: "Te llama",
-          body: "Cuando algo te necesita, tu bot te llama en la app. Háblalo con él.",
+          title: "Llamadas y reuniones",
+          body: "Tu bot puede llamarte en la app y unirse a Zoom o Google Meet para transcribir la reunión.",
         },
         apps: {
           title: "Trabaja en tus apps",
@@ -2137,7 +2136,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "¿Puedo usar mi suscripción a Claude Pro/Max o ChatGPT Plus/Pro?",
           answer:
-            "Sí. Inicia sesión con ChatGPT con un plan compatible. Para usar Claude Pro o Max, aloja ALMA desde el código fuente solo para ti y ejecútalo con la CLI oficial de Claude Code, con tu propia cuenta. También puedes conectar una clave de API. Consulta Model subscriptions en la documentación para más detalles.",
+            "Sí. En la configuración de modelos de ALMA, inicia sesión con tu plan Claude Pro o Max, o con un plan compatible de ChatGPT. También puedes conectar una clave de API. Consulta Model subscriptions en la documentación para más detalles.",
         },
         {
           question: "¿Puedo usar un modelo local?",
@@ -2153,7 +2152,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Código abierto",
-      copy: "Apache-2.0. Ejecútalo, modifícalo, hazlo tuyo.",
+      copy: "Apache-2.0, gratis para uso comercial. Ejecútalo, modifícalo, hazlo tuyo.",
       starOnGithub: "Dar una estrella en GitHub",
       readTheDocs: "Leer la documentación",
       cloudTitle: "Cloud",
@@ -2184,6 +2183,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Sandboxes",
         integrationPlatforms: "Plataformas de integración",
         voiceProviders: "Proveedores de voz",
+        costCalculator: "Calculadora de costos de agentes de IA",
         all: "Todas",
         about: "Acerca de",
         brand: "Marca",
@@ -2234,8 +2234,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Configurer avec votre agent",
       copiedForAgent: "Copié pour votre agent",
       copyFailed: "Échec de la copie. Réessayez.",
-      downloadNote: "Si le téléchargement ne démarre pas, l’application de bureau n’est pas encore publiée.",
-      windowsUnsigned: "Windows peut indiquer qu’il ne reconnaît pas cet installateur. Il n’est pas encore signé.",
+      usedBy: "Rejoignez plus de 13 000 professionnels, dont des personnes de :",
     },
     selfHost: {
       heading: "Auto-hébergé",
@@ -2283,8 +2282,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Plus qu’un chat",
       items: {
         call: {
-          title: "Il vous appelle",
-          body: "Quand quelque chose a besoin de vous, votre bot vous appelle dans l’app. Parlez-en ensemble.",
+          title: "Appels et réunions",
+          body: "Votre bot peut vous appeler dans l’app et rejoindre Zoom ou Google Meet pour transcrire la réunion.",
         },
         apps: {
           title: "Travaille dans vos apps",
@@ -2328,7 +2327,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Puis-je utiliser mon abonnement Claude Pro/Max ou ChatGPT Plus/Pro ?",
           answer:
-            "Oui. Connectez-vous avec ChatGPT si votre offre est éligible. Pour Claude Pro ou Max, auto-hébergez ALMA à partir du code source pour vous seul et faites-le tourner via la CLI officielle Claude Code, connectée à votre compte. Vous pouvez aussi connecter une clé API. Voir Model subscriptions dans la documentation pour les détails.",
+            "Oui. Dans les réglages des modèles de ALMA, connectez-vous avec votre offre Claude Pro ou Max, ou avec une offre ChatGPT éligible. Vous pouvez aussi connecter une clé API. Consultez Model subscriptions dans la documentation pour en savoir plus.",
         },
         {
           question: "Puis-je utiliser un modèle local ?",
@@ -2344,7 +2343,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Open source",
-      copy: "Apache-2.0. Exécutez-le, modifiez-le, appropriez-le-vous.",
+      copy: "Apache-2.0, gratuit pour un usage commercial. Exécutez-le, modifiez-le, appropriez-le-vous.",
       starOnGithub: "Ajouter une étoile sur GitHub",
       readTheDocs: "Lire la documentation",
       cloudTitle: "Cloud",
@@ -2375,6 +2374,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Sandbox",
         integrationPlatforms: "Plateformes d'intégration",
         voiceProviders: "Fournisseurs de voix",
+        costCalculator: "Calculateur de coût d’agent IA",
         all: "Toutes",
         about: "À propos",
         brand: "Marque",
@@ -2425,8 +2425,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Configurar com seu agente",
       copiedForAgent: "Copiado para seu agente",
       copyFailed: "Falha ao copiar. Tente novamente.",
-      downloadNote: "Se o download não começar, o app para computador ainda não foi publicado.",
-      windowsUnsigned: "O Windows pode dizer que não reconhece este instalador. Ele ainda não está assinado.",
+      usedBy: "Junte-se a mais de 13.000 profissionais, incluindo pessoas da:",
     },
     selfHost: {
       heading: "Auto-hospedado",
@@ -2471,8 +2470,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Mais que um chat",
       items: {
         call: {
-          title: "Ele liga para você",
-          body: "Quando algo precisa de você, seu bot liga para você no app. Converse com ele.",
+          title: "Chamadas e reuniões",
+          body: "Seu bot pode ligar pelo app e entrar no Zoom ou no Google Meet para transcrever a reunião.",
         },
         apps: {
           title: "Funciona nos seus apps",
@@ -2516,7 +2515,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Posso usar minha assinatura do Claude Pro/Max ou ChatGPT Plus/Pro?",
           answer:
-            "Sim. Entre com o ChatGPT em um plano elegível. Para usar Claude Pro ou Max, hospede o ALMA a partir do código-fonte só para você e execute-o pela CLI oficial do Claude Code, conectada à sua conta. Você também pode conectar uma chave de API. Veja Model subscriptions na documentação para mais detalhes.",
+            "Sim. Nas configurações de modelos do ALMA, entre com seu plano Claude Pro ou Max ou com um plano elegível do ChatGPT. Você também pode conectar uma chave de API. Veja Model subscriptions na documentação para mais detalhes.",
         },
         {
           question: "Posso usar um modelo local?",
@@ -2532,7 +2531,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Código aberto",
-      copy: "Apache-2.0. Rode, modifique, deixe do seu jeito.",
+      copy: "Apache-2.0, gratuito para uso comercial. Rode, modifique, deixe do seu jeito.",
       starOnGithub: "Dar estrela no GitHub",
       readTheDocs: "Ler a documentação",
       cloudTitle: "Cloud",
@@ -2563,6 +2562,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Sandboxes",
         integrationPlatforms: "Plataformas de integração",
         voiceProviders: "Provedores de voz",
+        costCalculator: "Calculadora de custo de agentes de IA",
         all: "Todas",
         about: "Sobre",
         brand: "Marca",
@@ -2613,8 +2613,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Instellen met je agent",
       copiedForAgent: "Gekopieerd voor je agent",
       copyFailed: "Kopiëren mislukt. Probeer het opnieuw.",
-      downloadNote: "Als de download niet start, is de desktop-app nog niet gepubliceerd.",
-      windowsUnsigned: "Windows kan melden dat het dit installatieprogramma niet herkent. Het is nog niet ondertekend.",
+      usedBy: "Sluit je aan bij meer dan 13.000 professionals, onder wie mensen van:",
     },
     selfHost: {
       heading: "Zelf gehost",
@@ -2659,8 +2658,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Meer dan chat",
       items: {
         call: {
-          title: "Hij belt je",
-          body: "Als iets jou nodig heeft, belt je bot je in de app. Bespreek het samen.",
+          title: "Gesprekken en vergaderingen",
+          body: "Je bot kan je in de app bellen en deelnemen aan Zoom of Google Meet voor een transcript.",
         },
         apps: {
           title: "Werkt in je apps",
@@ -2701,7 +2700,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Kan ik mijn Claude Pro/Max- of ChatGPT Plus/Pro-abonnement gebruiken?",
           answer:
-            "Ja. Log in met ChatGPT met een geschikt abonnement. Voor Claude Pro of Max host je ALMA vanuit de broncode alleen voor jezelf en draai je het via de officiële Claude Code CLI, ingelogd met je eigen account. Je kunt ook een API-sleutel koppelen. Zie Model subscriptions in de documentatie voor details.",
+            "Ja. Log in via de modelinstellingen van ALMA met je Claude Pro- of Max-abonnement, of met een geschikt ChatGPT-abonnement. Je kunt ook een API-sleutel koppelen. Zie Model subscriptions in de documentatie voor details.",
         },
         {
           question: "Kan ik een lokaal model draaien?",
@@ -2717,7 +2716,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Open source",
-      copy: "Apache-2.0. Draai het, pas het aan, maak het je eigen.",
+      copy: "Apache-2.0, gratis voor commercieel gebruik. Draai het, pas het aan, maak het je eigen.",
       starOnGithub: "Ster geven op GitHub",
       readTheDocs: "Lees de docs",
       cloudTitle: "Cloud",
@@ -2748,6 +2747,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Sandboxes",
         integrationPlatforms: "Integratieplatforms",
         voiceProviders: "Spraakproviders",
+        costCalculator: "Kostencalculator voor AI-agents",
         all: "Alle",
         about: "Over ons",
         brand: "Merk",
@@ -2798,8 +2798,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Настроить с помощью агента",
       copiedForAgent: "Скопировано для агента",
       copyFailed: "Не удалось скопировать. Попробуйте ещё раз.",
-      downloadNote: "Если загрузка не начинается, приложение для компьютера ещё не опубликовано.",
-      windowsUnsigned: "Windows может сообщить, что не распознаёт этот установщик. Он ещё не подписан.",
+      usedBy: "Присоединяйтесь к более чем 13 000 профессионалов, включая сотрудников:",
     },
     selfHost: {
       heading: "На своём сервере",
@@ -2841,8 +2840,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Больше, чем чат",
       items: {
         call: {
-          title: "Он вам звонит",
-          body: "Когда нужно ваше участие, бот звонит вам в приложении. Обсудите всё голосом.",
+          title: "Звонки и встречи",
+          body: "Бот может позвонить вам в приложении и расшифровать встречу в Zoom или Google Meet.",
         },
         apps: {
           title: "Работает в ваших приложениях",
@@ -2886,7 +2885,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Можно ли использовать подписку Claude Pro/Max или ChatGPT Plus/Pro?",
           answer:
-            "Да. Войдите через ChatGPT с подходящим тарифом. Чтобы использовать Claude Pro или Max, разверните ALMA из исходного кода только для себя и запускайте его через официальный Claude Code CLI, вошедший в ваш аккаунт. Можно также подключить API-ключ. Подробности — на странице Model subscriptions в документации.",
+            "Да. В настройках моделей ALMA войдите с тарифом Claude Pro или Max либо с подходящим тарифом ChatGPT. Можно также подключить API-ключ. Подробности см. на странице Model subscriptions в документации.",
         },
         {
           question: "Можно ли запустить локальную модель?",
@@ -2902,7 +2901,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Открытый исходный код",
-      copy: "Apache-2.0. Запускайте, меняйте, настраивайте под себя.",
+      copy: "Apache-2.0, бесплатно и для коммерческого использования. Запускайте, меняйте, настраивайте под себя.",
       starOnGithub: "Поставить звезду на GitHub",
       readTheDocs: "Читать документацию",
       cloudTitle: "Облако",
@@ -2933,6 +2932,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Песочницы",
         integrationPlatforms: "Платформы интеграций",
         voiceProviders: "Голосовые провайдеры",
+        costCalculator: "Калькулятор стоимости ИИ-агента",
         all: "Все",
         about: "О нас",
         brand: "Бренд",
@@ -2983,8 +2983,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "Ajanınızla kurun",
       copiedForAgent: "Ajanınız için kopyalandı",
       copyFailed: "Kopyalanamadı. Tekrar deneyin.",
-      downloadNote: "İndirme başlamazsa, masaüstü uygulaması henüz yayımlanmamıştır.",
-      windowsUnsigned: "Windows bu yükleyiciyi tanımadığını söyleyebilir. Henüz imzalanmamıştır.",
+      usedBy:
+        "Aralarında şu şirketlerden kişilerin de olduğu 13.000'den fazla profesyonele katılın:",
     },
     selfHost: {
       heading: "Kendi sunucunuzda",
@@ -3029,8 +3029,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "Sohbetten fazlası",
       items: {
         call: {
-          title: "Sizi arar",
-          body: "Size ihtiyaç duyulduğunda botunuz sizi uygulamada arar. Konuşarak halledin.",
+          title: "Aramalar ve toplantılar",
+          body: "Botunuz sizi uygulamada arayabilir ve Zoom veya Google Meet toplantılarını yazıya dökebilir.",
         },
         apps: {
           title: "Uygulamalarınızda çalışır",
@@ -3071,7 +3071,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "Claude Pro/Max veya ChatGPT Plus/Pro aboneliğimi kullanabilir miyim?",
           answer:
-            "Evet. Uygun bir planla ChatGPT ile giriş yapın. Claude Pro veya Max kullanmak için ALMA'yu kaynak koddan yalnızca kendiniz için barındırın ve kendi hesabınızla giriş yapılmış resmi Claude Code CLI üzerinden çalıştırın. Bir API anahtarı da bağlayabilirsiniz. Ayrıntılar için belgelerdeki Model subscriptions sayfasına bakın.",
+            "Evet. ALMA'nun model ayarlarında Claude Pro veya Max planınızla ya da uygun bir ChatGPT planıyla giriş yapın. Bir API anahtarı da bağlayabilirsiniz. Ayrıntılar için belgelerdeki Model subscriptions sayfasına bakın.",
         },
         {
           question: "Yerel bir model çalıştırabilir miyim?",
@@ -3087,7 +3087,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Açık kaynak",
-      copy: "Apache-2.0. Çalıştırın, değiştirin, size göre uyarlayın.",
+      copy: "Apache-2.0, ticari kullanım için de ücretsiz. Çalıştırın, değiştirin, size göre uyarlayın.",
       starOnGithub: "GitHub'da yıldız verin",
       readTheDocs: "Belgeleri okuyun",
       cloudTitle: "Bulut",
@@ -3118,6 +3118,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "Sandbox'lar",
         integrationPlatforms: "Entegrasyon platformları",
         voiceProviders: "Ses sağlayıcıları",
+        costCalculator: "Yapay zekâ ajanı maliyet hesaplayıcı",
         all: "Tümü",
         about: "Hakkımızda",
         brand: "Marka",
@@ -3167,8 +3168,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "הגדרה עם הסוכן שלך",
       copiedForAgent: "הועתק עבור הסוכן שלך",
       copyFailed: "ההעתקה נכשלה. אפשר לנסות שוב.",
-      downloadNote: "אם ההורדה לא מתחילה, אפליקציית המחשב עדיין לא פורסמה.",
-      windowsUnsigned: "Windows עשוי לומר שהוא לא מזהה את קובץ ההתקנה. הוא עדיין לא חתום.",
+      usedBy: "הצטרפו ליותר מ-13,000 אנשי מקצוע, כולל אנשים מ:",
     },
     selfHost: {
       heading: "באירוח עצמי",
@@ -3207,8 +3207,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "יותר מצ'אט",
       items: {
         call: {
-          title: "הוא מתקשר אליך",
-          body: "כשמשהו צריך אותך, הבוט מתקשר אליך באפליקציה. מדברים על זה.",
+          title: "שיחות ופגישות",
+          body: "הבוט יכול להתקשר אליך באפליקציה ולהצטרף לפגישות ב-Zoom או ב-Google Meet כדי לתמלל אותן.",
         },
         apps: {
           title: "עובד באפליקציות שלך",
@@ -3249,7 +3249,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "אפשר להשתמש במנוי Claude Pro/Max או ChatGPT Plus/Pro שלי?",
           answer:
-            "כן. התחברו עם ChatGPT בתוכנית מתאימה. כדי להשתמש ב-Claude Pro או Max, ארחו את ALMA מקוד המקור לשימושכם בלבד והריצו אותו דרך ה-CLI הרשמי של Claude Code, מחובר לחשבון שלכם. אפשר גם לחבר מפתח API. פרטים נוספים בעמוד Model subscriptions בתיעוד.",
+            "כן. בהגדרות המודלים של ALMA, התחברו עם תוכנית Claude Pro או Max, או עם תוכנית ChatGPT מתאימה. אפשר גם לחבר מפתח API. לפרטים, ראו את Model subscriptions בתיעוד.",
         },
         {
           question: "אפשר להריץ מודל מקומי?",
@@ -3265,7 +3265,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "קוד פתוח",
-      copy: "Apache-2.0. אפשר להריץ, לשנות ולהתאים לעצמך.",
+      copy: "Apache-2.0, חינם גם לשימוש מסחרי. אפשר להריץ, לשנות ולהתאים לעצמך.",
       starOnGithub: "סימון בכוכב ב-GitHub",
       readTheDocs: "לקריאת התיעוד",
       cloudTitle: "ענן",
@@ -3296,6 +3296,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "ארגזי חול",
         integrationPlatforms: "פלטפורמות אינטגרציה",
         voiceProviders: "ספקי קול",
+        costCalculator: "מחשבון עלויות לסוכן AI",
         all: "הכול",
         about: "אודות",
         brand: "מותג",
@@ -3345,8 +3346,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "अपने एजेंट से सेट अप करें",
       copiedForAgent: "आपके एजेंट के लिए कॉपी किया गया",
       copyFailed: "कॉपी नहीं हो सका। फिर से कोशिश करें।",
-      downloadNote: "अगर डाउनलोड शुरू नहीं होता, तो डेस्कटॉप ऐप अभी प्रकाशित नहीं हुआ है।",
-      windowsUnsigned: "Windows कह सकता है कि वह इस इंस्टॉलर को नहीं पहचानता। यह अभी हस्ताक्षरित नहीं है।",
+      usedBy: "13,000+ पेशेवरों से जुड़ें, जिनमें इन कंपनियों के लोग भी हैं:",
     },
     selfHost: {
       heading: "सेल्फ़-होस्टेड",
@@ -3388,8 +3388,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "चैट से कहीं ज़्यादा",
       items: {
         call: {
-          title: "यह आपको कॉल करता है",
-          body: "जब किसी काम में आपकी ज़रूरत हो, आपका बॉट ऐप में आपको कॉल करता है। बात करके सुलझाएं।",
+          title: "कॉल और मीटिंग",
+          body: "आपका बॉट ऐप में आपको कॉल कर सकता है और Zoom या Google Meet की मीटिंग का लिखित रिकॉर्ड बना सकता है।",
         },
         apps: {
           title: "आपके ऐप्स में काम करता है",
@@ -3433,7 +3433,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "क्या मेरा Claude Pro/Max या ChatGPT Plus/Pro सब्सक्रिप्शन इस्तेमाल हो सकता है?",
           answer:
-            "हाँ। योग्य प्लान के साथ ChatGPT से साइन इन करें। Claude Pro या Max इस्तेमाल करने के लिए ALMA को सोर्स कोड से सिर्फ़ अपने लिए खुद होस्ट करें और अपने खाते से साइन इन किए गए आधिकारिक Claude Code CLI के ज़रिए चलाएँ। आप API कुंजी भी जोड़ सकते हैं। विवरण के लिए डॉक्स में Model subscriptions देखें।",
+            "हाँ। ALMA की मॉडल सेटिंग्स में अपने Claude Pro या Max प्लान, या किसी योग्य ChatGPT प्लान से साइन इन करें। आप API कुंजी भी जोड़ सकते हैं। विवरण के लिए डॉक्स में Model subscriptions देखें।",
         },
         {
           question: "क्या लोकल मॉडल चलाया जा सकता है?",
@@ -3449,7 +3449,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "ओपन सोर्स",
-      copy: "Apache-2.0. इसे चलाएं, बदलें, अपने हिसाब से बनाएं।",
+      copy: "Apache-2.0, व्यावसायिक उपयोग के लिए भी मुफ़्त। इसे चलाएं, बदलें, अपने हिसाब से बनाएं।",
       starOnGithub: "GitHub पर स्टार करें",
       readTheDocs: "दस्तावेज़ पढ़ें",
       cloudTitle: "क्लाउड",
@@ -3480,6 +3480,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "सैंडबॉक्स",
         integrationPlatforms: "इंटीग्रेशन प्लेटफ़ॉर्म",
         voiceProviders: "वॉइस प्रदाता",
+        costCalculator: "AI एजेंट लागत कैलकुलेटर",
         all: "सभी",
         about: "हमारे बारे में",
         brand: "ब्रांड",
@@ -3529,8 +3530,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       setupWithAgent: "用你的代理程式設定",
       copiedForAgent: "已為你的代理程式複製",
       copyFailed: "複製失敗，請重試。",
-      downloadNote: "如果下載沒有開始，表示桌面應用程式尚未發布。",
-      windowsUnsigned: "Windows 可能會提示無法辨識此安裝程式。它尚未簽署。",
+      usedBy: "加入 13,000+ 位專業人士，其中包括來自以下公司的人：",
     },
     selfHost: {
       heading: "自行託管",
@@ -3564,8 +3564,8 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
       heading: "不只是聊天",
       items: {
         call: {
-          title: "它會打電話給你",
-          body: "需要你的時候，機器人會在 App 裡打電話給你。直接講清楚。",
+          title: "通話和會議",
+          body: "機器人可以在 App 裡打電話給你，也能加入 Zoom 或 Google Meet 並產生逐字稿。",
         },
         apps: {
           title: "在你的 App 裡工作",
@@ -3597,7 +3597,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         {
           question: "可以用我的 Claude Pro/Max 或 ChatGPT Plus/Pro 訂閱嗎？",
           answer:
-            "可以。使用符合資格的方案登入 ChatGPT。若要使用 Claude Pro 或 Max，請從原始碼自行託管僅供你本人使用的 ALMA，並透過以你的帳號登入的官方 Claude Code CLI 執行。你也可以連接 API 金鑰。詳情請見文件中的 Model subscriptions。",
+            "可以。在 ALMA 的模型設定中，以你的 Claude Pro 或 Max 方案，或符合資格的 ChatGPT 方案登入。你也可以連接 API 金鑰。詳情請見文件中的 Model subscriptions。",
         },
         {
           question: "可以執行本機模型嗎？",
@@ -3613,7 +3613,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "開源",
-      copy: "Apache-2.0。自由執行、修改，打造成你要的樣子。",
+      copy: "Apache-2.0，可免費商用。自由執行、修改，打造成你要的樣子。",
       starOnGithub: "在 GitHub 上加星號",
       readTheDocs: "閱讀說明文件",
       cloudTitle: "雲端",
@@ -3644,6 +3644,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         sandboxes: "沙箱",
         integrationPlatforms: "整合平台",
         voiceProviders: "語音服務商",
+        costCalculator: "AI 代理程式費用計算機",
         all: "全部",
         about: "關於我們",
         brand: "品牌",

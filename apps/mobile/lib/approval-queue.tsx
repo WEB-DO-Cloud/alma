@@ -3,7 +3,7 @@ import type { OutboundDraft, WorkContext } from "@rakazo/contracts";
 import { queueDraftActions, undoCountdown } from "@rakazo/core";
 import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { useMobileTokens } from "./native";
+import { useMobileTokens } from "./native/native";
 
 const channels = ["email", "whatsapp", "other"] as const;
 

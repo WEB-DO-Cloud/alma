@@ -1,6 +1,5 @@
 name: Self-host setup
 description: Cannot start ALMA, run compose, migrate, or build the sandbox
-title: "[Self-host]: "
 labels:
   - self-host
 body:

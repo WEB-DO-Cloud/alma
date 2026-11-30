@@ -1,7 +1,8 @@
 import { Phase2aError } from "@rakazo/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { PrismaClient } from "./client.js";
-import { createDb } from "./client.js";
+import type { PrismaClient } from "./database/client.js";
+import { createDb } from "./database/client.js";
+import { runAsSystem, runAsTenant } from "./database/row-security.js";
 import type { Phase2aActor } from "./phase2a-store.js";
 import {
   approveOutboundDraft,
@@ -14,7 +15,6 @@ import {
   listWorkRecords,
   submitOutboundDraft,
 } from "./phase2a-store.js";
-import { runAsSystem, runAsTenant } from "./row-security.js";
 
 const databaseUrl = process.env.DATABASE_URL;
 const migrationUrl = process.env.DATABASE_MIGRATION_URL;

@@ -17,6 +17,7 @@ export const TR_MESSAGES: Record<string, string> = {
   Redo: "Yinele",
   Cut: "Kes",
   Copy: "Kopyala",
+  "Copy Link Address": "Bağlantı Adresini Kopyala",
   Paste: "Yapıştır",
   "Paste and Match Style": "Yapıştır ve Stili Eşle",
   Delete: "Sil",
@@ -35,6 +36,10 @@ export const TR_MESSAGES: Record<string, string> = {
   Close: "Kapat",
   "Close Window": "Pencereyi Kapat",
   "Bring All to Front": "Tümünü Öne Getir",
+  "Checking for Updates…": "Güncellemeler Denetleniyor…",
+  "Downloading Update…": "Güncelleme İndiriliyor…",
+  "Restart to Update…": "Güncellemek İçin Yeniden Başlat…",
+  "Downloading ALMA {version}…": "ALMA {version} indiriliyor…",
   "ALMA {version} is ready to install.": "ALMA {version} yüklenmeye hazır.",
   Restart: "Yeniden Başlat",
   Later: "Daha Sonra",
@@ -95,6 +100,7 @@ export const TR_MESSAGES: Record<string, string> = {
   "Almost ready…": "Neredeyse hazır…",
   "ALMA is ready.": "ALMA hazır.",
   "{size} downloaded": "{size} indirildi",
+  "{done} of {total}": "{total} içinden {done}",
   "Connecting…": "Bağlanıyor…",
   "Checking…": "Denetleniyor…",
   "ALMA answered at {url}.": "ALMA {url} adresinde yanıt verdi.",
@@ -115,7 +121,7 @@ export const TR_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "Geçersiz özel üst bilgiler",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "Bu adres başka bir yere yönlendiriyor. ALMA sunucusunun son adresini girin.",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "Bu adres bir ALMA sunucusu gibi yanıt vermedi.",
   "The server answered with HTTP {status}.": "Sunucu HTTP {status} ile yanıt verdi.",
   "Timed out reaching that address.": "Bu adrese ulaşırken zaman aşımı oluştu.",
@@ -221,4 +227,22 @@ export const TR_MESSAGES: Record<string, string> = {
     "Docker yüklü ama çalışmıyor. Devam etmek için Docker hizmetini başlatın.",
   "ALMA stopped unexpectedly.": "ALMA beklenmedik şekilde durdu.",
   Reload: "Yeniden yükle",
+  "Mac app control": "Mac uygulama kontrolü",
+  "Set up Mac app control": "Mac uygulama kontrolünü ayarla",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for ALMA in System Settings, then restart ALMA.":
+    "Komutlar zaten çalışıyor. Uygulamaları kullanmak için Sistem Ayarları’nda ALMA için Erişilebilirlik ve Ekran Kaydı izinlerini verin, ardından ALMA’yu yeniden başlatın.",
+  "Open System Settings": "Sistem Ayarları’nı aç",
+  "Restart ALMA": "ALMA’yu yeniden başlat",
+  "Not Now": "Şimdi değil",
+  "Restart ALMA to finish setup": "Kurulumu tamamlamak için ALMA’yu yeniden başlatın",
+  // Page apps
+  "Keep on Top": "Hep Üstte",
+  "Open in ALMA": "ALMA'da Aç",
+  "Uninstall…": "Kaldır…",
+  "Uninstall {name}?": "{name} kaldırılsın mı?",
+  Uninstall: "Kaldır",
+  "Allow {name} to ask its bot?": "{name} botuna soru sorabilsin mi?",
+  "Allow {name} to show notifications?": "{name} bildirim gösterebilsin mi?",
+  "{name} was removed.": "{name} kaldırıldı.",
+  "Move to Trash": "Çöp Sepetine Taşı",
 };

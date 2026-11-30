@@ -4,7 +4,7 @@ import {
   parseMcpOAuthPresetClients,
 } from "@rakazo/adapters";
 import { describe, expect, it } from "vitest";
-import { mcpServerDto } from "./mcp-servers.js";
+import { mcpServerDto } from "./integrations/mcp-servers.js";
 
 const PRESET_SECRET = "preset-client-secret";
 
@@ -51,7 +51,10 @@ describe("preset OAuth clients in API responses", () => {
       { id: row.id, endpoint: row.endpoint, secretId: null },
       { spaceId: row.spaceId, userId: "user-1" },
     );
-    const dto = mcpServerDto(row, summary);
+    const dto = mcpServerDto(row, summary, {
+      spaceId: row.spaceId ?? "space-1",
+      managedOrganizationId: null,
+    });
 
     expect(summary).toEqual({ status: "none", clientId: null, preset: true, credential: false });
     expect(dto.oauthPreset).toBe(true);
@@ -78,7 +81,10 @@ describe("preset OAuth clients in API responses", () => {
       "record-1",
       "https://gmailmcp.googleapis.com/mcp/v1",
     );
-    const dto = mcpServerDto({ ...row, secretId: "record-1" }, summary);
+    const dto = mcpServerDto({ ...row, secretId: "record-1" }, summary, {
+      spaceId: row.spaceId ?? "space-1",
+      managedOrganizationId: null,
+    });
 
     expect(summary).toEqual({ status: "none", clientId: "user-client", credential: true });
     expect(dto.oauthPreset).toBe(false);

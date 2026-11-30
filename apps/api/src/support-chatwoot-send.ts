@@ -4,7 +4,7 @@ import type { Actor } from "@rakazo/contracts";
 import type { Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
 import { appendEventInTransaction, createThreadMessageInTransaction } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
-import { buildUserMessageBlocks, resolveSendAttachments } from "./artifacts.js";
+import { buildUserMessageBlocks, resolveSendAttachments } from "./content/artifacts.js";
 
 /** Stores the user's message and hands it to Chatwoot. No model run is created. */
 export async function forwardSupportSend(

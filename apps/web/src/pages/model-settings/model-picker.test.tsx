@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ModelCatalogEntry } from "../../lib/model-auth";
+import type { ModelCatalogEntry } from "../../lib/models/model-auth";
 import { ModelPicker } from "./model-picker";
 
 vi.mock("@lingui/react/macro", () => {

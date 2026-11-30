@@ -1,19 +1,19 @@
 import type { AdapterContext, ConnectorTool } from "@rakazo/adapter-kit";
 import { CloudAgentRequestRejected } from "@rakazo/adapter-kit";
 import type { McpServer, PrismaClient } from "@rakazo/db";
-import { availableInSpace } from "@rakazo/db";
+import { personalOrOrganizationItemIn } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import type {
   CloudAgentActor,
   CloudAgentConnection,
   UserCloudAgents,
-} from "../../../cloud-agent-factory.js";
-import { USER_CLOUD_AGENT_KEY_PREFIX } from "../../../cloud-agent-factory.js";
-import { credentialDigest } from "../../../credential-digest.js";
-import type { McpOAuthBroker } from "../../../mcp-oauth.js";
-import { TOKEN_REFRESH_SKEW_MS } from "../../../mcp-oauth.js";
-import { mcpToolAllowed } from "../../../mcp-tool-permissions.js";
-import { listRemoteMcpTools } from "../../../remote-mcp.js";
+} from "../../../cloud-agents/cloud-agent-factory.js";
+import { USER_CLOUD_AGENT_KEY_PREFIX } from "../../../cloud-agents/cloud-agent-factory.js";
+import type { McpOAuthBroker } from "../../../mcp/mcp-oauth.js";
+import { TOKEN_REFRESH_SKEW_MS } from "../../../mcp/mcp-oauth.js";
+import { mcpToolAllowed } from "../../../mcp/mcp-tool-permissions.js";
+import { listRemoteMcpTools } from "../../../mcp/remote-mcp.js";
+import { credentialDigest } from "../../../secrets/credential-digest.js";
 import type { T3CodeCloudAgentOptions } from "./t3code-cloud-agent.js";
 import { T3CodeCloudAgentProvider } from "./t3code-cloud-agent.js";
 
@@ -248,7 +248,7 @@ function sameUrl(a: string | undefined, b: string | null) {
 }
 
 function usable(actor: CloudAgentActor) {
-  return { enabled: true, endpoint: { not: null }, ...availableInSpace(actor) };
+  return { enabled: true, endpoint: { not: null }, ...personalOrOrganizationItemIn(actor) };
 }
 
 // Representative calls cover both launch paths and the model-selection retry. This is

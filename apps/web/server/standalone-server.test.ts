@@ -1,11 +1,12 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { USER_DEVICE_CONNECT_PATH } from "@rakazo/contracts";
 import { afterEach, describe, expect, it } from "vitest";
-import { createWebServer } from "./standalone-server.js";
+import { createWebServer, isEntrypoint } from "./standalone-server.js";
 
 const cleanup: (() => Promise<void>)[] = [];
 const apiRequests: string[] = [];
@@ -107,6 +108,19 @@ describe("standalone web server", () => {
     expect((await get(port, "/assets/gone.js")).status).toBe(404);
     expect((await get(port, "/p/shared")).headers["x-robots-tag"]).toBe("noindex, nofollow");
     expect((await get(port, "/", { host: "evil.example" })).status).toBe(403);
+  });
+
+  it("sends privacy, terms, and pricing on the app host to the marketing pages", async () => {
+    const port = await start();
+    for (const [path, location] of [
+      ["/privacy", "https://alma.com.do/privacy/"],
+      ["/terms/", "https://alma.com.do/terms/"],
+      ["/pricing", "https://alma.com.do/pricing/"],
+    ] as const) {
+      const response = await get(port, path, { accept: "text/html" });
+      expect(response.status).toBe(302);
+      expect(response.headers.location).toBe(location);
+    }
   });
 
   it("forwards API requests with the hop it saw", async () => {
@@ -218,4 +232,18 @@ describe("standalone web server", () => {
     ).resolves.toBe(404);
     expect(apiRequests).toEqual([]);
   });
+});
+
+it("starts when its install folder is reached through a symlink", async () => {
+  const real = await realpath(await mkdtemp(path.join(tmpdir(), "rakazo-standalone-entry-")));
+  cleanup.push(() => rm(real, { recursive: true, force: true }));
+  const entry = path.join(real, "dist-server", "index.js");
+  await mkdir(path.dirname(entry));
+  await writeFile(entry, "");
+  const link = `${real}-link`;
+  await symlink(real, link);
+  cleanup.push(() => rm(link, { force: true }));
+
+  const moduleUrl = pathToFileURL(entry).href;
+  expect(isEntrypoint(path.join(link, "dist-server", "index.js"), moduleUrl)).toBe(true);
 });

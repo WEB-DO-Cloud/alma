@@ -1,6 +1,7 @@
 export type ToolkitDirectoryEntry = {
   slug: string;
   name: string;
+  description?: string;
   logo: string | null;
   noAuth: boolean;
   /** Category name from the toolkit index, when it sent one. */

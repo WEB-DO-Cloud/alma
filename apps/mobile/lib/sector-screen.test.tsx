@@ -19,12 +19,12 @@ vi.mock("expo-router", () => ({
   },
   useRouter: () => ({ replace: vi.fn() }),
 }));
-vi.mock("./api", () => ({ rpc: vi.fn() }));
-vi.mock("./appearance", () => ({
+vi.mock("./api/api", () => ({ rpc: vi.fn() }));
+vi.mock("./appearance/appearance", () => ({
   mobileTokens: () => ({ destructive: "#FF9592", link: "#459FFE" }),
 }));
-vi.mock("./i18n", () => ({ useUiLocale: () => "en" }));
-vi.mock("./native", () => ({
+vi.mock("./i18n/i18n", () => ({ useUiLocale: () => "en" }));
+vi.mock("./native/native", () => ({
   useMobileTokens: () => ({
     foreground: "#FFFFFF",
     background: "#141414",
@@ -44,8 +44,8 @@ vi.mock("./native", () => ({
     groupedPage: "#141414",
   },
 }));
-vi.mock("../components/native-symbol", () => ({ NativeSymbol: () => null }));
-vi.mock("../components/native-switch", () => ({ NativeSwitch: () => null }));
+vi.mock("../components/native/native-symbol", () => ({ NativeSymbol: () => null }));
+vi.mock("../components/native/native-switch", () => ({ NativeSwitch: () => null }));
 vi.mock("react-native", () => {
   function styleOf(style: unknown) {
     const resolved = typeof style === "function" ? style({ pressed: false }) : style;

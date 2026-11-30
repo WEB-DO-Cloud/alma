@@ -1,10 +1,11 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "ALMA usa la cámara para que puedas adjuntar una foto a un mensaje.",
-    "NSPhotoLibraryUsageDescription": "ALMA usa tu fototeca para que puedas adjuntar una imagen a un mensaje.",
-    "NSLocalNetworkUsageDescription": "ALMA se conecta al servidor de tu organización en la red local.",
+    "NSCameraUsageDescription": "ALMA usa la cámara para que puedas adjuntar fotos a un mensaje para un bot.",
+    "NSPhotoLibraryUsageDescription": "ALMA usa tu fototeca para que puedas adjuntar imágenes a un mensaje para un bot.",
+    "NSPhotoLibraryAddUsageDescription": "ALMA guarda en tu fototeca las fotos y los vídeos que descargas de Artefactos.",
+    "NSLocalNetworkUsageDescription": "ALMA se conecta a un servidor de ALMA autoalojado en tu red local.",
     "NSMicrophoneUsageDescription": "ALMA usa el micrófono para dictar y para llamadas de voz.",
-    "NSSpeechRecognitionUsageDescription": "ALMA convierte lo que dices en un mensaje.",
+    "NSSpeechRecognitionUsageDescription": "ALMA convierte lo que dices en mensajes durante las llamadas de voz.",
     "NSFaceIDUsageDescription": "Permite que ALMA acceda a tus datos biométricos de Face ID."
   }
 }

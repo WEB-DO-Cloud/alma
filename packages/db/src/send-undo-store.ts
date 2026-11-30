@@ -5,9 +5,9 @@ import {
   runDraftDispatch,
   undoSeconds,
 } from "@rakazo/core";
-import type { PrismaClient } from "./client.js";
+import type { PrismaClient } from "./database/client.js";
+import { runAsSystem } from "./database/row-security.js";
 import { createOutboundDraft } from "./phase2a-store.js";
-import { runAsSystem } from "./row-security.js";
 
 export async function undoSecondsFor(prisma: PrismaClient, userId: string): Promise<UndoSeconds> {
   const row = await prisma.sendUndoSetting.findUnique({ where: { userId } });

@@ -16,7 +16,7 @@ const phase2a = vi.hoisted(() => ({
     edit: vi.fn(),
   },
 }));
-vi.mock("../lib/rpc", () => ({
+vi.mock("../lib/query/rpc", () => ({
   rpc: {
     me: vi.fn(async () => ({ userId: "owner" })),
     phase2a,

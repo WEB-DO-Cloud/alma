@@ -1,5 +1,5 @@
 import { test as base, expect } from "@playwright/test";
-import { captureScreenshot, completeOnboarding, signup } from "./helpers";
+import { captureScreenshot, completeOnboarding, signup } from "./helpers/helpers";
 
 // Loopback deployments use the WebAuthn relying party `localhost`.
 const test = base.extend({

@@ -17,6 +17,7 @@ export const KO_MESSAGES: Record<string, string> = {
   Redo: "실행 복귀",
   Cut: "오려두기",
   Copy: "복사하기",
+  "Copy Link Address": "링크 주소 복사",
   Paste: "붙여넣기",
   "Paste and Match Style": "붙여넣고 스타일 일치시키기",
   Delete: "삭제",
@@ -35,6 +36,10 @@ export const KO_MESSAGES: Record<string, string> = {
   Close: "닫기",
   "Close Window": "윈도우 닫기",
   "Bring All to Front": "모두 앞으로 가져오기",
+  "Checking for Updates…": "업데이트 확인 중…",
+  "Downloading Update…": "업데이트 다운로드 중…",
+  "Restart to Update…": "재시작하여 업데이트…",
+  "Downloading ALMA {version}…": "ALMA {version} 다운로드 중…",
   "ALMA {version} is ready to install.": "ALMA {version}을(를) 설치할 준비가 되었습니다.",
   Restart: "재시동",
   Later: "나중에",
@@ -95,6 +100,7 @@ export const KO_MESSAGES: Record<string, string> = {
   "Almost ready…": "거의 완료…",
   "ALMA is ready.": "ALMA가 준비되었습니다.",
   "{size} downloaded": "{size} 다운로드됨",
+  "{done} of {total}": "{total} 중 {done}",
   "Connecting…": "연결 중…",
   "Checking…": "확인 중…",
   "ALMA answered at {url}.": "ALMA가 {url}에서 응답했습니다.",
@@ -115,7 +121,7 @@ export const KO_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "사용자 지정 헤더가 올바르지 않습니다",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "해당 주소는 다른 곳으로 리디렉션됩니다. 최종 ALMA 서버 주소를 입력하세요.",
-  "That address did not respond like an ALMA server.":
+  "That address did not respond like a ALMA server.":
     "해당 주소가 ALMA 서버처럼 응답하지 않았습니다.",
   "The server answered with HTTP {status}.": "서버가 HTTP {status}(으)로 응답했습니다.",
   "Timed out reaching that address.": "해당 주소에 연결하는 중 시간이 초과되었습니다.",
@@ -222,4 +228,22 @@ export const KO_MESSAGES: Record<string, string> = {
     "Docker가 설치되어 있지만 실행 중이 아닙니다. 계속하려면 Docker 서비스를 시작하세요.",
   "ALMA stopped unexpectedly.": "ALMA가 예기치 않게 중단되었습니다.",
   Reload: "다시 로드",
+  "Mac app control": "Mac 앱 제어",
+  "Set up Mac app control": "Mac 앱 제어 설정",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for ALMA in System Settings, then restart ALMA.":
+    "명령은 이미 사용할 수 있습니다. 앱을 사용하려면 시스템 설정에서 ALMA의 손쉬운 사용 및 화면 기록을 허용한 다음 ALMA를 재시동하세요.",
+  "Open System Settings": "시스템 설정 열기",
+  "Restart ALMA": "ALMA 재시동",
+  "Not Now": "나중에",
+  "Restart ALMA to finish setup": "ALMA를 재시동하여 설정 완료",
+  // Page apps
+  "Keep on Top": "항상 위에 표시",
+  "Open in ALMA": "ALMA에서 열기",
+  "Uninstall…": "제거…",
+  "Uninstall {name}?": "{name}을(를) 제거하시겠습니까?",
+  Uninstall: "제거",
+  "Allow {name} to ask its bot?": "{name}이(가) 봇에게 질문하도록 허용하시겠습니까?",
+  "Allow {name} to show notifications?": "{name}이(가) 알림을 표시하도록 허용하시겠습니까?",
+  "{name} was removed.": "{name}이(가) 제거되었습니다.",
+  "Move to Trash": "휴지통으로 이동",
 };

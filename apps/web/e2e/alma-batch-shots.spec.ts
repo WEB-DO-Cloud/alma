@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { captureScreenshot, completeOnboarding, rpc, signup } from "./helpers";
+import { captureScreenshot, completeOnboarding, rpc, signup } from "./helpers/helpers";
 
 test("docs, report, and call controls are on the signed-in app", async ({ page }, testInfo) => {
   const stamp = Date.now();

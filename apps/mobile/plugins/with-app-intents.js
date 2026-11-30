@@ -32,6 +32,7 @@ function withAppIntents(config) {
   config = withInfoPlist(config, (config) => {
     const configured = process.env.EXPO_PUBLIC_API_URL?.trim();
     const plist = config.modResults;
+    // Production is "https://app.alma.com.do". Local development uses "http://127.0.0.1:3100".
     plist.RakazoDefaultApiBase = configured || "https://app.alma.com.do";
     plist.NSSupportsLiveActivities = true;
     // Keeps the microphone, and so the app, running while a recorded message sends.

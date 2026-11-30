@@ -18,6 +18,7 @@ export const PL_MESSAGES: Record<string, string> = {
   Redo: "Ponów",
   Cut: "Wytnij",
   Copy: "Kopiuj",
+  "Copy Link Address": "Kopiuj adres linku",
   Paste: "Wklej",
   "Paste and Match Style": "Wklej i dopasuj styl",
   Delete: "Usuń",
@@ -38,6 +39,10 @@ export const PL_MESSAGES: Record<string, string> = {
   "Bring All to Front": "Przenieś wszystkie na wierzch",
 
   // Updates
+  "Checking for Updates…": "Sprawdzanie aktualizacji…",
+  "Downloading Update…": "Pobieranie aktualizacji…",
+  "Restart to Update…": "Uruchom ponownie, aby zaktualizować…",
+  "Downloading ALMA {version}…": "Pobieranie ALMA {version}…",
   "ALMA {version} is ready to install.": "ALMA {version} jest gotowe do zainstalowania.",
   Restart: "Uruchom ponownie",
   Later: "Później",
@@ -105,6 +110,7 @@ export const PL_MESSAGES: Record<string, string> = {
   "Almost ready…": "Prawie gotowe…",
   "ALMA is ready.": "ALMA jest gotowe.",
   "{size} downloaded": "Pobrano {size}",
+  "{done} of {total}": "{done} z {total}",
   "Connecting…": "Łączenie…",
   "Checking…": "Sprawdzanie…",
   "ALMA answered at {url}.": "ALMA odpowiedziało pod adresem {url}.",
@@ -129,8 +135,7 @@ export const PL_MESSAGES: Record<string, string> = {
   "Invalid custom headers": "Nieprawidłowe nagłówki niestandardowe",
   "That address redirects elsewhere. Enter the final ALMA server address.":
     "Ten adres przekierowuje w inne miejsce. Wpisz docelowy adres serwera ALMA.",
-  "That address did not respond like an ALMA server.":
-    "Ten adres nie odpowiedział jak serwer ALMA.",
+  "That address did not respond like a ALMA server.": "Ten adres nie odpowiedział jak serwer ALMA.",
   "The server answered with HTTP {status}.": "Serwer odpowiedział kodem HTTP {status}.",
   "Timed out reaching that address.": "Przekroczono czas oczekiwania na połączenie z tym adresem.",
   "Nothing is listening at that address yet.": "Pod tym adresem nie działa jeszcze żadna usługa.",
@@ -239,4 +244,22 @@ export const PL_MESSAGES: Record<string, string> = {
     "Docker jest zainstalowany, ale nie działa. Uruchom usługę Docker, aby kontynuować.",
   "ALMA stopped unexpectedly.": "ALMA zatrzymał się nieoczekiwanie.",
   Reload: "Odśwież",
+  "Mac app control": "Sterowanie aplikacjami na Macu",
+  "Set up Mac app control": "Skonfiguruj sterowanie aplikacjami na Macu",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for ALMA in System Settings, then restart ALMA.":
+    "Polecenia już działają. Aby używać aplikacji, zezwól ALMA na dostęp do Ułatwień dostępu i Nagrywania ekranu w Ustawieniach systemowych, a następnie uruchom ALMA ponownie.",
+  "Open System Settings": "Otwórz Ustawienia systemowe",
+  "Restart ALMA": "Uruchom ALMA ponownie",
+  "Not Now": "Nie teraz",
+  "Restart ALMA to finish setup": "Uruchom ALMA ponownie, aby ukończyć konfigurację",
+  // Page apps
+  "Keep on Top": "Zawsze na wierzchu",
+  "Open in ALMA": "Otwórz w ALMA",
+  "Uninstall…": "Odinstaluj…",
+  "Uninstall {name}?": "Odinstalować {name}?",
+  Uninstall: "Odinstaluj",
+  "Allow {name} to ask its bot?": "Pozwolić {name} zadawać pytania swojemu botowi?",
+  "Allow {name} to show notifications?": "Pozwolić {name} wyświetlać powiadomienia?",
+  "{name} was removed.": "{name} zostało usunięte.",
+  "Move to Trash": "Przenieś do kosza",
 };

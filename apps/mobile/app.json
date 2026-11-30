@@ -4,7 +4,7 @@
     "slug": "alma",
     "owner": "damiencals-team",
     "scheme": ["alma", "rakazo"],
-    "version": "1.0.21",
+    "version": "1.0.22",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -57,6 +57,20 @@
         }
       ],
       "expo-localization",
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "ALMA saves photos and videos you download from Artifacts to your photo library.",
+          "granularPermissions": []
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow ALMA to read and add events in calendars you choose for your bots.",
+          "remindersPermission": "Allow ALMA to create and complete reminders in lists you choose for your bots."
+        }
+      ],
       "@react-native-vector-icons/ionicons",
       "@react-native-vector-icons/material-design-icons",
       [
@@ -117,11 +131,25 @@
       "./plugins/with-agent-notifications",
       "./plugins/with-app-intents",
       "./plugins/with-credential-versions",
+      "./plugins/with-alternate-app-icons",
       "expo-apple-authentication"
     ],
     "locales": {
+      "de": "./locales/de.json",
       "es": "./locales/es.json",
-      "pl": "./locales/pl.json"
+      "fr": "./locales/fr.json",
+      "he": "./locales/he.json",
+      "hi": "./locales/hi.json",
+      "ja": "./locales/ja.json",
+      "ko": "./locales/ko.json",
+      "nl": "./locales/nl.json",
+      "pl": "./locales/pl.json",
+      "pt-BR": "./locales/pt-BR.json",
+      "ru": "./locales/ru.json",
+      "th": "./locales/th.json",
+      "tr": "./locales/tr.json",
+      "zh-Hans": "./locales/zh-Hans.json",
+      "zh-Hant": "./locales/zh-Hant.json"
     },
     "ios": {
       "bundleIdentifier": "do.alma.app",
@@ -150,6 +178,7 @@
       }
     },
     "android": {
+      "blockedPermissions": ["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"],
       "package": "do.alma.app",
       "versionCode": 15,
       "softwareKeyboardLayoutMode": "resize",

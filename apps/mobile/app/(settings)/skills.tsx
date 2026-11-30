@@ -1,3 +1,4 @@
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { CapabilityInstall } from "@rakazo/contracts";
 import { pluginSite } from "@rakazo/core";
@@ -14,22 +15,23 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BotTemplateIcon } from "../../components/bot-template-icon";
-import { NativeActionButton } from "../../components/native-action-button";
-import { PluginIcon } from "../../components/plugin-icon";
-import { Chevron } from "../../components/row-accessories";
-import { SkillSymbol } from "../../components/skill-symbol";
-import { native, useThemedStyles } from "../../lib/native";
-import type { PluginParams } from "../../lib/plugin-marketplace";
+import { BotTemplateIcon } from "../../components/bots/bot-template-icon";
+import { PluginIcon } from "../../components/integrations/plugin-icon";
+import { SkillSymbol } from "../../components/integrations/skill-symbol";
+import { NativeActionButton } from "../../components/native/native-action-button";
+import { Chevron } from "../../components/ui/row-accessories";
+import type { PluginParams } from "../../lib/integrations/plugin-marketplace";
 import {
   gitImportParams,
+  installedPluginParams,
   pluginParams,
   pluginSkillCount,
   skillPacks,
-} from "../../lib/plugin-marketplace";
-import { queryClient, rpcQuery } from "../../lib/query";
-import { useScreenHeader } from "../../lib/screen-header";
-import { useSideInsets } from "../../lib/side-insets";
+} from "../../lib/integrations/plugin-marketplace";
+import { useSideInsets } from "../../lib/layout/side-insets";
+import { native, useThemedStyles } from "../../lib/native/native";
+import { useScreenHeader } from "../../lib/navigation/screen-header";
+import { queryClient, rpcQuery } from "../../lib/query/query";
 
 const LOGO_SIZE = 32;
 
@@ -87,10 +89,7 @@ export default function SkillsScreen() {
   const openSkills = (params: PluginParams) =>
     router.push({ pathname: "/plugin", params: { ...params, skillsOnly: "1" } });
   function setParams(install: CapabilityInstall): PluginParams {
-    const entry = entries.find((row) => row.installedSource === install.source);
-    return entry
-      ? pluginParams(entry)
-      : { source: install.source, installedSource: install.source, name: install.name };
+    return installedPluginParams(install, entries);
   }
 
   return (
@@ -142,9 +141,9 @@ export default function SkillsScreen() {
                 <Text numberOfLines={1} style={styles.title}>
                   {skill.name}
                 </Text>
-                {skill.description ? (
+                {skill.organization || skill.description ? (
                   <Text numberOfLines={1} style={styles.secondary}>
-                    {skill.description}
+                    {skill.organization ? t`Organization` : skill.description}
                   </Text>
                 ) : null}
               </View>
@@ -196,7 +195,9 @@ export default function SkillsScreen() {
                       {params.name}
                     </Text>
                     <Text numberOfLines={1} style={styles.secondary}>
-                      {count === 1 ? t`1 skill` : t`${count} skills`}
+                      {install.organization
+                        ? t`Organization`
+                        : t`${plural(count, { one: "# skill", other: "# skills" })}`}
                     </Text>
                   </View>
                   <Chevron />

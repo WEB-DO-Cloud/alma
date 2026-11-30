@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byokLaunchPromo } from "./billing.js";
+import { byokLaunchPromo } from "./billing/billing.js";
 
 const offer = { amountOffCents: 5000, months: 3 };
 

@@ -2,6 +2,7 @@
 import { ANDROID_APP_STORE_URL } from "@rakazo/contracts/client-build";
 import Button from "./Button.astro";
 import Footer from "./Footer.astro";
+import ProductHuntBadge from "./ProductHuntBadge.astro";
 import GetStartedActions from "./GetStartedActions.astro";
 import Header from "./Header.astro";
 import { LandingBotAvatar } from "./LandingBotAvatar";
@@ -10,6 +11,7 @@ import { ProductDemo } from "./ProductDemo";
 import { demoMessages, getDemoBots } from "../i18n/demo";
 import FeatureIllustration from "./FeatureIllustration.astro";
 import CapabilityIllustration from "./CapabilityIllustration.astro";
+import RepoCard from "./RepoCard.astro";
 import RosterBotAvatar from "./RosterBotAvatar.astro";
 import type { Locale } from "../i18n/locales";
 import chatgptLogo from "./provider-logos/chatgpt.svg?raw";
@@ -23,6 +25,12 @@ import slackLogo from "./brand-logos/slack.svg?raw";
 import telegramLogo from "./brand-logos/telegram.svg?raw";
 import teamsLogo from "./brand-logos/microsoftteams.svg?raw";
 import whatsappLogo from "./brand-logos/whatsapp.svg?raw";
+import wixLogo from "./brand-logos/wix.svg?raw";
+import jocoLogo from "./brand-logos/joco.svg?raw";
+import inboxZeroLogo from "./brand-logos/inboxzero.svg?raw";
+import screenshotOneLogo from "./brand-logos/screenshotone.svg?raw";
+import waybLogo from "./brand-logos/wayb.svg?raw";
+import draftFantasyLogo from "./brand-logos/draftfantasy.png";
 import {
   HOME_CHANNELS,
   HOME_FEATURE_KINDS,
@@ -36,9 +44,22 @@ import {
   isLocale,
   localeHomePath,
 } from "../i18n/locales";
+import {
+  DESKTOP_PLATFORMS,
+  desktopDownloadHref,
+  fetchRecentChanges,
+  githubStarsLabel,
+} from "../github";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { homeStructuredData } from "../structured-data";
-import { APP_URL, IOS_APP_URL, SELF_HOST_GUIDE_PATH, SITE_URL } from "../site";
+import {
+  APP_URL,
+  GITHUB_URL,
+  IOS_APP_URL,
+  SELF_HOST_GUIDE_PATH,
+  SETUP_PROMPT_URL,
+  SITE_URL,
+} from "../site";
 
 
 const locale: Locale = isLocale(Astro.currentLocale)
@@ -51,6 +72,13 @@ const availableLanguages = LOCALES.map((supportedLocale) =>
   getHomeCopy(supportedLocale).availableLanguage
 );
 const homeHref = localeHomePath(locale);
+const [starsLabel, recentChanges] = await Promise.all([
+  githubStarsLabel(),
+  fetchRecentChanges(5),
+]);
+const setupAgentPrompt = `Set up ALMA for me. Follow the setup prompt at ${SETUP_PROMPT_URL}`;
+const desktopPlatforms = DESKTOP_PLATFORMS;
+const PLATFORM_NAMES = { mac: "macOS", windows: "Windows", linux: "Linux" } as const;
 const PROVIDER_LOGOS: Record<string, string> = {
   Claude: claudeLogo,
   ChatGPT: chatgptLogo,
@@ -90,7 +118,7 @@ const structuredData = homeStructuredData({
   ogImageAlt={copy.ogImageAlt}
 >
   <div class="container">
-    <Header locale={locale} copy={copy.nav} homeHref={homeHref} />
+    <Header locale={locale} copy={copy.nav} starsLabel={starsLabel} homeHref={homeHref} />
 
     <main id="main">
       <script is:inline>
@@ -121,15 +149,70 @@ const structuredData = homeStructuredData({
       </script>
 
       <section class="hero">
+        <ProductHuntBadge class="hero__badge" />
         <h1>{copy.hero.heading}</h1>
         <p class="lead">
           {copy.hero.lead}
         </p>
-        <GetStartedActions class="hero__actions" copy={copy.hero} placement="hero" />
+        <GetStartedActions
+          class="hero__actions"
+          copy={copy.hero}
+          placement="hero"
+          githubLabel={copy.openSource.starOnGithub}
+        />
+        <div class="hero__agent-setup">
+          <button
+            class="setup-copy"
+            type="button"
+            data-setup-copy={setupAgentPrompt}
+            data-setup-label={copy.hero.setupWithAgent}
+            data-setup-copied={copy.hero.copiedForAgent}
+            data-setup-failed={copy.hero.copyFailed}
+          >
+            <span class="setup-copy__prefix" aria-hidden="true">$</span>
+            <span class="setup-copy__label">{copy.hero.setupWithAgent}</span>
+            <svg class="setup-copy__icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="12" rx="2"></rect>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>
+            </svg>
+          </button>
+        </div>
+        <nav class="hero__platforms" aria-label={copy.platforms.heading}>
+          <a href={APP_URL}>{copy.platforms.web}</a>
+          {desktopPlatforms.map((platform) => (
+            <a href={desktopDownloadHref(platform)}>{PLATFORM_NAMES[platform]}</a>
+          ))}
+          <a href={IOS_APP_URL}>iOS</a>
+          <a href={ANDROID_APP_STORE_URL}>Android</a>
+        </nav>
       </section>
 
       <section id="demo">
         <ProductDemo bots={getDemoBots(locale)} strings={demoMessages(locale)} client:load />
+      </section>
+
+      <section class="social-proof">
+        <p class="social-proof__count">{copy.hero.usedBy}</p>
+        <div class="logo-marquee">
+          {
+            [0, 1, 2].map((copyIndex) => (
+              <ul class="logo-marquee__track" aria-hidden={copyIndex > 0 ? "true" : undefined}>
+                <li class="logo-marquee__logo logo-marquee__logo--wordmark"><Fragment set:html={wixLogo} /><span class="sr-only">Wix</span></li>
+                <li class="logo-marquee__logo logo-marquee__logo--wordmark logo-marquee__logo--compact"><Fragment set:html={inboxZeroLogo} /><span class="sr-only">Inbox Zero</span></li>
+                <li class="logo-marquee__logo">
+                  <span
+                    class="logo-marquee__mask"
+                    style={`--logo: url(${draftFantasyLogo.src}); aspect-ratio: ${draftFantasyLogo.width} / ${draftFantasyLogo.height}`}
+                  ></span>
+                  <span class="sr-only">Draft Fantasy</span>
+                </li>
+                <li class="logo-marquee__logo logo-marquee__logo--wordmark"><Fragment set:html={jocoLogo} /><span class="sr-only">JOCO</span></li>
+                <li class="logo-marquee__logo"><Fragment set:html={screenshotOneLogo} /><span>ScreenshotOne</span></li>
+                <li class="logo-marquee__logo"><Fragment set:html={waybLogo} /><span>wayb</span></li>
+              </ul>
+            ))
+          }
+        </div>
       </section>
 
       <section id="roster" class="section">
@@ -273,7 +356,8 @@ const structuredData = homeStructuredData({
             </p>
           </div>
           <div class="selfhost__actions">
-            <Button href={SELF_HOST_GUIDE_PATH} variant="secondary">{copy.openSource.readTheDocs}</Button>
+            <Button href={GITHUB_URL} external data-attr="selfhost-github">{copy.hero.viewOnGithub}</Button>
+            <Button href="/docs/self-host/" variant="secondary">{copy.openSource.readTheDocs}</Button>
           </div>
         </div>
         <div class="card-grid-3">
@@ -317,6 +401,18 @@ const structuredData = homeStructuredData({
             </article>
             <article class="platform-card">
               <svg class="platform-card__icon" viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="9" y="10" width="30" height="21" rx="3" />
+                <path d="M4 36h40l-3 3H7z" />
+              </svg>
+              <h3>{copy.platforms.desktop}</h3>
+              <div class="platform-card__links">
+                {desktopPlatforms.map((platform) => (
+                  <a href={desktopDownloadHref(platform)}>{PLATFORM_NAMES[platform]}</a>
+                ))}
+              </div>
+            </article>
+            <article class="platform-card">
+              <svg class="platform-card__icon" viewBox="0 0 48 48" aria-hidden="true">
                 <rect x="14" y="5" width="20" height="38" rx="5" />
                 <path d="M21 9.5h6" />
               </svg>
@@ -331,13 +427,23 @@ const structuredData = homeStructuredData({
         <PhoneMockup locale={locale} />
       </section>
 
-      <section id="open-source" class="section">
+      <section id="open-source" class:list={["section", recentChanges.length > 0 && "open-source"]}>
         <div>
           <h2 class="section-heading">{copy.openSource.heading}</h2>
           <p class="section-copy">
             {copy.openSource.copy}
           </p>
+          <div class="source-links">
+            <Button href={GITHUB_URL} external data-attr="open-source-github">
+              {copy.openSource.starOnGithub}
+            </Button>
+          </div>
         </div>
+        {
+          recentChanges.length > 0 && (
+            <RepoCard locale={locale} starsLabel={starsLabel} changes={recentChanges} />
+          )
+        }
       </section>
 
       <section id="faq" class="section" aria-labelledby="faq-heading">
@@ -360,18 +466,25 @@ const structuredData = homeStructuredData({
         <div>
           <h2>{copy.cta.heading}</h2>
           <p>{copy.cta.copy}</p>
-          <GetStartedActions class="cta-actions" copy={copy.hero} placement="cta" />
+          <GetStartedActions
+            class="cta-actions"
+            copy={copy.hero}
+            desktop
+            placement="cta"
+          />
         </div>
         <div class="stats-grid">
           {
             copy.cta.stats.map((stat) => (
               <div>
                 <div class="stat-value">
-                  {stat.value === "license"
-                    ? "Apache-2.0"
-                    : stat.value === "openSource"
-                      ? copy.cta.openSourceValue
-                      : copy.cta.selfHostValue}
+                  {stat.value === "stars"
+                    ? starsLabel
+                    : stat.value === "license"
+                      ? "Apache-2.0"
+                      : stat.value === "openSource"
+                        ? copy.cta.openSourceValue
+                        : copy.cta.selfHostValue}
                 </div>
                 <div class="stat-label">{stat.label}</div>
               </div>

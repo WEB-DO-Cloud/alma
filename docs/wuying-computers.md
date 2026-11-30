@@ -4,18 +4,18 @@
 
 Bots can use an existing [Wuying (无影)](https://www.aliyun.com/product/ecs/gws) Windows cloud
 computer as their computer. They run PowerShell commands, read and write files, see the screen
-and use the mouse and keyboard there, and you can watch or take over the screen inside Rakazo.
+and use the mouse and keyboard there, and you can watch or take over the screen inside ALMA.
 
 ## How it fits together
 
-| Part                      | What it does                                                                                    |
-| ------------------------- | ----------------------------------------------------------------------------------------------- |
-| ECD API (AccessKey)       | Reads the desktop's state, starts it, and issues one-time screen logins                         |
-| The desktop's MCP gateway | Runs commands, reads and writes files, takes screenshots, sends mouse and keyboard input        |
-| Wuying Web SDK            | Draws the live screen in the computer panel, served by Rakazo at `/computer-screen/screen.html` |
+| Part                      | What it does                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| ECD API (AccessKey)       | Reads the desktop's state, starts it, and issues one-time screen logins                       |
+| The desktop's MCP gateway | Runs commands, reads and writes files, takes screenshots, sends mouse and keyboard input      |
+| Wuying Web SDK            | Draws the live screen in the computer panel, served by ALMA at `/computer-screen/screen.html` |
 
 Each bot computer's home is a folder on the desktop, `%USERPROFILE%\rakazo\<home>`. The desktop's
-own disk keeps it. Computers share the desktop, so Rakazo powers it off only when the last
+own disk keeps it. Computers share the desktop, so ALMA powers it off only when the last
 computer using it stops, and starts it again when one needs it.
 Deleting a computer removes only its home folder, never the desktop.
 
@@ -42,7 +42,7 @@ Admins can switch new computers to Wuying without editing the environment.
 
 1. Make yourself an admin: add your account's email to `RAKAZO_ADMIN_EMAILS` in `.env`, set
    `COMPUTER_SETTINGS_ENABLED=true`, and restart the API. The email must be verified.
-2. Open **Settings → Computer**.
+2. Open **Settings → Computers**.
 3. Under **New computers run on**, choose **Wuying**.
 4. Fill in the desktop ID, end user ID, region (defaults to `cn-hangzhou`), AccessKey ID and
    secret, MCP gateway URL and MCP token, then **Save**.
@@ -60,7 +60,7 @@ they are used.
 
 ### Each account's own desktop
 
-Every account can use **Settings → Computer**; admins expand **My computers** below the deployment
+Every account can use **Settings → Computers**; admins expand **My computers** below the deployment
 form. This sets where that account's own Team Computers run: **Default** keeps them on
 the deployment's computers (the admin's choice above, or `SANDBOX_PROVIDER`), and **Wuying** runs
 them on a desktop the account brings, with its own AccessKey and MCP gateway. The same checks run
@@ -125,10 +125,10 @@ An unchanged Caddy matcher would add X-Frame-Options to the new runtime and bloc
 - **One Windows account per desktop.** Every account that uses the same desktop, including every
   account left on the deployment default, shares its files, screen, input and command
   environment, including saved command credentials. A screen login opened for watching can also
-  control the desktop outside Rakazo. Give each person their own desktop, or share one only
+  control the desktop outside ALMA. Give each person their own desktop, or share one only
   with people you trust with each other's work.
 - **One screen viewer at a time.** Wuying allows one session per end user. Opening the computer
-  panel in a second browser, or the Wuying client, signs the other one out. Rakazo reconnects a
+  panel in a second browser, or the Wuying client, signs the other one out. ALMA reconnects a
   dropped screen at most once every 30 seconds; after that, or in a background tab, it waits for
   **Retry screen**.
 - **Gateway call limits.** Each call is capped at one minute, 16 KiB of command output and 1,000
@@ -145,5 +145,5 @@ An unchanged Caddy matcher would add X-Frame-Options to the new runtime and bloc
 | Computer panel stays blank                   | Run `node scripts/wuying-web-sdk.mjs`; the page needs `WuyingWebSDK.js` and `sdk/ASP/container.html`                                      |
 | Screen connects, then drops                  | Another viewer took the session; close the other panel or the Wuying client                                                               |
 | `Could not reach the Wuying desktop` on Save | Check the AccessKey's permissions, the region and the desktop ID; a running desktop's gateway must answer                                 |
-| Chinese output is garbled                    | The command did not run through PowerShell; Rakazo switches PowerShell output to UTF-8, other shells keep the system code page            |
+| Chinese output is garbled                    | The command did not run through PowerShell; ALMA switches PowerShell output to UTF-8, other shells keep the system code page              |
 | Settings has no Computer provider choice     | Set `COMPUTER_SETTINGS_ENABLED=true` on the API; for the deployment form, also check `RAKAZO_ADMIN_EMAILS` and that the email is verified |

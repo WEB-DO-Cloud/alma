@@ -9,10 +9,10 @@ import {
 import { readReferralPromptConfig } from "@rakazo/core";
 import { getLogger } from "@rakazo/logging";
 import { readAlmaFlags } from "./alma-flags.js";
-import { organizationForMember, spaceHasNonTrialModelAccess } from "./billing.js";
-import type { Prisma, PrismaClient } from "./client.js";
-import { Prisma as PrismaNamespace } from "./client.js";
-import { createRepos } from "./repos.js";
+import { organizationForMember, spaceHasNonTrialModelAccess } from "./billing/billing.js";
+import { createRepos } from "./bots/bot-repository.js";
+import type { Prisma, PrismaClient } from "./database/client.js";
+import { Prisma as PrismaNamespace } from "./database/client.js";
 
 export async function recordActivationEvent(
   prisma: PrismaClient | Prisma.TransactionClient,

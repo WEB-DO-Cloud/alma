@@ -18,7 +18,7 @@ vi.mock("@lingui/react/macro", () => {
 const me = vi.hoisted(() => vi.fn(async () => ({ mobileActionsEnabled: true })));
 vi.mock("../../lib/rpc", () => ({ rpc: { me } }));
 
-import { Composer } from "./composer";
+import { Composer } from "./composer/composer-frame";
 
 beforeEach(() => {
   i18n.load("en", {});

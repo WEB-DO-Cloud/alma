@@ -1,7 +1,7 @@
 import type { SecretStore } from "@rakazo/adapter-kit";
 import type { PrismaClient } from "@rakazo/db";
-import type { MemoryProviderResolver } from "./memory-provider-factory.js";
-import { SpaceMemoryProviderResolver, toStringRecord } from "./memory-provider-factory.js";
+import type { MemoryProviderResolver } from "./memory/memory-provider-factory.js";
+import { SpaceMemoryProviderResolver, toStringRecord } from "./memory/memory-provider-factory.js";
 import type { HonchoReasoningLevel } from "./providers/memory/honcho/honcho-client.js";
 import { HONCHO_REASONING_LEVELS } from "./providers/memory/honcho/honcho-client.js";
 import { createHonchoProvider } from "./providers/memory/honcho/honcho-memory-provider.js";
