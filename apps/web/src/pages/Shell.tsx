@@ -791,6 +791,14 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
             onAnswer={composer.answerMessage}
             onReply={replyToMessage}
             onMarkUnread={markMessageUnread}
+            onReport={async (message) => {
+              const target = groupId ? { groupId } : active ? { botId: active.id } : null;
+              if (!target) return;
+              await bestEffort(
+                "report a response",
+                rpc.threads.report({ ...target, messageId: message.id }),
+              );
+            }}
             onQuote={quoteMessage}
             onQuoteShortcutChange={registerQuoteShortcut}
             onReact={composer.reactToMessage}

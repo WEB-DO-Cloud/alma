@@ -40,6 +40,7 @@ import { useState } from "react";
 import { analyticsSurface } from "../../lib/platform/desktop";
 import { useSave } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
+import { PlanClarityCopy } from "../activation";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { ComputerUsage } from "./ComputerUsage";
 import type { CreditAmount } from "./PlanControls";
@@ -212,6 +213,7 @@ export function ModelCreditsSettings({
     : null;
   return (
     <div data-testid="model-credits" className="space-y-5">
+      <PlanClarityCopy status={status} />
       {ownKeyPlan ? (
         <div data-testid="own-key-plan" className="rounded-xl border border-border p-5">
           <h3 className="text-body text-muted-foreground">
