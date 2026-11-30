@@ -17,7 +17,11 @@ import { forwardsToApi, hostAllowed } from "./api-proxy.js";
 import { appendForwardedFor } from "./forwarded-for.js";
 import { CONTENT_TYPES } from "./missing-asset.js";
 import type { Middleware } from "./preview-middleware.js";
-import { attachPreviewMiddleware, webServerSettings } from "./preview-middleware.js";
+import {
+  attachPreviewMiddleware,
+  legalPageRedirect,
+  webServerSettings,
+} from "./preview-middleware.js";
 import { novncRequestPath } from "./screen-proxy.js";
 
 const HOP_BY_HOP = new Set(["connection", "keep-alive", "proxy-connection", "transfer-encoding"]);
@@ -67,26 +71,6 @@ function staticFiles(dist: string): Middleware {
 }
 
 /** Vite's SPA fallback: a page request with no file of its own gets the app's index.html. */
-const LEGAL_PAGE_REDIRECTS: Record<string, string> = {
-  "/privacy": "https://alma.com.do/privacy/",
-  "/privacy/": "https://alma.com.do/privacy/",
-  "/terms": "https://alma.com.do/terms/",
-  "/terms/": "https://alma.com.do/terms/",
-  "/pricing": "https://alma.com.do/pricing/",
-  "/pricing/": "https://alma.com.do/pricing/",
-};
-
-/** Store listings and older links use the app host. The pages live on the marketing site. */
-function legalPageRedirect(): Middleware {
-  return (req, res, next) => {
-    if (req.method !== "GET" && req.method !== "HEAD") return next();
-    const pathname = req.url?.split("?", 1)[0] ?? "/";
-    const target = LEGAL_PAGE_REDIRECTS[pathname];
-    if (!target) return next();
-    res.writeHead(302, { location: target }).end();
-  };
-}
-
 function spaFallback(dist: string): Middleware {
   return (req, _res, next) => {
     const accept = req.headers.accept;

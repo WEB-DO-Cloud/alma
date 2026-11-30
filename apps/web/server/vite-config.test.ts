@@ -114,6 +114,16 @@ describe("vite.config", () => {
     cleanup.push(() => server.close());
     const { port } = server.httpServer.address() as AddressInfo;
 
+    for (const [path, location] of [
+      ["/privacy", "https://alma.com.do/privacy/"],
+      ["/terms/", "https://alma.com.do/terms/"],
+      ["/pricing", "https://alma.com.do/pricing/"],
+    ] as const) {
+      const page = await fetch(`http://127.0.0.1:${port}${path}`, { redirect: "manual" });
+      expect(page.status).toBe(302);
+      expect(page.headers.get("location")).toBe(location);
+    }
+
     await expect(upgrade(port, "app.example.test")).resolves.toBe(101);
     await expect(upgrade(port, "a.team.example.test:443")).resolves.toBe(101);
     await expect(upgrade(port, "preview.example.test")).resolves.toBe(101);

@@ -194,6 +194,7 @@ export async function startTurnModel(
       id: selectedModelId,
       credential: selected.credential,
       connectionId: selected.connectionId,
+      modelPinned: run.modelPinned,
       adminSettings: settings,
       thinkingLevel: selected.thinkingLevel,
     },

@@ -1,5 +1,13 @@
 import { loadSupportChatwootConfig, supportBotActive } from "@rakazo/adapters";
+import type { PrismaClient } from "@rakazo/db";
 import { backfillSupportBots, createDb } from "@rakazo/db";
+
+/** Fills Support for accounts that signed up before Chief created it. No-op when it is off. */
+export async function backfillConfiguredSupportBots(prisma: PrismaClient): Promise<void> {
+  const support = loadSupportChatwootConfig();
+  if (!supportBotActive(support)) return;
+  await backfillSupportBots(prisma, support.allowlist ? { userIds: support.allowlist } : {});
+}
 
 /** Creates the pinned support bot for existing users. Safe to rerun. */
 export async function runBackfillSupportBots(
