@@ -64,6 +64,7 @@ import { computerProviderRoutes } from "./routes/computer-provider.js";
 import { connectionsRoutes } from "./routes/connections.js";
 import { contentRoutes } from "./routes/content.js";
 import { createRouterContext } from "./routes/context.js";
+import { credentialProviderRoutes } from "./routes/credential-providers.js";
 import { digestRoutes } from "./routes/digest.js";
 import { emailImapRoutes } from "./routes/email-imap.js";
 import { googleOAuthRoutes } from "./routes/google-oauth.js";
@@ -97,7 +98,7 @@ export interface RouterDeps {
   meetingAnswers?: ReturnType<typeof createMeetingAnswers>;
   pushTokens: PushTokenStore;
   /** Absent when the deployment cannot update a phone's live status card. */
-  workActivities?: Pick<WorkActivities, "register" | "registerStarts">;
+  workActivities?: Pick<WorkActivities, "register" | "registerStarts" | "endSession">;
   /** Stops a call's ring on the owner's other devices once it is settled. */
   notifications?: NotificationProvider;
   analytics?: ProductAnalytics;
@@ -263,6 +264,7 @@ export function createRouter(deps: RouterDeps) {
     ...referralShareRoutes(ctx),
     ...sendUndoRoutes(ctx),
     ...spendingLimitRoutes(ctx),
+    ...credentialProviderRoutes(ctx),
   });
 }
 
