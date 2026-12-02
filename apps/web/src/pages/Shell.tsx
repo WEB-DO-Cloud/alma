@@ -790,6 +790,18 @@ function SpaceShell({ sidebarScrollRef }: { sidebarScrollRef: Ref<HTMLDivElement
             onAnswer={composer.answerMessage}
             onReply={replyToMessage}
             onMarkUnread={markMessageUnread}
+            onRetrySupport={
+              active
+                ? (message) => {
+                    void bestEffort(
+                      "retry a support message",
+                      rpc.threads
+                        .retrySupport({ botId: active.id, messageId: message.id })
+                        .then(() => refreshThread(active.id)),
+                    );
+                  }
+                : undefined
+            }
             onReport={async (message) => {
               const target = groupId ? { groupId } : active ? { botId: active.id } : null;
               if (!target) return;

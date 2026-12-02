@@ -41,7 +41,7 @@ import { useAppForeground } from "../../lib/platform/app-foreground";
 import { rpcQuery } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { useInboxBot } from "../../lib/search/search-inbox";
-import { reportAssistantMessage } from "../../lib/thread/report-message";
+import { reportAssistantMessage, retrySupportMessage } from "../../lib/thread/report-message";
 import {
   THREAD_HEADER_PILL_BOTTOM_INSET,
   threadColumnPadding,
@@ -485,6 +485,10 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
       const target = groupId ? { groupId } : botId ? { botId } : null;
       if (!target) return;
       void reportAssistantMessage(target, message.id);
+    },
+    retrySupport: (message) => {
+      if (!botId) return;
+      void retrySupportMessage(botId, message.id);
     },
     answer: composer.answer,
     openBot,
