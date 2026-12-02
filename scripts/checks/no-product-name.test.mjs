@@ -34,9 +34,30 @@ function files(path, out = []) {
   return out;
 }
 
-/** Prose a person reads. Code fences and inline code keep identifiers. */
+/** Prose a person reads. Code fences and inline code keep identifiers outside served docs. */
 function prose(text) {
   return text.replace(/```[\s\S]*?```/g, "\n").replace(/`[^`\n]*`/g, "");
+}
+
+/** Pages the product serves at /docs, including the optional workspace page. */
+function servedDocs() {
+  const source = readFileSync(join(root, "apps/api/src/help-docs.ts"), "utf8");
+  const block = source.match(/export const HELP_DOC_NAMES = \[([\s\S]*?)\] as const/);
+  if (!block) throw new Error("HELP_DOC_NAMES is missing");
+  const names = [...block[1].matchAll(/"([a-z0-9-]+)"/g)].map((match) => match[1]);
+  const extra = source.match(/const GOOGLE_WORKSPACE_DOC = "([a-z0-9-]+)"/);
+  if (extra) names.push(extra[1]);
+  if (names.length < 10) throw new Error("the served doc list looks truncated");
+  return names.map((name) => `docs/${name}.md`);
+}
+
+/** A served page is read whole, so a name inside code is visible too. */
+function servedHits(relative, text) {
+  const found = [];
+  text.split("\n").forEach((line, index) => {
+    if (/rakazo/i.test(line)) found.push(`${relative}:${index + 1}`);
+  });
+  return found;
 }
 
 function hits(relative, text) {
@@ -52,11 +73,13 @@ function hits(relative, text) {
 
 test("user-visible docs and catalogs do not name the old product", () => {
   const found = [];
+  const served = new Set(servedDocs());
   for (const source of SOURCES) {
     for (const file of files(join(root, source))) {
       const relative = file.slice(root.length).replaceAll("\\", "/");
       if (SKIP.some((pattern) => pattern.test(relative))) continue;
-      found.push(...hits(relative, readFileSync(file, "utf8")));
+      const text = readFileSync(file, "utf8");
+      found.push(...(served.has(relative) ? servedHits(relative, text) : hits(relative, text)));
     }
   }
   assert.deepEqual(found, []);
@@ -68,4 +91,16 @@ test("the guard catches a product name outside the allowlist", () => {
   assert.deepEqual(hits("docs/example.md", "Homes stay at /home/rakazo and rakazo://sign-in."), []);
   assert.deepEqual(hits("docs/example.md", "Write to support@rakazo.com about rakazo-shared."), []);
   assert.deepEqual(hits("apps/exact/app.json", '"id": "com.rakazo.exact"'), []);
+});
+
+test("served docs fail on the old product name inside code", () => {
+  assert.ok(servedDocs().includes("docs/memory.md"));
+  assert.ok(servedDocs().includes("docs/bot-secrets.md"));
+  assert.deepEqual(servedHits("docs/memory.md", "Names starting with `rakazo-` stay reserved."), [
+    "docs/memory.md:1",
+  ]);
+  assert.deepEqual(servedHits("docs/bot-secrets.md", "```\nRAKAZO_FOO=1\n```"), [
+    "docs/bot-secrets.md:2",
+  ]);
+  assert.deepEqual(servedHits("docs/memory.md", "Names starting with a reserved ALMA prefix."), []);
 });
