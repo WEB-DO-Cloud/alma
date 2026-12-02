@@ -119,4 +119,9 @@ it("draws the support tile smaller than the other pinned tiles", () => {
     (node) => node.textContent === "Marketing",
   );
   expect(marketingLabel?.className).toContain("text-body-sm");
+
+  const supportTile = support?.closest("button");
+  expect(supportTile?.className).toContain("justify-center");
+  expect(supportTile?.parentElement?.className).toContain("flex");
+  expect(marketing?.closest("button")?.className).not.toContain("justify-center");
 });

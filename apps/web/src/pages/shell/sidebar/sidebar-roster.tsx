@@ -391,7 +391,9 @@ export function SidebarRoster({
                     onContextMenu={(event) => event.currentTarget.focus()}
                     className={`flex items-center ${
                       tiles
-                        ? "w-full min-w-0 flex-col gap-1.5 rounded-xl px-1 py-2"
+                        ? `h-full w-full min-w-0 flex-col gap-1.5 rounded-xl px-1 py-2${
+                            support ? " justify-center" : ""
+                          }`
                         : mini
                           ? "mx-auto size-12 justify-center rounded-xl"
                           : compact
@@ -542,7 +544,7 @@ export function SidebarRoster({
                 return (
                   <div
                     key={`${item.kind}:${item.chat.id}`}
-                    className="group/row relative"
+                    className={`group/row relative ${tiles && support ? "flex" : ""}`}
                     style={{
                       opacity: item.kind === "bot" && draggedBotId === item.chat.id ? 0.55 : 1,
                     }}
