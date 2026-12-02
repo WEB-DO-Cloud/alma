@@ -10,7 +10,7 @@ describe("pageAppInfo", () => {
         CFBundleIdentifier: "dev.rakazo.desktop",
         CFBundleIconName: "Icon",
         CFBundleIconFile: "icon.icns",
-        CFBundleURLTypes: [{ CFBundleURLSchemes: ["rakazo"] }],
+        CFBundleURLTypes: [{ CFBundleURLSchemes: ["alma"] }],
         CFBundleShortVersionString: "0.16.0",
         ElectronAsarIntegrity: { "Resources/app.asar": { hash: "abc" } },
       },
