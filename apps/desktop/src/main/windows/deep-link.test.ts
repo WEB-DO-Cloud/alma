@@ -10,18 +10,18 @@ import {
 } from "./deep-link.js";
 
 describe("parseDeepLink", () => {
-  it("parses valid rakazo://app/<botId> links with optional query and hash", () => {
-    expect(parseDeepLink("rakazo://app/c000000000000000000000001")).toEqual({
+  it("parses valid alma://app/<botId> links with optional query and hash", () => {
+    expect(parseDeepLink("alma://app/c000000000000000000000001")).toEqual({
       botId: "c000000000000000000000001",
       search: "",
       hash: "",
     });
-    expect(parseDeepLink("rakazo://app/bot_1-Alpha?m=msg_42&routine=r1#bottom")).toEqual({
+    expect(parseDeepLink("alma://app/bot_1-Alpha?m=msg_42&routine=r1#bottom")).toEqual({
       botId: "bot_1-Alpha",
       search: "?m=msg_42&routine=r1",
       hash: "#bottom",
     });
-    expect(parseDeepLink("RAKAZO://APP/BotCase123")).toEqual({
+    expect(parseDeepLink("ALMA://APP/BotCase123")).toEqual({
       botId: "BotCase123",
       search: "",
       hash: "",
@@ -30,50 +30,51 @@ describe("parseDeepLink", () => {
 
   it.each([
     ["empty string", ""],
-    ["non-rakazo scheme", "https://example.com/app/bot-1"],
+    ["other scheme", "https://example.com/app/bot-1"],
+    ["previous scheme", "rakazo://app/bot-1"],
     ["javascript scheme", "javascript:alert(1)"],
-    ["opaque rakazo without slashes", "rakazo:app/bot-1"],
-    ["unknown host billing", "rakazo://billing"],
-    ["unknown host sign-in", "rakazo://sign-in"],
-    ["unknown host mcp-oauth", "rakazo://mcp-oauth?code=123"],
-    ["arbitrary origin host", "rakazo://evil.example/app/bot-1"],
-    ["missing bot id", "rakazo://app"],
-    ["empty bot id", "rakazo://app/"],
-    ["trailing slash", "rakazo://app/bot-1/"],
-    ["extra path segments", "rakazo://app/bot-1/settings"],
-    ["protocol-relative path", "rakazo://app//evil.example"],
-    ["dot traversal", "rakazo://app/.."],
-    ["nested dot traversal", "rakazo://app/bot-1/../billing"],
-    ["encoded traversal", "rakazo://app/..%2Fbilling"],
-    ["encoded slash", "rakazo://app/bot%2Fother"],
-    ["backslash in path", "rakazo://app/bot\\other"],
-    ["embedded credentials", "rakazo://user:pass@app/bot-1"],
-    ["embedded user only", "rakazo://user@app/bot-1"],
-    ["explicit port", "rakazo://app:8443/bot-1"],
-    ["reserved route board", "rakazo://app/board"],
-    ["reserved route artifacts", "rakazo://app/artifacts"],
-    ["reserved route group prefix", "rakazo://app/g"],
-    ["reserved route nav link prefix", "rakazo://app/x"],
-    ["reserved route case-insensitive", "rakazo://app/BOARD"],
-    ["control char newline", "rakazo://app/bot-1\n"],
-    ["control char null", "rakazo://app/bot-1\u0000"],
-    ["leading whitespace", " rakazo://app/bot-1"],
-    ["embedded space", "rakazo://app/bot 1"],
-    ["overlong bot id", `rakazo://app/${"a".repeat(201)}`],
+    ["opaque scheme without slashes", "alma:app/bot-1"],
+    ["unknown host billing", "alma://billing"],
+    ["unknown host sign-in", "alma://sign-in"],
+    ["unknown host mcp-oauth", "alma://mcp-oauth?code=123"],
+    ["arbitrary origin host", "alma://evil.example/app/bot-1"],
+    ["missing bot id", "alma://app"],
+    ["empty bot id", "alma://app/"],
+    ["trailing slash", "alma://app/bot-1/"],
+    ["extra path segments", "alma://app/bot-1/settings"],
+    ["protocol-relative path", "alma://app//evil.example"],
+    ["dot traversal", "alma://app/.."],
+    ["nested dot traversal", "alma://app/bot-1/../billing"],
+    ["encoded traversal", "alma://app/..%2Fbilling"],
+    ["encoded slash", "alma://app/bot%2Fother"],
+    ["backslash in path", "alma://app/bot\\other"],
+    ["embedded credentials", "alma://user:pass@app/bot-1"],
+    ["embedded user only", "alma://user@app/bot-1"],
+    ["explicit port", "alma://app:8443/bot-1"],
+    ["reserved route board", "alma://app/board"],
+    ["reserved route artifacts", "alma://app/artifacts"],
+    ["reserved route group prefix", "alma://app/g"],
+    ["reserved route nav link prefix", "alma://app/x"],
+    ["reserved route case-insensitive", "alma://app/BOARD"],
+    ["control char newline", "alma://app/bot-1\n"],
+    ["control char null", "alma://app/bot-1\u0000"],
+    ["leading whitespace", " alma://app/bot-1"],
+    ["embedded space", "alma://app/bot 1"],
+    ["overlong bot id", `alma://app/${"a".repeat(201)}`],
   ])("rejects %s", (_label, input) => {
     expect(parseDeepLink(input)).toBeNull();
   });
 });
 
 describe("extractDeepLinkFromArgv", () => {
-  it("picks the last valid deep link and ignores invalid rakazo links or flags", () => {
+  it("picks the last valid deep link and ignores invalid links or flags", () => {
     expect(
       extractDeepLinkFromArgv([
         "/usr/bin/rakazo",
-        "rakazo://app/bot-first",
-        "rakazo://billing",
-        "--flag=rakazo://app/ignored",
-        "rakazo://app/bot-second",
+        "alma://app/bot-first",
+        "alma://billing",
+        "--flag=alma://app/ignored",
+        "alma://app/bot-second",
       ]),
     ).toEqual({
       botId: "bot-second",
@@ -84,14 +85,14 @@ describe("extractDeepLinkFromArgv", () => {
 
   it("returns null when no valid deep link is present", () => {
     expect(
-      extractDeepLinkFromArgv(["Rakazo.exe", "--headless", "rakazo://billing", "https://x.test"]),
+      extractDeepLinkFromArgv(["Rakazo.exe", "--headless", "alma://billing", "https://x.test"]),
     ).toBeNull();
   });
 });
 
 describe("resolveDeepLinkTarget", () => {
   it("resolves against the configured server origin and never lets the link pick an origin", () => {
-    const link = parseDeepLink("rakazo://app/bot-123?m=msg-9#top");
+    const link = parseDeepLink("alma://app/bot-123?m=msg-9#top");
     expect(link).not.toBeNull();
     expect(resolveDeepLinkTarget(link!, "https://rakazo.example:8443/some/old/path")).toBe(
       "https://rakazo.example:8443/app/bot-123?m=msg-9#top",
@@ -102,7 +103,7 @@ describe("resolveDeepLinkTarget", () => {
   });
 
   it("returns null when no valid http(s) target server is configured", () => {
-    const link = parseDeepLink("rakazo://app/bot-123")!;
+    const link = parseDeepLink("alma://app/bot-123")!;
     expect(resolveDeepLinkTarget(link, null)).toBeNull();
     expect(resolveDeepLinkTarget(link, "")).toBeNull();
     expect(resolveDeepLinkTarget(link, "not-a-url")).toBeNull();
@@ -131,14 +132,14 @@ describe("navigateWindowToDeepLink", () => {
 
   it("loads the resolved in-app URL on the existing window", () => {
     const win = fakeWindow("https://rakazo.example/app/other");
-    const link = parseDeepLink("rakazo://app/bot-42")!;
+    const link = parseDeepLink("alma://app/bot-42")!;
     expect(navigateWindowToDeepLink(win, link, "https://rakazo.example")).toBe(true);
     expect(win.webContents.loadURL).toHaveBeenCalledWith("https://rakazo.example/app/bot-42");
   });
 
   it("skips reloading when the window is already on the exact target URL", () => {
     const win = fakeWindow("https://rakazo.example/app/bot-42");
-    const link = parseDeepLink("rakazo://app/bot-42")!;
+    const link = parseDeepLink("alma://app/bot-42")!;
     expect(navigateWindowToDeepLink(win, link, "https://rakazo.example")).toBe(true);
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
   });
@@ -146,7 +147,7 @@ describe("navigateWindowToDeepLink", () => {
   it("loads the latest target when a navigation is already in progress", () => {
     const win = fakeWindow("https://rakazo.example/app/bot-42");
     win.webContents.isLoadingMainFrame.mockReturnValue(true);
-    const link = parseDeepLink("rakazo://app/bot-42")!;
+    const link = parseDeepLink("alma://app/bot-42")!;
     expect(navigateWindowToDeepLink(win, link, "https://rakazo.example")).toBe(true);
     expect(win.webContents.loadURL).toHaveBeenCalledWith("https://rakazo.example/app/bot-42");
   });
@@ -154,7 +155,7 @@ describe("navigateWindowToDeepLink", () => {
   it("returns false when the window is destroyed or no target server is set", () => {
     const destroyed = fakeWindow();
     (destroyed.isDestroyed as ReturnType<typeof vi.fn>).mockReturnValue(true);
-    const link = parseDeepLink("rakazo://app/bot-42")!;
+    const link = parseDeepLink("alma://app/bot-42")!;
     expect(navigateWindowToDeepLink(destroyed, link, "https://rakazo.example")).toBe(false);
     expect(destroyed.webContents.loadURL).not.toHaveBeenCalled();
 
@@ -172,7 +173,7 @@ describe("navigateWindowToDeepLink", () => {
     const win = fakeWindow();
     const aborted = Object.assign(new Error("ERR_ABORTED"), { code: "ERR_ABORTED", errno: -3 });
     win.webContents.loadURL.mockRejectedValueOnce(aborted);
-    const link = parseDeepLink("rakazo://app/bot-42")!;
+    const link = parseDeepLink("alma://app/bot-42")!;
     expect(navigateWindowToDeepLink(win, link, "https://rakazo.example")).toBe(true);
     await flush();
     expect(warn).not.toHaveBeenCalled();
@@ -183,7 +184,7 @@ describe("navigateWindowToDeepLink", () => {
     const win = fakeWindow();
     const failure = new Error("ERR_CONNECTION_REFUSED");
     win.webContents.loadURL.mockRejectedValueOnce(failure);
-    const link = parseDeepLink("rakazo://app/bot-42")!;
+    const link = parseDeepLink("alma://app/bot-42")!;
     expect(navigateWindowToDeepLink(win, link, "https://rakazo.example")).toBe(true);
     await vi.waitFor(() => {
       expect(warn).toHaveBeenCalledWith("best effort failed: navigate to desktop deep link", {

@@ -157,6 +157,12 @@ describe("desktop release workflow", () => {
     expect(releaseScript).toContain("const STABLE_TAG = /^v(\\d+)\\.(\\d+)\\.(\\d+)$/;");
     expect(releaseScript).toContain("must be newer than published release");
     expect(workflow).toContain("group: release-desktop-stable");
+    expect(workflow).toContain("desktop_publish:");
+    const publishGate = [
+      "(github.event_name == 'workflow_dispatch' && inputs.desktop_publish)",
+      " || vars.DESKTOP_PUBLISH == 'true'",
+    ].join("");
+    expect(workflow).toContain(publishGate);
     expect(workflow).toContain("latest.yml");
     expect(workflow).toContain("latest-mac.yml");
     expect(workflow).toContain("latest-linux.yml");
