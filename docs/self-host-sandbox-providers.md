@@ -663,7 +663,7 @@ restarts it, so its running programs end. A running computer keeps its size.
 
 DigitalOcean computers are Harness Runtime sandboxes with no agent harness, on DigitalOcean's
 stock Ubuntu image; the first start installs the desktop tools and Chrome. Every computer of
-one size starts from one environment config named `rakazo-computer-…`, which Rakazo creates in
+one size starts from one environment config named `rakazo-computer-…`, which ALMA creates in
 the team on first use and keeps for later computers.
 
 DigitalOcean publishes no address for a sandbox's ports, so the web server reaches each screen
@@ -672,7 +672,7 @@ page load and socket of a screen opens a tunnel, and all of them, with every com
 transfer, count toward the token's API rate limit, so a deployment with many active computers
 can see them slow down.
 
-Stopping a computer pauses it with its memory. Rakazo's own idle sleep decides when; the
+Stopping a computer pauses it with its memory. ALMA's own idle sleep decides when; the
 sandboxes are created with DigitalOcean's idle pause off. New
 computers start at 4 vCPUs and 8 GB, or 16 vCPUs and 32 GB on an xlarge plan; DigitalOcean has
 no large size, so those start at standard. A command runs for at most 15 minutes.

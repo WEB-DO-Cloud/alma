@@ -426,7 +426,7 @@ describe("user device gateway in the holding process", () => {
     const result = collect(devices.request("user-1", environment, new AbortController().signal));
     await socket.nextRequest();
     await devices.disconnect(device.id);
-    await expect(result).rejects.toThrow("disconnected from Rakazo");
+    await expect(result).rejects.toThrow("disconnected from ALMA");
     expect(socket.sent).toContainEqual({ type: "revoked" });
     expect(socket.closed?.code).toBe(4001);
   });
@@ -548,7 +548,7 @@ describe("user device gateway from another process", () => {
     });
     const signal = new AbortController().signal;
     await expect(collect(unreachable.request("user-1", environment, signal))).rejects.toThrow(
-      "Rakazo could not reach your computer. Check the result before retrying.",
+      "ALMA could not reach your computer. Check the result before retrying.",
     );
   });
 

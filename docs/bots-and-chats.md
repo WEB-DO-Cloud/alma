@@ -75,7 +75,7 @@ Under **Advanced**:
   **Instruction history** lets you restore an earlier version.
 - **How other bots see it**: a short description other bots read when deciding whom to ask.
 - **Tools**: **Disable a tool** the bot should never use.
-- **Export** downloads the bot's setup as a file, which [Import an agent](./import-an-agent.md#from-rakazo)
+- **Export** downloads the bot's setup as a file, which [Import an agent](./import-an-agent.md#from-alma)
   can read. **Clear conversation** empties the chat.
 
 ## Organize the sidebar

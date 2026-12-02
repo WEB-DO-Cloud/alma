@@ -450,7 +450,9 @@ export const MessageRow = memo(function MessageRow({
         >
           {supportName === SUPPORT_DESK_NAME ? t`ALMA Support` : supportName}
           {supportName === SUPPORT_DESK_NAME ? null : (
-            <Text style={{ color: tokens.mutedForeground, fontWeight: "400" }}>{` ${t`ALMA`}`}</Text>
+            <Text
+              style={{ color: tokens.mutedForeground, fontWeight: "400" }}
+            >{` ${t`ALMA`}`}</Text>
           )}
         </Text>
       ) : null}

@@ -1,4 +1,4 @@
-# Import an OpenClaw, Hermes, Grok Bot, ChatGPT or Rakazo agent
+# Import an OpenClaw, Hermes, Grok Bot, ChatGPT or ALMA agent
 
 Moving from OpenClaw, Hermes Agent, Grok Bot or another assistant such as ChatGPT or Claude? ALMA
 can turn it into a new bot, with its instructions, memory and skills, next to the bots you already
@@ -60,12 +60,12 @@ nothing is added to its memory for them. Connected apps with a remote MCP addres
 servers you sign in to again. Chats, files on the
 Bot's computer and sign-ins stay in Grok Bot.
 
-## From Rakazo
+## From ALMA
 
-A bot's **Export** saves its setup as a file, for instance to bring it over from another Rakazo
+A bot's **Export** saves an ALMA export, for instance to bring it over from another ALMA
 server or account:
 
-1. Pick **Rakazo** and choose **Choose bot exports** for one or more export files (up to 16 MiB each).
+1. Pick **ALMA** and choose **Choose bot exports** for one or more export files (up to 16 MiB each).
 2. One export opens its review. Several are listed, all ticked, as for Grok Bot: choose
    **Import**, or open one with its arrow to review it first. A chosen file that holds no export
    is listed with why, and the others still import. The list stays open until every bot in it
@@ -105,7 +105,7 @@ not want:
 | Skills                                       | Skills in the library all your bots share                                |
 | Model                                        | The bot's model, when you have that provider connected or import its key |
 | MCP servers                                  | MCP servers the bot asks before using                                    |
-| Scheduled jobs, Grok Bot and Rakazo routines | Routines, paused until you turn them on                                  |
+| Scheduled jobs, Grok Bot and ALMA routines   | Routines, paused until you turn them on                                  |
 | API keys                                     | Model connections, only when you tick **Include API keys**               |
 
 Routines arrive paused, and the bot asks before it uses an MCP server. A skill that carries
