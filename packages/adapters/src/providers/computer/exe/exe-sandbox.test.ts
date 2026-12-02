@@ -329,7 +329,7 @@ describe("ExeSandboxProvider", () => {
     expect(run.name).toBe("rakazo-box");
     expect(run.command[0]).toBe(EXEC_WRAPPER);
     expect(run.command).toEqual(
-      expect.arrayContaining(["/home/rakazo/nested", "TEST_VALUE=value", "printf", "done"]),
+      expect.arrayContaining(["/home/alma/nested", "TEST_VALUE=value", "printf", "done"]),
     );
     expect(run.input).toBeUndefined();
   });
