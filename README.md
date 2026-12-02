@@ -1,6 +1,6 @@
 # ALMA
 
-[English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
+[English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [Tiếng Việt](./README.vi-VN.md)
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?labelColor=black&style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/RWwKa2Sn7h)
 [![Download on the App Store](https://img.shields.io/badge/App%20Store-Download%20for%20iPhone-black?labelColor=black&style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6829162072)
@@ -113,7 +113,7 @@ The installer downloads the Compose files, creates `.env` with random secrets, a
 It preserves an existing `.env` when rerun.
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173), create an account, and connect a model.
-Local Docker computers are on by default. Optional remote providers: `e2b`, `novita`, `daytona`, `createos`, `boat`, `boxd`, `instabox`, or `railway`
+Local Docker computers are on by default. Optional remote providers: `e2b`, `novita`, `daytona`, `createos`, `boat`, `boxd`, `instabox`, `digitalocean`, or `railway`
 with the matching API key.
 
 New installs default to `latest` (stable releases, `linux/amd64` + `linux/arm64`). A stable
@@ -170,8 +170,8 @@ in `.env`. The supervisor discovers Docker Desktop's user socket automatically;
 
 Managed app catalogs are optional. Set `COMPOSIO_API_KEY` for Composio, or the
 `PIPEDREAM_CLIENT_ID`, `PIPEDREAM_CLIENT_SECRET`, and `PIPEDREAM_PROJECT_ID` trio for Pipedream
-Connect. Users can add an HTTPS MCP server or OpenAPI JSON document from **Integrations** without
-enabling either managed catalog. Local (stdio) MCP servers are off until you set
+Connect, or `DIGITALOCEAN_ACTION_GATEWAY_TOKEN` for DigitalOcean Action Gateway. Users can add an
+HTTPS MCP server or OpenAPI JSON document from **Integrations** without enabling a managed catalog. Local (stdio) MCP servers are off until you set
 `MCP_STDIO_ENABLED=true` and list their commands in `MCP_STDIO_ALLOWED_COMMANDS`; see
 [Tools and integrations](./docs/self-host-integrations.md). Connector credentials are encrypted on the server and are never
 returned by the API.
@@ -259,7 +259,8 @@ Workspace exports reject files above 64 MiB without truncating them. Set `RAILWA
 
 The Electron and Expo apps are clients of the same ALMA API used by the web app.
 
-The Rust-based ALMA client built with Exact is in **alpha** for macOS, iOS and web.
+The Rust-based ALMA client built with [Exact](https://github.com/expo/exact) is in **alpha** for macOS,
+iOS and web.
 See [macOS alpha packaging](./apps/exact/README.md#build-a-macos-alpha-download) or
 [run the Exact client from source](./apps/exact/README.md#run-the-macos-alpha).
 
@@ -312,8 +313,8 @@ Mobile build and release instructions live in [docs/mobile-release.md](./docs/mo
 ## UI language
 
 The web (and Electron-hosted) UI supports English, Deutsch, 한국어, Türkçe, हिन्दी,
-Português (Brasil), 简体中文, 繁體中文, Español, Русский, Français, עברית, Nederlands, 日本語, Polski, and ไทย under
-**Settings → Language**. The Expo app ships the same 16 languages under
+Português (Brasil), 简体中文, 繁體中文, Español, Русский, Français, עברית, Nederlands, 日本語, Polski, ไทย, and Tiếng Việt under
+**Settings → Language**. The Expo app ships the same 17 languages under
 **Account → Language**. A device language or
 `EXPO_PUBLIC_DEFAULT_UI_LOCALE` still selects the starting catalog before a saved choice.
 Native Electron setup and menus also support the web UI's languages, following the saved app

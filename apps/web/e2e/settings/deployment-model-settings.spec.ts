@@ -59,10 +59,9 @@ test.skip("an admin sets the model for everyone without a model of their own", a
     saved = { ...settings, provider: input.provider!, modelId: input.modelId!, keySaved: true };
     await route.fulfill({ json: { json: saved } });
   });
-  await page.reload();
-  await openUserSettings(page, "models");
+  await page.goto("/admin/defaults");
   const block = page.getByTestId("deployment-model-settings");
-  await expect(block.getByRole("heading", { name: "Default for everyone" })).toBeVisible();
+  await expect(block.getByRole("heading", { name: "Default model" })).toBeVisible();
   await chooseOption(block.getByLabel("Provider"), "Example Provider");
   await block.getByLabel("API key").fill("fake-admin-key");
   await chooseOption(block.getByLabel("Model"), "Example Large");

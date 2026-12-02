@@ -17,6 +17,7 @@ import {
   mountVoiceHttpRoutes,
   persistVoiceCredential,
   prepareVoice,
+  resolveVoiceTarget,
   speechModelValue,
   synthesizeVoice,
   toVoiceCredential,
@@ -1218,5 +1219,17 @@ describe("transcribeInboundVoice", () => {
       }),
     ).resolves.toBeNull();
     expect(transcribe).not.toHaveBeenCalled();
+  });
+});
+
+describe("resolveVoiceTarget", () => {
+  it("refuses a botId containing a NUL byte without querying Postgres", async () => {
+    const findFirst = vi.fn();
+    await expect(
+      resolveVoiceTarget({ prisma: { bot: { findFirst } } } as unknown as VoiceDeps, actor, {
+        botId: "bot\u00001",
+      }),
+    ).rejects.toBeInstanceOf(db.IsolationError);
+    expect(findFirst).not.toHaveBeenCalled();
   });
 });

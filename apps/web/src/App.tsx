@@ -99,9 +99,6 @@ const QuietHoursPage = lazyComponent(() =>
   import("./pages/QuietHoursPage").then((module) => module.QuietHoursPage),
 );
 const UndoPage = lazyComponent(() => import("./pages/UndoPage").then((module) => module.UndoPage));
-const VoicePreviewPage = lazyComponent(() =>
-  import("./pages/VoicePreviewPage").then((module) => module.VoicePreviewPage),
-);
 const DigestPage = lazyComponent(() =>
   import("./pages/DigestPage").then((module) => module.DigestPage),
 );
@@ -110,6 +107,12 @@ const ReportPage = lazyComponent(() =>
 );
 const ReferralPage = lazyComponent(() =>
   import("./pages/ReferralPage").then((module) => module.ReferralPage),
+);
+const AdminDefaultsPage = lazyComponent(() =>
+  import("./pages/auth/AdminDefaultsPage").then((module) => module.AdminDefaultsPage),
+);
+const AdminPage = lazyComponent(() =>
+  import("./pages/auth/AdminPage").then((module) => module.AdminPage),
 );
 const AdminPluginsPage = lazyComponent(() =>
   import("./pages/plugins/AdminPluginsPage").then((module) => module.AdminPluginsPage),
@@ -397,6 +400,10 @@ function SessionApp() {
                 }
               />
               <Route
+                path="/admin"
+                element={user ? <AdminPage /> : <Navigate to="/sign-in?next=/admin" replace />}
+              />
+              <Route
                 path="/admin/plugins"
                 element={
                   user ? (
@@ -436,6 +443,16 @@ function SessionApp() {
                       to={`${hasSignedInBefore() ? "/sign-in" : "/sign-up"}?next=${encodeURIComponent(pathname)}`}
                       replace
                     />
+                  )
+                }
+              />
+              <Route
+                path="/admin/defaults"
+                element={
+                  user ? (
+                    <AdminDefaultsPage />
+                  ) : (
+                    <Navigate to="/sign-in?next=/admin/defaults" replace />
                   )
                 }
               />

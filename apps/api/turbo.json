@@ -3,6 +3,20 @@
   "extends": ["//"],
   "tasks": {
     "check": {
+      "dependsOn": [
+        "@rakazo/adapter-kit#check",
+        "@rakazo/adapters#check",
+        "@rakazo/auth#check",
+        "@rakazo/contracts#check",
+        "@rakazo/core#check",
+        "@rakazo/db#check",
+        "@rakazo/logging#check",
+        "@rakazo/memory#check",
+        "@rakazo/page-kit#check",
+        "@rakazo/ui-tokens#check",
+        "^generate",
+        "generate"
+      ],
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/testkit/src/**"]
     },
     "build": {

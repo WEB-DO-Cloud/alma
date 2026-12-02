@@ -48,6 +48,8 @@ const NOT_PASSED: Record<string, string> = {
   PATH: "set by the container image; the Grok child copies it",
   HOME: "set by the container image; the Grok child copies it",
   LANG: "set by the container image; the Grok child copies it",
+  USER_DEVICE_FORWARD_ORIGIN:
+    "set per socket-owning API instance, since a shared Compose service can have multiple replicas",
   VITEST: "set by the test runner",
   OWNER_EMAIL: "bootstrap-owner CLI input, passed on its own command line",
   OWNER_PASSWORD: "bootstrap-owner CLI input, passed on its own command line",

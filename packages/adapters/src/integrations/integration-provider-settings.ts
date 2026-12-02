@@ -13,6 +13,7 @@ import {
   ComposioConnector,
   sanitizeIntegrationError,
 } from "../providers/integration/composio/composio-connector.js";
+import { DigitalOceanConnector } from "../providers/integration/digitalocean/digitalocean-connector.js";
 import { PipedreamConnector } from "../providers/integration/pipedream/pipedream-connector.js";
 import { credentialDigest } from "../secrets/credential-digest.js";
 
@@ -26,6 +27,7 @@ const IntegrationProviderConfigSchema = z.discriminatedUnion("provider", [
     projectId: z.string().trim().min(1).max(512),
     environment: z.enum(["production", "development"]).default("production"),
   }),
+  z.object({ provider: z.literal("digitalocean"), token: z.string().trim().min(1).max(16384) }),
 ]);
 type IntegrationProviderConfig = z.infer<typeof IntegrationProviderConfigSchema>;
 type IntegrationProviderId = IntegrationProviderConfig["provider"];
@@ -63,9 +65,20 @@ export class IntegrationProviderSettings {
 
   private create(config: IntegrationProviderConfig): ManagedConnectorProvider {
     if (this.factory) return this.factory(config);
-    return config.provider === "composio"
-      ? new ComposioConnector({ apiKey: config.apiKey, authConfigIdsFor: this.authConfigIdsFor })
-      : new PipedreamConnector({ ...config, identitySecret: this.identitySecret });
+    switch (config.provider) {
+      case "composio":
+        return new ComposioConnector({
+          apiKey: config.apiKey,
+          authConfigIdsFor: this.authConfigIdsFor,
+        });
+      case "pipedream":
+        return new PipedreamConnector({ ...config, identitySecret: this.identitySecret });
+      case "digitalocean":
+        return new DigitalOceanConnector({
+          token: config.token,
+          identitySecret: this.identitySecret,
+        });
+    }
   }
 
   /** Whether this build has an integration provider with that id. */

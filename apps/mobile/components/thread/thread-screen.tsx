@@ -3,15 +3,14 @@ import { useLingui } from "@lingui/react/macro";
 import type { AgentSkillCatalogEntry } from "@rakazo/contracts";
 import {
   buildComposerMentionOptions,
-  channelMessageSender,
   chatUserBubbleColors,
   isRunWaitingOnUser,
   isRunWorking,
   liveActivityLine,
   liveMessageComposing,
+  messageAuthorName,
   newClientId,
   newestPageCards,
-  otherAuthor,
   displayName as safeDisplayName,
   workingRoutineName,
 } from "@rakazo/core";
@@ -24,7 +23,6 @@ import { KeyboardAvoidingView, useKeyboardContext } from "react-native-keyboard-
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLiveStream } from "../../lib/api/roster-signals";
-import { reportAssistantMessage } from "../../lib/thread/report-message";
 import { mobileTokens } from "../../lib/appearance/appearance";
 import type { MobileArtifactTarget } from "../../lib/artifacts/artifact-open";
 import { CallKeyboardContext } from "../../lib/calls/call-keyboard-context";
@@ -43,6 +41,7 @@ import { useAppForeground } from "../../lib/platform/app-foreground";
 import { rpcQuery } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { useInboxBot } from "../../lib/search/search-inbox";
+import { reportAssistantMessage } from "../../lib/thread/report-message";
 import {
   THREAD_HEADER_PILL_BOTTOM_INSET,
   threadColumnPadding,
@@ -253,6 +252,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
         includeEveryone: inGroup,
         currentGroupId: groupId,
         groupMemberNames: groupMembers?.map((member) => member.name),
+        groupMemberBotIds: groupMembers?.map((member) => member.botId),
         bots: mentionBots.map((bot) => ({
           id: bot.id,
           name: bot.name,
@@ -672,15 +672,12 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
             notice={<ThreadFetchErrorNotice error={error} showingSaved={showingSaved} />}
             onHeight={setDockHeight}
             replyTarget={replyTarget}
-            replyAuthor={
-              replyTarget?.role === "user"
-                ? (otherAuthor(replyTarget.author, userId)?.name ??
-                  channelMessageSender(replyTarget.blocks) ??
-                  t`You`)
-                : (botDisplayName(snap?.members, mentionBots, replyTarget?.botId) ??
-                  displayName ??
-                  t`Bot`)
-            }
+            replyAuthor={messageAuthorName(
+              replyTarget ?? {},
+              userId,
+              (replyBotId) => botDisplayName(snap?.members, mentionBots, replyBotId) ?? displayName,
+              { you: t`You`, bot: t`Bot` },
+            )}
             replyQuote={replyQuote}
             threadTarget={artifactTarget}
             onDismissReply={() => {
