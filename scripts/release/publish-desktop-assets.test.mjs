@@ -125,7 +125,11 @@ test("uploads the feed to a new release without putting the token in the request
     assert.equal(calls[0].method, "GET");
     assert.equal(calls[1].method, "POST");
     assert.match(calls[1].url, /\/repos\/WEB-DO-Cloud\/alma\/releases$/);
-    assert.equal(calls.filter((call) => call.url.includes("uploads.github.com")).length, 4);
+    const uploads = calls.filter((call) => {
+      const host = URL.parse(call.url)?.hostname;
+      return host === "uploads.github.com";
+    });
+    assert.equal(uploads.length, 4);
     for (const call of calls) {
       assert.equal(call.auth, `Bearer ${token}`);
       assert.equal(call.url.includes(token), false);
