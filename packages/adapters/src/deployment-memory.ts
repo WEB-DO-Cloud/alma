@@ -69,7 +69,7 @@ function savedScope(
  * A scope saved under the server provider is not a connection.
  */
 export function createMemoryProviderResolver(
-  prisma: Pick<PrismaClient, "spaceMemoryConfig">,
+  prisma: Pick<PrismaClient, "spaceMemoryConfig" | "spaceMember" | "secret">,
   secrets: SecretStore,
   env: NodeJS.ProcessEnv = process.env,
 ): MemoryProviderResolver {

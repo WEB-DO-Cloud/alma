@@ -72,8 +72,11 @@ import {
   unavailableBuiltinToolReasons,
 } from "../tools/run-tool-selection.js";
 import { historyMyChatsAllowed } from "../tools/run-tools-memory.js";
-import type { UserComputerState } from "../tools/run-tools-user-computer.js";
-import { USER_COMPUTER_SHELL_TOOL, userComputerOwner } from "../tools/run-tools-user-computer.js";
+import {
+  readPairedUserComputer,
+  USER_COMPUTER_SHELL_TOOL,
+  userComputerOwner,
+} from "../tools/run-tools-user-computer.js";
 import {
   modelCreditBillingEnabled,
   resolvedModelRunFields,
@@ -602,25 +605,15 @@ export async function resolveRunCapabilities(
     botUserId: bot.userId,
     ownerComputerRoutine: parts.records.ownerComputerRoutine,
   });
-  let userComputer: UserComputerState;
-  let userComputerShell = false;
-  let userComputerScreen = false;
-  if (
-    userComputerOwnerId &&
-    deps.userDevices &&
-    !disabledBuiltinTools.has(USER_COMPUTER_SHELL_TOOL)
-  ) {
-    const device = await deps.userDevices.connected(userComputerOwnerId).catch(() => null);
-    if (device) {
-      userComputer = "connected";
-      userComputerShell = !device.screenOnly;
-      // The macOS and Windows desktops fetch a screen driver; Linux has none yet.
-      const computers = await deps.userDevices.list(userComputerOwnerId);
-      userComputerScreen = [device, ...computers.filter((computer) => computer.connected)].some(
-        (computer) => computer.platform === "darwin" || computer.platform === "win32",
-      );
-    } else userComputer = "offline";
-  }
+  const pairedComputer = await readPairedUserComputer(
+    deps.userDevices,
+    userComputerOwnerId,
+    disabledBuiltinTools.has(USER_COMPUTER_SHELL_TOOL),
+  );
+  const userComputer = pairedComputer.state;
+  const userComputerShell = pairedComputer.shell;
+  const userComputerScreen = pairedComputer.screen;
+  const userComputerConnected = pairedComputer.connected;
   const cloudAgent = await cloudAgentPromise;
   // Revocation blocks new instructions, but existing owned agents still need cleanup.
   const cloudAgentCleanupEnabled = Boolean(
@@ -664,6 +657,7 @@ export async function resolveRunCapabilities(
     userComputer,
     userComputerShell,
     userComputerScreen,
+    userComputerConnected,
     cloudAgent,
     cloudAgentCleanupEnabled,
   };

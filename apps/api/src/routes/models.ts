@@ -46,6 +46,7 @@ import {
 } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
+  accountPreferencesChangesScope,
   appliedModelRole,
   defaultModelCredentialCandidates,
   deleteUnreferencedCredentialSecret,
@@ -238,6 +239,11 @@ export function modelsRoutes(ctx: RouterContext) {
           role,
           { primary, backups },
         );
+        if (role === "main" && primary !== undefined)
+          await deps.events?.publishSpaceChange?.(
+            accountPreferencesChangesScope(context.actor.userId),
+            "preferences",
+          );
         const saved = await withImageInput(
           context.actor,
           role,

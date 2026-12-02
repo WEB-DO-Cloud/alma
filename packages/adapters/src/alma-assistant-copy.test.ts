@@ -36,7 +36,7 @@ describe("assistant product copy", () => {
       agentSkillsLine: "Skills",
       taughtSkillsLine: undefined,
       replyGuidance: "Reply",
-      userComputer: "offline",
+      userComputer: "unpaired",
     });
     const text = assistantTurnText(parts, BOT_INSTRUCTIONS);
     expect(text).toContain(BOT_INSTRUCTIONS);

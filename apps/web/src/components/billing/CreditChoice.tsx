@@ -184,8 +184,8 @@ export function CreditChoice({
         {status.freePeriodEnded ? (
           <p className="text-body text-muted-foreground">
             <Trans>
-              Thanks for being an early user. Running ALMA in the cloud has real costs, so it's
-              now paid. It's still free if you{" "}
+              Thanks for being an early user. Running ALMA in the cloud has real costs, so it's now
+              paid. It's still free if you{" "}
               <a
                 className="whitespace-nowrap underline underline-offset-4 hover:text-foreground"
                 href={SELF_HOST_URL}
