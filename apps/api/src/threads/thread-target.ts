@@ -81,6 +81,14 @@ export type ThreadTarget =
       memberBotIds: string[];
     };
 
+/** The signed-in person's own Support bot. Another member's bot in the Space is not. */
+export function isOwnedSupportTarget(
+  target: ThreadTarget,
+  userId: string,
+): target is Extract<ThreadTarget, { kind: "bot" }> & { bot: { kind: "support" } } {
+  return target.kind === "bot" && target.bot.kind === "support" && target.bot.userId === userId;
+}
+
 export const RUNS_NEEDING_CONTINUE = new Set(["queued", "waiting_takeover"]);
 
 const STEERABLE_RUN_STATUSES = new Set<string>(QUEUE_HOLDING_RUN_STATUSES);

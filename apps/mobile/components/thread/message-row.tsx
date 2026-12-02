@@ -6,7 +6,13 @@ import type {
   MessageBlock,
   MessageReaction,
 } from "@rakazo/contracts";
-import { canReactToThreadMessage, MESSAGE_REACTIONS } from "@rakazo/contracts";
+import {
+  canReactToThreadMessage,
+  MESSAGE_REACTIONS,
+  SUPPORT_DESK_NAME,
+  supportAgentName,
+  supportDeliveryFailed,
+} from "@rakazo/contracts";
 import type { ChildBotBlock, PeerExchange } from "@rakazo/core";
 import {
   canMarkMessageUnread,
@@ -20,7 +26,7 @@ import {
 import * as Clipboard from "expo-clipboard";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GestureResponderEvent, LayoutChangeEvent } from "react-native";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
 import Animated, { useReducedMotion, ZoomIn } from "react-native-reanimated";
 import type { MobileBot, MobileMessage, MobileSnapshot } from "../../lib/api/mobile-types";
 import { blockText } from "../../lib/api/mobile-types";
@@ -66,6 +72,7 @@ export type MessageRowActions = {
   react: (message: MobileMessage, reaction: MessageReaction) => Promise<boolean>;
   markUnread: (message: MobileMessage) => void;
   report: (message: MobileMessage) => void;
+  retrySupport: (message: MobileMessage) => void;
   answer: (
     message: MobileMessage,
     answer: string,
@@ -423,6 +430,8 @@ export const MessageRow = memo(function MessageRow({
     optimisticLike,
   ]);
   const layout = messageRowLayout(message.blocks, { activityBotId, inGroup, columnWidth });
+  const supportName = supportAgentName(message.blocks);
+  const deliveryFailed = message.role === "user" && supportDeliveryFailed(message.blocks);
   const choosable = selecting && canSelectMessage(message);
   const selectionInset = choosable ? 30 : 0;
   return (
@@ -435,6 +444,23 @@ export const MessageRow = memo(function MessageRow({
         width: "100%",
       }}
     >
+      {supportName ? (
+        <Text
+          style={{ color: tokens.foreground, fontSize: 13, fontWeight: "600", marginBottom: 4 }}
+        >
+          {supportName === SUPPORT_DESK_NAME ? t`ALMA Support` : supportName}
+          {supportName === SUPPORT_DESK_NAME ? null : (
+            <Text style={{ color: tokens.mutedForeground, fontWeight: "400" }}>{` ${t`ALMA`}`}</Text>
+          )}
+        </Text>
+      ) : null}
+      {deliveryFailed ? (
+        <Pressable accessibilityRole="button" onPress={() => actions.retrySupport(message)}>
+          <Text style={{ color: tokens.destructive, fontSize: 12, marginBottom: 4 }}>
+            {t`Not delivered. Tap to retry.`}
+          </Text>
+        </Pressable>
+      ) : null}
       {separator ? <TimeSeparator createdAt={message.createdAt} /> : null}
       {unreadDivider ? <UnreadDivider afterSeparator={separator} /> : null}
       <View

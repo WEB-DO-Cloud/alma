@@ -4,10 +4,13 @@ import {
   claimNativeCalendar,
   finishNativeCalendar,
   getActiveTeachingSession,
+  loadSupportChatwootConfig,
   managedModelActive,
   nativeCalendarDeviceDigest,
   pendingNativeCalendar,
+  retrySupportDelivery,
   settleCallRequest,
+  supportForwardJob,
   wakeRun,
 } from "@rakazo/adapters";
 import type { Actor } from "@rakazo/contracts";
@@ -66,7 +69,7 @@ import { threadSnapshot } from "../threads/thread-snapshot.js";
 import { stopThreadRuns } from "../threads/thread-stop.js";
 import { takeoverReleaser } from "../threads/thread-takeover.js";
 import type { ThreadTarget } from "../threads/thread-target.js";
-import { resolveThreadTarget, threadHead } from "../threads/thread-target.js";
+import { isOwnedSupportTarget, resolveThreadTarget, threadHead } from "../threads/thread-target.js";
 import type { RouterContext } from "./context.js";
 import {
   botsRunOwnModels,
@@ -112,12 +115,25 @@ export function threadsRoutes(ctx: RouterContext) {
             select: { botId: true },
           })
         )?.botId ?? target.memberBotIds[0]!);
-  const send = (
+  const send = async (
     actor: Actor,
     input: UserSendInput,
     startRoutines?: Parameters<typeof sendAsUser>[3],
     nativeSessionId?: string,
-  ) => sendAsUser({ ...deps, codexCatalog }, actor, input, startRoutines, nativeSessionId);
+  ) => {
+    const target = await resolveThreadTarget(deps.prisma, actor, input);
+    if (isOwnedSupportTarget(target, actor.userId)) {
+      return forwardSupportSend(deps, actor, target, input);
+    }
+    return sendAsUser(
+      { ...deps, codexCatalog },
+      actor,
+      input,
+      startRoutines,
+      nativeSessionId,
+      target,
+    );
+  };
   return {
     threads: {
       head: authed.threads.head.handler(async ({ context, input }) => {
@@ -244,6 +260,10 @@ export function threadsRoutes(ctx: RouterContext) {
             // A saved message for this nonce is replayed before any of this runs.
             sent = await send(actor, input, startRoutines, context.nativeSessionId);
           } else {
+            const target = await resolveThreadTarget(deps.prisma, actor, input);
+            if (isOwnedSupportTarget(target, actor.userId)) {
+              return { routineRunIds: [], send: undefined };
+            }
             // Only the routines: they all commit or none does.
             const started = await withTransactionRetry(() =>
               deps.prisma.$transaction(startRoutines),
@@ -307,24 +327,41 @@ export function threadsRoutes(ctx: RouterContext) {
       }),
       stop: authed.threads.stop.handler(async ({ context, input }) => {
         const target = await resolveThreadTarget(deps.prisma, context.actor, input);
-        if (target.kind === "bot") {
-          const support = await deps.prisma.bot.findFirst({
-            where: {
-              id: target.botId,
-              spaceId: context.actor.spaceId,
-              userId: context.actor.userId,
-            },
-            select: { kind: true },
-          });
-          if (support?.kind === "support") return { ok: true as const };
-        }
+        if (isOwnedSupportTarget(target, context.actor.userId)) return { ok: true as const };
         await stopThreadRuns(deps, context.actor, target);
         return { ok: true as const };
       }),
       retry: authed.threads.retry.handler(async ({ context, input }) => {
         const { actor } = context;
         const target = await resolveThreadTarget(deps.prisma, actor, input);
+        if (isOwnedSupportTarget(target, actor.userId)) {
+          const failed = await deps.prisma.run.findFirst({
+            where: {
+              id: input.runId,
+              spaceId: actor.spaceId,
+              threadId: target.threadId,
+              userId: actor.userId,
+            },
+            select: { sourceMessageId: true },
+          });
+          if (!failed) throw new IsolationError();
+          if (failed.sourceMessageId) {
+            await deps.jobs.enqueue(supportForwardJob(failed.sourceMessageId));
+          }
+          return { runId: input.runId };
+        }
         return retryThreadRun(deps, actor, target, input.runId);
+      }),
+      retrySupport: authed.threads.retrySupport.handler(async ({ context, input }) => {
+        const config = loadSupportChatwootConfig();
+        if (!config?.enabled) throw new ClientError("NOT_FOUND", "Not found");
+        const retried = await retrySupportDelivery(deps, {
+          spaceId: context.actor.spaceId,
+          userId: context.actor.userId,
+          messageId: input.messageId,
+        });
+        if (!retried) throw new ClientError("NOT_FOUND", "Not found");
+        return { ok: true as const };
       }),
       stopHelper: authed.threads.stopHelper.handler(async ({ context, input }) => {
         const target = await resolveThreadTarget(deps.prisma, context.actor, input);
@@ -361,15 +398,7 @@ export function threadsRoutes(ctx: RouterContext) {
       followUp: authed.threads.followUp.handler(async ({ context, input }) => {
         const target = await resolveThreadTarget(deps.prisma, context.actor, input);
         if (target.kind === "bot") {
-          const support = await deps.prisma.bot.findFirst({
-            where: {
-              id: target.botId,
-              spaceId: context.actor.spaceId,
-              userId: context.actor.userId,
-            },
-            select: { kind: true },
-          });
-          if (support?.kind === "support") {
+          if (isOwnedSupportTarget(target, context.actor.userId)) {
             await forwardSupportSend(deps, context.actor, target, {
               text: input.text,
               clientNonce: input.clientNonce,
@@ -541,6 +570,17 @@ export function threadsRoutes(ctx: RouterContext) {
       endCall: callsEnabled.threads.endCall.handler(async ({ context, input }) => {
         const target = await resolveThreadTarget(deps.prisma, context.actor, input);
         if (target.kind !== "bot") throw new IsolationError();
+        if (isOwnedSupportTarget(target, context.actor.userId)) {
+          await settleCallRequest(deps, {
+            threadId: target.threadId,
+            callId: input.callId,
+            from: ["answered"],
+            ...(input.durationSeconds === undefined
+              ? {}
+              : { durationSeconds: input.durationSeconds }),
+          });
+          return { ok: true as const };
+        }
         await assertTeachingSendAllowed(deps.prisma, context.actor.spaceId, target.botId);
         const { botId, threadId } = target;
         // The bot's own call: its card keeps how long the user stayed on.

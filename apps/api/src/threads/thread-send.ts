@@ -7,9 +7,12 @@ import type { PrismaClient } from "@rakazo/db";
 import { assertTeachingSendAllowed } from "../bots/taught-skills.js";
 import type { RouterDeps } from "../router.js";
 import { botsRunOwnModels, modelSetup } from "../routes/shared.js";
+import { forwardSupportSend } from "../support-chatwoot-send.js";
 import { isStopMessage } from "./thread-stop.js";
 import { takeoverReleaser } from "./thread-takeover.js";
+import type { ThreadTarget } from "./thread-target.js";
 import {
+  isOwnedSupportTarget,
   replyParentBotId,
   resolveThreadTarget,
   sendTargetBotIds,
@@ -25,6 +28,8 @@ export type UserSendInput = Parameters<typeof sendThreadMessage>[3] & {
 /**
  * A message the signed-in person sends into a chat, from the composer or on their behalf: the
  * model and teaching checks every such send passes before the message is saved and routed.
+ * The person's own Support bot is the exception: the message is stored and handed to the
+ * support desk, and no model run starts.
  */
 export async function sendAsUser(
   deps: RouterDeps & { codexCatalog?: CodexLiveCatalog },
@@ -32,9 +37,13 @@ export async function sendAsUser(
   input: UserSendInput,
   startRoutines?: Parameters<typeof sendThreadMessage>[5],
   nativeSessionId?: string,
+  resolved?: ThreadTarget,
 ) {
+  const target = resolved ?? (await resolveThreadTarget(deps.prisma, actor, input));
+  if (isOwnedSupportTarget(target, actor.userId)) {
+    return forwardSupportSend(deps, actor, target, input);
+  }
   const setup = await modelSetup(deps, actor);
-  const target = await resolveThreadTarget(deps.prisma, actor, input);
   // A bot with its own runnable model needs no main model, and stopping work needs none.
   const replied =
     target.kind === "group" ? await replyParentBotId(deps.prisma, target, input) : undefined;
