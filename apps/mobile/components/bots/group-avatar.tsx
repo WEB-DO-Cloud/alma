@@ -14,6 +14,7 @@ export interface GroupAvatarMember {
   color: string;
   avatarSet?: BotAvatarSet;
   status?: string;
+  kind?: "standard" | "support";
 }
 
 export const GroupAvatar = memo(function GroupAvatar({
@@ -55,6 +56,7 @@ export const GroupAvatar = memo(function GroupAvatar({
         color={firstMember.color}
         avatarSet={firstMember.avatarSet}
         identity={firstMember.botId ?? firstMember.name}
+        kind={firstMember.kind}
         size={size}
         status={firstMember.status}
       />
@@ -85,6 +87,7 @@ export const GroupAvatar = memo(function GroupAvatar({
             color={member.color}
             avatarSet={member.avatarSet}
             identity={member.botId ?? member.name}
+            kind={member.kind}
             size={miniSize}
             status={member.status}
           />

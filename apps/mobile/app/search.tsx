@@ -286,6 +286,7 @@ export default function SearchSheet() {
                 identity={item.bot.id}
                 color={item.bot.color || botColors[3]}
                 avatarSet={item.bot.avatarSet}
+                kind={item.bot.kind}
                 status={item.bot.status}
               />
             ) : (

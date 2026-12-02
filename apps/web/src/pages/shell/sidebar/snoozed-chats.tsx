@@ -49,6 +49,7 @@ export function SnoozedChats({
                 avatarSet={chat.avatarSet}
                 color={chat.color}
                 identity={chat.id}
+                kind={chat.kind}
                 size={28}
                 status={chat.status}
               />

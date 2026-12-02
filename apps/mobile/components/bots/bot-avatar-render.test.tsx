@@ -109,10 +109,16 @@ vi.mock("react-native-svg", () => {
       d?: string;
       fill?: string;
       stopColor?: string;
+      stroke?: string;
     }) =>
       createElement(
         tag,
-        { "data-d": props.d, "data-fill": props.fill, "data-stop-color": props.stopColor },
+        {
+          "data-d": props.d,
+          "data-fill": props.fill,
+          "data-stop-color": props.stopColor,
+          "data-stroke": props.stroke,
+        },
         children,
       );
   return {
@@ -146,6 +152,21 @@ vi.mock("../../lib/native/native", () => ({
 }));
 
 describe("BotAvatar", () => {
+  it("draws the support bot as a question mark in the theme foreground", () => {
+    mobileTokens.current = { ...tokensForAppearance("dark"), foreground: "#ABCDEF" };
+    const node = render("#8B5CF6::shape_0", "rakazo", { kind: "support" });
+    const question = node.querySelector('path[data-d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"]');
+    expect(question?.getAttribute("data-stroke")).toBe("#ABCDEF");
+    expect(node.innerHTML).not.toContain(LOGO_BODY_PATH);
+    expect(node.innerHTML).not.toContain(organicAvatarPath(avatarIdentitySeed("bot-1")));
+  });
+
+  it("keeps a standard bot on its mascot", () => {
+    const node = render("#8B5CF6", "organic", { kind: "standard" });
+    expect(node.querySelector('path[data-d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"]')).toBeNull();
+    expect(node.innerHTML).toContain(organicAvatarPath(avatarIdentitySeed("bot-1")).slice(0, 24));
+  });
+
   it("renders the thinking pose only while the production mobile store has a genuine marker", () => {
     mobileLogoAvatarActivity.hydrate("native-test", {
       threadId: "native-thread",

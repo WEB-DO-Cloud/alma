@@ -289,6 +289,7 @@ export const PinnedTiles = memo(function PinnedTiles({
                     color={chat.bot.color || FALLBACK_COLOR}
                     avatarSet={chat.bot.avatarSet}
                     identity={chat.bot.id}
+                    kind={chat.bot.kind}
                     size={32}
                   />
                 ) : (
@@ -326,6 +327,7 @@ export const PinnedTiles = memo(function PinnedTiles({
                   color={chat.bot.color || FALLBACK_COLOR}
                   avatarSet={chat.bot.avatarSet}
                   identity={chat.bot.id}
+                  kind={chat.bot.kind}
                   size={avatarSize}
                   status={chat.bot.status}
                   muted={chat.bot.notifyOnFinish === false}
@@ -435,6 +437,7 @@ export function ChatSwipe({
               color={target.chat.color || FALLBACK_COLOR}
               avatarSet={target.chat.avatarSet}
               identity={target.chat.id}
+              kind={target.chat.kind}
               size={32}
             />
           ) : (
@@ -520,6 +523,7 @@ export const BotRow = memo(function BotRow({
             color={bot.color || FALLBACK_COLOR}
             avatarSet={bot.avatarSet}
             identity={bot.id}
+            kind={bot.kind}
             size={INBOX_ROW.avatarSize}
             status={bot.status}
             muted={bot.notifyOnFinish === false}

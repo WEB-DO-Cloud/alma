@@ -76,6 +76,7 @@ export function useTranscriptView({
       avatarSet: bot?.avatarSet,
       name: bot?.name,
       status: run.status,
+      kind: bot && "kind" in bot ? bot.kind : undefined,
     };
   });
   const resolveMemberName = useCallback(

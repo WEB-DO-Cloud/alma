@@ -142,6 +142,7 @@ export function BotCreatePicker({
                   avatarSet={bot.avatarSet}
                   color={bot.color}
                   identity={bot.id}
+                  kind={bot.kind}
                   size={22}
                   status={bot.status}
                 />

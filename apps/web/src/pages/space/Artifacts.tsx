@@ -670,6 +670,7 @@ function BotOption({ bot }: { bot: Bot }) {
         avatarSet={bot.avatarSet}
         color={bot.color}
         identity={bot.id}
+        kind={bot.kind}
         size={16}
         status={bot.status}
       />
@@ -775,6 +776,7 @@ function ArtifactCard({
                 avatarSet={bot.avatarSet}
                 color={bot.color}
                 identity={bot.id}
+                kind={bot.kind}
                 size={20}
                 status={bot.status}
               />
@@ -843,6 +845,7 @@ function ArtifactRow({
                 avatarSet={bot.avatarSet}
                 color={bot.color}
                 identity={bot.id}
+                kind={bot.kind}
                 size={14}
                 status={bot.status}
               />

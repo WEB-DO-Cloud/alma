@@ -301,13 +301,17 @@ export function SidebarRoster({
                     : item.kind === "group"
                       ? item.chat.members
                       : [];
-                const avatarSize = tiles ? 56 : mini ? 40 : compact ? 28 : 38;
+                const support = item.kind === "bot" && item.chat.kind === "support";
+                const avatarSize =
+                  tiles && support ? 36 : tiles ? 56 : mini ? 40 : compact ? 28 : 38;
+                const title = support ? t`Support` : item.chat.name;
                 const avatar =
                   item.kind === "bot" ? (
                     <BotAvatar
                       avatarSet={item.chat.avatarSet}
                       color={item.chat.color}
                       identity={item.chat.id}
+                      kind={item.chat.kind}
                       size={avatarSize}
                       status={item.chat.status}
                     />
@@ -322,7 +326,7 @@ export function SidebarRoster({
                     data-roster-unread={item.chat.unread ? "true" : undefined}
                     data-roster-error={rowError && (compact || mini || tiles) ? "true" : undefined}
                     aria-current={selected ? "page" : undefined}
-                    aria-label={mini ? item.chat.name : undefined}
+                    aria-label={mini ? title : undefined}
                     aria-describedby={
                       mini || tiles
                         ? [
@@ -387,7 +391,9 @@ export function SidebarRoster({
                     onContextMenu={(event) => event.currentTarget.focus()}
                     className={`flex items-center ${
                       tiles
-                        ? "w-full min-w-0 flex-col gap-1.5 rounded-xl px-1 py-2"
+                        ? `h-full w-full min-w-0 flex-col gap-1.5 rounded-xl px-1 py-2${
+                            support ? " justify-center" : ""
+                          }`
                         : mini
                           ? "mx-auto size-12 justify-center rounded-xl"
                           : compact
@@ -438,11 +444,11 @@ export function SidebarRoster({
                     {tiles ? (
                       <span
                         dir="auto"
-                        className={`w-full truncate text-center text-body-sm text-foreground ${
-                          item.chat.unread ? "font-semibold" : "font-medium"
-                        }`}
+                        className={`w-full truncate text-center text-foreground ${
+                          support ? "text-caption" : "text-body-sm"
+                        } ${item.chat.unread ? "font-semibold" : "font-medium"}`}
                       >
-                        {item.chat.name}
+                        {title}
                       </span>
                     ) : null}
                     {tiles && item.woke ? (
@@ -460,9 +466,7 @@ export function SidebarRoster({
                                 item.chat.unread ? "font-semibold" : "font-medium"
                               }`}
                             >
-                              {item.kind === "bot" && item.chat.kind === "support"
-                                ? t`Support`
-                                : item.chat.name}
+                              {title}
                             </span>
                             {item.chat.unread ? (
                               <span className="sr-only">
@@ -540,7 +544,7 @@ export function SidebarRoster({
                 return (
                   <div
                     key={`${item.kind}:${item.chat.id}`}
-                    className="group/row relative"
+                    className={`group/row relative ${tiles && support ? "flex" : ""}`}
                     style={{
                       opacity: item.kind === "bot" && draggedBotId === item.chat.id ? 0.55 : 1,
                     }}
@@ -565,6 +569,7 @@ export function SidebarRoster({
                                   avatarSet={item.chat.avatarSet}
                                   color={item.chat.color}
                                   identity={item.chat.id}
+                                  kind={item.chat.kind}
                                   size={18}
                                   status={item.chat.status}
                                 />
@@ -575,7 +580,7 @@ export function SidebarRoster({
                                 dir="auto"
                                 className="truncate text-body-sm font-medium text-foreground"
                               >
-                                {item.chat.name}
+                                {title}
                               </span>
                             </span>
                             {compactStatusLabel || previewLine ? (

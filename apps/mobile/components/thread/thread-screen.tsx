@@ -567,6 +567,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
             name: titleBot.name,
             color: titleBot.color,
             avatarSet: titleBot.avatarSet,
+            kind: titleBot.kind,
             status: currentBotStatus,
           },
         ]

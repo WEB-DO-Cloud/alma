@@ -116,6 +116,7 @@ function MemberPicker({
                   avatarSet={bot.avatarSet}
                   color={bot.color}
                   identity={bot.id}
+                  kind={bot.kind}
                   size={32}
                   status={bot.status}
                 />

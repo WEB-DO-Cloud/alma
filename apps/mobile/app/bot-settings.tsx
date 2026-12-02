@@ -488,6 +488,7 @@ function BotSettings() {
                 color={color}
                 avatarSet={avatarSet}
                 identity={bot.id}
+                kind={bot.kind}
                 size={64}
                 status={bot.status}
               />

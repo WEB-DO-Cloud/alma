@@ -66,7 +66,13 @@ export function BotChipPicker({
                 maxWidth: "100%",
               })}
             >
-              <BotAvatar color={bot.color} avatarSet={bot.avatarSet} identity={id} size={20} />
+              <BotAvatar
+                color={bot.color}
+                avatarSet={bot.avatarSet}
+                identity={id}
+                kind={bot.kind}
+                size={20}
+              />
               <Text numberOfLines={1} style={{ color: tokens.foreground, flexShrink: 1 }}>
                 {bot.name}
               </Text>
@@ -127,6 +133,7 @@ export function BotChipPicker({
               color={bot.color}
               avatarSet={bot.avatarSet}
               identity={bot.id}
+              kind={bot.kind}
               size={36}
               status={bot.status}
             />

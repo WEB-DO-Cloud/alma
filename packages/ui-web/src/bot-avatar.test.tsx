@@ -12,6 +12,27 @@ import {
 } from "./bot-avatar.js";
 
 describe("BotAvatar", () => {
+  it("draws the support bot as a question mark in the theme ink", () => {
+    const html = renderToString(
+      <BotAvatar color="#8B5CF6::shape_0" identity="support" kind="support" size={36} />,
+    );
+    expect(html).toContain('data-bot-avatar="support"');
+    expect(html).toContain("text-foreground");
+    expect(html).toContain('stroke="currentColor"');
+    expect(html).toContain("<circle");
+    expect(html).toContain("M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3");
+    expect(html).toMatch(/style="[^"]*width:36px;height:36px/);
+    expect(html).not.toContain("rakazo-mascot-avatar");
+    expect(html).not.toContain("rakazo-organic-avatar");
+    expect(html).not.toContain("rakazo-shape-avatar");
+  });
+
+  it("keeps a standard bot on its mascot", () => {
+    const html = renderToString(<BotAvatar color="#8B5CF6" identity="marketing" kind="standard" />);
+    expect(html).toContain("rakazo-organic-avatar");
+    expect(html).not.toContain('data-bot-avatar="support"');
+  });
+
   it("moves a working studio shape like an organic body, without a ring", () => {
     const html = renderToString(
       <BotAvatar color="#8B5CF6::shape_0" identity="maya" status="running" />,
