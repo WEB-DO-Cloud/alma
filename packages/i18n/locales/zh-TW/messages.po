@@ -35,6 +35,10 @@ msgstr "訂閱憑證已安全儲存。"
 msgid "ALMA Support"
 msgstr "ALMA 支援"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Accounting"
+msgstr "會計"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
 msgstr "新增此處列出的每一項權限。"
@@ -77,6 +81,10 @@ msgstr "日曆和郵件在設定中連接。目前尚未連接。"
 #: apps/web/src/components/activation.tsx
 msgid "Cancel in the billing portal. Access lasts through the period already paid."
 msgstr "在帳單入口網站中取消。已付費的期間內仍可使用。"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "幕僚長"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Choose Test connection."
@@ -153,6 +161,10 @@ msgstr "每月"
 msgid "Every week"
 msgstr "每週"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Executive"
+msgstr "管理層"
+
 #: apps/web/src/pages/shell/chat-header.tsx
 msgid "Feedback"
 msgstr "意見回饋"
@@ -189,6 +201,14 @@ msgstr "Google Workspace"
 msgid "Google apps connected with it may need to be connected again."
 msgstr "用它連接的 Google 應用程式可能需要重新連接。"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Human resources"
+msgstr "人力資源"
+
+#: packages/i18n/src/app-icon.ts
+msgid "IT"
+msgstr "IT"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
 msgstr "在 Google Cloud 中開啟 Workspace 專案的 OAuth 同意畫面，並將使用者類型設為內部。"
@@ -213,6 +233,10 @@ msgstr "沿用預設"
 #: apps/web/src/components/ModelCredits.tsx
 msgid "Launch offer"
 msgstr "上線優惠"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Legal"
+msgstr "法務"
 
 #: apps/web/src/pages/MemorySettingsOverlay.tsx
 msgid "Lets bots save and recall facts by meaning, alongside MEMORY.md."
@@ -292,6 +316,10 @@ msgstr "沒有等待中的事項"
 msgid "On"
 msgstr "開"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Operations"
+msgstr "營運"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed."
@@ -330,11 +358,19 @@ msgstr "佇列"
 msgid "Quiet hours"
 msgstr "勿擾時段"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Real estate"
+msgstr "房地產"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Reasoning effort"
 msgstr "推理強度"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Reception"
+msgstr "接待"
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
@@ -397,6 +433,10 @@ msgstr "檢舉已送出"
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
 msgid "Restore the last saved workspace."
 msgstr "還原上次儲存的工作空間。"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Sales"
+msgstr "業務"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -2684,10 +2724,6 @@ msgstr "基本驗證"
 msgid "Basic auth ({username})"
 msgstr "基本驗證（{username}）"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "毛帽"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2894,10 +2930,6 @@ msgstr "使用自己模型的機器人"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "已綁定機器人"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "領結"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Brain label"
@@ -3138,10 +3170,6 @@ msgstr "已取消"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Cancelled trials have no computer hours."
 msgstr "已取消的試用沒有電腦時數。"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "鴨舌帽"
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
@@ -5702,6 +5730,7 @@ msgstr "自訂伺服器 {host}"
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
+#: packages/i18n/src/app-icon.ts
 msgid "Customer support"
 msgstr "客戶支援"
 
@@ -6774,10 +6803,6 @@ msgstr "失敗。"
 msgid "Feedback sent"
 msgstr "意見回饋已送出"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "腳丫"
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "要比較的欄位（選填）"
@@ -6880,10 +6905,6 @@ msgstr "已完成。"
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Finishing MCP connection…"
 msgstr "正在完成 MCP 連線…"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "花朵"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
@@ -7156,10 +7177,6 @@ msgstr "標頭"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Heading after sign-in"
 msgstr "登入後的標題"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "耳機"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -8196,6 +8213,7 @@ msgid "Markdown table"
 msgstr "Markdown 表格"
 
 #. js-lingui-explicit-id
+#: packages/i18n/src/app-icon.ts
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Marketing"
 msgstr "行銷"
@@ -9685,7 +9703,6 @@ msgstr "組織設定"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "原始"
 
@@ -11473,10 +11490,6 @@ msgstr "正在儲存…"
 msgid "Say yes or no, or answer in a sentence."
 msgstr "回答是或否，或一句話說明。"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "圍巾"
-
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
 msgstr "排程"
@@ -12412,10 +12425,6 @@ msgstr "語音模型"
 msgid "Spending limit"
 msgstr "支出上限"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "嫩芽"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -12637,10 +12646,6 @@ msgstr "摘要與事實"
 #: packages/i18n/src/cron.ts
 msgid "Sunday"
 msgstr "週日"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "太陽眼鏡"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
@@ -13366,10 +13371,6 @@ msgstr "週四"
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Ticket"
 msgstr "工單"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "領帶"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx

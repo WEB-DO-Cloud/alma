@@ -39,6 +39,15 @@ function pressed() {
   return container.querySelector("[aria-pressed=true]")?.getAttribute("aria-label");
 }
 
+it("shows the original icon when the desktop app still has a retired choice", async () => {
+  window.rakazoDesktop = {
+    appIcon: { get: async () => "sunglasses", set: vi.fn() },
+  } as unknown as RakazoDesktop;
+  await act(async () => root.render(<AppIconPicker />));
+  await vi.waitFor(() => expect(pressed()).toBe("default"));
+  expect(container.querySelector("img[src*='sunglasses']")).toBeNull();
+});
+
 it("goes back to the current icon when the desktop app refuses the change", async () => {
   const set = vi.fn(async () => false);
   window.rakazoDesktop = {
@@ -47,9 +56,9 @@ it("goes back to the current icon when the desktop app refuses the change", asyn
   await act(async () => root.render(<AppIconPicker />));
   await vi.waitFor(() => expect(pressed()).toBe("default"));
 
-  await act(async () => container.querySelector<HTMLButtonElement>("[aria-label=cap]")?.click());
+  await act(async () => container.querySelector<HTMLButtonElement>("[aria-label=sales]")?.click());
 
-  expect(set).toHaveBeenCalledWith("cap");
+  expect(set).toHaveBeenCalledWith("sales");
   await vi.waitFor(() =>
     expect(container.querySelector("[role=alert]")?.textContent).toBe(
       "Couldn't change the app icon",

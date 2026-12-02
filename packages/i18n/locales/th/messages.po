@@ -11,6 +11,46 @@ msgstr ""
 msgid " (unread)"
 msgstr " (ยังไม่อ่าน)"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Accounting"
+msgstr "บัญชี"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "หัวหน้าสำนัก"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Executive"
+msgstr "ผู้บริหาร"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Human resources"
+msgstr "ทรัพยากรบุคคล"
+
+#: packages/i18n/src/app-icon.ts
+msgid "IT"
+msgstr "ไอที"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Legal"
+msgstr "กฎหมาย"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Operations"
+msgstr "ปฏิบัติการ"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Real estate"
+msgstr "อสังหาริมทรัพย์"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Reception"
+msgstr "ต้อนรับ"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Sales"
+msgstr "ฝ่ายขาย"
+
 #. placeholder {0}: servers.length
 #: apps/web/src/pages/plugins/manage-view.tsx
 msgid "{0, plural, one {# connector} other {# connectors}}"
@@ -2097,10 +2137,6 @@ msgstr "Basic auth"
 msgid "Basic auth ({username})"
 msgstr "Basic auth ({username})"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "หมวกไหมพรม"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2307,10 +2343,6 @@ msgstr "บอทที่มีโมเดลของตัวเอง"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "ผูกกับบอท"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "หูกระต่าย"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Brain label"
@@ -2551,10 +2583,6 @@ msgstr "ยกเลิกแล้ว"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Cancelled trials have no computer hours."
 msgstr "การทดลองใช้ที่ยกเลิกแล้วจะไม่มีชั่วโมงคอมพิวเตอร์"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "หมวกแก๊ป"
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
@@ -5115,6 +5143,7 @@ msgstr "เซิร์ฟเวอร์แบบกำหนดเอง {host
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
+#: packages/i18n/src/app-icon.ts
 msgid "Customer support"
 msgstr "ฝ่ายสนับสนุนลูกค้า"
 
@@ -6187,10 +6216,6 @@ msgstr "ล้มเหลว"
 msgid "Feedback sent"
 msgstr "ส่งความคิดเห็นแล้ว"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "เท้า"
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "ฟิลด์ที่จะเปรียบเทียบ (ไม่บังคับ)"
@@ -6293,10 +6318,6 @@ msgstr "เสร็จสิ้น"
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Finishing MCP connection…"
 msgstr "กำลังเชื่อมต่อ MCP…"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "ดอกไม้"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
@@ -6569,10 +6590,6 @@ msgstr "เฮดเดอร์"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Heading after sign-in"
 msgstr "หัวข้อหลังเข้าสู่ระบบ"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "หูฟัง"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -7609,6 +7626,7 @@ msgid "Markdown table"
 msgstr "ตาราง Markdown"
 
 #. js-lingui-explicit-id
+#: packages/i18n/src/app-icon.ts
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Marketing"
 msgstr "การตลาด"
@@ -9085,7 +9103,6 @@ msgstr "การตั้งค่าองค์กร"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "ต้นฉบับ"
 
@@ -10872,10 +10889,6 @@ msgstr "กำลังบันทึก…"
 msgid "Say yes or no, or answer in a sentence."
 msgstr "ตอบใช่หรือไม่ หรือตอบเป็นประโยคก็ได้"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "ผ้าพันคอ"
-
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
 msgstr "ตารางเวลา"
@@ -11811,10 +11824,6 @@ msgstr "โมเดลเสียงพูด"
 msgid "Spending limit"
 msgstr "วงเงินการใช้จ่าย"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "ต้นอ่อน"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -12036,10 +12045,6 @@ msgstr "บทสรุปและข้อเท็จจริง"
 #: packages/i18n/src/cron.ts
 msgid "Sunday"
 msgstr "วันอาทิตย์"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "แว่นกันแดด"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
@@ -12761,10 +12766,6 @@ msgstr "วันพฤหัสบดี"
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Ticket"
 msgstr "ตั๋ว"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "เนกไท"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx

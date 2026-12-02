@@ -1,7 +1,7 @@
 import type { AppIcon } from "@rakazo/contracts";
 import { DEFAULT_APP_ICON, isAppIcon } from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import { requireOptionalNativeModule } from "expo-modules-core";
-import type { ImageSourcePropType } from "react-native";
 
 type NativeAppIcon = {
   supported(): Promise<boolean>;
@@ -16,28 +16,33 @@ const native = () => requireOptionalNativeModule<NativeAppIcon>("RakazoAppIcon")
 /** Matches the icon sets `plugins/with-alternate-app-icons.js` adds to the build. */
 const ICON_SET_PREFIX = "AppIcon-";
 
-export const APP_ICON_IMAGES: Record<AppIcon, ImageSourcePropType> = {
-  default: require("../../assets/app-icons/default.png"),
-  sunglasses: require("../../assets/app-icons/sunglasses.png"),
-  headphones: require("../../assets/app-icons/headphones.png"),
-  beanie: require("../../assets/app-icons/beanie.png"),
-  cap: require("../../assets/app-icons/cap.png"),
-  tie: require("../../assets/app-icons/tie.png"),
-  "bow-tie": require("../../assets/app-icons/bow-tie.png"),
-  scarf: require("../../assets/app-icons/scarf.png"),
-  flower: require("../../assets/app-icons/flower.png"),
-  sprout: require("../../assets/app-icons/sprout.png"),
-  feet: require("../../assets/app-icons/feet.png"),
-};
+/** One attempt per launch, so a retired icon does not prompt again if the read still reports it. */
+let restoringOriginal: Promise<void> | null = null;
+
+function knownAlternate(name: string | null | undefined): AppIcon | null {
+  if (!name?.startsWith(ICON_SET_PREFIX)) return null;
+  const icon = name.slice(ICON_SET_PREFIX.length);
+  return isAppIcon(icon) && icon !== DEFAULT_APP_ICON ? icon : null;
+}
 
 export async function appIconSupported(): Promise<boolean> {
   return (await native()?.supported()) === true;
 }
 
 export async function currentAppIcon(): Promise<AppIcon> {
-  const name = await native()?.current();
-  const icon = name?.startsWith(ICON_SET_PREFIX) ? name.slice(ICON_SET_PREFIX.length) : null;
-  return isAppIcon(icon) ? icon : DEFAULT_APP_ICON;
+  const module = native();
+  const name = await module?.current();
+  const icon = knownAlternate(name);
+  if (icon) return icon;
+  // A previous version's icon is no longer in the build. Restore the primary one so the
+  // home screen is not left blank.
+  if (name && module) {
+    restoringOriginal ??= bestEffort("restore the original app icon", module.set(null)).then(
+      () => undefined,
+    );
+    await restoringOriginal;
+  }
+  return DEFAULT_APP_ICON;
 }
 
 export async function setAppIcon(icon: AppIcon): Promise<void> {

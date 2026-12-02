@@ -34,6 +34,10 @@ msgstr "Учётные данные подписки надежно сохран
 msgid "ALMA Support"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Accounting"
+msgstr "Бухгалтерия"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
 msgstr ""
@@ -76,6 +80,10 @@ msgstr ""
 #: apps/web/src/components/activation.tsx
 msgid "Cancel in the billing portal. Access lasts through the period already paid."
 msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "Глава аппарата"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Choose Test connection."
@@ -152,6 +160,10 @@ msgstr "Каждый месяц"
 msgid "Every week"
 msgstr "Каждую неделю"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Executive"
+msgstr "Руководство"
+
 #: apps/web/src/pages/shell/chat-header.tsx
 msgid "Feedback"
 msgstr ""
@@ -188,6 +200,14 @@ msgstr ""
 msgid "Google apps connected with it may need to be connected again."
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Human resources"
+msgstr "Кадры"
+
+#: packages/i18n/src/app-icon.ts
+msgid "IT"
+msgstr "ИТ"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
 msgstr ""
@@ -212,6 +232,10 @@ msgstr "Наследовать значение по умолчанию"
 #: apps/web/src/components/ModelCredits.tsx
 msgid "Launch offer"
 msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Legal"
+msgstr "Юридический"
 
 #: apps/web/src/pages/MemorySettingsOverlay.tsx
 msgid "Lets bots save and recall facts by meaning, alongside MEMORY.md."
@@ -291,6 +315,10 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Operations"
+msgstr "Операции"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed."
@@ -329,11 +357,19 @@ msgstr ""
 msgid "Quiet hours"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Real estate"
+msgstr "Недвижимость"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Reasoning effort"
 msgstr "Уровень рассуждений"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Reception"
+msgstr "Ресепшен"
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
@@ -396,6 +432,10 @@ msgstr ""
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
 msgid "Restore the last saved workspace."
 msgstr "Восстановить последнее сохранённое рабочее пространство."
+
+#: packages/i18n/src/app-icon.ts
+msgid "Sales"
+msgstr "Продажи"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -2683,10 +2723,6 @@ msgstr "Basic-аутентификация"
 msgid "Basic auth ({username})"
 msgstr "Basic-аутентификация ({username})"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "Шапка"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2893,10 +2929,6 @@ msgstr "Боты со своей моделью"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "Привязан к ботам"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "Бабочка"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Brain label"
@@ -3137,10 +3169,6 @@ msgstr "Отменено"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Cancelled trials have no computer hours."
 msgstr "У отменённого пробного периода нет часов компьютера."
-
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "Кепка"
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
@@ -5701,6 +5729,7 @@ msgstr "Пользовательский сервер {host}"
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
+#: packages/i18n/src/app-icon.ts
 msgid "Customer support"
 msgstr "Поддержка клиентов"
 
@@ -6773,10 +6802,6 @@ msgstr "Неуспешный."
 msgid "Feedback sent"
 msgstr "Отзыв отправлен"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "Ноги"
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "Поля для сравнения (необязательно)"
@@ -6879,10 +6904,6 @@ msgstr "Завершено."
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Finishing MCP connection…"
 msgstr "Завершение подключения MCP…"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "Цветок"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
@@ -7155,10 +7176,6 @@ msgstr "Заголовки"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Heading after sign-in"
 msgstr "Заголовок после входа"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "Наушники"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -8195,6 +8212,7 @@ msgid "Markdown table"
 msgstr "Таблица Markdown"
 
 #. js-lingui-explicit-id
+#: packages/i18n/src/app-icon.ts
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Marketing"
 msgstr "Маркетинг"
@@ -9684,7 +9702,6 @@ msgstr "Настройки организации"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "Оригинальный"
 
@@ -11472,10 +11489,6 @@ msgstr "Сохранение…"
 msgid "Say yes or no, or answer in a sentence."
 msgstr "Скажите «да» или «нет» или ответьте предложением."
 
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "Шарф"
-
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
 msgstr "Расписание"
@@ -12411,10 +12424,6 @@ msgstr "Речевая модель"
 msgid "Spending limit"
 msgstr "Лимит расходов"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "Росток"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -12636,10 +12645,6 @@ msgstr "Сводки и факты"
 #: packages/i18n/src/cron.ts
 msgid "Sunday"
 msgstr "воскресенье"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "Солнцезащитные очки"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
@@ -13365,10 +13370,6 @@ msgstr "четверг"
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Ticket"
 msgstr "Тикет"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "Галстук"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx

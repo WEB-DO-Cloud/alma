@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { APP_ICONS } from "@rakazo/contracts";
@@ -19,12 +19,12 @@ afterEach(async () => {
 describe("app icon", () => {
   it("keeps the picked icon across launches", async () => {
     const apply = vi.fn();
-    await expect(createAppIconSetHandler(userData, apply, vi.fn())(null, "cap")).resolves.toBe(
+    await expect(createAppIconSetHandler(userData, apply, vi.fn())(null, "sales")).resolves.toBe(
       true,
     );
-    expect(apply).toHaveBeenCalledWith("cap");
-    await expect(loadAppIcon(userData)).resolves.toBe("cap");
-    expect(currentAppIcon()).toBe("cap");
+    expect(apply).toHaveBeenCalledWith("sales");
+    await expect(loadAppIcon(userData)).resolves.toBe("sales");
+    expect(currentAppIcon()).toBe("sales");
   });
 
   it("refuses an icon the app does not ship", async () => {
@@ -37,16 +37,22 @@ describe("app icon", () => {
   });
 
   it("keeps the last saved icon when the new one cannot be shown", async () => {
-    await createAppIconSetHandler(userData, vi.fn(), vi.fn())(null, "cap");
+    await createAppIconSetHandler(userData, vi.fn(), vi.fn())(null, "sales");
     const report = vi.fn();
     const apply = vi.fn(() => {
       throw new Error("bad icon file");
     });
-    await expect(createAppIconSetHandler(userData, apply, report)(null, "tie")).resolves.toBe(
-      false,
-    );
+    await expect(
+      createAppIconSetHandler(userData, apply, report)(null, "accounting"),
+    ).resolves.toBe(false);
     expect(report).toHaveBeenCalled();
-    await expect(loadAppIcon(userData)).resolves.toBe("cap");
+    await expect(loadAppIcon(userData)).resolves.toBe("sales");
+  });
+
+  it("reads an icon from the previous set as the original", async () => {
+    await writeFile(path.join(userData, "app-icon.txt"), "sunglasses\n");
+    await expect(loadAppIcon(userData)).resolves.toBe("default");
+    expect(currentAppIcon()).toBe("default");
   });
 
   it("bundles every icon for each platform", () => {

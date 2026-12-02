@@ -34,6 +34,10 @@ msgstr "サブスクリプションの認証情報は安全に保存されてい
 msgid "ALMA Support"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Accounting"
+msgstr "経理"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
 msgstr ""
@@ -76,6 +80,10 @@ msgstr ""
 #: apps/web/src/components/activation.tsx
 msgid "Cancel in the billing portal. Access lasts through the period already paid."
 msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "秘書室長"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Choose Test connection."
@@ -152,6 +160,10 @@ msgstr "毎月"
 msgid "Every week"
 msgstr "毎週"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Executive"
+msgstr "経営"
+
 #: apps/web/src/pages/shell/chat-header.tsx
 msgid "Feedback"
 msgstr ""
@@ -188,6 +200,14 @@ msgstr ""
 msgid "Google apps connected with it may need to be connected again."
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Human resources"
+msgstr "人事"
+
+#: packages/i18n/src/app-icon.ts
+msgid "IT"
+msgstr "IT"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
 msgstr ""
@@ -212,6 +232,10 @@ msgstr "デフォルトを継承"
 #: apps/web/src/components/ModelCredits.tsx
 msgid "Launch offer"
 msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Legal"
+msgstr "法務"
 
 #: apps/web/src/pages/MemorySettingsOverlay.tsx
 msgid "Lets bots save and recall facts by meaning, alongside MEMORY.md."
@@ -291,6 +315,10 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Operations"
+msgstr "オペレーション"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed."
@@ -329,11 +357,19 @@ msgstr ""
 msgid "Quiet hours"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Real estate"
+msgstr "不動産"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Reasoning effort"
 msgstr "推論レベル"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Reception"
+msgstr "受付"
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
@@ -396,6 +432,10 @@ msgstr ""
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
 msgid "Restore the last saved workspace."
 msgstr "最後に保存されたワークスペースを復元します。"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Sales"
+msgstr "営業"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -2683,10 +2723,6 @@ msgstr "Basic認証"
 msgid "Basic auth ({username})"
 msgstr "Basic認証（{username}）"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "ニット帽"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2893,10 +2929,6 @@ msgstr "独自のモデルを使うボット"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "ボットに割り当て済み"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "蝶ネクタイ"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Brain label"
@@ -3137,10 +3169,6 @@ msgstr "キャンセル済み"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Cancelled trials have no computer hours."
 msgstr "キャンセルしたトライアルにはコンピューター時間がありません。"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "キャップ"
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
@@ -5701,6 +5729,7 @@ msgstr "カスタムサーバー {host}"
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
+#: packages/i18n/src/app-icon.ts
 msgid "Customer support"
 msgstr "カスタマーサポート"
 
@@ -6773,10 +6802,6 @@ msgstr "失敗しました。"
 msgid "Feedback sent"
 msgstr "フィードバックを送信しました"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "足"
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "比較するフィールド（任意）"
@@ -6879,10 +6904,6 @@ msgstr "完了しました。"
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Finishing MCP connection…"
 msgstr "MCP接続を完了しています…"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "花"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
@@ -7155,10 +7176,6 @@ msgstr "ヘッダー"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Heading after sign-in"
 msgstr "ログイン後の見出し"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "ヘッドホン"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -8195,6 +8212,7 @@ msgid "Markdown table"
 msgstr "Markdown テーブル"
 
 #. js-lingui-explicit-id
+#: packages/i18n/src/app-icon.ts
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Marketing"
 msgstr "マーケティング"
@@ -9684,7 +9702,6 @@ msgstr "組織の設定"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "オリジナル"
 
@@ -11472,10 +11489,6 @@ msgstr "保存中…"
 msgid "Say yes or no, or answer in a sentence."
 msgstr "「はい」か「いいえ」、または文章で答えてください。"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "マフラー"
-
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
 msgstr "スケジュール"
@@ -12411,10 +12424,6 @@ msgstr "音声モデル"
 msgid "Spending limit"
 msgstr "支出上限"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "新芽"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -12636,10 +12645,6 @@ msgstr "要約と事実"
 #: packages/i18n/src/cron.ts
 msgid "Sunday"
 msgstr "日曜日"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "サングラス"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
@@ -13365,10 +13370,6 @@ msgstr "木曜日"
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Ticket"
 msgstr "チケット"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "ネクタイ"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx

@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { AppIcon } from "@rakazo/contracts";
-import { APP_ICONS, isAppIcon } from "@rakazo/contracts";
+import { APP_ICONS, DEFAULT_APP_ICON, isAppIcon } from "@rakazo/contracts";
 import { appIconLabel } from "@rakazo/i18n/app-icon";
 import { ToggleGroup, ToggleGroupItem } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -30,7 +30,8 @@ function DesktopAppIconPicker({ bridge }: { bridge: NonNullable<RakazoDesktop["a
     },
     onSaved: (_done, icon) => queryClient.setQueryData(APP_ICON_KEY, icon),
   });
-  const shown = change.pending ? change.input : saved;
+  const picked: unknown = change.pending ? change.input : saved;
+  const shown = picked === undefined ? undefined : isAppIcon(picked) ? picked : DEFAULT_APP_ICON;
 
   return (
     <SettingsRow
