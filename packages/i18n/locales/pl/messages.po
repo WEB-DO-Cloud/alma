@@ -34,6 +34,10 @@ msgstr "Dane logowania do subskrypcji są bezpiecznie zapisane."
 msgid "ALMA Support"
 msgstr "Wsparcie ALMA"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Accounting"
+msgstr "Księgowość"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
 msgstr "Dodaj każdy zakres wymieniony tutaj."
@@ -152,6 +156,10 @@ msgstr "Co miesiąc"
 msgid "Every week"
 msgstr "Co tydzień"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Executive"
+msgstr "Zarząd"
+
 #: apps/web/src/pages/shell/chat-header.tsx
 msgid "Feedback"
 msgstr "Opinia"
@@ -188,6 +196,14 @@ msgstr "Google Workspace"
 msgid "Google apps connected with it may need to be connected again."
 msgstr "Aplikacje Google połączone z nim mogą wymagać ponownego połączenia."
 
+#: packages/i18n/src/app-icon.ts
+msgid "Human resources"
+msgstr "Kadry"
+
+#: packages/i18n/src/app-icon.ts
+msgid "IT"
+msgstr "IT"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
 msgstr "W Google Cloud otwórz ekran zgody OAuth projektu Workspace i ustaw typ użytkownika na Wewnętrzny."
@@ -212,6 +228,10 @@ msgstr "Odziedzicz domyślne"
 #: apps/web/src/components/ModelCredits.tsx
 msgid "Launch offer"
 msgstr "Oferta na start"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Legal"
+msgstr "Prawo"
 
 #: apps/web/src/pages/MemorySettingsOverlay.tsx
 msgid "Lets bots save and recall facts by meaning, alongside MEMORY.md."
@@ -291,6 +311,10 @@ msgstr "Nic nie czeka"
 msgid "On"
 msgstr "Wł."
 
+#: packages/i18n/src/app-icon.ts
+msgid "Operations"
+msgstr "Operacje"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed."
@@ -329,11 +353,19 @@ msgstr "Kolejka"
 msgid "Quiet hours"
 msgstr "Godziny ciszy"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Real estate"
+msgstr "Nieruchomości"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Reasoning effort"
 msgstr "Poziom rozumowania"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Reception"
+msgstr "Recepcja"
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
@@ -396,6 +428,10 @@ msgstr "Zgłoszenie wysłane"
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
 msgid "Restore the last saved workspace."
 msgstr "Przywróć ostatni zapisany obszar roboczy."
+
+#: packages/i18n/src/app-icon.ts
+msgid "Sales"
+msgstr "Sprzedaż"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -2683,10 +2719,6 @@ msgstr "Uwierzytelnianie Basic"
 msgid "Basic auth ({username})"
 msgstr "Uwierzytelnianie Basic ({username})"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "Czapka"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2893,10 +2925,6 @@ msgstr "Boty z własnym modelem"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "Powiązano z botami"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "Muszka"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Brain label"
@@ -3137,10 +3165,6 @@ msgstr "Anulowano"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Cancelled trials have no computer hours."
 msgstr "Anulowane okresy próbne nie mają godzin pracy komputera."
-
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "Czapka z daszkiem"
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
@@ -5701,6 +5725,7 @@ msgstr "Własny serwer {host}"
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
+#: packages/i18n/src/app-icon.ts
 msgid "Customer support"
 msgstr "Obsługa klienta"
 
@@ -6773,10 +6798,6 @@ msgstr "Niepowodzenie."
 msgid "Feedback sent"
 msgstr "Opinia wysłana"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "Stopy"
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "Pola do porównania (opcjonalnie)"
@@ -6879,10 +6900,6 @@ msgstr "Ukończono."
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Finishing MCP connection…"
 msgstr "Kończenie połączenia MCP…"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "Kwiat"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
@@ -7155,10 +7172,6 @@ msgstr "Nagłówki"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Heading after sign-in"
 msgstr "Nagłówek po zalogowaniu"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "Słuchawki"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -8195,6 +8208,7 @@ msgid "Markdown table"
 msgstr "Tabela Markdown"
 
 #. js-lingui-explicit-id
+#: packages/i18n/src/app-icon.ts
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Marketing"
 msgstr "Marketing"
@@ -11472,10 +11486,6 @@ msgstr "Zapisywanie…"
 msgid "Say yes or no, or answer in a sentence."
 msgstr "Powiedz tak lub nie albo odpowiedz zdaniem."
 
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "Szalik"
-
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
 msgstr "Harmonogram"
@@ -12411,10 +12421,6 @@ msgstr "Model mowy"
 msgid "Spending limit"
 msgstr "Limit wydatków"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "Kiełek"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -12636,10 +12642,6 @@ msgstr "Podsumowania i fakty"
 #: packages/i18n/src/cron.ts
 msgid "Sunday"
 msgstr "niedziela"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "Okulary przeciwsłoneczne"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
@@ -13365,10 +13367,6 @@ msgstr "czwartek"
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Ticket"
 msgstr "Zgłoszenie"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "Krawat"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx

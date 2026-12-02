@@ -10,6 +10,7 @@ import {
   RemoteImagesContext,
 } from "@rakazo/chat-ui/native";
 import { analyticsScreen } from "@rakazo/core";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   DarkTheme,
   Stack,
@@ -59,6 +60,7 @@ import {
   sessionOnlyInMemory,
   subscribeSessionGeneration,
 } from "../lib/api/session";
+import { currentAppIcon } from "../lib/appearance/app-icon";
 import { loadAppearancePreference, mobileTokens } from "../lib/appearance/appearance";
 import { capTextScaling } from "../lib/appearance/text-scale";
 import { replaceWithSignIn } from "../lib/auth/auth-routing";
@@ -401,6 +403,10 @@ function LayoutContent() {
       }),
     [],
   );
+
+  useEffect(() => {
+    void bestEffort("restore the original app icon", currentAppIcon());
+  }, []);
 
   useEffect(() => {
     markMobileStartupMounted();

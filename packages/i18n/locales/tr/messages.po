@@ -34,6 +34,10 @@ msgstr "Bir abonelik kimlik bilgisi güvenli şekilde saklanıyor."
 msgid "ALMA Support"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Accounting"
+msgstr "Muhasebe"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
 msgstr ""
@@ -152,6 +156,10 @@ msgstr "Her ay"
 msgid "Every week"
 msgstr "Her hafta"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Executive"
+msgstr "Yönetim"
+
 #: apps/web/src/pages/shell/chat-header.tsx
 msgid "Feedback"
 msgstr ""
@@ -188,6 +196,14 @@ msgstr ""
 msgid "Google apps connected with it may need to be connected again."
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Human resources"
+msgstr "İnsan kaynakları"
+
+#: packages/i18n/src/app-icon.ts
+msgid "IT"
+msgstr "BT"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
 msgstr ""
@@ -212,6 +228,10 @@ msgstr "Varsayılanı devral"
 #: apps/web/src/components/ModelCredits.tsx
 msgid "Launch offer"
 msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Legal"
+msgstr "Hukuk"
 
 #: apps/web/src/pages/MemorySettingsOverlay.tsx
 msgid "Lets bots save and recall facts by meaning, alongside MEMORY.md."
@@ -291,6 +311,10 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Operations"
+msgstr "Operasyon"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed."
@@ -329,11 +353,19 @@ msgstr ""
 msgid "Quiet hours"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Real estate"
+msgstr "Emlak"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Reasoning effort"
 msgstr "Akıl yürütme düzeyi"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Reception"
+msgstr "Resepsiyon"
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
@@ -396,6 +428,10 @@ msgstr ""
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
 msgid "Restore the last saved workspace."
 msgstr "Son kaydedilen çalışma alanını geri yükleyin."
+
+#: packages/i18n/src/app-icon.ts
+msgid "Sales"
+msgstr "Satış"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -2683,10 +2719,6 @@ msgstr "Temel kimlik doğrulama"
 msgid "Basic auth ({username})"
 msgstr "Temel kimlik doğrulama ({username})"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "Bere"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2893,10 +2925,6 @@ msgstr "Kendi modeli olan botlar"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "Botlara bağlı"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "Papyon"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Brain label"
@@ -3137,10 +3165,6 @@ msgstr "İptal edildi"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Cancelled trials have no computer hours."
 msgstr "İptal edilen denemelerin bilgisayar saati yoktur."
-
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "Şapka"
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
@@ -5701,6 +5725,7 @@ msgstr "Özel sunucu {host}"
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
+#: packages/i18n/src/app-icon.ts
 msgid "Customer support"
 msgstr "Müşteri desteği"
 
@@ -6773,10 +6798,6 @@ msgstr "Başarısız oldu."
 msgid "Feedback sent"
 msgstr "Geri bildirim gönderildi"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "Ayaklar"
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "Karşılaştırılacak alanlar (isteğe bağlı)"
@@ -6879,10 +6900,6 @@ msgstr "Tamamlandı."
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Finishing MCP connection…"
 msgstr "MCP bağlantısı tamamlanıyor…"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "Çiçek"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
@@ -7155,10 +7172,6 @@ msgstr "Üstbilgiler"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Heading after sign-in"
 msgstr "Oturum açtıktan sonraki başlık"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "Kulaklık"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -8195,6 +8208,7 @@ msgid "Markdown table"
 msgstr "Markdown tablosu"
 
 #. js-lingui-explicit-id
+#: packages/i18n/src/app-icon.ts
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Marketing"
 msgstr "Pazarlama"
@@ -11472,10 +11486,6 @@ msgstr "Kaydediliyor…"
 msgid "Say yes or no, or answer in a sentence."
 msgstr "Evet ya da hayır de veya bir cümleyle yanıtla."
 
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "Atkı"
-
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
 msgstr "Zamanlama"
@@ -12411,10 +12421,6 @@ msgstr "Konuşma modeli"
 msgid "Spending limit"
 msgstr "Harcama limiti"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "Filiz"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -12636,10 +12642,6 @@ msgstr "Özetler ve bilgiler"
 #: packages/i18n/src/cron.ts
 msgid "Sunday"
 msgstr "Pazar"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "Güneş gözlüğü"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
@@ -13365,10 +13367,6 @@ msgstr "Perşembe"
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Ticket"
 msgstr "Talep"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "Kravat"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx

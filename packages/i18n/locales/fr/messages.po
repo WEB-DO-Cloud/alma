@@ -34,6 +34,10 @@ msgstr "Un identifiant d'abonnement est stocké de façon sécurisée."
 msgid "ALMA Support"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Accounting"
+msgstr "Comptabilité"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
 msgstr ""
@@ -152,6 +156,10 @@ msgstr "Chaque mois"
 msgid "Every week"
 msgstr "Chaque semaine"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Executive"
+msgstr "Direction"
+
 #: apps/web/src/pages/shell/chat-header.tsx
 msgid "Feedback"
 msgstr ""
@@ -188,6 +196,14 @@ msgstr ""
 msgid "Google apps connected with it may need to be connected again."
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Human resources"
+msgstr "Ressources humaines"
+
+#: packages/i18n/src/app-icon.ts
+msgid "IT"
+msgstr "Informatique"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
 msgstr ""
@@ -212,6 +228,10 @@ msgstr "Hériter du défaut"
 #: apps/web/src/components/ModelCredits.tsx
 msgid "Launch offer"
 msgstr ""
+
+#: packages/i18n/src/app-icon.ts
+msgid "Legal"
+msgstr "Juridique"
 
 #: apps/web/src/pages/MemorySettingsOverlay.tsx
 msgid "Lets bots save and recall facts by meaning, alongside MEMORY.md."
@@ -291,6 +311,10 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Operations"
+msgstr "Opérations"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed."
@@ -329,11 +353,19 @@ msgstr ""
 msgid "Quiet hours"
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Real estate"
+msgstr "Immobilier"
+
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Reasoning effort"
 msgstr "Effort de raisonnement"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Reception"
+msgstr "Réception"
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
@@ -396,6 +428,10 @@ msgstr ""
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
 msgid "Restore the last saved workspace."
 msgstr "Restaurer le dernier espace de travail enregistré."
+
+#: packages/i18n/src/app-icon.ts
+msgid "Sales"
+msgstr "Ventes"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -2683,10 +2719,6 @@ msgstr "Authentification basique"
 msgid "Basic auth ({username})"
 msgstr "Authentification basique ({username})"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "Bonnet"
-
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 msgid "Bearer"
 msgstr "Bearer"
@@ -2893,10 +2925,6 @@ msgstr "Bots avec leur propre modèle"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "Lié aux bots"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "Nœud papillon"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Brain label"
@@ -3137,10 +3165,6 @@ msgstr "Annulé"
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "Cancelled trials have no computer hours."
 msgstr "Les essais annulés n’ont pas d’heures d’ordinateur."
-
-#: packages/i18n/src/app-icon.ts
-msgid "Cap"
-msgstr "Casquette"
 
 #: apps/mobile/lib/vault/secret-destination.ts
 #: apps/mobile/lib/vault/vault.ts
@@ -5701,6 +5725,7 @@ msgstr "Serveur personnalisé {host}"
 
 #: apps/mobile/app/new-space.tsx
 #: apps/web/src/pages/shell/create-delete-dialogs.tsx
+#: packages/i18n/src/app-icon.ts
 msgid "Customer support"
 msgstr "Support client"
 
@@ -6773,10 +6798,6 @@ msgstr "Échoué."
 msgid "Feedback sent"
 msgstr "Avis envoyé"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Feet"
-msgstr "Pieds"
-
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Fields to compare (optional)"
 msgstr "Champs à comparer (optionnel)"
@@ -6879,10 +6900,6 @@ msgstr "Terminé."
 #: apps/web/src/pages/integrations/McpOAuthCallback.tsx
 msgid "Finishing MCP connection…"
 msgstr "Finalisation de la connexion MCP…"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "Fleur"
 
 #: apps/web/src/pages/shell/keyboard-shortcuts-dialog.tsx
 msgid "Focus message"
@@ -7155,10 +7172,6 @@ msgstr "En-têtes"
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Heading after sign-in"
 msgstr "Titre après connexion"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "Casque audio"
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -8195,6 +8208,7 @@ msgid "Markdown table"
 msgstr "Tableau Markdown"
 
 #. js-lingui-explicit-id
+#: packages/i18n/src/app-icon.ts
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Marketing"
 msgstr "Marketing"
@@ -11472,10 +11486,6 @@ msgstr "Enregistrement en cours…"
 msgid "Say yes or no, or answer in a sentence."
 msgstr "Dites oui ou non, ou répondez en une phrase."
 
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "Écharpe"
-
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
 msgstr "Planification"
@@ -12411,10 +12421,6 @@ msgstr "Modèle de parole"
 msgid "Spending limit"
 msgstr "Limite de dépenses"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "Pousse"
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 msgid "SSO"
@@ -12636,10 +12642,6 @@ msgstr "Résumés et faits"
 #: packages/i18n/src/cron.ts
 msgid "Sunday"
 msgstr "dimanche"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Sunglasses"
-msgstr "Lunettes de soleil"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support for $25 / month"
@@ -13365,10 +13367,6 @@ msgstr "jeudi"
 #: apps/web/src/pages/space/board-views.tsx
 msgid "Ticket"
 msgstr "Ticket"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "Cravate"
 
 #: apps/mobile/components/routines/routine-schedule-editor.tsx
 #: apps/web/src/pages/routines/RoutineSchedule.tsx

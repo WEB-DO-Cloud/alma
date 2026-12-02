@@ -5,25 +5,27 @@ export function appIconLabel(icon: AppIcon): string {
   switch (icon) {
     case "default":
       return t`Original`;
-    case "sunglasses":
-      return t`Sunglasses`;
-    case "headphones":
-      return t`Headphones`;
-    case "beanie":
-      return t`Beanie`;
-    case "cap":
-      return t`Cap`;
-    case "tie":
-      return t`Tie`;
-    case "bow-tie":
-      return t`Bow tie`;
-    case "scarf":
-      return t`Scarf`;
-    case "flower":
-      return t`Flower`;
-    case "sprout":
-      return t`Sprout`;
-    case "feet":
-      return t`Feet`;
+    case "sales":
+      return t`Sales`;
+    case "support":
+      return t`Customer support`;
+    case "accounting":
+      return t`Accounting`;
+    case "legal":
+      return t`Legal`;
+    case "marketing":
+      return t`Marketing`;
+    case "hr":
+      return t`Human resources`;
+    case "operations":
+      return t`Operations`;
+    case "it":
+      return t`IT`;
+    case "reception":
+      return t`Reception`;
+    case "executive":
+      return t`Executive`;
+    case "real-estate":
+      return t`Real estate`;
   }
 }
