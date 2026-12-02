@@ -112,6 +112,7 @@ function ComputerPreview({
             avatarSet={bot.avatarSet}
             color={bot.color}
             identity={bot.id}
+            kind={bot.kind}
             size={44}
             className="opacity-50 grayscale"
           />

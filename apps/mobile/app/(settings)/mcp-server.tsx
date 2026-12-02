@@ -392,6 +392,7 @@ function McpServerScreen({ id }: { id: string }) {
                           color={bot.color}
                           avatarSet={bot.avatarSet}
                           identity={bot.id}
+                          kind={bot.kind}
                           size={28}
                           status={bot.status}
                         />

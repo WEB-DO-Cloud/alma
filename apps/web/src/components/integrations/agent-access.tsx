@@ -18,6 +18,7 @@ type AccessBot = {
   name: string;
   color: string;
   avatarSet?: BotAvatarSet;
+  kind?: "standard" | "support";
   /** Shown after the name when the member's bots come from several Spaces. */
   spaceName?: string;
 };
@@ -58,6 +59,7 @@ export function AgentAccessControl({
             color={bot.color}
             avatarSet={bot.avatarSet}
             identity={bot.id}
+            kind={bot.kind}
             size={18}
           />
         ))}
@@ -106,7 +108,13 @@ export function AgentAccessControl({
               checked={chosen.includes(bot.id)}
               onCheckedChange={() => toggle(bot.id)}
             >
-              <BotAvatar color={bot.color} avatarSet={bot.avatarSet} identity={bot.id} size={18} />
+              <BotAvatar
+                color={bot.color}
+                avatarSet={bot.avatarSet}
+                identity={bot.id}
+                kind={bot.kind}
+                size={18}
+              />
               {bot.name}
               {bot.spaceName ? (
                 <span className="text-muted-foreground">{bot.spaceName}</span>

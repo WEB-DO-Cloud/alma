@@ -102,6 +102,7 @@ export function ComputerOverlay({
               avatarSet={bot.avatarSet}
               color={bot.color}
               identity={bot.id}
+              kind={bot.kind}
               size={28}
               status={bot.status}
             />

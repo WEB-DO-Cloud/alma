@@ -126,6 +126,7 @@ type MessageRowProps = {
   activityBotId?: string;
   activityColor?: string;
   activityAvatarSet?: BotAvatarSet;
+  activityKind?: MobileBot["kind"];
   activityStatus?: MobileBot["status"];
   userBubble?: UserBubble;
   inGroup: boolean;
@@ -168,6 +169,7 @@ export const MessageRow = memo(function MessageRow({
   activityBotId,
   activityColor,
   activityAvatarSet,
+  activityKind,
   activityStatus,
   userBubble,
   inGroup,
@@ -482,6 +484,7 @@ export const MessageRow = memo(function MessageRow({
               color={activityColor ?? tokens.mutedForeground}
               avatarSet={activityAvatarSet}
               identity={activityBotId}
+              kind={activityKind}
               size={inGroup ? 20 : 28}
               status={activityStatus}
               motion="running"

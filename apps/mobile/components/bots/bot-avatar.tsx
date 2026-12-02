@@ -128,15 +128,47 @@ export interface BotAvatarProps {
   motion?: AvatarMotionMode;
   composing?: boolean;
   pokeable?: boolean;
+  kind?: "standard" | "support";
 }
 
 /** Missing set metadata deliberately preserves every existing avatar. */
 export const BotAvatar = memo(function BotAvatar(props: BotAvatarProps) {
+  if (props.kind === "support") {
+    return <SupportQuestionAvatar size={props.size} muted={props.muted} />;
+  }
   if (usesLogoAvatar(props)) {
     return <RakazoBotAvatar {...props} />;
   }
   return <LegacyBotAvatar {...props} />;
 });
+
+function SupportQuestionAvatar({ size = 54, muted = false }: { size?: number; muted?: boolean }) {
+  const tokens = useMobileTokens();
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ width: size, height: size }}
+    >
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path
+          d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20"
+          stroke={tokens.foreground}
+          strokeWidth={1.5}
+        />
+        <Path
+          d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+          stroke={tokens.foreground}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <Path d="M12 17h.01" stroke={tokens.foreground} strokeWidth={1.5} strokeLinecap="round" />
+      </Svg>
+      {muted ? <MutedBadge size={size} /> : null}
+    </View>
+  );
+}
 
 function RakazoBotAvatar({
   color,

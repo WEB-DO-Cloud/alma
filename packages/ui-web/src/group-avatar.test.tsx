@@ -8,6 +8,14 @@ describe("GroupAvatar", () => {
     expect(html).toContain("<svg");
   });
 
+  it("draws a question mark when the only member is support", () => {
+    const html = renderToString(
+      <GroupAvatar members={[{ name: "Support", color: "#8B5CF6", kind: "support" }]} />,
+    );
+    expect(html).toContain('data-bot-avatar="support"');
+    expect(html).not.toContain("rakazo-organic-avatar");
+  });
+
   it("renders single BotAvatar when 1 member", () => {
     const html = renderToString(<GroupAvatar members={[{ name: "Harry", color: "#8B5CF6" }]} />);
     expect(html).toContain("rakazo-organic-avatar");
