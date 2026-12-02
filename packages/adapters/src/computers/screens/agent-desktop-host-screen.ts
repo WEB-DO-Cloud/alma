@@ -215,7 +215,7 @@ export function createAgentDesktopHostScreen(options: AgentDesktopHostScreenOpti
       matching = await windowsWithin(query, LAUNCH_WAIT_MS, signal);
     }
     if (matching.some((window) => window.pid === options.selfPid))
-      throw new HostScreenError("Rakazo can't use its own window.");
+      throw new HostScreenError("ALMA can't use its own window.");
     const usable = matching.filter(
       (window) => window.accessible !== false && window.visible !== false,
     );

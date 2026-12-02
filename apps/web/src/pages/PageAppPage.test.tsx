@@ -52,7 +52,7 @@ beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   document.head.innerHTML =
     '<link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">';
-  document.title = "Rakazo";
+  document.title = "ALMA";
   container = document.createElement("div");
   root = createRoot(container);
 });
@@ -95,7 +95,7 @@ it("installs as the page itself, and gives Rakazo its manifest back on leaving",
   act(() => root.unmount());
   expect(manifest?.getAttribute("href")).toBe("/site.webmanifest");
   expect(manifest?.hasAttribute("crossorigin")).toBe(false);
-  expect(document.title).toBe("Rakazo");
+  expect(document.title).toBe("ALMA");
 });
 
 it("offers Install once the browser can install the page", async () => {

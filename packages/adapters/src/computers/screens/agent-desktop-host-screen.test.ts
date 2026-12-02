@@ -97,9 +97,7 @@ describe("agent-desktop host screen", () => {
     await expect(screen.observe(scope, "note")).rejects.toThrow(
       'No open app is named exactly "note". Open apps with similar names: notepad, notes-sync.',
     );
-    await expect(screen.observe(scope, "rakazo")).rejects.toThrow(
-      "Rakazo can't use its own window.",
-    );
+    await expect(screen.observe(scope, "rakazo")).rejects.toThrow("ALMA can't use its own window.");
     expect(calls.filter(([name]) => name === "launch")).toEqual([
       ["launch", "--", "Photoshop"],
       ["launch", "--", "note"],

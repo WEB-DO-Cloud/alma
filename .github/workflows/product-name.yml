@@ -1,0 +1,25 @@
+name: Product name
+
+# The other script checks run inside Tests. Pull requests skip that workflow (Depot runs
+# the copy), so this job is the GitHub gate: a sync cannot land the old product name
+# while Tests stays skipped.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: product-name-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  product-name:
+    name: Product name
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: node --test scripts/checks/no-product-name.test.mjs

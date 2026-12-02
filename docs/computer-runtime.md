@@ -110,7 +110,7 @@ The Daytona adapter uses `@daytona/sdk` for lifecycle, commands, and files. It c
 
 ## DigitalOcean backend
 
-The DigitalOcean adapter calls the Harness Runtime REST API directly; there is no SDK. Each computer is a sandbox on DigitalOcean's stock Ubuntu image, created from one environment config per size, with DigitalOcean's idle pause off so Rakazo's idle timer decides when it pauses. Commands and file transfers stream over the sandbox's command endpoint and run for at most 15 minutes. DigitalOcean gives a sandbox's ports no public address, so each screen capability seals a `wss:` port tunnel and its token, and the web server's screen proxy carries the screen through that tunnel instead of dialing the computer.
+The DigitalOcean adapter calls the Harness Runtime REST API directly; there is no SDK. Each computer is a sandbox on DigitalOcean's stock Ubuntu image, created from one environment config per size, with DigitalOcean's idle pause off so ALMA's idle timer decides when it pauses. Commands and file transfers stream over the sandbox's command endpoint and run for at most 15 minutes. DigitalOcean gives a sandbox's ports no public address, so each screen capability seals a `wss:` port tunnel and its token, and the web server's screen proxy carries the screen through that tunnel instead of dialing the computer.
 
 ## Boat backend
 

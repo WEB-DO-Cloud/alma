@@ -30,23 +30,10 @@ msgstr "1 則訊息"
 msgid "A subscription credential is stored securely."
 msgstr "訂閱憑證已安全儲存。"
 
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/avatar-studio-popover.tsx
-msgid "ALMA"
-msgstr "ALMA"
-
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/message-view.tsx
 msgid "ALMA Support"
 msgstr "ALMA 支援"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "ALMA credits"
-msgstr "ALMA 額度"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
@@ -65,10 +52,6 @@ msgstr "之後方案以 {price}/月續訂，直到你取消。"
 msgid "All customers"
 msgstr "全部客戶"
 
-#: apps/web/src/lib/dictation.ts
-msgid "Allow ALMA to use Speech Recognition and the microphone in System Settings."
-msgstr "請在系統設定中允許 ALMA 使用語音辨識和麥克風。"
-
 #: apps/web/src/lib/model-connection-preflight.ts
 msgid "An API key is stored for this provider, not a subscription sign-in."
 msgstr "此供應商儲存的是 API 金鑰，不是訂閱登入。"
@@ -81,10 +64,6 @@ msgstr "助手"
 #: apps/web/src/components/activation.tsx
 msgid "Billed in US dollars."
 msgstr "以美元計費。"
-
-#: apps/web/src/pages/shell/computer-panel.tsx
-msgid "Bot screen preview"
-msgstr "機器人畫面預覽"
 
 #: apps/web/src/components/activation.tsx
 msgid "Calendar"
@@ -103,11 +82,6 @@ msgstr "在帳單入口網站中取消。已付費的期間內仍可使用。"
 msgid "Choose Test connection."
 msgstr "選擇測試連線。"
 
-#: apps/web/src/components/ModelCredits.tsx
-#: apps/web/src/components/SubscriptionGate.tsx
-msgid "Choose how to use ALMA"
-msgstr "選擇 ALMA 的使用方式"
-
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Client ID"
 msgstr "用戶端 ID"
@@ -120,11 +94,6 @@ msgstr "用戶端 ID 結尾為 {0}。密鑰已儲存。"
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Client secret"
 msgstr "用戶端密鑰"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
-msgid "Connect your own API key in Models or choose ALMA credits in Billing."
-msgstr "請在「模型」中連接你自己的 API 金鑰，或在「帳務」中選擇 ALMA 點數。"
 
 #: apps/mobile/lib/ai-consent.ts
 msgid "Conversation summaries, memories, searches and bot and Space IDs are sent to store and recall context."
@@ -220,11 +189,6 @@ msgstr "Google Workspace"
 msgid "Google apps connected with it may need to be connected again."
 msgstr "用它連接的 Google 應用程式可能需要重新連接。"
 
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/SignupSurvey.tsx
-msgid "How will you use ALMA?"
-msgstr "你會如何使用 ALMA？"
-
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
 msgstr "在 Google Cloud 中開啟 Workspace 專案的 OAuth 同意畫面，並將使用者類型設為內部。"
@@ -315,19 +279,6 @@ msgstr "這部裝置沒有通行金鑰。請用密碼登入，然後在帳號中
 msgid "Not delivered. Tap to retry."
 msgstr "未送達。點一下以重試。"
 
-#: apps/web/src/pages/shell/import-status.ts
-msgid "Not in ALMA's catalog"
-msgstr "不在 ALMA 目錄中"
-
-#: apps/web/src/pages/shell/agent-import-plan.tsx
-#: apps/web/src/pages/shell/import-status.ts
-msgid "Not supported in ALMA"
-msgstr "ALMA 不支援"
-
-#: apps/web/src/pages/shell/agent-import-plan.tsx
-msgid "Not used by ALMA"
-msgstr "ALMA 不使用"
-
 #: apps/web/src/components/activation.tsx
 msgid "Nothing due today."
 msgstr "今天沒有到期事項。"
@@ -338,18 +289,8 @@ msgid "Nothing waiting"
 msgstr "沒有等待中的事項"
 
 #: apps/web/src/pages/DigestPage.tsx
-msgid "Off"
-msgstr "關閉"
-
-#: apps/web/src/pages/DigestPage.tsx
 msgid "On"
 msgstr "開"
-
-#: apps/web/src/components/pages/PublicPageShell.tsx
-#: apps/web/src/pages/Invite.tsx
-#: apps/web/src/pages/SharedPage.tsx
-msgid "Open ALMA"
-msgstr "開啟 ALMA"
 
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -394,10 +335,6 @@ msgstr "勿擾時段"
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Reasoning effort"
 msgstr "推理強度"
-
-#: apps/web/src/pages/memory-providers/HonchoSettingsForm.tsx
-msgid "Recall from this peer; save to ALMA’s own peers."
-msgstr "從此 peer 讀取；儲存至 ALMA 自己的 peer。"
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
@@ -461,11 +398,6 @@ msgstr "檢舉已送出"
 msgid "Restore the last saved workspace."
 msgstr "還原上次儲存的工作空間。"
 
-#: apps/web/src/pages/McpOAuthCallback.tsx
-#: apps/web/src/pages/SlackInstallCallback.tsx
-msgid "Return to ALMA"
-msgstr "返回 ALMA"
-
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
 msgid "Save the workspace and install current software."
@@ -512,10 +444,6 @@ msgstr "請登入現有帳號以關聯 SSO"
 #: apps/web/src/lib/model-connection-preflight.ts
 msgid "Sign in with the subscription, or test the API key instead."
 msgstr "請使用訂閱登入，或改為測試 API 金鑰。"
-
-#: apps/mobile/app/paywall.tsx
-msgid "Start using ALMA"
-msgstr "開始使用 ALMA"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -568,11 +496,6 @@ msgstr "試用已達到上限。"
 msgid "This provider is not connected yet."
 msgstr "此供應商尚未連線。"
 
-#: apps/mobile/app/(settings)/model-connection.tsx
-#: apps/web/src/pages/model-settings/connection-controls.tsx
-msgid "This subscription sign-in is not available in ALMA yet. Use a deployment credential or choose another provider."
-msgstr "此訂閱登入在 ALMA 中尚不可用。請使用部署憑證或選擇其他供應商。"
-
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Time"
 msgstr "時間"
@@ -599,11 +522,6 @@ msgstr "更新電腦"
 msgid "Updating…"
 msgstr "正在更新…"
 
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/ModelCredits.tsx
-msgid "Use ALMA credits"
-msgstr "使用 ALMA 額度"
-
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Use your own Google client"
 msgstr "使用你自己的 Google 用戶端"
@@ -615,16 +533,6 @@ msgstr "查看用量"
 #: apps/web/src/pages/Shell.tsx
 msgid "We'll review this response."
 msgstr "我們會查看這則回覆。"
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/web/src/components/SignupSurvey.tsx
-msgid "Welcome to ALMA"
-msgstr "歡迎使用 ALMA"
-
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/SignupSurvey.tsx
-msgid "What do you most want ALMA to help with?"
-msgstr "你最希望 ALMA 幫你做什麼？"
 
 #: apps/mobile/app/sector.tsx
 #: apps/web/src/pages/SectorStart.tsx
@@ -654,10 +562,6 @@ msgstr "你的 Google 用戶端"
 #: apps/web/src/components/SidebarFooter.tsx
 msgid "Your work"
 msgstr "你的工作"
-
-#: apps/web/src/pages/memory-providers/HonchoSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for ALMA."
-msgstr "rakazo-shared 與以 bot- 開頭的 ID 保留給 ALMA 使用。"
 
 #. placeholder {0}: servers.length
 #: apps/web/src/pages/plugins/manage-view.tsx
@@ -12904,8 +12808,8 @@ msgid "That doesn’t look like a URL"
 msgstr "這看起來不像 URL"
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "That isn't a bot export from Rakazo."
-msgstr "這不是 Rakazo 的機器人匯出檔。"
+msgid "That isn't a bot export from ALMA."
+msgstr "這不是 ALMA 的機器人匯出檔。"
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a Grok Bot export. Paste the Bot's whole reply."
@@ -13405,8 +13309,8 @@ msgid "This server did not request browser authorization."
 msgstr "此伺服器未請求瀏覽器授權。"
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
-msgid "This server has no events Rakazo can watch"
-msgstr "此伺服器沒有 Rakazo 可監看的事件"
+msgid "This server has no events ALMA can watch"
+msgstr "此伺服器沒有 ALMA 可監看的事件"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "This server is already connected. Disconnect it first to authorize again."

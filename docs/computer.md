@@ -39,19 +39,19 @@ In the bot's settings under **Advanced**, **Computer** is **Team** or **Private*
 ## Run computers on your own Boat account
 
 If you have a [Boat](https://boat.dev) account, your Team Computers can run there instead of on the
-machines Rakazo provides. Boat bills you for the time they run, and that time doesn't count against
-your Rakazo computer allowance.
+machines ALMA provides. Boat bills you for the time they run, and that time doesn't count against
+your ALMA computer allowance.
 
 1. Open **Settings → Computers**.
 2. Under **New computers run on**, choose **Boat**, then **Sign in to Boat**.
-3. On Boat, check what Rakazo asks for and choose **Allow**.
+3. On Boat, check what ALMA asks for and choose **Allow**.
 
 Each Team Computer moves to your Boat account the next time it starts, with its files. Private
-Computers stay on Rakazo's machines. The computers appear in your Boat account like any other
-sandbox. Rakazo can delete only the ones it created.
+Computers stay on ALMA's machines. The computers appear in your Boat account like any other
+sandbox. ALMA can delete only the ones it created.
 
-To stop, choose **Default** under **New computers run on**. Rakazo signs out of Boat straight away,
-and your computers run on Rakazo's machines again the next time they start. If Boat ends the
+To stop, choose **Default** under **New computers run on**. ALMA signs out of Boat straight away,
+and your computers run on ALMA's machines again the next time they start. If Boat ends the
 sign-in, Settings shows **Sign in to Boat again**.
 
 On a self-hosted server, the operator turns this on first. See

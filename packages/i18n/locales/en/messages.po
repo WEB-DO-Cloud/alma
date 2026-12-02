@@ -29,23 +29,10 @@ msgstr "1 message"
 msgid "A subscription credential is stored securely."
 msgstr "A subscription credential is stored securely."
 
-#: apps/mobile/app/(settings)/account.tsx
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/avatar-studio-popover.tsx
-msgid "ALMA"
-msgstr "ALMA"
-
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/message-view.tsx
 msgid "ALMA Support"
 msgstr "ALMA Support"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "ALMA credits"
-msgstr "ALMA credits"
 
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Add every scope listed here."
@@ -64,10 +51,6 @@ msgstr "After that, the plan renews at {price}/month until you cancel."
 msgid "All customers"
 msgstr "All customers"
 
-#: apps/web/src/lib/dictation.ts
-msgid "Allow ALMA to use Speech Recognition and the microphone in System Settings."
-msgstr "Allow ALMA to use Speech Recognition and the microphone in System Settings."
-
 #: apps/web/src/lib/model-connection-preflight.ts
 msgid "An API key is stored for this provider, not a subscription sign-in."
 msgstr "An API key is stored for this provider, not a subscription sign-in."
@@ -80,10 +63,6 @@ msgstr "Assistant"
 #: apps/web/src/components/activation.tsx
 msgid "Billed in US dollars."
 msgstr "Billed in US dollars."
-
-#: apps/web/src/pages/shell/computer-panel.tsx
-msgid "Bot screen preview"
-msgstr "Bot screen preview"
 
 #: apps/web/src/components/activation.tsx
 msgid "Calendar"
@@ -102,11 +81,6 @@ msgstr "Cancel in the billing portal. Access lasts through the period already pa
 msgid "Choose Test connection."
 msgstr "Choose Test connection."
 
-#: apps/web/src/components/ModelCredits.tsx
-#: apps/web/src/components/SubscriptionGate.tsx
-msgid "Choose how to use ALMA"
-msgstr "Choose how to use ALMA"
-
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Client ID"
 msgstr "Client ID"
@@ -119,11 +93,6 @@ msgstr "Client ID ending in {0}. Secret saved."
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Client secret"
 msgstr "Client secret"
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
-msgid "Connect your own API key in Models or choose ALMA credits in Billing."
-msgstr "Connect your own API key in Models or choose ALMA credits in Billing."
 
 #: apps/mobile/lib/ai-consent.ts
 msgid "Conversation summaries, memories, searches and bot and Space IDs are sent to store and recall context."
@@ -219,11 +188,6 @@ msgstr "Google Workspace"
 msgid "Google apps connected with it may need to be connected again."
 msgstr "Google apps connected with it may need to be connected again."
 
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/SignupSurvey.tsx
-msgid "How will you use ALMA?"
-msgstr "How will you use ALMA?"
-
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
 msgstr "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
@@ -314,19 +278,6 @@ msgstr "No passkey found on this device. Sign in with your password, then add a 
 msgid "Not delivered. Tap to retry."
 msgstr "Not delivered. Tap to retry."
 
-#: apps/web/src/pages/shell/import-status.ts
-msgid "Not in ALMA's catalog"
-msgstr "Not in ALMA's catalog"
-
-#: apps/web/src/pages/shell/agent-import-plan.tsx
-#: apps/web/src/pages/shell/import-status.ts
-msgid "Not supported in ALMA"
-msgstr "Not supported in ALMA"
-
-#: apps/web/src/pages/shell/agent-import-plan.tsx
-msgid "Not used by ALMA"
-msgstr "Not used by ALMA"
-
 #: apps/web/src/components/activation.tsx
 msgid "Nothing due today."
 msgstr "Nothing due today."
@@ -337,18 +288,8 @@ msgid "Nothing waiting"
 msgstr "Nothing waiting"
 
 #: apps/web/src/pages/DigestPage.tsx
-msgid "Off"
-msgstr "Off"
-
-#: apps/web/src/pages/DigestPage.tsx
 msgid "On"
 msgstr "On"
-
-#: apps/web/src/components/pages/PublicPageShell.tsx
-#: apps/web/src/pages/Invite.tsx
-#: apps/web/src/pages/SharedPage.tsx
-msgid "Open ALMA"
-msgstr "Open ALMA"
 
 #: apps/mobile/components/compatible-endpoint-form.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
@@ -393,10 +334,6 @@ msgstr "Quiet hours"
 #: apps/web/src/pages/onboarding/model-step.tsx
 msgid "Reasoning effort"
 msgstr "Reasoning effort"
-
-#: apps/web/src/pages/memory-providers/HonchoSettingsForm.tsx
-msgid "Recall from this peer; save to ALMA’s own peers."
-msgstr "Recall from this peer; save to ALMA’s own peers."
 
 #: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/QueuePage.tsx
@@ -460,11 +397,6 @@ msgstr "Report sent"
 msgid "Restore the last saved workspace."
 msgstr "Restore the last saved workspace."
 
-#: apps/web/src/pages/McpOAuthCallback.tsx
-#: apps/web/src/pages/SlackInstallCallback.tsx
-msgid "Return to ALMA"
-msgstr "Return to ALMA"
-
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
 msgid "Save the workspace and install current software."
@@ -511,10 +443,6 @@ msgstr "Sign in to your existing account to link SSO"
 #: apps/web/src/lib/model-connection-preflight.ts
 msgid "Sign in with the subscription, or test the API key instead."
 msgstr "Sign in with the subscription, or test the API key instead."
-
-#: apps/mobile/app/paywall.tsx
-msgid "Start using ALMA"
-msgstr "Start using ALMA"
 
 #: apps/mobile/components/computer-maintenance-actions.tsx
 #: apps/web/src/components/ComputerMaintenanceActions.tsx
@@ -567,11 +495,6 @@ msgstr "The trial has reached its limit."
 msgid "This provider is not connected yet."
 msgstr "This provider is not connected yet."
 
-#: apps/mobile/app/(settings)/model-connection.tsx
-#: apps/web/src/pages/model-settings/connection-controls.tsx
-msgid "This subscription sign-in is not available in ALMA yet. Use a deployment credential or choose another provider."
-msgstr "This subscription sign-in is not available in ALMA yet. Use a deployment credential or choose another provider."
-
 #: apps/web/src/pages/DigestPage.tsx
 msgid "Time"
 msgstr "Time"
@@ -598,11 +521,6 @@ msgstr "Update computer"
 msgid "Updating…"
 msgstr "Updating…"
 
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/ModelCredits.tsx
-msgid "Use ALMA credits"
-msgstr "Use ALMA credits"
-
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Use your own Google client"
 msgstr "Use your own Google client"
@@ -614,16 +532,6 @@ msgstr "View usage"
 #: apps/web/src/pages/Shell.tsx
 msgid "We'll review this response."
 msgstr "We'll review this response."
-
-#: apps/mobile/app/(settings)/_layout.tsx
-#: apps/web/src/components/SignupSurvey.tsx
-msgid "Welcome to ALMA"
-msgstr "Welcome to ALMA"
-
-#: apps/mobile/app/(settings)/signup-survey.tsx
-#: apps/web/src/components/SignupSurvey.tsx
-msgid "What do you most want ALMA to help with?"
-msgstr "What do you most want ALMA to help with?"
 
 #: apps/mobile/app/sector.tsx
 #: apps/web/src/pages/SectorStart.tsx
@@ -653,10 +561,6 @@ msgstr "Your Google client"
 #: apps/web/src/components/SidebarFooter.tsx
 msgid "Your work"
 msgstr "Your work"
-
-#: apps/web/src/pages/memory-providers/HonchoSettingsForm.tsx
-msgid "rakazo-shared and IDs starting with bot- are reserved for ALMA."
-msgstr "rakazo-shared and IDs starting with bot- are reserved for ALMA."
 
 #. placeholder {0}: servers.length
 #: apps/web/src/pages/plugins/manage-view.tsx
@@ -12903,8 +12807,8 @@ msgid "That doesn’t look like a URL"
 msgstr "That doesn’t look like a URL"
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "That isn't a bot export from Rakazo."
-msgstr "That isn't a bot export from Rakazo."
+msgid "That isn't a bot export from ALMA."
+msgstr "That isn't a bot export from ALMA."
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a Grok Bot export. Paste the Bot's whole reply."
@@ -13404,8 +13308,8 @@ msgid "This server did not request browser authorization."
 msgstr "This server did not request browser authorization."
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
-msgid "This server has no events Rakazo can watch"
-msgstr "This server has no events Rakazo can watch"
+msgid "This server has no events ALMA can watch"
+msgstr "This server has no events ALMA can watch"
 
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "This server is already connected. Disconnect it first to authorize again."
