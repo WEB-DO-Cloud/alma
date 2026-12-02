@@ -81,6 +81,10 @@ msgstr "日历和邮件在设置中连接。目前尚未连接。"
 msgid "Cancel in the billing portal. Access lasts through the period already paid."
 msgstr "在账单门户中取消。已付费的时段内仍可使用。"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "幕僚长"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Choose Test connection."
 msgstr "选择测试连接。"
@@ -9698,7 +9702,6 @@ msgstr "组织设置"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "原始"
 

@@ -81,6 +81,10 @@ msgstr "El calendario y el correo se conectan en Ajustes. No están conectados."
 msgid "Cancel in the billing portal. Access lasts through the period already paid."
 msgstr "Cancela en el portal de facturación. El acceso dura hasta el final del período ya pagado."
 
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "Jefe de gabinete"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Choose Test connection."
 msgstr "Elige Probar conexión."
@@ -9698,7 +9702,6 @@ msgstr "Configuración de la organización"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "Original"
 

@@ -4,7 +4,7 @@ import type { AppIcon } from "@rakazo/contracts";
 export function appIconLabel(icon: AppIcon): string {
   switch (icon) {
     case "default":
-      return t`Original`;
+      return t`Chief of staff`;
     case "sales":
       return t`Sales`;
     case "support":

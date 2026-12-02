@@ -22,6 +22,10 @@ msgid "Accounting"
 msgstr "Kế toán"
 
 #: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "Chánh văn phòng"
+
+#: packages/i18n/src/app-icon.ts
 msgid "Executive"
 msgstr "Điều hành"
 
@@ -9105,7 +9109,6 @@ msgstr "Cài đặt tổ chức"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "Bản gốc"
 

@@ -81,6 +81,10 @@ msgstr ""
 msgid "Cancel in the billing portal. Access lasts through the period already paid."
 msgstr ""
 
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "Глава аппарата"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Choose Test connection."
 msgstr ""
@@ -9698,7 +9702,6 @@ msgstr "Настройки организации"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "Оригинальный"
 

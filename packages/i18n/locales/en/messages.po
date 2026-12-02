@@ -81,6 +81,10 @@ msgstr "Calendar and email connect in Settings. They are not connected."
 msgid "Cancel in the billing portal. Access lasts through the period already paid."
 msgstr "Cancel in the billing portal. Access lasts through the period already paid."
 
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "Chief of staff"
+
 #: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Choose Test connection."
 msgstr "Choose Test connection."
@@ -9698,7 +9702,6 @@ msgstr "Organization settings"
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
 msgid "Original"
 msgstr "Original"
 
