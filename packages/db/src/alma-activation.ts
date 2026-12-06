@@ -6,11 +6,16 @@ import {
   almaSector,
   almaText,
 } from "@rakazo/contracts";
-import { readReferralPromptConfig } from "@rakazo/core";
+import { ClientError, readReferralPromptConfig } from "@rakazo/core";
 import { getLogger } from "@rakazo/logging";
 import { readAlmaFlags } from "./alma-flags.js";
-import { organizationForMember, spaceHasNonTrialModelAccess } from "./billing/billing.js";
+import {
+  isOwnerRole,
+  organizationForMember,
+  spaceHasNonTrialModelAccess,
+} from "./billing/billing.js";
 import { createRepos } from "./bots/bot-repository.js";
+import { ComputerLimitError } from "./computers/computers.js";
 import type { Prisma, PrismaClient } from "./database/client.js";
 import { Prisma as PrismaNamespace } from "./database/client.js";
 
@@ -61,6 +66,37 @@ export async function recordActivationEvent(
   }
 }
 
+/** The person is not an owner of this space's organization, so they cannot answer for it. */
+export class SectorChoiceForbiddenError extends ClientError {
+  constructor() {
+    super("FORBIDDEN", "Only an owner can choose this");
+    this.name = "SectorChoiceForbiddenError";
+  }
+}
+
+/**
+ * The organization that owns the space this session is in. A guest's own organization is not
+ * visible here, and writing it is rejected by row-level security.
+ */
+async function organizationOfCurrentSpace(
+  prisma: PrismaClient,
+  actor: Pick<Actor, "spaceId" | "userId">,
+): Promise<{ organizationId: string; isOwner: boolean } | null> {
+  const space = await prisma.space.findUnique({
+    where: { id: actor.spaceId },
+    select: { organizationId: true },
+  });
+  if (!space) return null;
+  const member = await prisma.member.findUnique({
+    where: {
+      organizationId_userId: { organizationId: space.organizationId, userId: actor.userId },
+    },
+    select: { role: true },
+  });
+  if (!member) return null;
+  return { organizationId: space.organizationId, isOwner: isOwnerRole(member.role) };
+}
+
 export async function sectorChoiceState(
   prisma: PrismaClient,
   actor: Actor,
@@ -79,7 +115,7 @@ export async function sectorChoiceState(
     almaProfileSource: null,
   } as const;
   if (!readAlmaFlags().onboardingV2) return empty;
-  const org = await organizationForMember(prisma, actor);
+  const org = await organizationOfCurrentSpace(prisma, actor);
   if (!org) return { ...empty, onboardingV2: true };
   const profile = await prisma.almaProfile.findUnique({
     where: { organizationId: org.organizationId },
@@ -97,6 +133,8 @@ export async function sectorChoiceState(
         profile.source === "choice" || profile.source === "existing" ? profile.source : null,
     };
   }
+  // A guest or member never answers for someone else's organization, and must not create its row.
+  if (!org.isOwner) return { ...empty, onboardingV2: true };
   const [nonTrialAccess, userMessages] = await Promise.all([
     spaceHasNonTrialModelAccess(prisma, actor.spaceId),
     prisma.message.count({
@@ -150,12 +188,8 @@ export async function saveSectorChoice(
   actor: Actor,
   input: { use: "personal" | "work" | "skip"; sector?: string },
 ): Promise<{ botId: string | null }> {
-  const org = await organizationForMember(prisma, actor);
-  if (!org?.isOwner) {
-    const error = new Error("forbidden");
-    error.name = "AlmaForbidden";
-    throw error;
-  }
+  const org = await organizationOfCurrentSpace(prisma, actor);
+  if (!org?.isOwner) throw new SectorChoiceForbiddenError();
   const language = almaLanguage(
     (
       await prisma.user.findUnique({
@@ -231,13 +265,19 @@ async function applySectorBot(
     select: { appliedInstructions: true },
   });
   if (!current) {
-    const created = await createRepos(prisma).createBot(actor, {
+    const repos = createRepos(prisma);
+    const starter = {
       name: input.name,
       description: "",
       instructions: input.instructions,
       notifyOnFinish: true,
       spawnKey: "onboarding:first",
-      attachComputer: false,
+    };
+    // The same team desktop any new bot gets. At the per-user cap the assistant is still
+    // created without one, and the run explains that instead of blaming the model.
+    const created = await repos.createBot(actor, starter).catch((error: unknown) => {
+      if (!(error instanceof ComputerLimitError)) throw error;
+      return repos.createBot(actor, { ...starter, attachComputer: false });
     });
     await prisma.almaProfile.update({
       where: { organizationId: input.organizationId },

@@ -1,5 +1,4 @@
 {
-  "apps/api/src/alma-onboarding.ts": 1,
   "apps/api/src/billing/billing.ts": 6,
   "apps/api/src/calls/voice.ts": 2,
   "apps/api/src/computers/computer-provider-config.ts": 1,

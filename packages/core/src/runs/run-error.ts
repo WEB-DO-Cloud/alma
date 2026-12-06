@@ -364,6 +364,13 @@ export function normalizeRunError(
     };
   }
   if (isComputerAllowanceUsed(trimmed)) return { summary: details, details, recovery: "plan" };
+  // A standard bot with no desktop cannot start. That is not a model failure.
+  if (trimmed === "Bot has no computer") {
+    return {
+      summary: "This assistant has no desktop, so it cannot start.",
+      details,
+    };
+  }
   // Preserve only known recovery advice: provider diagnostics can also be plain text.
   if (APP_RUN_ERRORS.has(trimmed)) {
     return MODEL_OUTPUT_RUN_ERRORS.has(trimmed)
