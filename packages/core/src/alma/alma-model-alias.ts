@@ -11,7 +11,7 @@
  * read change here.
  */
 
-export const ALMA_UPSTREAM_PROVIDER_ID = "deepseek";
+const ALMA_UPSTREAM_PROVIDER_ID = "deepseek";
 export const ALMA_PUBLIC_PROVIDER_NAME = "ALMA";
 
 const UPSTREAM_PREFIX = "deepseek-";

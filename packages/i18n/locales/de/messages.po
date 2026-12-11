@@ -2343,8 +2343,8 @@ msgid "AI included"
 msgstr "KI inklusive"
 
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "AI included with Rakazo"
-msgstr "KI inklusive bei Rakazo"
+msgid "AI included with ALMA"
+msgstr "KI inklusive bei ALMA"
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "AI models"
@@ -4056,8 +4056,8 @@ msgid "Choose how to use ALMA"
 msgstr "Wähle, wie du ALMA nutzen möchtest"
 
 #: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed Rakazo."
-msgstr "Wähle aus, wo du Rakazo installiert hast."
+msgid "Choose where you installed ALMA."
+msgstr "Wähle aus, wo du ALMA installiert hast."
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -8853,8 +8853,8 @@ msgid "In the meeting"
 msgstr "Im Meeting"
 
 #: apps/mobile/app/pair.tsx
-msgid "In the Rakazo desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
-msgstr "Öffne in der Rakazo-Desktop-App Einstellungen → Computer → Telefonzugriff, um den QR-Code zu scannen, oder füge unten einen Kopplungslink ein."
+msgid "In the ALMA desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
+msgstr "Öffne in der ALMA-Desktop-App Einstellungen → Computer → Telefonzugriff, um den QR-Code zu scannen, oder füge unten einen Kopplungslink ein."
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -11095,8 +11095,8 @@ msgstr "Nicht von ALMA geprüft. Füge sie nur hinzu, wenn du dieser Adresse ver
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-msgid "Not reviewed by Rakazo. Review the source before adding."
-msgstr "Nicht von Rakazo geprüft. Prüfe die Quelle, bevor du ihn hinzufügst."
+msgid "Not reviewed by ALMA. Review the source before adding."
+msgstr "Nicht von ALMA geprüft. Prüfe die Quelle, bevor du ihn hinzufügst."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -11320,8 +11320,8 @@ msgid "Only enter a code {host} sent you."
 msgstr "Gib nur einen Code ein, den {host} dir geschickt hat."
 
 #: apps/mobile/app/pair.tsx
-msgid "Only for Rakazo running locally on your computer. If you use a server, enter its address on the previous screen instead."
-msgstr "Nur für Rakazo, das lokal auf deinem Computer läuft. Wenn du einen Server nutzt, gib stattdessen auf dem vorherigen Bildschirm seine Adresse ein."
+msgid "Only for ALMA running locally on your computer. If you use a server, enter its address on the previous screen instead."
+msgstr "Nur für ALMA, das lokal auf deinem Computer läuft. Wenn du einen Server nutzt, gib stattdessen auf dem vorherigen Bildschirm seine Adresse ein."
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -12417,8 +12417,8 @@ msgstr "ALMA"
 msgid "ALMA credits"
 msgstr "ALMA-Guthaben"
 
-msgid "Rakazo credits"
-msgstr "Rakazo-Guthaben"
+msgid "ALMA credits"
+msgstr "ALMA-Guthaben"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "ALMA is free to self-host. If you'd like to support it, subscribers can email support@alma.com.do for help."
@@ -14172,8 +14172,8 @@ msgid "Set routines, stay in flow"
 msgstr "Routinen festlegen, im Flow bleiben"
 
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up Rakazo"
-msgstr "Rakazo einrichten"
+msgid "Set up ALMA"
+msgstr "ALMA einrichten"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/components/calls/CallCard.tsx
@@ -15329,8 +15329,8 @@ msgid "That address isn't available"
 msgstr "Diese Adresse ist nicht verfügbar"
 
 #: apps/mobile/app/pair.tsx
-msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "Das sieht nicht nach einem Rakazo-Kopplungslink aus."
+msgid "That doesn’t look like a ALMA pairing link."
+msgstr "Das sieht nicht nach einem ALMA-Kopplungslink aus."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"

@@ -5,14 +5,6 @@
 在自己掌控的机器上运行 API、后台任务、网页应用、数据库和机器人计算机。
 ALMA 需要持续运行的后端服务，不是静态网站；`apps/www` 中的官网可以单独托管。
 
-## 托管平台
-
-选择一种一键部署方式。
-
-- [部署到 DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy)（推荐链接），创建预装 Rakazo 的 Droplet。
-- [部署到 Railway](https://railway.com/new/template/rakazo-template)（[设置指南（英文）](../../infra/railway/README.md)）
-- [部署到 Render](https://render.com/deploy?repo=https://github.com/elie222/rakazo)（[设置指南（英文）](../../infra/render/README.md)）
-
 ## 准备条件
 
 - 一台 2 vCPU、4 GB 内存的服务器。ALMA 本身约占 1 GB；每台运行中的机器人计算机最多可用 2 GB（`RAKAZO_COMPUTER_MEMORY`），因此有多个繁忙机器人时请增加内存，或使用远程计算机提供商。

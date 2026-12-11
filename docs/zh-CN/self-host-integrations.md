@@ -43,7 +43,7 @@ Supermemory、Honcho 和 Hindsight 可以运行在你自己的网络中。在 **
 MCP_OAUTH_DEFAULT_CLIENTS='{"https://issuer.example.com":{"client_id":"your-client-id","client_secret":"your-client-secret","servers":["https://mcp.example.com"],"scope":"read write","authorization_params":"access_type=offline"}}'
 ```
 
-可能使用默认 client 的服务器会直接发现其授权服务器：Rakazo 不会回退到 MCP 服务器自己提供的元数据，因此 API 和 worker 必须能访问 issuer 的元数据。这样 client secret 只会发给条目键所指的 issuer。
+可能使用默认 client 的服务器会直接发现其授权服务器：ALMA 不会回退到 MCP 服务器自己提供的元数据，因此 API 和 worker 必须能访问 issuer 的元数据。这样 client secret 只会发给条目键所指的 issuer。
 
 另一些提供商会自行注册 client，但只接受它们已知的回调地址以及桌面应用使用的回环地址，并以 `invalid_redirect_uri` 拒绝 `<your web origin>/mcp/oauth/callback`。请从桌面应用连接这类服务器：它改为在回环地址上登录，并从自己的登录窗口读取结果。浏览器和移动应用无法这样做，会显示提供商的拒绝信息。
 

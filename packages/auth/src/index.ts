@@ -175,7 +175,7 @@ const CODE_SIGN_IN_PATH = "/sign-in/email-otp";
  */
 export const SESSION_EXPIRES_IN_SECONDS = 400 * 24 * 60 * 60;
 /** Roll the cookie after a day of use so it does not sit near the browser's cap. */
-export const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60;
+const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60;
 
 const CREDENTIAL_PATHS = [
   "/sign-in/email",

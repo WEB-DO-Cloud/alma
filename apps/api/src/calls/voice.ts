@@ -78,7 +78,7 @@ export async function voiceProviderFor(deps: VoiceDeps, provider: string) {
 /** Voice id upstream's xAI speech uses when the deployment key speaks for every account. */
 const DEPLOYMENT_XAI_VOICE_ID = "eve";
 
-export function deploymentXaiSpeechKey(env: NodeJS.ProcessEnv = process.env): string | undefined {
+function deploymentXaiSpeechKey(env: NodeJS.ProcessEnv = process.env): string | undefined {
   const key = env.XAI_API_KEY?.trim();
   return key || undefined;
 }
@@ -119,7 +119,7 @@ export function catalogEntry(provider: string) {
   return voiceCatalogEntry(provider);
 }
 
-export const MANAGED_VOICE_CLOSED = "Esta opción no está disponible.";
+const MANAGED_VOICE_CLOSED = "Esta opción no está disponible.";
 
 export function assertVoiceWritable(): void {
   if (managedVoiceEnabled()) {
@@ -787,7 +787,7 @@ async function spokenUtterances(
   return utterances.length > 0 ? utterances : full;
 }
 
-export const MANAGED_SPEAK_FAILED = "No se pudo leer la respuesta.";
+const MANAGED_SPEAK_FAILED = "No se pudo leer la respuesta.";
 
 export async function synthesizeVoice(
   deps: VoiceDeps,
@@ -1000,5 +1000,3 @@ export async function transcribeInboundVoice(
   );
   return text;
 }
-
-export { mountVoiceHttpRoutes } from "./voice-http.js";

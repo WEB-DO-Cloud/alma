@@ -62,7 +62,7 @@ which bots can use each one.
 - **Per-tool permissions**: open a custom MCP server's **Tool permissions** to set each tool to
   **Default**, **Allow**, **Ask**, or **Block**.
 - **Pre-registered OAuth**: if an MCP server or plugin doesn't support dynamic client registration,
-  Rakazo prompts inline for your client credentials and shows the copyable Redirect URI upfront.
+  ALMA prompts inline for your client credentials and shows the copyable Redirect URI upfront.
 
 A tool call can take a few minutes; it stops after six minutes with no answer or progress
 from the server.

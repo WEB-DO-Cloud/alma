@@ -51,7 +51,7 @@ function refuseManagedProvider(): never {
   throw new ORPCError("CONFLICT", { message: "Memory is managed by ALMA" });
 }
 
-export function managedMemoryView(input: { defaultMemoryScope: string; updatedAt?: Date }): {
+function managedMemoryView(input: { defaultMemoryScope: string; updatedAt?: Date }): {
   provider: string;
   settings: Record<string, string>;
   defaultMemoryScope: "isolated" | "shared";

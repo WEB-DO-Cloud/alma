@@ -379,35 +379,3 @@ export async function setChecklistDismissed(
   }
   return loadChecklist(prisma, actor);
 }
-
-/** After a run is marked completed, record the funnel row when that run's message was counted. */
-export async function recordTaskCompleted(prisma: PrismaClient, runId: string): Promise<void> {
-  if (!readAlmaFlags().trialEnabled && !readAlmaFlags().onboardingV2) return;
-  const run = await prisma.run.findUnique({
-    where: { id: runId },
-    select: { sourceMessageId: true, userId: true, spaceId: true, status: true },
-  });
-  if (!run?.sourceMessageId || !run.userId || run.status !== "completed") return;
-  const started = await prisma.activationEvent.findFirst({
-    where: { dedupeKey: `task_started:${run.sourceMessageId}` },
-    select: { id: true },
-  });
-  if (!started) return;
-  const space = await prisma.space.findUnique({
-    where: { id: run.spaceId },
-    select: { organizationId: true },
-  });
-  if (!space) return;
-  const profile = await prisma.almaProfile.findUnique({
-    where: { organizationId: space.organizationId },
-    select: { sector: true, use: true },
-  });
-  await recordActivationEvent(prisma, {
-    organizationId: space.organizationId,
-    userId: run.userId,
-    name: "task_completed",
-    dedupeKey: `task_completed:${runId}`,
-    sector: profile?.sector,
-    use: profile?.use,
-  });
-}

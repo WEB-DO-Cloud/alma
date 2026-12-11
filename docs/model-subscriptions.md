@@ -57,7 +57,7 @@ Check the exact plan before connecting or buying it:
   multi-account servers, or Docker-based stacks.
 - **Kimi:** Code membership and Moonshot's general API have different keys, endpoints, and billing.
   Check the [Kimi account documentation](https://www.kimi.ai/help/kimi-code/faq) for your plan. If you run
-  Rakazo from a source checkout for yourself, a Kimi Code membership can run your bots through the
+  ALMA from a source checkout for yourself, a Kimi Code membership can run your bots through the
   official [Kimi Code CLI](./self-host-models.md#kimi-code-cli).
 - **Copilot, Grok, and other coding plans:** check the provider's current terms, eligible clients,
   and included models. A sign-in option alone does not establish permission for every ALMA workload.

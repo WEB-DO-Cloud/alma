@@ -2344,8 +2344,8 @@ msgid "AI included"
 msgstr "含 AI"
 
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "AI included with Rakazo"
-msgstr "Rakazo 已含 AI"
+msgid "AI included with ALMA"
+msgstr "ALMA 已含 AI"
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "AI models"
@@ -4057,8 +4057,8 @@ msgid "Choose how to use ALMA"
 msgstr "選擇 ALMA 的使用方式"
 
 #: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed Rakazo."
-msgstr "請選擇你安裝 Rakazo 的來源。"
+msgid "Choose where you installed ALMA."
+msgstr "請選擇你安裝 ALMA 的來源。"
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -8854,8 +8854,8 @@ msgid "In the meeting"
 msgstr "會議中"
 
 #: apps/mobile/app/pair.tsx
-msgid "In the Rakazo desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
-msgstr "在 Rakazo 桌面應用程式中，開啟「設定 → 電腦 → 手機存取」掃描 QR 碼，或在下方貼上配對連結。"
+msgid "In the ALMA desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
+msgstr "在 ALMA 桌面應用程式中，開啟「設定 → 電腦 → 手機存取」掃描 QR 碼，或在下方貼上配對連結。"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -11096,8 +11096,8 @@ msgstr "未經 ALMA 審核。僅在你信任此網址時新增。"
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-msgid "Not reviewed by Rakazo. Review the source before adding."
-msgstr "未經 Rakazo 審查。新增前請先檢查原始碼。"
+msgid "Not reviewed by ALMA. Review the source before adding."
+msgstr "未經 ALMA 審查。新增前請先檢查原始碼。"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -11321,8 +11321,8 @@ msgid "Only enter a code {host} sent you."
 msgstr "僅輸入 {host} 傳給你的驗證碼。"
 
 #: apps/mobile/app/pair.tsx
-msgid "Only for Rakazo running locally on your computer. If you use a server, enter its address on the previous screen instead."
-msgstr "僅適用於在你的電腦上本機執行的 Rakazo。如果你使用伺服器，請改在上一個畫面輸入其位址。"
+msgid "Only for ALMA running locally on your computer. If you use a server, enter its address on the previous screen instead."
+msgstr "僅適用於在你的電腦上本機執行的 ALMA。如果你使用伺服器，請改在上一個畫面輸入其位址。"
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -12418,8 +12418,8 @@ msgstr "ALMA"
 msgid "ALMA credits"
 msgstr "ALMA 額度"
 
-msgid "Rakazo credits"
-msgstr "Rakazo 額度"
+msgid "ALMA credits"
+msgstr "ALMA 額度"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "ALMA is free to self-host. If you'd like to support it, subscribers can email support@alma.com.do for help."
@@ -14173,8 +14173,8 @@ msgid "Set routines, stay in flow"
 msgstr "設定例行任務，保持專注"
 
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up Rakazo"
-msgstr "設定 Rakazo"
+msgid "Set up ALMA"
+msgstr "設定 ALMA"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/components/calls/CallCard.tsx
@@ -15330,8 +15330,8 @@ msgid "That address isn't available"
 msgstr "此地址無法使用"
 
 #: apps/mobile/app/pair.tsx
-msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "這看起來不是 Rakazo 的配對連結。"
+msgid "That doesn’t look like a ALMA pairing link."
+msgstr "這看起來不是 ALMA 的配對連結。"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"

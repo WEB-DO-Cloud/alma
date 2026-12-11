@@ -3,7 +3,7 @@ import type { PrismaClient } from "./database/client.js";
 import { runAsSystem } from "./database/row-security.js";
 
 /** Stored bot name. Clients translate it; a rename is rejected. */
-export const SUPPORT_BOT_STORED_NAME = "Support";
+const SUPPORT_BOT_STORED_NAME = "Support";
 
 const BATCH = 100;
 

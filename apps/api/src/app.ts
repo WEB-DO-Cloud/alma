@@ -116,7 +116,7 @@ import { mountBillingRoutes } from "./billing/billing-webhook.js";
 import { mountBotAccess, prepareMcpAuthorization } from "./bot-access/public-api-routes.js";
 import { mountBotAvatarFiles } from "./bots/bot-avatar-file.js";
 import { createSpeechSummarizer } from "./calls/speech-summary.js";
-import { mountVoiceHttpRoutes } from "./calls/voice.js";
+import { mountVoiceHttpRoutes } from "./calls/voice-http.js";
 import { apiChatRuntime } from "./chat-runtime.js";
 import { backfillConfiguredSupportBots } from "./cli/backfill-support-bots.js";
 import { homeRetentionSweep } from "./computers/home-retention.js";

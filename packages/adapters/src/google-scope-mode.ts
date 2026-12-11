@@ -3,7 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /** Narrow scopes by default. `restricted` is the wider set, and only that exact word selects it. */
 export type GoogleScopeMode = "limited" | "restricted";
 
-export type GoogleAppProvider = "gmail" | "googlecalendar" | "googledrive";
+type GoogleAppProvider = "gmail" | "googlecalendar" | "googledrive";
 
 export const GOOGLE_SCOPES = {
   gmailSend: "https://www.googleapis.com/auth/gmail.send",

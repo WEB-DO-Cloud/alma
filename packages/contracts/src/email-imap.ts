@@ -19,7 +19,7 @@ export const EMAIL_IMAP_CONNECT_TIMEOUT_MS = 10_000;
 export const EMAIL_IMAP_COMMAND_TIMEOUT_MS = 20_000;
 
 /** Privileged ports the form may name, besides the unprivileged range. */
-export const EMAIL_IMAP_PRIVILEGED_PORTS = [25, 143, 465, 587, 993] as const;
+const EMAIL_IMAP_PRIVILEGED_PORTS = [25, 143, 465, 587, 993] as const;
 
 export const EMAIL_IMAP_ERROR_CODES = [
   "invalid",
@@ -51,7 +51,7 @@ export type EmailImapCredentials = {
   smtp: EmailImapServer;
 };
 
-export type EmailImapField =
+type EmailImapField =
   | "email"
   | "password"
   | "username"

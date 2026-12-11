@@ -76,7 +76,7 @@ Storage), so it needs no column of its own.
 When a paired provider's catalog says it takes new logins (`saves: true`), a login a bot creates
 with `generate_secret` goes to that provider instead of the vault. The provider stores it and
 answers with its new item; the vault keeps a provider login pointing at that item, as it does for
-any other, and Rakazo keeps no copy of the values. With more than one such provider, the first
+any other, and ALMA keeps no copy of the values. With more than one such provider, the first
 paired one is used. The call is approved like any other `generate_secret` call; the provider
 decides which bots may use the login afterwards.
 
@@ -87,7 +87,7 @@ still go to the vault: the person typed the one and the bot's shell needs the ot
 ## When a provider login fills
 
 A provider login fills under the same rules as a login saved in the vault. Before the call is
-gated and again at the fill, Rakazo checks only that the login's connection is the run user's,
+gated and again at the fill, ALMA checks only that the login's connection is the run user's,
 paired and still allowed for them, and that the bot itself fills it rather than a helper. Who
 started the run, whether the Space is shared and what the run has read are left to the approval
 mode, as for every other call.
@@ -125,7 +125,7 @@ files. A fill from a credential provider is therefore no more secret from a bot 
 on its computer than a login saved in the vault.
 
 Every item the provider lists is a login the person's bots can fill, so the provider decides what
-is shared. Point it at a vault or collection kept for Rakazo, holding only the logins bots should
+is shared. Point it at a vault or collection kept for ALMA, holding only the logins bots should
 use, rather than the whole password manager.
 
 ## Protocol (`ecp1`)

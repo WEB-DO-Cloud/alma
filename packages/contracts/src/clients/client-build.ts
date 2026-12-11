@@ -35,7 +35,7 @@ export const CHANGELOG_URL = "https://alma.com.do/changelog/";
  * universal app (Intel and Apple Silicon), signed and notarized. There is no Windows build yet,
  * so Windows visitors get the downloads page.
  */
-export const DESKTOP_DOWNLOADS_URL = "https://app.alma.com.do/downloads/";
+const DESKTOP_DOWNLOADS_URL = "https://app.alma.com.do/downloads/";
 export const DESKTOP_DOWNLOADS = {
   mac: `${DESKTOP_DOWNLOADS_URL}ALMA-mac.dmg`,
   linux: `${DESKTOP_DOWNLOADS_URL}ALMA-linux.AppImage`,

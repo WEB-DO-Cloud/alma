@@ -1,6 +1,6 @@
 /** Share prompt after a verified win. Off unless the value is exactly `true`. */
 
-export type ReferralPromptConfig = { enabled: boolean };
+type ReferralPromptConfig = { enabled: boolean };
 
 export function readReferralPromptConfig(
   source: NodeJS.ProcessEnv = process.env,
@@ -15,7 +15,7 @@ export function readReferralRewardsConfig(source: NodeJS.ProcessEnv = process.en
   return { enabled: source.ALMA_REFERRAL_REWARDS === "true" };
 }
 
-export const REFERRAL_REWARD_CAP = 5;
+const REFERRAL_REWARD_CAP = 5;
 
 const PUBLIC_MAIL_DOMAINS = new Set([
   "gmail.com",

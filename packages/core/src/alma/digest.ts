@@ -1,6 +1,6 @@
 /** Morning and Monday counts. Off unless the value is exactly `true`. */
 
-export type DigestConfig = { enabled: boolean };
+type DigestConfig = { enabled: boolean };
 
 export function readDigestConfig(source: NodeJS.ProcessEnv = process.env): DigestConfig {
   return { enabled: source.ALMA_DIGEST === "true" };
@@ -30,9 +30,9 @@ export function localParts(
   };
 }
 
-export type DigestSuggestion = { key: "digest.review" | "digest.reminders"; href: string | null };
+type DigestSuggestion = { key: "digest.review" | "digest.reminders"; href: string | null };
 
-export type DigestBuild =
+type DigestBuild =
   | { empty: true }
   | { empty: false; draftCount: number; reminderCount: number; suggestions: DigestSuggestion[] };
 

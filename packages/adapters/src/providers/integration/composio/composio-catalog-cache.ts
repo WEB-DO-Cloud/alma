@@ -16,7 +16,7 @@ export type ToolkitCatalogEntry = Omit<ToolkitDirectoryEntry, "needsSignInSetup"
 
 export const COMPOSIO_DIRECTORY_TTL_MS = 60 * 60 * 1000;
 
-export type ManagedAuthToolkit = {
+type ManagedAuthToolkit = {
   slug: string;
   noAuth?: boolean;
   /**

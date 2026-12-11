@@ -72,7 +72,7 @@ const APPS = [
 
 type AppProvider = (typeof APPS)[number]["provider"];
 
-export type GoogleWorkspaceAccess = {
+type GoogleWorkspaceAccess = {
   mode?: GoogleScopeMode;
   picker?: GooglePickerEnv | null;
   signingKey?: string;
@@ -91,7 +91,7 @@ type TokenSecret = {
   picks?: DrivePick[];
 };
 
-export type GoogleWorkspaceClient = {
+type GoogleWorkspaceClient = {
   clientId: string;
   clientSecret: string;
   webOrigin: string;

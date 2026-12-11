@@ -2343,8 +2343,8 @@ msgid "AI included"
 msgstr "AI 포함"
 
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "AI included with Rakazo"
-msgstr "Rakazo에 AI 포함"
+msgid "AI included with ALMA"
+msgstr "ALMA에 AI 포함"
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "AI models"
@@ -4056,8 +4056,8 @@ msgid "Choose how to use ALMA"
 msgstr "ALMA 사용 방식 선택"
 
 #: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed Rakazo."
-msgstr "Rakazo를 설치한 곳을 선택하세요."
+msgid "Choose where you installed ALMA."
+msgstr "ALMA를 설치한 곳을 선택하세요."
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -8853,8 +8853,8 @@ msgid "In the meeting"
 msgstr "회의 참여 중"
 
 #: apps/mobile/app/pair.tsx
-msgid "In the Rakazo desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
-msgstr "Rakazo 데스크톱 앱에서 설정 → 컴퓨터 → 휴대전화 접근을 열어 QR 코드를 스캔하거나 아래에 페어링 링크를 붙여넣으세요."
+msgid "In the ALMA desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
+msgstr "ALMA 데스크톱 앱에서 설정 → 컴퓨터 → 휴대전화 접근을 열어 QR 코드를 스캔하거나 아래에 페어링 링크를 붙여넣으세요."
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -11095,8 +11095,8 @@ msgstr "ALMA에서 검토하지 않았습니다. 이 주소를 신뢰하는 경�
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-msgid "Not reviewed by Rakazo. Review the source before adding."
-msgstr "Rakazo가 검토하지 않았습니다. 추가하기 전에 소스를 확인하세요."
+msgid "Not reviewed by ALMA. Review the source before adding."
+msgstr "ALMA가 검토하지 않았습니다. 추가하기 전에 소스를 확인하세요."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -11320,8 +11320,8 @@ msgid "Only enter a code {host} sent you."
 msgstr "{host}에서 보낸 코드만 입력하세요."
 
 #: apps/mobile/app/pair.tsx
-msgid "Only for Rakazo running locally on your computer. If you use a server, enter its address on the previous screen instead."
-msgstr "컴퓨터에서 로컬로 실행 중인 Rakazo 전용입니다. 서버를 사용하는 경우 이전 화면에서 서버 주소를 입력하세요."
+msgid "Only for ALMA running locally on your computer. If you use a server, enter its address on the previous screen instead."
+msgstr "컴퓨터에서 로컬로 실행 중인 ALMA 전용입니다. 서버를 사용하는 경우 이전 화면에서 서버 주소를 입력하세요."
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -12417,8 +12417,8 @@ msgstr "ALMA"
 msgid "ALMA credits"
 msgstr "ALMA 크레딧"
 
-msgid "Rakazo credits"
-msgstr "Rakazo 크레딧"
+msgid "ALMA credits"
+msgstr "ALMA 크레딧"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "ALMA is free to self-host. If you'd like to support it, subscribers can email support@alma.com.do for help."
@@ -14172,8 +14172,8 @@ msgid "Set routines, stay in flow"
 msgstr "자동 실행을 설정하고 흐름을 유지하세요"
 
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up Rakazo"
-msgstr "Rakazo 설정"
+msgid "Set up ALMA"
+msgstr "ALMA 설정"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/components/calls/CallCard.tsx
@@ -15329,8 +15329,8 @@ msgid "That address isn't available"
 msgstr "사용할 수 없는 주소입니다"
 
 #: apps/mobile/app/pair.tsx
-msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "Rakazo 페어링 링크가 아닌 것 같습니다."
+msgid "That doesn’t look like a ALMA pairing link."
+msgstr "ALMA 페어링 링크가 아닌 것 같습니다."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"

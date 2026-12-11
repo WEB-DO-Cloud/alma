@@ -1744,8 +1744,8 @@ msgid "AI included"
 msgstr "Kèm AI"
 
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "AI included with Rakazo"
-msgstr "AI đi kèm Rakazo"
+msgid "AI included with ALMA"
+msgstr "AI đi kèm ALMA"
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "AI models"
@@ -3471,8 +3471,8 @@ msgid "Choose how to use ALMA"
 msgstr "Chọn cách dùng ALMA"
 
 #: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed Rakazo."
-msgstr "Chọn nơi bạn đã cài Rakazo."
+msgid "Choose where you installed ALMA."
+msgstr "Chọn nơi bạn đã cài ALMA."
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -8286,8 +8286,8 @@ msgid "In the meeting"
 msgstr "Trong cuộc họp"
 
 #: apps/mobile/app/pair.tsx
-msgid "In the Rakazo desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
-msgstr "Trong ứng dụng máy tính Rakazo, mở Cài đặt → Máy tính → Quyền truy cập từ điện thoại để quét mã QR hoặc dán liên kết ghép nối bên dưới."
+msgid "In the ALMA desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
+msgstr "Trong ứng dụng máy tính ALMA, mở Cài đặt → Máy tính → Quyền truy cập từ điện thoại để quét mã QR hoặc dán liên kết ghép nối bên dưới."
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -10524,8 +10524,8 @@ msgstr "Chưa được ALMA kiểm duyệt. Chỉ thêm nếu bạn tin địa c
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-msgid "Not reviewed by Rakazo. Review the source before adding."
-msgstr "Chưa được Rakazo kiểm duyệt. Hãy xem mã nguồn trước khi thêm."
+msgid "Not reviewed by ALMA. Review the source before adding."
+msgstr "Chưa được ALMA kiểm duyệt. Hãy xem mã nguồn trước khi thêm."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -10551,12 +10551,12 @@ msgstr "Chưa gửi. Chạm để thử lại"
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not supported in Rakazo"
-msgstr "Rakazo chưa hỗ trợ"
+msgid "Not supported in ALMA"
+msgstr "ALMA chưa hỗ trợ"
 
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
-msgid "Not used by Rakazo"
-msgstr "Rakazo không dùng"
+msgid "Not used by ALMA"
+msgstr "ALMA không dùng"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -10749,8 +10749,8 @@ msgid "Only enter a code {host} sent you."
 msgstr "Chỉ nhập mã do {host} gửi cho bạn."
 
 #: apps/mobile/app/pair.tsx
-msgid "Only for Rakazo running locally on your computer. If you use a server, enter its address on the previous screen instead."
-msgstr "Chỉ dành cho Rakazo chạy cục bộ trên máy tính của bạn. Nếu bạn dùng máy chủ, hãy nhập địa chỉ của máy chủ ở màn hình trước."
+msgid "Only for ALMA running locally on your computer. If you use a server, enter its address on the previous screen instead."
+msgstr "Chỉ dành cho ALMA chạy cục bộ trên máy tính của bạn. Nếu bạn dùng máy chủ, hãy nhập địa chỉ của máy chủ ở màn hình trước."
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -11846,8 +11846,8 @@ msgstr "ALMA"
 msgid "ALMA credits"
 msgstr "Tín dụng ALMA"
 
-msgid "Rakazo credits"
-msgstr "Tín dụng Rakazo"
+msgid "ALMA credits"
+msgstr "Tín dụng ALMA"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "ALMA is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
@@ -13600,8 +13600,8 @@ msgid "Set routines, stay in flow"
 msgstr "Đặt tác vụ định kỳ, giữ nhịp làm việc"
 
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up Rakazo"
-msgstr "Thiết lập Rakazo"
+msgid "Set up ALMA"
+msgstr "Thiết lập ALMA"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/components/calls/CallCard.tsx
@@ -14757,8 +14757,8 @@ msgid "That address isn't available"
 msgstr "Địa chỉ đó không khả dụng"
 
 #: apps/mobile/app/pair.tsx
-msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "Đây có vẻ không phải liên kết ghép nối Rakazo."
+msgid "That doesn’t look like a ALMA pairing link."
+msgstr "Đây có vẻ không phải liên kết ghép nối ALMA."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
@@ -15152,8 +15152,8 @@ msgstr "Email này đã có tài khoản. Hãy đăng nhập theo cách bạn t�
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "This export is newer than Rakazo can read. Update Rakazo and try again."
-msgstr "Bản xuất này mới hơn mức Rakazo đọc được. Hãy cập nhật Rakazo rồi thử lại."
+msgid "This export is newer than ALMA can read. Update ALMA and try again."
+msgstr "Bản xuất này mới hơn mức ALMA đọc được. Hãy cập nhật ALMA rồi thử lại."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts

@@ -1,11 +1,11 @@
 import * as z from "zod";
 import { Id } from "./ids.js";
 
-export const WORK_CONTEXT_KINDS = ["personal", "work", "client"] as const;
-export const WORK_CONTEXT_ROLES = ["owner", "professional", "assistant", "reader"] as const;
-export const WORK_RECORD_KINDS = ["contact", "matter", "note"] as const;
-export const OUTBOUND_CHANNELS = ["whatsapp", "email", "other"] as const;
-export const OUTBOUND_STATUSES = [
+const WORK_CONTEXT_KINDS = ["personal", "work", "client"] as const;
+const WORK_CONTEXT_ROLES = ["owner", "professional", "assistant", "reader"] as const;
+const WORK_RECORD_KINDS = ["contact", "matter", "note"] as const;
+const OUTBOUND_CHANNELS = ["whatsapp", "email", "other"] as const;
+const OUTBOUND_STATUSES = [
   "draft",
   "pending",
   "approved",
@@ -15,7 +15,7 @@ export const OUTBOUND_STATUSES = [
   "failed",
   "unknown",
 ] as const;
-export const DELIVERY_LABELS = [
+const DELIVERY_LABELS = [
   "draft",
   "waiting",
   "sending",
@@ -25,14 +25,14 @@ export const DELIVERY_LABELS = [
   "cancelled",
 ] as const;
 
-export const WorkContextKindSchema = z.enum(WORK_CONTEXT_KINDS);
-export const WorkContextRoleSchema = z.enum(WORK_CONTEXT_ROLES);
+const WorkContextKindSchema = z.enum(WORK_CONTEXT_KINDS);
+const WorkContextRoleSchema = z.enum(WORK_CONTEXT_ROLES);
 export type WorkContextKind = z.infer<typeof WorkContextKindSchema>;
 export type WorkContextRole = z.infer<typeof WorkContextRoleSchema>;
-export const WorkRecordKindSchema = z.enum(WORK_RECORD_KINDS);
+const WorkRecordKindSchema = z.enum(WORK_RECORD_KINDS);
 export type WorkRecordKind = z.infer<typeof WorkRecordKindSchema>;
-export const OutboundChannelSchema = z.enum(OUTBOUND_CHANNELS);
-export const DeliveryLabelSchema = z.enum(DELIVERY_LABELS);
+const OutboundChannelSchema = z.enum(OUTBOUND_CHANNELS);
+const DeliveryLabelSchema = z.enum(DELIVERY_LABELS);
 
 const label = z.string().trim().min(1).max(80);
 const title = z.string().trim().min(1).max(160);

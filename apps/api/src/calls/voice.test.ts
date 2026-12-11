@@ -14,7 +14,6 @@ import {
   disconnectVoiceCredential,
   MAX_SPEAK_REQUEST_BYTES,
   MAX_TRANSCRIBE_REQUEST_BYTES,
-  mountVoiceHttpRoutes,
   persistVoiceCredential,
   prepareVoice,
   resolveVoiceTarget,
@@ -28,6 +27,7 @@ import {
   voiceCredentialPlaintext,
   voiceCredentialServer,
 } from "./voice.js";
+import { mountVoiceHttpRoutes } from "./voice-http.js";
 
 describe("toVoiceStatus", () => {
   it("treats a saved key without a voice as configured but not ready", () => {

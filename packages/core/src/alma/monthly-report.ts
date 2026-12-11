@@ -1,6 +1,6 @@
 /** Monthly counts. Off unless the value is exactly `true`. */
 
-export type MonthlyReportConfig = { enabled: boolean };
+type MonthlyReportConfig = { enabled: boolean };
 
 export function readMonthlyReportConfig(
   source: NodeJS.ProcessEnv = process.env,
@@ -10,7 +10,7 @@ export function readMonthlyReportConfig(
 
 export type ReportLine = { key: string; label: string; value: string };
 
-export type MonthlyReportInput = {
+type MonthlyReportInput = {
   tasksFinished: number;
   practiceTasks: number;
   draftsWritten: number;

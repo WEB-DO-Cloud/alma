@@ -44,50 +44,10 @@ export {
   userComputerAppName,
 };
 
-/** Whether the run's owner has a desktop paired, or could pair one. */
-export type UserComputerState = "paired" | "unpaired" | undefined;
-
-/**
- * Offered by what is paired, never by what is connected now, so a desktop connecting does not
- * change the cached prompt. Each call checks the connection again.
- */
-export async function readPairedUserComputer(
-  devices: UserDeviceGateway | undefined,
-  userId: string | undefined,
-  shellDisabled: boolean,
-): Promise<{
-  state: UserComputerState;
-  shell: boolean;
-  screen: boolean;
-  connected: boolean | undefined;
-}> {
-  if (!userId || !devices || shellDisabled) {
-    return { state: undefined, shell: false, screen: false, connected: undefined };
-  }
-  const computers = await bestEffort("list the user's paired computers", devices.list(userId));
-  if (!computers?.length) {
-    return {
-      state: computers ? "unpaired" : undefined,
-      shell: false,
-      screen: false,
-      connected: undefined,
-    };
-  }
-  const shell = computers.some((computer) => !computer.screenOnly);
-  const screen = computers.some((computer) => hasScreenControl(computer.platform));
-  if (!shell && !screen) {
-    return { state: undefined, shell: false, screen: false, connected: undefined };
-  }
-  return {
-    state: "paired",
-    shell,
-    screen,
-    connected: computers.some((computer) => computer.connected),
-  };
-}
-
 const USER_COMPUTER_UNAVAILABLE =
   'The user\'s computer is not connected. If the task needs it, ask them to open the Rakazo desktop app and turn on "Let bots use this computer" in its settings.';
+/** Whether the run's owner has a desktop paired, or could pair one. */
+export type UserComputerState = "paired" | "unpaired" | undefined;
 
 /**
  * Whose own computer this run may reach: the bot owner's, when their own message started it or it

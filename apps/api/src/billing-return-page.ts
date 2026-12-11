@@ -3,18 +3,18 @@ import { MOBILE_BILLING_CALLBACK_URL } from "@rakazo/contracts";
 const ANDROID_PACKAGE = "do.alma.app";
 const ANDROID_RETURN_URL = `intent://billing#Intent;scheme=rakazo;package=${ANDROID_PACKAGE};end`;
 
-export type BillingReturnCopy = {
+type BillingReturnCopy = {
   title: string;
   button: string;
 };
 
 /** Spanish when the first Accept-Language tag is Spanish; otherwise English. */
-export function billingReturnLanguage(acceptLanguage: string | undefined): "es" | "en" {
+function billingReturnLanguage(acceptLanguage: string | undefined): "es" | "en" {
   const tag = acceptLanguage?.split(",")[0]?.split(";")[0]?.trim().toLowerCase() ?? "";
   return tag === "es" || tag.startsWith("es-") ? "es" : "en";
 }
 
-export function billingReturnCopy(language: "es" | "en", canceled: boolean): BillingReturnCopy {
+function billingReturnCopy(language: "es" | "en", canceled: boolean): BillingReturnCopy {
   if (language === "es") {
     return {
       title: canceled ? "Pago cancelado" : "Pago completado",
@@ -28,7 +28,7 @@ export function billingReturnCopy(language: "es" | "en", canceled: boolean): Bil
 }
 
 /** Android Custom Tabs need an intent URL. Everywhere else uses the app scheme. */
-export function billingReturnTarget(userAgent: string | undefined): string {
+function billingReturnTarget(userAgent: string | undefined): string {
   return /Android/i.test(userAgent ?? "") ? ANDROID_RETURN_URL : MOBILE_BILLING_CALLBACK_URL;
 }
 

@@ -9,10 +9,10 @@ import { createHonchoProvider } from "./providers/memory/honcho/honcho-memory-pr
 /** Scope saved while the server provider is on. It is not a user connection. */
 export const DEPLOYMENT_MEMORY_SCOPE_SOURCE = "deployment-scope";
 
-export type DeploymentMemoryScope = "isolated" | "shared";
+type DeploymentMemoryScope = "isolated" | "shared";
 
 /** What clients may see. The API key and base URL stay on the server. */
-export type DeploymentMemoryPublic = {
+type DeploymentMemoryPublic = {
   defaultScope: DeploymentMemoryScope;
 };
 

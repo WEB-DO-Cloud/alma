@@ -1738,8 +1738,8 @@ msgid "AI included"
 msgstr "รวม AI"
 
 #: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "AI included with Rakazo"
-msgstr "รวม AI กับ Rakazo"
+msgid "AI included with ALMA"
+msgstr "รวม AI กับ ALMA"
 
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 msgid "AI models"
@@ -3465,8 +3465,8 @@ msgid "Choose how to use ALMA"
 msgstr "เลือกวิธีใช้งาน ALMA"
 
 #: apps/mobile/lib/api/client-update.ts
-msgid "Choose where you installed Rakazo."
-msgstr "เลือกแหล่งที่คุณติดตั้ง Rakazo"
+msgid "Choose where you installed ALMA."
+msgstr "เลือกแหล่งที่คุณติดตั้ง ALMA"
 
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Choose your {home} folder, or a backup of it."
@@ -8280,8 +8280,8 @@ msgid "In the meeting"
 msgstr "อยู่ในการประชุม"
 
 #: apps/mobile/app/pair.tsx
-msgid "In the Rakazo desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
-msgstr "ในแอปเดสก์ท็อป Rakazo ให้เปิด การตั้งค่า → คอมพิวเตอร์ → การเข้าถึงจากโทรศัพท์ เพื่อสแกนคิวอาร์โค้ดหรือวางลิงก์จับคู่ด้านล่าง"
+msgid "In the ALMA desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
+msgstr "ในแอปเดสก์ท็อป ALMA ให้เปิด การตั้งค่า → คอมพิวเตอร์ → การเข้าถึงจากโทรศัพท์ เพื่อสแกนคิวอาร์โค้ดหรือวางลิงก์จับคู่ด้านล่าง"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -10518,8 +10518,8 @@ msgstr "ALMA ยังไม่ได้ตรวจสอบ เพิ่มเ
 
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-msgid "Not reviewed by Rakazo. Review the source before adding."
-msgstr "Rakazo ยังไม่ได้ตรวจสอบ ตรวจสอบแหล่งที่มาก่อนเพิ่ม"
+msgid "Not reviewed by ALMA. Review the source before adding."
+msgstr "ALMA ยังไม่ได้ตรวจสอบ ตรวจสอบแหล่งที่มาก่อนเพิ่ม"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -10545,12 +10545,12 @@ msgstr "ส่งไม่สำเร็จ แตะเพื่อลอง�
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
-msgid "Not supported in Rakazo"
-msgstr "Rakazo ไม่รองรับ"
+msgid "Not supported in ALMA"
+msgstr "ALMA ไม่รองรับ"
 
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
-msgid "Not used by Rakazo"
-msgstr "Rakazo ไม่ใช้ส่วนนี้"
+msgid "Not used by ALMA"
+msgstr "ALMA ไม่ใช้ส่วนนี้"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -10743,8 +10743,8 @@ msgid "Only enter a code {host} sent you."
 msgstr "กรอกเฉพาะรหัสที่ {host} ส่งให้เท่านั้น"
 
 #: apps/mobile/app/pair.tsx
-msgid "Only for Rakazo running locally on your computer. If you use a server, enter its address on the previous screen instead."
-msgstr "สำหรับ Rakazo ที่รันอยู่บนคอมพิวเตอร์ของคุณเท่านั้น หากคุณใช้เซิร์ฟเวอร์ ให้ป้อนที่อยู่ของเซิร์ฟเวอร์ในหน้าจอก่อนหน้าแทน"
+msgid "Only for ALMA running locally on your computer. If you use a server, enter its address on the previous screen instead."
+msgstr "สำหรับ ALMA ที่รันอยู่บนคอมพิวเตอร์ของคุณเท่านั้น หากคุณใช้เซิร์ฟเวอร์ ให้ป้อนที่อยู่ของเซิร์ฟเวอร์ในหน้าจอก่อนหน้าแทน"
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -11840,8 +11840,8 @@ msgstr "ALMA"
 msgid "ALMA credits"
 msgstr "เครดิต ALMA"
 
-msgid "Rakazo credits"
-msgstr "เครดิต Rakazo"
+msgid "ALMA credits"
+msgstr "เครดิต ALMA"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "ALMA is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
@@ -13594,8 +13594,8 @@ msgid "Set routines, stay in flow"
 msgstr "ตั้งรูทีน ทำงานได้ลื่นไหล"
 
 #: apps/web/src/pages/auth/Auth.tsx
-msgid "Set up Rakazo"
-msgstr "ตั้งค่า Rakazo"
+msgid "Set up ALMA"
+msgstr "ตั้งค่า ALMA"
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/components/calls/CallCard.tsx
@@ -14751,8 +14751,8 @@ msgid "That address isn't available"
 msgstr "ที่อยู่นี้ใช้ไม่ได้"
 
 #: apps/mobile/app/pair.tsx
-msgid "That doesn’t look like a Rakazo pairing link."
-msgstr "ลิงก์นี้ดูเหมือนจะไม่ใช่ลิงก์จับคู่ของ Rakazo"
+msgid "That doesn’t look like a ALMA pairing link."
+msgstr "ลิงก์นี้ดูเหมือนจะไม่ใช่ลิงก์จับคู่ของ ALMA"
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
@@ -15146,8 +15146,8 @@ msgstr "อีเมลนี้มีบัญชีอยู่แล้ว �
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "This export is newer than Rakazo can read. Update Rakazo and try again."
-msgstr "ไฟล์ส่งออกนี้ใหม่เกินกว่า Rakazo จะอ่านได้ ให้อัปเดต Rakazo แล้วลองอีกครั้ง"
+msgid "This export is newer than ALMA can read. Update ALMA and try again."
+msgstr "ไฟล์ส่งออกนี้ใหม่เกินกว่า ALMA จะอ่านได้ ให้อัปเดต ALMA แล้วลองอีกครั้ง"
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts

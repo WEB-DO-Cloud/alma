@@ -323,7 +323,7 @@ export function modelConnectionDialog(page: Page, provider: string) {
 }
 
 /** A picker option that connects a provider, listed after the connected models with a "Connect" shortcut. */
-export function modelConnectOption(page: Page, provider: string) {
+function modelConnectOption(page: Page, provider: string) {
   return page
     .locator('[role="option"][data-value^="connect:"]')
     .filter({ has: page.getByText(provider, { exact: true }) });
@@ -439,20 +439,6 @@ export async function clickAndWaitForRpc(page: Page, button: Locator, path: stri
   // The whole reply has arrived, not just its headers.
   const failure = await reply.finished();
   if (failure) throw new Error(`/rpc/${path} reply did not finish: ${failure.message}`);
-}
-
-/** Presents a deployment default the offline E2E server cannot run, as host credentials would. */
-export async function presentMainDeploymentDefault(page: Page, provider: string, modelId: string) {
-  await page.route("**/rpc/models/role", async (route) => {
-    const { json } = route.request().postDataJSON() as { json: { role: string } };
-    if (json.role !== "main") return route.continue();
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const body = fetched.body as { json: Record<string, unknown> };
-    body.json.deploymentPrimary = { provider, modelId };
-    await route.fulfill({ response, json: body });
-  });
 }
 
 export async function makeAdmin(route: Route, path: "me" | "bootstrap") {

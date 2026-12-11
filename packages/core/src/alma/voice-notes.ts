@@ -1,12 +1,12 @@
 /** Editable transcript of an audio artifact. Off unless the value is exactly `true`. */
 
-export type VoiceNotesConfig = { enabled: boolean };
+type VoiceNotesConfig = { enabled: boolean };
 
 export function readVoiceNotesConfig(source: NodeJS.ProcessEnv = process.env): VoiceNotesConfig {
   return { enabled: source.ALMA_VOICE_NOTES === "true" };
 }
 
-export type RecordingState = "idle" | "recording" | "transcribing";
+type RecordingState = "idle" | "recording" | "transcribing";
 
 export function recordingLabel(state: RecordingState): "Recording" | "Transcribing" | null {
   if (state === "recording") return "Recording";
@@ -27,7 +27,7 @@ export function splitTranscript(text: string): { title: string; body: string } {
   return { title, body };
 }
 
-export type TranscriptWrite = {
+type TranscriptWrite = {
   text: string;
   status: "open" | "saved";
   noteTitle: string | null;

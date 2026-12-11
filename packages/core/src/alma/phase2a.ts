@@ -2,7 +2,7 @@ import type { WorkContextKind, WorkContextRole } from "@rakazo/contracts";
 import { connectorToolRequiresApproval } from "../runs/action-approval.js";
 
 /** Phase 2A switches. Off unless the value is exactly `true`. */
-export type Phase2aConfig = {
+type Phase2aConfig = {
   enabled: boolean;
   /** Used only when `enabled` is on. */
   dispatchDelaySeconds: number;
@@ -41,7 +41,7 @@ function boundedInt(
   return value;
 }
 
-export const PHASE2A_CODES = [
+const PHASE2A_CODES = [
   "phase2a_disabled",
   "phase2a_role",
   "phase2a_personal",
@@ -57,7 +57,7 @@ export const PHASE2A_CODES = [
   "phase2a_missing",
 ] as const;
 
-export type Phase2aCode = (typeof PHASE2A_CODES)[number];
+type Phase2aCode = (typeof PHASE2A_CODES)[number];
 
 export class Phase2aError extends Error {
   readonly code: Phase2aCode;
@@ -69,8 +69,8 @@ export class Phase2aError extends Error {
   }
 }
 
-export type ContextKind = WorkContextKind;
-export type ContextRole = WorkContextRole;
+type ContextKind = WorkContextKind;
+type ContextRole = WorkContextRole;
 
 export function assertContextParent(input: {
   kind: ContextKind;
@@ -136,7 +136,7 @@ export type DraftStatus =
   | "failed"
   | "unknown";
 
-export type DeliveryLabel =
+type DeliveryLabel =
   | "draft"
   | "waiting"
   | "sending"
@@ -161,9 +161,9 @@ export function deliveryLabel(
   return status;
 }
 
-export type DraftCommand = "edit" | "submit" | "approve" | "cancel";
+type DraftCommand = "edit" | "submit" | "approve" | "cancel";
 
-export type ApprovalAction =
+type ApprovalAction =
   | "created"
   | "edited"
   | "submitted"

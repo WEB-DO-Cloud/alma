@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runAsSystem } from "@rakazo/db";
-import { sessionCookieHeader } from "@rakazo/testkit";
+import { sessionCookieHeader } from "../../../../packages/testkit/src/index.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../app.js";
 

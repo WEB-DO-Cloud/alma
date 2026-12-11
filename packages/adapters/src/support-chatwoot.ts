@@ -18,7 +18,7 @@ import {
 } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 
-export const SUPPORT_FORWARD_WINDOW_MS = 24 * 60 * 60 * 1000;
+const SUPPORT_FORWARD_WINDOW_MS = 24 * 60 * 60 * 1000;
 const SIGNATURE_WINDOW_MS = 5 * 60 * 1000;
 const PUSH_BODY_CHARS = 120;
 
@@ -102,7 +102,7 @@ export function supportIdentifierHash(hmacKey: string, userId: string): string {
   return createHmac("sha256", hmacKey).update(userId).digest("hex");
 }
 
-export interface WebhookCheckInput {
+interface WebhookCheckInput {
   enabled: boolean;
   urlSecret: string;
   providedSecret: string;
@@ -117,7 +117,7 @@ export interface WebhookCheckInput {
   payloadInboxId?: string;
 }
 
-export type WebhookCheck =
+type WebhookCheck =
   | { ok: true; mode: "signature" | "backup" }
   | { ok: false; status: 401 | 404; reason: string };
 
@@ -161,7 +161,7 @@ export function verifySupportWebhook(input: WebhookCheckInput): WebhookCheck {
   return { ok: true, mode: "signature" };
 }
 
-export function safeEqual(left: string, right: string): boolean {
+function safeEqual(left: string, right: string): boolean {
   const a = Buffer.from(left);
   const b = Buffer.from(right);
   if (a.length !== b.length) return false;
@@ -179,7 +179,7 @@ function trimSlash(value: string | undefined): string {
   return (value ?? "").trim().replace(/\/+$/, "");
 }
 
-export class ChatwootRequestError extends Error {
+class ChatwootRequestError extends Error {
   constructor(
     readonly status: number,
     message: string,
@@ -546,7 +546,7 @@ function statusOf(error: unknown): number | undefined {
 
 type SupportMessageType = "outgoing" | "activity" | "template" | "other";
 
-export interface InboundSupportReply {
+interface InboundSupportReply {
   chatwootMessageId: string;
   conversationId: string;
   content: string;

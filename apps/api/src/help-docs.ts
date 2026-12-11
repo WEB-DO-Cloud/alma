@@ -61,7 +61,7 @@ function titleOf(markdown: string, name: string): string {
 }
 
 /** Drop self-host links and point sibling pages at this host. */
-export function helpMarkdown(markdown: string): string {
+function helpMarkdown(markdown: string): string {
   const lines = markdown.split("\n").flatMap((line) => {
     if (/self-host/i.test(line) && /\[[^\]]+\]\([^)]+\)/.test(line) && line.trim().startsWith("-"))
       return [];

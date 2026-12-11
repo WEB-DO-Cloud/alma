@@ -5,8 +5,7 @@ everything on your own computer.
 
 ## Install
 
-Download it from [alma.com.do](https://alma.com.do). On Windows you can also install with
-`winget install Rakazo.Rakazo`, and on Linux from the Snap Store (the Linux AppImage needs FUSE 2).
+Download it from [alma.com.do](https://alma.com.do). The Linux AppImage needs FUSE 2.
 
 ## Choose a server
 
@@ -113,5 +112,5 @@ you are.
 - Typing anywhere outside a text field starts a message.
 
 The dock icon shows a badge count of unread chats. The tray icon also shows unread chats and
-includes **Quick Ask** to bring Rakazo forward and focus the composer. On macOS, the menu bar lists
+includes **Quick Ask** to bring ALMA forward and focus the composer. On macOS, the menu bar lists
 up to five recently active bots and a **Settings…** (`⌘,`) item.

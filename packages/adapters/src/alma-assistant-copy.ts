@@ -5,7 +5,7 @@ export function almaAssistantCopy(text: string): string {
   return text.replace(/\bRakazo\b/g, "ALMA");
 }
 
-export const EMAIL_CONNECT_GUIDANCE =
+const EMAIL_CONNECT_GUIDANCE =
   "When the user asks to connect email, in any language, call connect_app for Gmail and for Outlook and wait for the cards. Words such as email, mail, correo, gmail, google workspace, outlook, microsoft 365, and hotmail are those apps. If connect_app says an app is not in the catalog, offer the apps it lists. Never tell the user to open settings, admin, or billing to connect an app.";
 
 const CONNECT_APP_DESCRIPTION =

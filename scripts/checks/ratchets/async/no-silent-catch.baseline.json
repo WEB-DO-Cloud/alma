@@ -108,7 +108,6 @@
   "apps/web/src/App.tsx": 1,
   "apps/web/src/components/SendUndoBar.tsx": 2,
   "apps/web/src/components/account/PasskeyOffer.tsx": 1,
-  "apps/web/src/components/activation.tsx": 1,
   "apps/web/src/components/billing/SubscriptionGate.tsx": 1,
   "apps/web/src/components/call/IncomingCall.tsx": 1,
   "apps/web/src/components/computers/ComputerDeviceSettings.tsx": 1,

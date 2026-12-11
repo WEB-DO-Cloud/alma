@@ -6,15 +6,6 @@ import { MCP_OAUTH_CLIENT_REQUIRED } from "./connector-errors.js";
 export const McpTransportSchema = z.enum(["streamable_http", "sse", "stdio"]);
 export type McpTransport = z.infer<typeof McpTransportSchema>;
 
-export function isLocalMcpHost(hostname: string): boolean {
-  return (
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    hostname === "[::1]" ||
-    hostname === "::1"
-  );
-}
-
 export const McpRemoteEndpointSchema = z
   .string()
   .max(2048)
