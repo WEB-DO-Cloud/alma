@@ -151,7 +151,6 @@ the `https://` address.
 Or [deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](./infra/railway/README.md))
 or [deploy to Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma) ([setup guide](./infra/render/README.md)).
 
-
 ## Local development (source checkout)
 
 You need Node.js 24.15.0 or newer in the 24.x line, or Node.js 26+; pnpm 12;

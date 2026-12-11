@@ -14,7 +14,7 @@ import {
   wakeRun,
 } from "@rakazo/adapters";
 import type { Actor, CardAnswer } from "@rakazo/contracts";
-import { FIRST_BOT_SPAWN_KEY, TRIAL_LIMIT_ERROR, sendHasContent } from "@rakazo/contracts";
+import { FIRST_BOT_SPAWN_KEY, sendHasContent, TRIAL_LIMIT_ERROR } from "@rakazo/contracts";
 import {
   CALL_CLIENT_NONCE_PREFIX,
   ClientError,

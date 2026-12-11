@@ -9,7 +9,6 @@ import {
 import { assertThreadVisible, ensureSupportBot } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { ensureFirstBot } from "../account/first-bot.js";
-import { getOnboardingChecklist } from "../account/onboarding-checklist.js";
 import {
   chooseFocus,
   dismissFocus,
@@ -17,6 +16,7 @@ import {
   promptFocus,
   startOnboarding,
 } from "../account/onboarding.js";
+import { getOnboardingChecklist } from "../account/onboarding-checklist.js";
 import { almaOnboarding } from "../alma-onboarding.js";
 import { enqueueBotIntroRun } from "./bots.js";
 import type { RouterContext } from "./context.js";
