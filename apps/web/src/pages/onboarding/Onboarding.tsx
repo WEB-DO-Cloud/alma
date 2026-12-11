@@ -58,9 +58,13 @@ export function OnboardingPage() {
           navigate("/onboarding/sector", { replace: true });
           return;
         }
-        if (!linkedStep || (linkedStep === "model" && next === "bot")) {
-          const survey = !me.onboardingV2 && me.needsSignupSurvey && linkedStep !== "model";
+        if (!linkedStep) {
+          const survey = !me.onboardingV2 && me.needsSignupSurvey;
           goTo(survey ? "survey" : next);
+        } else if (linkedStep === "model" && next === "bot") {
+          goTo(next);
+        } else if (linkedStep === "survey" && !me.needsSignupSurvey) {
+          goTo(next);
         }
       })
       .catch(() => {

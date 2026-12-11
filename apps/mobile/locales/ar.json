@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "يستخدم ALMA الكاميرا لتتمكن من إرفاق صور برسالة إلى بوت.",
+    "NSPhotoLibraryUsageDescription": "يستخدم ALMA مكتبة الصور لتتمكن من إرفاق صور برسالة إلى بوت.",
+    "NSPhotoLibraryAddUsageDescription": "يحفظ ALMA في مكتبة الصور الصور ومقاطع الفيديو التي تنزّلها من المُخرَجات.",
+    "NSLocalNetworkUsageDescription": "يتصل ALMA بخادم ALMA مستضاف ذاتيًا على شبكتك المحلية.",
+    "NSMicrophoneUsageDescription": "يستخدم ALMA الميكروفون للمكالمات الصوتية مع بوتاتك.",
+    "NSSpeechRecognitionUsageDescription": "يحوّل ALMA كلامك إلى رسائل أثناء المكالمات الصوتية.",
+    "NSFaceIDUsageDescription": "اسمح لـ ALMA باستخدام Face ID."
+  }
+}

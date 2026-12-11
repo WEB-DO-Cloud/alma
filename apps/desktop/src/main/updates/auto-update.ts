@@ -210,17 +210,29 @@ export function reduceUpdateState(
           checkedAt: now,
         };
       }
-      if (failure.kind === "no-releases" && state.phase === "checking") {
-        return {
-          ...state,
-          phase: "unsupported",
-          availableVersion: null,
-          percent: null,
-          message: failure.message,
-          checkedAt: now,
-        };
-      }
       if (failure.kind === "no-releases") {
+        // An empty feed is expected before the first release. Automatic checks stop and stay
+        // quiet. Only a manual check explains it.
+        if (!event.userInitiated) {
+          return {
+            ...state,
+            phase: "unsupported",
+            availableVersion: null,
+            percent: null,
+            message: null,
+            checkedAt: now,
+          };
+        }
+        if (state.phase === "checking") {
+          return {
+            ...state,
+            phase: "unsupported",
+            availableVersion: null,
+            percent: null,
+            message: failure.message,
+            checkedAt: now,
+          };
+        }
         return {
           ...state,
           phase: "error",
@@ -598,8 +610,8 @@ export class DesktopUpdateController {
     // One attempt per quit: a failed staging lets the app quit instead of trying again.
     if (this.quitInstallSettled !== null) return null;
     if (this.installStarted || this.current.phase !== "ready") return null;
-    this.installStarted = true;
     if (this.installedElsewhere()) return null;
+    this.installStarted = true;
     return new Promise<void>((resolve) => {
       const timer = setTimeout(settle, INSTALL_BEFORE_QUIT_TIMEOUT_MS);
       function settle() {

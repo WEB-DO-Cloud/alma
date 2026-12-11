@@ -1,9 +1,9 @@
 import type { TextInputProps } from "react-native";
 
 /** A card field the system or a password manager can fill. Title and notes are not one of these. */
-export type CardAutofillField = "number" | "expiry" | "cvc" | "name";
+type CardAutofillField = "number" | "expiry" | "cvc" | "name";
 
-export type CardAutofillTraits = Required<
+type CardAutofillTraits = Required<
   Pick<TextInputProps, "autoComplete" | "textContentType" | "importantForAutofill">
 >;
 

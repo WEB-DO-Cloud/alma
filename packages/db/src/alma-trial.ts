@@ -3,7 +3,7 @@ import { readAlmaFlags } from "./alma-flags.js";
 import { hasModelAccess } from "./billing/billing.js";
 import type { Prisma, PrismaClient } from "./database/client.js";
 
-export type TrialAdmit = "ok" | "limit";
+type TrialAdmit = "ok" | "limit";
 
 /**
  * Counts one user message that is about to queue a model run.

@@ -16,7 +16,7 @@ import { fetchSafeHttpRequest, fetchSafeWebText } from "./web/web-ssrf.js";
 const STEP_TIMEOUT_MS = 5_000;
 const DETECT_TIMEOUT_MS = 20_000;
 
-export type MailboxDiscovery = { detected: true; settings: DetectedMailbox } | { detected: false };
+type MailboxDiscovery = { detected: true; settings: DetectedMailbox } | { detected: false };
 
 export async function discoverMailbox(
   email: string,

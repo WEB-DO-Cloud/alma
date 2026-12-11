@@ -1,0 +1,11 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "ALMA usa la fotocamera per permetterti di allegare foto a un messaggio per un bot.",
+    "NSPhotoLibraryUsageDescription": "ALMA usa la tua libreria foto per permetterti di allegare immagini a un messaggio per un bot.",
+    "NSPhotoLibraryAddUsageDescription": "ALMA salva nella tua libreria foto le foto e i video che scarichi da Artefatti.",
+    "NSLocalNetworkUsageDescription": "ALMA si connette a un server ALMA self-hosted sulla tua rete locale.",
+    "NSMicrophoneUsageDescription": "ALMA usa il microfono per le chiamate vocali con i tuoi bot.",
+    "NSSpeechRecognitionUsageDescription": "ALMA trasforma ciò che dici in messaggi durante le chiamate vocali.",
+    "NSFaceIDUsageDescription": "Consenti a ALMA di accedere ai dati biometrici di Face ID."
+  }
+}

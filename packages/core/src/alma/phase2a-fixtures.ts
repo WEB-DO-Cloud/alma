@@ -1,8 +1,8 @@
 import { ALMA_PERSONAL_SECTOR, ALMA_WORK_SECTORS } from "@rakazo/contracts";
 
-export type Phase2aFixtureAction = "clinical" | "filing" | "payment" | "price";
+type Phase2aFixtureAction = "clinical" | "filing" | "payment" | "price";
 
-export type Phase2aSectorFixture = {
+type Phase2aSectorFixture = {
   sectorId: string;
   actionClass: Phase2aFixtureAction;
   /** Proposed milliseconds from the backlog. Not a service objective. */

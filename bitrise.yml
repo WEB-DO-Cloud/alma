@@ -237,7 +237,7 @@ workflows:
     description: >-
       Manual only. ALMA Desktop for macOS as one universal app (Intel and Apple Silicon), signed with
       Developer ID and notarized, DMG and ZIP. Mirrors the macOS job of release-desktop.yml. Builds
-      artifacts on Bitrise and publishes nothing.
+      artifacts on Bitrise. Publishes a GitHub Release only when DESKTOP_PUBLISH is true.
     meta:
       bitrise.io:
         stack: osx-xcode-27.1.x
@@ -379,12 +379,21 @@ workflows:
                 cp apps/desktop/out/*.blockmap "$out"/ 2>/dev/null || true
                 (cd "$out" && shasum -a 256 ALMA-mac.* latest-mac.yml > SHA256SUMS-mac.txt && cat SHA256SUMS-mac.txt)
       - deploy-to-bitrise-io@2: {}
+      - script@1:
+          title: Publish the GitHub release when asked
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                # Off unless this build sets DESKTOP_PUBLISH=true. The token is the Bitrise secret
+                # GH_RELEASES_TOKEN (Contents write on the public repo the app already checks).
+                node scripts/release/publish-desktop-assets.mjs apps/desktop/out latest-mac.yml
 
   desktop-linux:
     description: >-
       Manual only. ALMA Desktop for Linux as an x64 AppImage. Mirrors the Linux job of
       release-desktop.yml. Signs AppImage updates only when DESKTOP_LINUX_UPDATE_SIGNING_KEY is set.
-      Publishes nothing.
+      Publishes a GitHub Release only when DESKTOP_PUBLISH is true.
     meta:
       bitrise.io:
         stack: ubuntu-resolute-26.04-bitrise-2026-android
@@ -403,6 +412,7 @@ workflows:
                 mkdir -p "$HOME/node24"
                 tar -xJf "/tmp/$tarball" -C "$HOME/node24" --strip-components 1
                 export PATH="$HOME/node24/bin:$PATH"
+                envman add --key PATH --value "$HOME/node24/bin:$PATH"
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 node --version
@@ -435,6 +445,15 @@ workflows:
                 cp apps/desktop/out/*.AppImage.sig "$out"/ 2>/dev/null || true
                 (cd "$out" && sha256sum ALMA-linux.* latest-linux.yml > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt)
       - deploy-to-bitrise-io@2: {}
+      - script@1:
+          title: Publish the GitHub release when asked
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                # Off unless this build sets DESKTOP_PUBLISH=true. The token is the Bitrise secret
+                # GH_RELEASES_TOKEN (Contents write on the public repo the app already checks).
+                node scripts/release/publish-desktop-assets.mjs apps/desktop/out latest-linux.yml
 
 trigger_map:
   - push_branch: main

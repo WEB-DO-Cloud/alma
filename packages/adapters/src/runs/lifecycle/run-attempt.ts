@@ -14,6 +14,7 @@ import {
   retryWhileDatabaseUnavailable,
   settleReleasedTakeoverCards,
   spacePaused,
+  THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@rakazo/db";
 import { bestEffort, enrichLogContext, getLogger } from "@rakazo/logging";
 import type { ComputerExecutionLease } from "../../computers/computer-lifecycle.js";
@@ -25,6 +26,7 @@ import {
   releaseComputerExecutionLease,
   renewComputerExecutionLease,
 } from "../../computers/computer-lifecycle.js";
+import { runComputerTarget } from "../../computers/member-computers.js";
 import { lateRoutineRunDueAt } from "../../routines/routine-lateness.js";
 import type {
   RunComputerUseState,
@@ -65,7 +67,11 @@ export async function findContinuableRun(
   if (deps.stoppingSignal?.aborted || deps.shutdownSignal?.aborted) return;
   const run = await deps.prisma.run.findUnique({
     where: { id: runId },
-    include: { routine: { select: { name: true, inChat: true } } },
+    include: {
+      routine: {
+        select: { name: true, inChat: true, rememberItems: true, computerPromptHash: true },
+      },
+    },
   });
   if (!run) return;
   // Logs and security events raised by this run's tools name its account and space.
@@ -161,21 +167,10 @@ async function startClaimedAttempt(
 ) {
   const { resumeCheckpoint, heldForTakeover, takeoverResume } = takeover;
   await deps.events.publishSpaceChange?.(run.spaceId, "runs");
-  const leaseTarget = await deps.prisma.bot.findUniqueOrThrow({
-    where: { id: run.botId },
-    select: {
-      computerId: true,
-      computerSwitching: true,
-      computer: { select: { scope: true } },
-    },
-  });
-  // A bot with no computer still runs. Only a takeover that needs the machine now cannot start.
-  if (!leaseTarget.computerId && (heldForTakeover || takeoverResume)) {
-    throw new Error("Bot has no computer");
-  }
+  const leaseTarget = await runComputerTarget(deps.prisma, run);
   // Only takeover resumes need the computer before model work starts.
-  const needsComputerNow =
-    Boolean(leaseTarget.computerId) && (heldForTakeover || Boolean(takeoverResume));
+  const needsComputerNow = heldForTakeover || Boolean(takeoverResume);
+  if (!leaseTarget.computerId && needsComputerNow) throw new Error("Bot has no computer");
   if (leaseTarget.computerSwitching) {
     await requeueComputerRun(deps, runId, workerId, fence, resumeCheckpoint, heldForTakeover);
     return;
@@ -202,21 +197,20 @@ async function startClaimedAttempt(
   }
   let computerLease: ComputerExecutionLease | null = null;
   try {
-    computerLease =
-      !needsComputerNow || !leaseTarget.computerId
-        ? null
-        : await acquireComputerExecutionLease(deps.prisma, {
-            computerId: leaseTarget.computerId,
-            runId,
-            botId: run.botId,
-            workerId,
-            runFence: fence,
-          });
+    computerLease = !(needsComputerNow && leaseTarget.computerId)
+      ? null
+      : await acquireComputerExecutionLease(deps.prisma, {
+          computerId: leaseTarget.computerId,
+          runId,
+          botId: run.botId,
+          workerId,
+          runFence: fence,
+        });
     if (
       !computerLease &&
       needsComputerNow &&
       leaseTarget.computerId &&
-      leaseTarget.computer?.scope === "dedicated"
+      leaseTarget.scope !== "team"
     ) {
       computerLease = await acquireDedicatedScreenLeaseFence(deps.prisma, {
         computerId: leaseTarget.computerId,
@@ -231,7 +225,7 @@ async function startClaimedAttempt(
     // Maintenance or suspension sends no release, so only a held lease waits for one.
     const heldByAnotherRun = await deps.prisma.computerExecutionLease.findFirst({
       where: {
-        computerId: leaseTarget.computerId,
+        computerId: leaseTarget.computerId ?? undefined,
         botId: run.botId,
         runId: { not: runId },
         expiresAt: { gt: new Date() },
@@ -309,6 +303,8 @@ export interface RunHold extends RunClaim {
   settleHelpers: () => Promise<void>;
   heartbeat: ReturnType<typeof setInterval>;
   stopHeartbeatAfterCompletion: () => void;
+  /** Stops renewing the computer's lease and waits out any renewal already started. */
+  pauseComputerLeaseRenewal: () => Promise<void>;
   /** Every value redacted from what the run shows or stores. Grows during setup and the turn. */
   secrets: string[];
   /** Replaced when a takeover is released while the turn is being assembled. */
@@ -344,12 +340,23 @@ export function holdRun(baseDeps: ExecutorDeps, claim: RunClaim): RunHold {
   const runningHelpers = new Map<string, RunningHelper>();
   const settleHelpers = () => settleRunningHelpers(deps, run, runningHelpers);
 
+  let computerRenewalPaused = false;
+  let computerRenewals = Promise.resolve();
+  const renewComputerLease = () => {
+    if (computerRenewalPaused) return true;
+    const renewal = renewComputerExecutionLease(deps.prisma, hold.computerLease);
+    // Renewals overlap when the database is slow, so wait for the earlier ones too.
+    computerRenewals = Promise.allSettled([computerRenewals, renewal]).then(() => undefined);
+    return renewal;
+  };
+  const pauseComputerLeaseRenewal = () => {
+    computerRenewalPaused = true;
+    return computerRenewals;
+  };
+
   const heartbeat = setInterval(() => {
     if (lease.completed) return;
-    void Promise.all([
-      renewRunLease(deps, runId, workerId, fence),
-      renewComputerExecutionLease(deps.prisma, hold.computerLease),
-    ])
+    void Promise.all([renewRunLease(deps, runId, workerId, fence), renewComputerLease()])
       .then(([runRenewed, computerRenewed]) => {
         if (lease.completed) return;
         if (runRenewed && computerRenewed) {
@@ -388,6 +395,7 @@ export function holdRun(baseDeps: ExecutorDeps, claim: RunClaim): RunHold {
     settleHelpers,
     heartbeat,
     stopHeartbeatAfterCompletion,
+    pauseComputerLeaseRenewal,
     secrets: runSecrets,
     abort,
     detachShutdown: undefined,
@@ -448,6 +456,7 @@ async function cancelRunOfFormerMember(
   });
   if (member) return false;
   const cancelled = await deps.prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM threads WHERE id = ${run.threadId} FOR NO KEY UPDATE`;
     const current = await tx.run.findUnique({
       where: { id: run.id },
       select: {
@@ -472,7 +481,7 @@ async function cancelRunOfFormerMember(
     // Remaining members' messages waited behind this run; give them their own.
     const continuationId = await createPendingSteeringRun(tx, run);
     return { seq: event.seq, continuationId };
-  });
+  }, THREAD_LOCK_TRANSACTION_OPTIONS);
   if (!cancelled) return true;
   await deps.events.notify(run.threadId, cancelled.seq);
   if (cancelled.continuationId) await wakeRun(deps.jobs, cancelled.continuationId);

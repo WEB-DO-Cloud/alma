@@ -1,6 +1,6 @@
 /** Phase 1 switches. Off unless the value is exactly `true`. */
 
-export type AlmaFlags = {
+type AlmaFlags = {
   trialEnabled: boolean;
   /** Used only when `trialEnabled` is on. */
   trialDays: number;
@@ -43,11 +43,6 @@ export function readAlmaFlags(source: NodeJS.ProcessEnv = process.env): AlmaFlag
     composioIntegrations: source.ALMA_COMPOSIO_INTEGRATIONS === "true",
     emailImapConnector: source.ALMA_EMAIL_IMAP_CONNECTOR === "true",
   };
-}
-
-export function almaActivationEnabled(source: NodeJS.ProcessEnv = process.env): boolean {
-  const flags = readAlmaFlags(source);
-  return flags.trialEnabled || flags.onboardingV2;
 }
 
 function boundedInt(

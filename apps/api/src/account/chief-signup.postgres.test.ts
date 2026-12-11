@@ -4,8 +4,8 @@ import { join } from "node:path";
 import type { AgentRuntime } from "@rakazo/adapter-kit";
 import { BillingEmulator, ScriptedAgentRuntime } from "@rakazo/adapters";
 import { backfillSupportBots, runAsSystem } from "@rakazo/db";
-import { discardBotIntroRun, sessionCookieHeader } from "@rakazo/testkit";
 import { afterEach, expect, it, vi } from "vitest";
+import { discardBotIntroRun, sessionCookieHeader } from "../../../../packages/testkit/src/index.js";
 import { createApp } from "../app.js";
 
 const databaseUrl = process.env.VERIFY_DATABASE === "1" ? process.env.DATABASE_URL : undefined;

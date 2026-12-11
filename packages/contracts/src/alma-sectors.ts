@@ -5,7 +5,7 @@ export function almaLanguage(locale: string | null | undefined): "en" | "es" {
   return locale?.toLowerCase().startsWith("en") ? "en" : "es";
 }
 
-export type AlmaCopy = { readonly en: string; readonly es: string };
+type AlmaCopy = { readonly en: string; readonly es: string };
 
 export function almaText(copy: AlmaCopy, language: "en" | "es"): string {
   return copy[language];
@@ -349,10 +349,6 @@ export const ALMA_PERSONAL_SECTOR = {
   ],
 } as const;
 
-export const ALMA_WORK_SECTOR_IDS = ALMA_WORK_SECTORS.map((sector) => sector.id);
-export type AlmaWorkSectorId = (typeof ALMA_WORK_SECTORS)[number]["id"];
-export type AlmaSectorId = AlmaWorkSectorId | "personal";
-
 export function almaSector(id: string | null | undefined) {
   if (id === "personal") return ALMA_PERSONAL_SECTOR;
   return ALMA_WORK_SECTORS.find((sector) => sector.id === id);
@@ -379,7 +375,7 @@ export const AlmaSectorChoiceSchema = z
     }
   });
 
-export const AlmaChecklistStepIdSchema = z.enum(["assistant", "calendar", "email", "file", "task"]);
+const AlmaChecklistStepIdSchema = z.enum(["assistant", "calendar", "email", "file", "task"]);
 
 export const AlmaChecklistSchema = z.object({
   visible: z.boolean(),

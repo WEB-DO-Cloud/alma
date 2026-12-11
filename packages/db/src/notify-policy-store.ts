@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from "./database/client.js";
 import { runAsSystem } from "./database/row-security.js";
 
-export type StoredNotifyPolicy = {
+type StoredNotifyPolicy = {
   timezone: string | null;
   locale: string | null;
   channel: "push" | "in_app" | "both";
@@ -49,21 +49,4 @@ export async function saveNotifyPolicy(
       update: input,
     }),
   );
-}
-
-/** Inserts the one unsent row. A duplicate loses and writes nothing. */
-export async function holdRoutinePush(prisma: PrismaClient, userId: string): Promise<void> {
-  await runAsSystem("notify-policy hold", async () => {
-    const existing = await prisma.notificationBatch.findFirst({
-      where: { userId, sentAt: null },
-      select: { id: true },
-    });
-    if (existing) return;
-    try {
-      await prisma.notificationBatch.create({ data: { userId, kind: "routine" } });
-    } catch (error) {
-      const code = (error as { code?: string }).code;
-      if (code !== "P2002") throw error;
-    }
-  });
 }

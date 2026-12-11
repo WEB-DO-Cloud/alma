@@ -13,7 +13,7 @@ import path from "node:path";
 import { packagedUserDataDir } from "./setup/setup-config.js";
 
 /** Profile directory names from before the app stored its data under ALMA. */
-export const LEGACY_DESKTOP_PROFILE_NAMES = ["Rakazo", "rakazo"] as const;
+const LEGACY_DESKTOP_PROFILE_NAMES = ["Rakazo", "rakazo"] as const;
 
 const PROFILE_ROOT_ENTRIES = [
   "Cookies",

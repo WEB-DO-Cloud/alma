@@ -18,6 +18,7 @@ const api = vi.hoisted(() => ({
   capabilities: { list: vi.fn(), catalogSearch: vi.fn(), sourcePresets: vi.fn() },
   mcp: { servers: { list: vi.fn() }, assignments: { list: vi.fn() } },
   marketplace: { catalog: vi.fn() },
+  me: vi.fn(),
 }));
 
 vi.mock("../../lib/query/rpc", () => ({
@@ -26,7 +27,10 @@ vi.mock("../../lib/query/rpc", () => ({
   createSpaceRpc: () => api,
   selectedSpaceId: () => null,
 }));
-vi.mock("../../lib/integrations/mcp-connect", () => ({ connectMcpOauth: vi.fn() }));
+vi.mock("../../lib/integrations/mcp-connect", () => ({
+  connectMcpOauth: vi.fn(),
+  mcpOAuthRedirectUri: () => "https://app.example.test/mcp/oauth/callback",
+}));
 vi.mock("../../components/integrations/space-availability", () => ({
   AvailabilityControl: () => null,
   AvailabilityLabel: () => null,
@@ -65,6 +69,7 @@ vi.mock("@rakazo/ui-web", async () => {
       "SectionHeading",
       "Spinner",
     ].map((name) => [name, container]),
+    ["useCopyText", () => [false, () => {}]],
     [
       "DropdownMenuItem",
       ({ children, onClick }: { children?: ReactNode; onClick?: () => void }) =>

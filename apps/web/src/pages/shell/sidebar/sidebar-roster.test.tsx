@@ -47,6 +47,7 @@ function chat(id: string, name: string, kind: "standard" | "support") {
     unread: false,
     preview: "",
     updatedAt: "2026-12-02T12:00:00.000Z",
+    conversationMode: "shared" as const,
   };
 }
 

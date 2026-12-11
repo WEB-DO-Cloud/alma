@@ -155,7 +155,6 @@ test("adds a stdio MCP server with encrypted environment variables", async ({ pa
     "aria-pressed",
     "false",
   );
-  await expect(page.getByLabel("Redirect URI")).toHaveCount(0);
   await page.getByLabel("OAuth client ID (optional)").fill("google-client");
   await page.getByLabel("OAuth client secret (optional)").fill("google-secret");
   await page.getByLabel("Authorization server").fill("https://accounts.google.com");
@@ -163,7 +162,9 @@ test("adds a stdio MCP server with encrypted environment variables", async ({ pa
   await page
     .getByLabel("Authorization parameters (optional)")
     .fill("access_type=offline&prompt=consent");
-  await expect(page.getByLabel("Redirect URI")).toHaveValue(/\/mcp\/oauth\/callback$/);
+  await expect(page.getByLabel("Redirect URI", { exact: true })).toHaveValue(
+    /\/mcp\/oauth\/callback$/,
+  );
   await expect(page.getByText("Use {{oauth.access_token}} for the access token.")).toBeVisible();
   await captureScreenshot(page, testInfo, "mcp-stdio-env-form");
 

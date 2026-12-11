@@ -27,6 +27,7 @@ import {
   hasBillingAccess,
   hasModelAccess,
   MICROS_PER_DOLLAR,
+  monthlyCreditUsage,
   needsBillingPortal,
   noteTrialClock,
   organizationOwnerHadTrial,
@@ -72,20 +73,22 @@ export async function readBillingStatus(
     const sized = ctx.supportsComputerSizing();
     const media = ctx.media;
     const fits = media && mediaWithinAllowance(media);
-    const [credits, account, computerAllowance, mediaLeft, days, hadTrial] = await Promise.all([
-      unexpiredCreditAccount(ctx.prisma, organizationId),
-      billingAccountForOrganization(ctx.prisma, organizationId),
-      ctx.sandbox
-        ? sandboxAllowance({ prisma: ctx.prisma, sandbox: ctx.sandbox }, organizationId)
-        : null,
-      media &&
-      ((fits?.images && media.prices.imageMicros > 0) ||
-        (fits?.video && media.prices.videoMicros > 0))
-        ? mediaBalance(ctx.prisma, organizationId)
-        : null,
-      ctx.trialDays(organizationId),
-      organizationOwnerHadTrial(ctx.prisma, organizationId, "byok"),
-    ]);
+    const [credits, account, computerAllowance, mediaLeft, days, hadTrial, usage] =
+      await Promise.all([
+        unexpiredCreditAccount(ctx.prisma, organizationId),
+        billingAccountForOrganization(ctx.prisma, organizationId),
+        ctx.sandbox
+          ? sandboxAllowance({ prisma: ctx.prisma, sandbox: ctx.sandbox }, organizationId)
+          : null,
+        media &&
+        ((fits?.images && media.prices.imageMicros > 0) ||
+          (fits?.video && media.prices.videoMicros > 0))
+          ? mediaBalance(ctx.prisma, organizationId)
+          : null,
+        ctx.trialDays(organizationId),
+        organizationOwnerHadTrial(ctx.prisma, organizationId, "byok"),
+        monthlyCreditUsage(ctx.prisma, organizationId),
+      ]);
     const now = new Date();
     const subscriptionStatus = account?.status ?? null;
     const free = activeFreeByokTier(credits, subscriptionStatus, now);
@@ -161,6 +164,18 @@ export async function readBillingStatus(
             : null,
       balanceUsd: Number(credits.balanceMicros) / MICROS_PER_DOLLAR,
       monthlyAmountCents: account?.creditAmountCents ?? null,
+      ...(credits.mode === "credits" &&
+        account?.creditAmountCents &&
+        hasBillingAccess(subscriptionStatus) &&
+        usage && {
+          planUsage: {
+            usedPercent: usage.usedPercent,
+            resetsAt: usage.resetsAt.toISOString(),
+            // Top-ups stay outside the meter, so what is left of them is shown beside it.
+            extraUsd: Number(usage.extraMicros) / MICROS_PER_DOLLAR,
+          },
+        }),
+      ...(isOwner && ctx.provider.setMonthlyCredits && { canChangeMonthlyCredits: true as const }),
       creditPurchasesEnabled: ctx.managedModelsAvailable ?? true,
       byokPriceCents:
         standardMonthly &&
@@ -168,10 +183,16 @@ export async function readBillingStatus(
       byokInterval: free ? "month" : (subscribed?.interval ?? "month"),
       byokAnnualPriceCents: byokTierPriceCents(tier, "year"),
       byokTier: tier,
+      ...(isOwner &&
+        ctx.provider.changeByokPlan && {
+          canChangeByokPlan: true as const,
+          canRenewByokTrial: true as const,
+        }),
       ...(offers.length ? { byokTiers: offers } : {}),
       byokPromo,
       byokFreeUntil: freeUntil?.toISOString() ?? null,
       canManage: isOwner,
+      ...(isOwner && ctx.provider.endTrial && { canEndTrial: true as const }),
       trialAvailable,
       trialDays: days,
       state: (account?.status ?? "none") as BillingStatus["state"],
@@ -222,6 +243,7 @@ export async function readBillingStatus(
   return {
     access: hasBillingAccess(status),
     canManage: isOwner,
+    ...(isOwner && ctx.provider.endTrial && { canEndTrial: true as const }),
     trialAvailable: !account?.subscribedAt && !hadTrial,
     trialDays: days,
     state: (status ?? "none") as BillingStatus["state"],

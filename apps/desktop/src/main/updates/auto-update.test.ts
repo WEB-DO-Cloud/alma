@@ -210,15 +210,24 @@ describe("reduceUpdateState", () => {
     expect(state).toMatchObject({ phase: "idle", availableVersion: null, checkedAt: NOW });
   });
 
-  it("goes quiet on a missing feed instead of nagging every launch", () => {
+  it("stays quiet on an automatic check when the feed is empty", () => {
     const state = apply([
       { type: "check-start" },
       { type: "failed", error: new Error("HttpError: 404 Not Found"), userInitiated: false },
     ]);
     expect(state.phase).toBe("unsupported");
-    expect(state.message).toContain("No desktop releases");
+    expect(state.message).toBeNull();
     expect(reduceUpdateState(state, { type: "check-start" }, NOW)).toBe(state);
     expect(shouldCheck(state, 10_000_000, 0)).toBe(false);
+  });
+
+  it("explains an empty feed when the person checks for updates", () => {
+    const state = apply([
+      { type: "check-start" },
+      { type: "failed", error: new Error("HttpError: 404 Not Found"), userInitiated: true },
+    ]);
+    expect(state.phase).toBe("unsupported");
+    expect(state.message).toContain("No desktop releases");
   });
 
   it("keeps a verified download when the updater emits a late failure", () => {
@@ -735,7 +744,7 @@ describe("DesktopUpdateController", () => {
     const controller = new DesktopUpdateController(packaged, async () => fake.updater, clock);
 
     await controller.check(false);
-    expect(controller.state().phase).toBe("unsupported");
+    expect(controller.state()).toMatchObject({ phase: "unsupported", message: null });
 
     await controller.check(true);
     expect(fake.updater.checkForUpdates).toHaveBeenCalledTimes(2);
@@ -930,9 +939,12 @@ describe("DesktopUpdateController", () => {
       return fake;
     }
 
-    async function readyController(installed: string | null) {
+    async function readyController(installed: string | null | (() => string | null)) {
       const fake = readyUpdater();
-      const env = { ...packaged, installedVersion: () => installed };
+      const env = {
+        ...packaged,
+        installedVersion: typeof installed === "function" ? installed : () => installed,
+      };
       const controller = new DesktopUpdateController(env, async () => fake.updater, clock);
       await controller.check(false);
       await vi.waitFor(() => expect(controller.state().phase).toBe("ready"));
@@ -959,6 +971,16 @@ describe("DesktopUpdateController", () => {
       const { fake, controller } = await readyController(null);
       expect(controller.installBeforeQuit()).toBeNull();
       expect(fake.updater.quitAndInstall).not.toHaveBeenCalled();
+    });
+
+    it("does not lock out install() if installBeforeQuit() skipped because disk version differed", async () => {
+      let diskVersion: string | null = "0.3.0";
+      const { fake, controller } = await readyController(() => diskVersion);
+      expect(controller.installBeforeQuit()).toBeNull();
+      expect(fake.updater.quitAndInstall).not.toHaveBeenCalled();
+      diskVersion = "0.1.0";
+      await controller.install();
+      expect(fake.updater.quitAndInstall).toHaveBeenCalledTimes(1);
     });
 
     it("lets the app quit when staging fails", async () => {

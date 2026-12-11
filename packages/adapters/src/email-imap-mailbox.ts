@@ -29,7 +29,7 @@ export class MailboxFailure extends Error {
   }
 }
 
-export type MailboxAccess = {
+type MailboxAccess = {
   /** Tests only. Production never sets this. */
   allowPrivateHosts?: boolean;
   /** Tests only. Skips TLS so a local server can speak cleartext. */
@@ -437,12 +437,12 @@ async function logout(client: ImapClient): Promise<void> {
   await client.logout().catch(() => client.close());
 }
 
-export function asMailboxFailure(error: unknown, side?: EmailImapSide): MailboxFailure {
+function asMailboxFailure(error: unknown, side?: EmailImapSide): MailboxFailure {
   if (error instanceof MailboxFailure) return error;
   return new MailboxFailure(classifyMailError(error), side);
 }
 
-export function classifyMailError(error: unknown): EmailImapErrorCode {
+function classifyMailError(error: unknown): EmailImapErrorCode {
   if (error instanceof MailboxFailure) return error.code;
   const code = typeof error === "object" && error && "code" in error ? String(error.code) : "";
   const response =

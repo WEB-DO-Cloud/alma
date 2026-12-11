@@ -10,7 +10,7 @@ export async function backfillConfiguredSupportBots(prisma: PrismaClient): Promi
 }
 
 /** Creates the pinned support bot for existing users. Safe to rerun. */
-export async function runBackfillSupportBots(
+async function runBackfillSupportBots(
   source: NodeJS.ProcessEnv = process.env,
   args: readonly string[] = process.argv.slice(2),
 ): Promise<{ users: number; created: number; existing: number }> {

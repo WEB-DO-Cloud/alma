@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { ALMA_WORK_SECTORS, almaLanguage, almaText } from "@rakazo/contracts";
+import { errorCode } from "@rakazo/core";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text } from "react-native";
@@ -26,7 +27,12 @@ export default function SectorStart() {
     try {
       await rpc("onboarding/sector", { use, sector });
       router.replace("/");
-    } catch {
+    } catch (error) {
+      // A guest or member cannot answer for this organization. Leave instead of staying here.
+      if (errorCode(error) === "FORBIDDEN") {
+        router.replace("/");
+        return;
+      }
       setPending(false);
     }
   }

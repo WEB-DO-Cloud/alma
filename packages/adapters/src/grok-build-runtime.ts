@@ -351,7 +351,7 @@ interface GrokEvent {
   toolName?: string;
 }
 
-export function parseGrokLine(line: string): GrokEvent {
+function parseGrokLine(line: string): GrokEvent {
   try {
     const value = JSON.parse(line) as {
       type?: unknown;
@@ -370,7 +370,7 @@ export function parseGrokLine(line: string): GrokEvent {
   }
 }
 
-export function grokArgs(
+function grokArgs(
   config: ManagedModelConfig,
   input: { scratch: string; sessionId: string; resume: boolean; prompt: string; rules: string },
 ): string[] {

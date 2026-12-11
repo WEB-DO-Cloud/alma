@@ -5,7 +5,7 @@ import { managedChatModel, managedModelActive, resolveManagedModel } from "./man
 import { ScriptedAgentRuntime } from "./runtime/scripted-runtime.js";
 import { UnavailableManagedRuntime } from "./unavailable-managed-runtime.js";
 
-export function createManagedAgentRuntime(config: ManagedModelConfig): AgentRuntime {
+function createManagedAgentRuntime(config: ManagedModelConfig): AgentRuntime {
   if (config.runtime === "grok-build") return new GrokBuildAgentRuntime(config);
   return new UnavailableManagedRuntime(config);
 }
@@ -14,7 +14,7 @@ export function createManagedAgentRuntime(config: ManagedModelConfig): AgentRunt
  * The caller's Pi runtime, marked as the operator model so the executor does not
  * ask for a member key. Session recording stays on the instance the caller built.
  */
-export function withManagedPiRuntime(pi: AgentRuntime): AgentRuntime {
+function withManagedPiRuntime(pi: AgentRuntime): AgentRuntime {
   const managed = managedChatModel();
   if (!managed) return pi;
   return {

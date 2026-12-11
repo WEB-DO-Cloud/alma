@@ -43,7 +43,7 @@ describe("resolveDeploymentModel", () => {
     // Switching the provider switches the key with it.
     expect(resolveDeploymentModel({ ...both, PI_DEFAULT_PROVIDER: "anthropic" })).toEqual({
       provider: "anthropic",
-      model: "claude-sonnet-5",
+      model: "claude-sonnet-5-5",
       key: "sk-ant-key",
       configured: true,
       hostCredentials: false,
@@ -80,7 +80,7 @@ describe("resolveDeploymentModel", () => {
       resolveDeploymentModel({ OPENROUTER_API_KEY: "or-key", PI_DEFAULT_PROVIDER: "anthropic" }),
     ).toEqual({
       provider: "anthropic",
-      model: "claude-sonnet-5",
+      model: "claude-sonnet-5-5",
       key: undefined,
       configured: false,
       hostCredentials: false,

@@ -1,6 +1,6 @@
 /** Phone quick actions. Off unless the value is exactly `true`. No native permission change. */
 
-export type MobileActionsConfig = { enabled: boolean };
+type MobileActionsConfig = { enabled: boolean };
 
 export function readMobileActionsConfig(
   source: NodeJS.ProcessEnv = process.env,
@@ -8,9 +8,7 @@ export function readMobileActionsConfig(
   return { enabled: source.ALMA_MOBILE_ACTIONS === "true" };
 }
 
-export type QuickActionName = "review" | "camera" | "share" | "voice";
-
-export type QuickActionTarget =
+type QuickActionTarget =
   | { name: "review"; path: "/queue" }
   | { name: "camera"; path: "/thread"; capture: "camera"; threadId: string }
   | { name: "share"; path: "/share" }

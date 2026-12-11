@@ -54,6 +54,7 @@ describe("preset OAuth clients in API responses", () => {
     const dto = mcpServerDto(row, summary, {
       spaceId: row.spaceId ?? "space-1",
       managedOrganizationId: null,
+      oauthRedirectUri: "https://app.example.test/mcp/oauth/callback",
     });
 
     expect(summary).toEqual({
@@ -62,6 +63,8 @@ describe("preset OAuth clients in API responses", () => {
       preset: true,
       credential: false,
       hasBearerToken: false,
+      authorizationServer: null,
+      defaultClient: false,
     });
     expect(dto.oauthPreset).toBe(true);
     expect(dto.oauthClientId).toBeNull();
@@ -90,6 +93,7 @@ describe("preset OAuth clients in API responses", () => {
     const dto = mcpServerDto({ ...row, secretId: "record-1" }, summary, {
       spaceId: row.spaceId ?? "space-1",
       managedOrganizationId: null,
+      oauthRedirectUri: "https://app.example.test/mcp/oauth/callback",
     });
 
     expect(summary).toEqual({
@@ -97,6 +101,8 @@ describe("preset OAuth clients in API responses", () => {
       clientId: "user-client",
       credential: true,
       hasBearerToken: false,
+      authorizationServer: null,
+      defaultClient: false,
     });
     expect(dto.oauthPreset).toBe(false);
     expect(dto.oauthClientId).toBe("user-client");

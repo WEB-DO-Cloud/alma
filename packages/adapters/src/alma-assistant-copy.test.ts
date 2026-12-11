@@ -53,7 +53,7 @@ describe("assistant product copy", () => {
     expect(connect?.description).toContain("Never tell the user to open settings");
     expect(JSON.stringify(tools)).not.toMatch(/\bRakazo\b/);
     expect(builtinAgentTools.find((tool) => tool.name === "save_page")?.description).toMatch(
-      /\bRakazo\b/,
+      /\bALMA\b/,
     );
   });
 });

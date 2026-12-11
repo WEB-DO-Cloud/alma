@@ -83,10 +83,39 @@ Keep `apps/desktop/package.json` on the shared app version above, the same
 number the mobile app ships. Once it merges, tag the merge commit
 `v<version>` and push the tag.
 
-The workflow refuses tags that do not match the desktop version, have no
-matching changelog section, are not on `main`, or are not newer than the latest
-published release. The release text is that changelog section followed by the
-merged pull requests.
+The workflow builds the installers. It publishes the GitHub Release only when
+the repository variable `DESKTOP_PUBLISH` is `true`, or when you run the
+workflow by hand and turn on **Publish the GitHub Release**. A tag by itself
+does not publish. The workflow still refuses a tag that does not match the
+desktop version, has no matching changelog section, is not on `main`, or is
+not newer than the latest published release. The release text is that
+changelog section followed by the merged pull requests.
+
+## Update feed
+
+The installed app checks GitHub Releases on this public repository
+(`WEB-DO-Cloud/alma`, the `publish` block in `apps/desktop/package.json`).
+It reads `https://api.github.com/repos/WEB-DO-Cloud/alma/releases/latest`,
+then `latest-mac.yml` on macOS, `latest.yml` on Windows, or `latest-linux.yml`
+on Linux, from the release marked latest. The channel is the stable `latest`
+feed. No token is built into the app. The repository is public, so the app
+can read a release without one. With no release published, that request is a
+404 and the app reports that no desktop releases are published.
+
+Bitrise `desktop-mac` and `desktop-linux` upload the same feed only when that
+build's env `DESKTOP_PUBLISH` is `true`. The build also needs the secret
+`GH_RELEASES_TOKEN`: a token that can write Contents on `WEB-DO-Cloud/alma`.
+The token is used by the build and is not shipped in the app. GitHub Actions
+uses the workflow's own `GITHUB_TOKEN`, which already has Contents write on
+this repository, so it does not need `GH_RELEASES_TOKEN`.
+
+A Mac release contains `latest-mac.yml`, `ALMA-mac.zip`,
+`ALMA-mac.zip.blockmap`, and `ALMA-mac.dmg`. Windows contains `latest.yml`,
+`ALMA-Setup.exe`, and `ALMA-Setup.exe.blockmap`. Linux contains
+`latest-linux.yml`, `ALMA-linux.AppImage`, and `ALMA-linux.AppImage.sig`.
+The tag is `v` plus the app version. A new tag is marked latest only when it
+is newer than every stable release already published. Uploading again to the
+same tag replaces those assets and leaves the latest marker where it is.
 
 ## Apple silicon server bundle
 

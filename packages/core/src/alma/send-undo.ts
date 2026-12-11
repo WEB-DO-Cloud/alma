@@ -2,7 +2,7 @@ import { readPhase2aConfig } from "./phase2a.js";
 
 /** Undo window. Off unless the value is exactly `true`. Requires Phase 2A when on. */
 
-export type SendUndoConfig = { enabled: boolean };
+type SendUndoConfig = { enabled: boolean };
 
 const ALLOWED = [0, 10, 30, 60] as const;
 export type UndoSeconds = (typeof ALLOWED)[number];
@@ -21,7 +21,7 @@ export function undoSeconds(value: number | null | undefined): UndoSeconds {
   throw new Error("send undo seconds must be 0, 10, 30, or 60");
 }
 
-export type HeldDraft = {
+type HeldDraft = {
   channel: "email" | "other";
   recipient: string;
   body: string;

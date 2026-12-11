@@ -16,8 +16,8 @@ import {
   managedLocalOpenUrl,
   parseSetupInput,
   RAKAZO_CLOUD_URL,
-  showLocalServerChoice,
   serversAfterSwitch,
+  showLocalServerChoice,
 } from "./setup-config.js";
 import { writeSetup } from "./setup-store.js";
 

@@ -13,7 +13,7 @@ import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import type { Hono } from "hono";
 
-export const SUPPORT_WEBHOOK_PATH = "/api/support/chatwoot/webhook";
+const SUPPORT_WEBHOOK_PATH = "/api/support/chatwoot/webhook";
 
 export function mountSupportWebhook(
   app: Hono,

@@ -1,6 +1,6 @@
 /** Lock-screen notification policy. Off unless the value is exactly `true`. */
 
-export type NotifyPolicyConfig = { enabled: boolean };
+type NotifyPolicyConfig = { enabled: boolean };
 
 export function readNotifyPolicyConfig(
   source: NodeJS.ProcessEnv = process.env,
@@ -8,18 +8,12 @@ export function readNotifyPolicyConfig(
   return { enabled: source.ALMA_NOTIFY_POLICY === "true" };
 }
 
-export type NotifyChannel = "push" | "in_app" | "both";
+type NotifyChannel = "push" | "in_app" | "both";
 
-export type NotifyPolicy = {
+type NotifyPolicy = {
   channel: NotifyChannel;
   quietStartMinute: number | null;
   quietEndMinute: number | null;
-};
-
-export const DEFAULT_NOTIFY_POLICY: NotifyPolicy = {
-  channel: "both",
-  quietStartMinute: null,
-  quietEndMinute: null,
 };
 
 const URGENT = new Set(["approval_waiting", "deadline", "failure", "help", "takeover"]);
@@ -33,7 +27,7 @@ const KEPT_KIND = new Set([
   "takeover",
 ]);
 
-export type PushDecision = {
+type PushDecision = {
   deliver: boolean;
   /** True only when a routine push is inside quiet hours. */
   hold: boolean;
@@ -75,7 +69,7 @@ export function quietHoursContain(policy: NotifyPolicy, minute: number): boolean
   return minute >= start || minute < end;
 }
 
-export function notifyCopy(urgent: boolean, locale: string | null | undefined): string {
+function notifyCopy(urgent: boolean, locale: string | null | undefined): string {
   const spanish = locale?.toLowerCase().startsWith("es") === true;
   if (urgent) return spanish ? "Te necesita" : "Needs you";
   return spanish ? "Novedades" : "Updates";
@@ -112,7 +106,7 @@ export function shouldHoldRoutine(existingUnsent: boolean): boolean {
   return !existingUnsent;
 }
 
-export type BatchRow = { id: string; userId: string; flushingAt: Date | null; sentAt: Date | null };
+type BatchRow = { id: string; userId: string; flushingAt: Date | null; sentAt: Date | null };
 
 /** Claim rows whose lease is free or older than five minutes. */
 export function claimableBatchIds(rows: readonly BatchRow[], now: Date): string[] {

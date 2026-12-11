@@ -13,7 +13,7 @@ export const sentryUploadAllowed = (
 const OFF = new Set(["0", "false", "off", "no"]);
 
 /** True when a DSN is a Sentry-protocol collector that is not sentry.io. */
-export function isSelfHostedSentryDsn(dsn: string): boolean {
+function isSelfHostedSentryDsn(dsn: string): boolean {
   try {
     const url = new URL(dsn);
     if (url.protocol !== "https:" && url.protocol !== "http:") return false;

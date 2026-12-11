@@ -419,7 +419,7 @@ export class StripeEmulator {
   }
 }
 
-export interface EmulatedCoupon {
+interface EmulatedCoupon {
   valid?: boolean;
   amount_off: number | null;
   currency?: string | null;
@@ -428,7 +428,7 @@ export interface EmulatedCoupon {
   applies_to?: { products: string[] };
 }
 
-export interface EmulatedPlanPrice {
+interface EmulatedPlanPrice {
   id: string;
   lookup_key: string;
   unit_amount: number;

@@ -26,9 +26,6 @@ export function matchCompatibleEndpointPreset(
   return presets.find((preset) => preset.baseUrl === normalized);
 }
 
-export const OPENAI_COMPATIBLE_BASE_URL_HINT =
-  "Paste the OpenAI-compatible address from your server. ALMA adds /v1 if needed.";
-
 /** Connect when base URL and model id are set, and a key when the endpoint needs one. */
 export function openAiCompatibleConnectReady(input: {
   baseUrl: string;
@@ -39,12 +36,6 @@ export function openAiCompatibleConnectReady(input: {
   return Boolean(
     input.baseUrl.trim() && input.modelId.trim() && (!input.keyRequired || input.apiKey?.trim()),
   );
-}
-
-export function openAiCompatibleProbeSuccessMessage(modelCount: number): string {
-  return modelCount
-    ? `Found ${modelCount} model${modelCount === 1 ? "" : "s"}.`
-    : "Server found. Enter a model name.";
 }
 
 /** The request path people paste from provider docs instead of the base URL. */

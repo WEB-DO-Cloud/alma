@@ -19,20 +19,23 @@ export const CLIENT_KINDS = ["web", "mobile"] as const;
 export type ClientKind = (typeof CLIENT_KINDS)[number];
 export type MinimumClientBuilds = Partial<Record<ClientKind, string>>;
 
-/** Store listings for the ALMA apps. There is no APK download. */
+/** Store listings for the ALMA apps. */
 export const MOBILE_APP_STORES = {
   ios: "https://apps.apple.com/app/id6829162072",
   android: "https://play.google.com/store/apps/details?id=do.alma.app",
 } as const;
 export const IOS_APP_STORE_URL = MOBILE_APP_STORES.ios;
 export const ANDROID_APP_STORE_URL = MOBILE_APP_STORES.android;
+export const ANDROID_APK_URL =
+  "https://github.com/WEB-DO-Cloud/alma/releases/download/android/alma.apk";
+export const CHANGELOG_URL = "https://alma.com.do/changelog/";
 
 /**
  * ALMA Desktop installers, served as static files from app.alma.com.do/downloads. macOS is one
  * universal app (Intel and Apple Silicon), signed and notarized. There is no Windows build yet,
  * so Windows visitors get the downloads page.
  */
-export const DESKTOP_DOWNLOADS_URL = "https://app.alma.com.do/downloads/";
+const DESKTOP_DOWNLOADS_URL = "https://app.alma.com.do/downloads/";
 export const DESKTOP_DOWNLOADS = {
   mac: `${DESKTOP_DOWNLOADS_URL}ALMA-mac.dmg`,
   linux: `${DESKTOP_DOWNLOADS_URL}ALMA-linux.AppImage`,

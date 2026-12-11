@@ -8,7 +8,7 @@ import {
 import type { PrismaClient } from "./database/client.js";
 import { runAsSystem } from "./database/row-security.js";
 
-export type DigestPush = {
+type DigestPush = {
   userId: string;
   kind: "daily" | "weekly";
   issueId: string;

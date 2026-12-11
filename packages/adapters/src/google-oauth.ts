@@ -44,7 +44,7 @@ export type GoogleOAuthView = {
   trustedClientId: string | null;
 };
 
-export type GoogleOAuthActor = { userId: string; spaceId: string };
+type GoogleOAuthActor = { userId: string; spaceId: string };
 
 export type GoogleOAuthRow = {
   organizationId: string;
@@ -54,7 +54,7 @@ export type GoogleOAuthRow = {
   updatedByUserId: string;
 };
 
-export type GoogleOAuthLockedStore = {
+type GoogleOAuthLockedStore = {
   read(organizationId: string): Promise<GoogleOAuthRow | null>;
   write(row: GoogleOAuthRow): Promise<void>;
   remove(organizationId: string): Promise<void>;
@@ -70,7 +70,7 @@ export type GoogleOAuthStore = GoogleOAuthLockedStore & {
   ): Promise<T>;
 };
 
-export type GoogleToolkit = { slug: string; name: string };
+type GoogleToolkit = { slug: string; name: string };
 
 export type GoogleOAuthRemote = {
   googleToolkits(): Promise<GoogleToolkit[]>;
@@ -102,7 +102,7 @@ export function isGoogleToolkit(slug: string): boolean {
   return key === "gmail" || key.startsWith("google");
 }
 
-export function isGoogleClientId(value: string): boolean {
+function isGoogleClientId(value: string): boolean {
   return CLIENT_ID_PATTERN.test(value.trim());
 }
 
@@ -134,14 +134,14 @@ export function googleAuthConfigName(organizationId: string, slug: string): stri
   return `alma-google-${organizationId}-${slug}`;
 }
 
-export function redactGoogleOAuth(text: string, secret: string, clientId: string): string {
+function redactGoogleOAuth(text: string, secret: string, clientId: string): string {
   let out = text;
   if (secret) out = out.split(secret).join("[redacted]");
   if (clientId) out = out.split(clientId).join("[redacted]");
   return out;
 }
 
-export function findStoredAuthConfig(
+function findStoredAuthConfig(
   map: Record<string, string>,
   slug: string,
 ): { key: string; id: string } | undefined {
