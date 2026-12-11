@@ -4,6 +4,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      desktop_publish:
+        description: Publish the GitHub Release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -468,6 +473,8 @@ jobs:
   publish:
     name: Attest and publish complete release
     needs: [validate, build]
+    # The build always runs. The GitHub Release is created only when someone opts in.
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.desktop_publish) || vars.DESKTOP_PUBLISH == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

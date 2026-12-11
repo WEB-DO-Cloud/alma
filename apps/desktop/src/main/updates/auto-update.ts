@@ -210,17 +210,29 @@ export function reduceUpdateState(
           checkedAt: now,
         };
       }
-      if (failure.kind === "no-releases" && state.phase === "checking") {
-        return {
-          ...state,
-          phase: "unsupported",
-          availableVersion: null,
-          percent: null,
-          message: failure.message,
-          checkedAt: now,
-        };
-      }
       if (failure.kind === "no-releases") {
+        // An empty feed is expected before the first release. Automatic checks stop and stay
+        // quiet. Only a manual check explains it.
+        if (!event.userInitiated) {
+          return {
+            ...state,
+            phase: "unsupported",
+            availableVersion: null,
+            percent: null,
+            message: null,
+            checkedAt: now,
+          };
+        }
+        if (state.phase === "checking") {
+          return {
+            ...state,
+            phase: "unsupported",
+            availableVersion: null,
+            percent: null,
+            message: failure.message,
+            checkedAt: now,
+          };
+        }
         return {
           ...state,
           phase: "error",
