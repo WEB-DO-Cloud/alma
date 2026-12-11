@@ -1,4 +1,5 @@
 {
+  "apps/api/src/bots/agent-import-plan.ts": 2,
   "infra/sandboxes/protected-browser/browser.mjs": 1,
   "packages/adapters/src/providers/computer/boat/boat-errors.ts": 2,
   "packages/adapters/src/providers/computer/boat/boat-sandbox.ts": 1,

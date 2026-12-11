@@ -26,8 +26,10 @@
   "apps/api/src/routes/threads-react.test.ts": 3,
   "apps/api/src/routes/threads.test.ts": 1,
   "apps/api/src/routines/routine-notices.test.ts": 1,
+  "apps/api/src/support-chatwoot-send.test.ts": 1,
   "apps/api/src/threads/thread-target.test.ts": 1,
   "apps/api/src/voice/deployment-config.test.ts": 1,
+  "packages/db/src/alma-activation-computer.test.ts": 1,
   "packages/db/src/bots/bot-update.test.ts": 2,
   "packages/db/src/database/database-access.test.ts": 1,
   "packages/db/src/database/deferred-migrations.test.ts": 2

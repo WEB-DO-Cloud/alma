@@ -1,0 +1,12 @@
+{
+  "apps/web/src/components/activation.test.tsx": 1,
+  "apps/web/src/components/integrations/plugin-marketplace.test.tsx": 1,
+  "apps/web/src/pages/QueuePage.test.tsx": 1,
+  "apps/web/src/pages/SectorStart.test.tsx": 1,
+  "apps/web/src/pages/model-settings/model-picker.test.tsx": 1,
+  "apps/web/src/pages/plugins/PluginsOverlay.test.tsx": 1,
+  "apps/web/src/pages/plugins/email-imap-form.test.tsx": 1,
+  "apps/web/src/pages/plugins/manage-view.test.tsx": 1,
+  "apps/web/src/pages/shell/composer-chips.test.tsx": 1,
+  "apps/web/src/pages/shell/composer/use-composer-actions.test.tsx": 1
+}
