@@ -923,6 +923,7 @@ it.each([false, true])(
         "Computers",
         "Spaces",
         "Memory",
+        "Voice",
         "Messaging",
         "Labs",
         "Changelog",

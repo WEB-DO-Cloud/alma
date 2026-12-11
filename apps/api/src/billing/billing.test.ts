@@ -95,7 +95,7 @@ describe("billing status", () => {
     });
     vi.mocked(provider.endTrial!).mockRejectedValue(declined);
     await expect(billing.endTrial(actor)).rejects.toBe(declined);
-    await expect(billing.changeTier(actor, "pro")).rejects.toBe(declined);
+    await expect(billing.changeTier(actor, "ultra")).rejects.toBe(declined);
     expect(() => handleRpcError(declined, ["billing", "changeTier"])).toThrow(
       expect.objectContaining({
         code: "PAYMENT_REQUIRED",

@@ -28,7 +28,7 @@ const native = vi.hoisted(() => ({
 vi.mock("electron", () => ({
   app: {
     getAppPath: () => "/fake/desktop",
-    name: "Rakazo",
+    name: "ALMA",
     focus: vi.fn(),
     once: native.onQuit,
     setBadgeCount: native.setBadgeCount,
@@ -221,9 +221,9 @@ describe("desktop tray quick ask", () => {
     handler("desktop.tray.setRecentBots")({ sender: testWindow().webContents } as never, [bot]);
     expect(menuItems().map(({ label }) => label)).toEqual([
       "Quick Ask",
-      "Open Rakazo",
+      "Open ALMA",
       undefined,
-      "Quit Rakazo",
+      "Quit ALMA",
     ]);
   });
 

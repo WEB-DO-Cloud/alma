@@ -326,24 +326,27 @@ describe("plugin detail", () => {
   it("keeps managed Connect enabled when the plugin preview fails", async () => {
     api.preview.mockRejectedValue(new Error("preview down"));
     const onConnect = vi.fn();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     await act(async () =>
       root.render(
-        <PluginDetail
-          selection={{ source, installedSource: source, name: "Gmail" }}
-          installs={[]}
-          servers={[]}
-          assigned={new Set()}
-          managed={{
-            name: "Gmail",
-            logo: null,
-            connected: false,
-            connecting: false,
-            onConnect,
-            onManage: vi.fn(),
-          }}
-          onBack={onBack}
-          onChanged={onChanged}
-        />,
+        <QueryClientProvider client={queryClient}>
+          <PluginDetail
+            selection={{ source, installedSource: source, name: "Gmail" }}
+            installs={[]}
+            servers={[]}
+            assigned={new Set()}
+            managed={{
+              name: "Gmail",
+              logo: null,
+              connected: false,
+              connecting: false,
+              onConnect,
+              onManage: vi.fn(),
+            }}
+            onBack={onBack}
+            onChanged={onChanged}
+          />
+        </QueryClientProvider>,
       ),
     );
     await act(async () => {
@@ -389,24 +392,27 @@ describe("plugin detail", () => {
 
   it("hides the catalog connection once the plugin connector is installed", async () => {
     const onConnect = vi.fn();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     await act(async () =>
       root.render(
-        <PluginDetail
-          selection={{ source, installedSource: source, name: "Gmail" }}
-          installs={[{ ...install, config: { ...preview, parts: ["connector"] } }]}
-          servers={[server]}
-          assigned={new Set()}
-          managed={{
-            name: "Gmail",
-            logo: null,
-            connected: false,
-            connecting: false,
-            onConnect,
-            onManage: vi.fn(),
-          }}
-          onBack={onBack}
-          onChanged={onChanged}
-        />,
+        <QueryClientProvider client={queryClient}>
+          <PluginDetail
+            selection={{ source, installedSource: source, name: "Gmail" }}
+            installs={[{ ...install, config: { ...preview, parts: ["connector"] } }]}
+            servers={[server]}
+            assigned={new Set()}
+            managed={{
+              name: "Gmail",
+              logo: null,
+              connected: false,
+              connecting: false,
+              onConnect,
+              onManage: vi.fn(),
+            }}
+            onBack={onBack}
+            onChanged={onChanged}
+          />
+        </QueryClientProvider>,
       ),
     );
     expect(container.textContent).toContain("https://notes.example.test/mcp");

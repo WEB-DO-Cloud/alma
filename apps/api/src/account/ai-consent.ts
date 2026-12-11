@@ -277,7 +277,8 @@ export async function aiConsentStatus(
     selected.push(...roleModels.filter((model) => model !== null));
     // Pictures a bot edits go to the image connection's service, which no chat purpose names.
     const imageProvider = await imageConnectionProvider(deps.prisma, actor);
-    if (imageProvider) add(aiRecipient({ provider: imageProvider, use: "model" }), true);
+    if (imageProvider)
+      add(aiRecipient({ provider: imageProvider, use: "model" }), false, true);
     if (deps.env.teamChatJudgeProvider && deps.env.teamChatJudgeModel) {
       selected.push({
         provider: deps.env.teamChatJudgeProvider,

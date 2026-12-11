@@ -42,7 +42,7 @@ export function evalWeb(): FakeWebProvider {
   const web = new FakeWebProvider();
   const docs = new URL("../../../../docs/", import.meta.url);
   for (const url of RAKAZO_DOCS_URLS) {
-    if (url === "https://rakazo.com/changelog.md") {
+    if (url === "https://app.alma.com.do/changelog.md") {
       web.pages[url] = readFileSync(new URL("../../../../CHANGELOG.md", import.meta.url), "utf8");
       continue;
     }

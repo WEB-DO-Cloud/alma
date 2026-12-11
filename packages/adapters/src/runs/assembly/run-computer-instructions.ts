@@ -34,7 +34,13 @@ export async function loadComputerInstructions(
   const { context } = parts.connected;
   const { computerAvailable, computerKind, computerMode, graphical, storedComputer } =
     parts.computer;
-  if (!computerAvailable || !storedComputer)
+  if (!storedComputer)
+    return {
+      hostEnvironment: undefined,
+      computerInstruction: "This deployment has no computer.",
+      workspaceInstruction: "",
+    };
+  if (!computerAvailable)
     return { hostEnvironment: undefined, computerInstruction: "", workspaceInstruction: "" };
   const { disabledBuiltinTools, graphicalToolsAllowed } = parts.capabilities;
   const { tools } = parts.tools;

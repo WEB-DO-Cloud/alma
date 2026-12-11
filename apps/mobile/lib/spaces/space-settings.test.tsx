@@ -278,7 +278,7 @@ it("sizes the Space's computers like the account's until a size is chosen for it
 it("shows the Space's approval mode and rules right here once approvals are customized", async () => {
   const rows = () =>
     Array.from(container.querySelectorAll("[data-row]"), (row) => row.getAttribute("data-row"));
-  expect(rows()).toEqual(["Approvals", "Vault"]);
+  expect(rows()).toEqual(["Models", "Voice", "Approvals", "Vault"]);
   expect(state.rpc).not.toHaveBeenCalledWith("autoReview/get", expect.anything(), spaceContext);
 
   state.rules = [{ id: "rule-1" }];
@@ -291,7 +291,14 @@ it("shows the Space's approval mode and rules right here once approvals are cust
   expect(state.push).not.toHaveBeenCalled();
   expect(state.rpc).toHaveBeenCalledWith("autoReview/get", { scope: "space" }, spaceContext);
   expect(state.rpc).toHaveBeenCalledWith("approvalRules/list", { scope: "space" }, spaceContext);
-  expect(rows()).toEqual(["Approvals", "Vault", "Approvals: Never ask", "Rules: 1"]);
+  expect(rows()).toEqual([
+    "Models",
+    "Voice",
+    "Approvals",
+    "Vault",
+    "Approvals: Never ask",
+    "Rules: 1",
+  ]);
 
   await act(async () => container.querySelector<HTMLElement>("button:not([data-menu])")!.click());
   expect(state.push).toHaveBeenCalledWith({
@@ -300,7 +307,7 @@ it("shows the Space's approval mode and rules right here once approvals are cust
   });
 
   await press(control("Customize Approvals")!);
-  expect(rows()).toEqual(["Approvals", "Vault"]);
+  expect(rows()).toEqual(["Models", "Voice", "Approvals", "Vault"]);
 });
 
 it("holds the Approvals switch while the Space's mode is saving", async () => {

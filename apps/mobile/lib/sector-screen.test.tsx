@@ -179,10 +179,13 @@ it("shows a themed search field and sector rows for work", async () => {
   });
   const search = view.host.querySelector("input");
   const law = [...view.host.querySelectorAll("span")].find((node) => node.textContent === "Law");
-  const searchStyle = JSON.parse(search?.getAttribute("data-style") ?? "null") as {
-    color?: string;
-    backgroundColor?: string;
-  } | null;
+  const searchStyles = JSON.parse(search?.getAttribute("data-style") ?? "null") as
+    | { color?: string; backgroundColor?: string }
+    | Array<{ color?: string; backgroundColor?: string } | null>
+    | null;
+  const searchStyle = (Array.isArray(searchStyles) ? searchStyles : [searchStyles]).find(
+    (style) => style?.color,
+  );
   expect(view.host.textContent).toContain("What kind of work?");
   expect(search?.getAttribute("placeholder")).toBe("Search");
   expect(search?.getAttribute("data-placeholder-color")).toBe(dark.mutedForeground);

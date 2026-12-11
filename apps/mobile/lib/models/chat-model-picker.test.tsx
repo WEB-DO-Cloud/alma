@@ -350,14 +350,15 @@ vi.mock("../voice/voice", () => ({ stopVoicePlayback: () => undefined }));
 vi.mock("expo-speech", () => ({ stop: async () => undefined, speak: () => undefined }));
 vi.mock("expo-router", () => {
   const navigation = { setOptions: mocks.setOptions, setParams: mocks.setParams };
+  const router = {
+    back: mocks.back,
+    push: mocks.push,
+    replace: mocks.replace,
+    dismissTo: mocks.dismissTo,
+  };
   return {
     Stack: { Screen: () => null },
-    useRouter: () => ({
-      back: mocks.back,
-      push: mocks.push,
-      replace: mocks.replace,
-      dismissTo: mocks.dismissTo,
-    }),
+    useRouter: () => router,
     useNavigation: () => navigation,
     useLocalSearchParams: () => mocks.params,
     useIsFocused: () => mocks.focused,
@@ -875,6 +876,8 @@ async function renderStack(base: "models" | "connection", params: Record<string,
     root.render(<SettingsStackFixture base={base} />);
   });
   await act(async () => root.render(<SettingsStackFixture base={base} />));
+  // ALMA redirects the legacy Models route to the account hub; that is not part of this stack.
+  mocks.replace.mockClear();
 }
 
 const renderModels = () => renderStack("models");

@@ -45,6 +45,9 @@ const LOCAL_VM = "Mac VM computers, which only the desktop app's native stack ru
 const PROTECTED_BROWSER_HOST =
   "the protected sign-in launcher uses host paths and runs on the container engine host";
 const NOT_PASSED: Record<string, string> = {
+  PATH: "set by the container image; the Grok child copies it",
+  HOME: "set by the container image; the Grok child copies it",
+  LANG: "set by the container image; the Grok child copies it",
   VITEST: "set by the test runner",
   OWNER_EMAIL: "bootstrap-owner CLI input, passed on its own command line",
   OWNER_PASSWORD: "bootstrap-owner CLI input, passed on its own command line",

@@ -10552,7 +10552,7 @@ msgstr "Chưa gửi. Chạm để thử lại"
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Not supported in ALMA"
-msgstr "ALMA chưa hỗ trợ"
+msgstr "ALMA không hỗ trợ"
 
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "Not used by ALMA"
@@ -15153,7 +15153,7 @@ msgstr "Email này đã có tài khoản. Hãy đăng nhập theo cách bạn t�
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "This export is newer than ALMA can read. Update ALMA and try again."
-msgstr "Bản xuất này mới hơn mức ALMA đọc được. Hãy cập nhật ALMA rồi thử lại."
+msgstr "Bản xuất này mới hơn phiên bản ALMA đọc được. Hãy cập nhật ALMA rồi thử lại."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
@@ -17002,20 +17002,3 @@ msgstr "Không lưu giữ dữ liệu"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "Mã bưu chính"
-
-#: apps/web/src/pages/shell/import-status.ts
-msgid "Not in ALMA's catalog"
-msgstr "Không có trong danh mục của ALMA"
-
-#: apps/web/src/pages/shell/agent-import-plan.tsx
-#: apps/web/src/pages/shell/import-status.ts
-msgid "Not supported in ALMA"
-msgstr "ALMA không hỗ trợ"
-
-#: apps/web/src/pages/shell/agent-import-plan.tsx
-msgid "Not used by ALMA"
-msgstr "ALMA không dùng"
-
-#: apps/web/src/lib/bots/agent-import-errors.ts
-msgid "This export is newer than ALMA can read. Update ALMA and try again."
-msgstr "Bản xuất này mới hơn phiên bản ALMA đọc được. Hãy cập nhật ALMA rồi thử lại."

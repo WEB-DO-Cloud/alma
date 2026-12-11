@@ -63,6 +63,8 @@ describe("preset OAuth clients in API responses", () => {
       preset: true,
       credential: false,
       hasBearerToken: false,
+      authorizationServer: null,
+      defaultClient: false,
     });
     expect(dto.oauthPreset).toBe(true);
     expect(dto.oauthClientId).toBeNull();
@@ -99,6 +101,8 @@ describe("preset OAuth clients in API responses", () => {
       clientId: "user-client",
       credential: true,
       hasBearerToken: false,
+      authorizationServer: null,
+      defaultClient: false,
     });
     expect(dto.oauthPreset).toBe(false);
     expect(dto.oauthClientId).toBe("user-client");

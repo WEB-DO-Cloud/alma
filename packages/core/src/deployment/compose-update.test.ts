@@ -650,13 +650,13 @@ describe("sidecar boundary validation", () => {
     });
     expect(
       validateUpdateRequest({
-        repoUrl: "https://github.com/elie222/rakazo",
+        repoUrl: "https://github.com/WEB-DO-Cloud/alma",
         branch: "main",
         channel: "main",
       }),
     ).toEqual({
       request: {
-        repoUrl: "https://github.com/elie222/rakazo",
+        repoUrl: "https://github.com/WEB-DO-Cloud/alma",
         branch: "main",
         official: true,
         channel: "main",
