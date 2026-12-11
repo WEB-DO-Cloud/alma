@@ -40,7 +40,7 @@ import { groqRequestContextWindow } from "../providers/model/groq/request-budget
 import { OpenRouterUsageLookup } from "./endpoints/openrouter-usage.js";
 
 /**
- * What Rakazo knows about a model provider beyond the model registry it runs on. A provider
+ * What ALMA knows about a model provider beyond the model registry it runs on. A provider
  * without an entry is used exactly as the registry describes it.
  */
 export interface ModelProviderDefinition {
@@ -89,7 +89,7 @@ export interface ModelProviderDefinition {
     billing: string;
     signInCommand: string;
   };
-  /** Subscription sign-in Rakazo offers. */
+  /** Subscription sign-in ALMA offers. */
   signIn?: {
     mode: ModelOAuthSignInMode;
     loginLabel: string;
@@ -298,7 +298,7 @@ export const modelProviders = {
     cliConnection: {
       displayName: "Gemini (Antigravity CLI)",
       hint: "Gemini plan (local CLI)",
-      billing: "Uses your local Antigravity CLI sign-in and Google plan. Rakazo does not pay.",
+      billing: "Uses your local Antigravity CLI sign-in and Google plan. ALMA does not pay.",
       signInCommand: ANTIGRAVITY_SIGN_IN_COMMAND,
     },
   },

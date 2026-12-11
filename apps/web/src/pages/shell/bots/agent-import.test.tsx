@@ -890,7 +890,7 @@ describe("choosing a Rakazo bot's export", () => {
   });
 
   it("lists a single zip too large to read as refused, rather than failing the choice", async () => {
-    await open("Rakazo");
+    await open("ALMA");
     const zip = new File(["PK"], "bots.zip", { type: "application/zip", lastModified: 1 });
     Object.defineProperty(zip, "size", { value: 300 * 1024 * 1024 });
     await choose(zip);

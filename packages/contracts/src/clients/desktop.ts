@@ -190,7 +190,7 @@ export interface RakazoDesktop {
   phoneAccess?: RakazoDesktopPhoneAccess;
   /** Absent on older desktop releases. */
   server?: {
-    /** Opens the desktop setup window to pick another Rakazo server. */
+    /** Opens the desktop setup window to pick another ALMA server. */
     change: () => Promise<void>;
     /** Origins of the other servers this app has used, most recent first. Absent on older releases. */
     saved?: () => Promise<string[]>;
