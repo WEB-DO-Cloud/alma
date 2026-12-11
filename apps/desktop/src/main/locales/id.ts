@@ -95,8 +95,7 @@ export const ID_MESSAGES: Record<string, string> = {
     "Tidak dapat membuka masuk lewat browser. Tutup upaya masuk lainnya lalu coba lagi.",
   "Sign-in callback rejected. Return to ALMA to retry.":
     "Callback masuk ditolak. Kembali ke ALMA untuk mencoba lagi.",
-  "You can close this tab and return to ALMA.":
-    "Anda dapat menutup tab ini dan kembali ke ALMA.",
+  "You can close this tab and return to ALMA.": "Anda dapat menutup tab ini dan kembali ke ALMA.",
 
   // Setup window
   "Set up ALMA": "Siapkan ALMA",

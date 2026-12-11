@@ -349,7 +349,6 @@ export const ALMA_PERSONAL_SECTOR = {
   ],
 } as const;
 
-
 export function almaSector(id: string | null | undefined) {
   if (id === "personal") return ALMA_PERSONAL_SECTOR;
   return ALMA_WORK_SECTORS.find((sector) => sector.id === id);

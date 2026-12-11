@@ -136,14 +136,7 @@ export type DraftStatus =
   | "failed"
   | "unknown";
 
-type DeliveryLabel =
-  | "draft"
-  | "waiting"
-  | "sending"
-  | "sent"
-  | "failed"
-  | "unknown"
-  | "cancelled";
+type DeliveryLabel = "draft" | "waiting" | "sending" | "sent" | "failed" | "unknown" | "cancelled";
 
 export function deliveryLabel(
   status: DraftStatus,
@@ -163,13 +156,7 @@ export function deliveryLabel(
 
 type DraftCommand = "edit" | "submit" | "approve" | "cancel";
 
-type ApprovalAction =
-  | "created"
-  | "edited"
-  | "submitted"
-  | "approved"
-  | "invalidated"
-  | "cancelled";
+type ApprovalAction = "created" | "edited" | "submitted" | "approved" | "invalidated" | "cancelled";
 
 export function nextDraftState(input: {
   status: DraftStatus;

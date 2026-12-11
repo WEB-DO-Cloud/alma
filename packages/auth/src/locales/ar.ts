@@ -34,8 +34,7 @@ export const AR_MESSAGES: Record<string, string> = {
   "Your changes to the {name} page are approved.": "تمت الموافقة على تغييراتك على صفحة {name}.",
   "We couldn't approve your changes to the {name} page.":
     "تعذّرت علينا الموافقة على تغييراتك على صفحة {name}.",
-  "Thanks for submitting a plugin to the ALMA marketplace.":
-    "شكرًا لتقديمك إضافة إلى متجر ALMA.",
+  "Thanks for submitting a plugin to the ALMA marketplace.": "شكرًا لتقديمك إضافة إلى متجر ALMA.",
   "We review every submission and will email you when it's done.":
     "نراجع كل طلب مقدّم، وسنراسلك عبر البريد الإلكتروني عند الانتهاء.",
   "If you did not submit a plugin, ignore this email.": "إذا لم تقدّم إضافة، فتجاهل هذه الرسالة.",
@@ -50,16 +49,14 @@ export const AR_MESSAGES: Record<string, string> = {
     "سيتم حذف ملفات الحاسوب المحفوظة في {date} ما لم تجدّد اشتراكك.",
   "Your saved computer files will be deleted on {date} unless you choose a plan.":
     "سيتم حذف ملفات الحاسوب المحفوظة في {date} ما لم تختر خطة.",
-  "{inviter} invited you to {organization} on ALMA":
-    "دعاك {inviter} إلى {organization} على ALMA",
+  "{inviter} invited you to {organization} on ALMA": "دعاك {inviter} إلى {organization} على ALMA",
   "{inviter} invited you to join {organization} on ALMA.":
     "دعاك {inviter} للانضمام إلى {organization} على ALMA.",
   "Join {organization}": "الانضمام إلى {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "تنتهي صلاحية هذه الدعوة خلال 7 أيام. سجّل الدخول بعنوان البريد الإلكتروني هذا لقبولها.",
   "{inviter} invited you to {space} on ALMA": "دعاك {inviter} إلى {space} على ALMA",
-  "{inviter} invited you to join {space} on ALMA.":
-    "دعاك {inviter} للانضمام إلى {space} على ALMA.",
+  "{inviter} invited you to join {space} on ALMA.": "دعاك {inviter} للانضمام إلى {space} على ALMA.",
   "Join {space}": "الانضمام إلى {space}",
   "This invitation expires in 7 days.": "تنتهي صلاحية هذه الدعوة خلال 7 أيام.",
   "Join the community": "Join the community",

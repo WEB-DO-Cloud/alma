@@ -97,8 +97,7 @@ export const IT_MESSAGES: Record<string, string> = {
     "Impossibile aprire l'accesso nel browser. Chiudi gli altri tentativi di accesso e riprova.",
   "Sign-in callback rejected. Return to ALMA to retry.":
     "Callback di accesso rifiutato. Torna su ALMA per riprovare.",
-  "You can close this tab and return to ALMA.":
-    "Puoi chiudere questa scheda e tornare su ALMA.",
+  "You can close this tab and return to ALMA.": "Puoi chiudere questa scheda e tornare su ALMA.",
 
   // Setup window
   "Set up ALMA": "Configura ALMA",

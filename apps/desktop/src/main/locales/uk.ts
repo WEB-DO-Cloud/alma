@@ -89,8 +89,7 @@ export const UK_MESSAGES: Record<string, string> = {
     "Не вдалося відкрити вхід через браузер. Закрийте інші спроби входу та повторіть.",
   "Sign-in callback rejected. Return to ALMA to retry.":
     "Відповідь на вхід відхилено. Поверніться в ALMA, щоб повторити.",
-  "You can close this tab and return to ALMA.":
-    "Можете закрити цю вкладку й повернутися в ALMA.",
+  "You can close this tab and return to ALMA.": "Можете закрити цю вкладку й повернутися в ALMA.",
   "Set up ALMA": "Налаштувати ALMA",
   "Quit ALMA": "Вийти з ALMA",
   "Welcome to ALMA": "Вітаємо в ALMA",

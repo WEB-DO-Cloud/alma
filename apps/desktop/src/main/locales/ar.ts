@@ -63,8 +63,7 @@ export const AR_MESSAGES: Record<string, string> = {
     "لا تعمل التحديثات التلقائية إلا في نسخة مثبّتة.",
   "No desktop releases are published for this build yet.":
     "لم يُنشر أي إصدار لسطح المكتب لهذه النسخة بعد.",
-  "Move ALMA to Applications to install updates.":
-    "انقل ALMA إلى Applications لتثبيت التحديثات.",
+  "Move ALMA to Applications to install updates.": "انقل ALMA إلى Applications لتثبيت التحديثات.",
   "Free up disk space to install updates.": "حرّر مساحة على القرص لتثبيت التحديثات.",
   "This update could not be verified. Reinstall ALMA from a trusted download.":
     "تعذّر التحقق من هذا التحديث. أعد تثبيت ALMA من مصدر تنزيل موثوق.",
@@ -93,8 +92,7 @@ export const AR_MESSAGES: Record<string, string> = {
     "تعذّر فتح تسجيل الدخول عبر المتصفح. أغلق محاولات تسجيل الدخول الأخرى وأعد المحاولة.",
   "Sign-in callback rejected. Return to ALMA to retry.":
     "رُفض رد تسجيل الدخول. عُد إلى ALMA لإعادة المحاولة.",
-  "You can close this tab and return to ALMA.":
-    "يمكنك إغلاق علامة التبويب هذه والعودة إلى ALMA.",
+  "You can close this tab and return to ALMA.": "يمكنك إغلاق علامة التبويب هذه والعودة إلى ALMA.",
 
   // Setup window
   "Set up ALMA": "إعداد ALMA",
@@ -129,8 +127,7 @@ export const AR_MESSAGES: Record<string, string> = {
   "Could not start the local stack. Try again.": "تعذّر تشغيل المكدس المحلي. حاول مرة أخرى.",
   "Could not run the connection check. Try again.": "تعذّر إجراء التحقق من الاتصال. حاول مرة أخرى.",
   "Setup bridge unavailable.": "جسر الإعداد غير متاح.",
-  "Setup could not start. Quit ALMA and try again.":
-    "تعذّر بدء الإعداد. أنهِ ALMA وحاول مرة أخرى.",
+  "Setup could not start. Quit ALMA and try again.": "تعذّر بدء الإعداد. أنهِ ALMA وحاول مرة أخرى.",
 
   // Connecting to a server
   "Enter a server address.": "أدخل عنوان خادم.",
