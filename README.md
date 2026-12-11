@@ -10,8 +10,8 @@
 
 ALMA is an open source, self-hosted alternative to Grok Bot.
 
-Persistent AI teammates with their own memory, routines, apps, and computer. Run it on your own
-machine, with your own model.
+Give each AI bot a job. Each one has its own memory, routines, apps, and computer. Run it on your
+own machine, with the model you choose.
 
 Use it on the [web](https://app.alma.com.do), [desktop](https://alma.com.do/download/), [iPhone](https://apps.apple.com/app/id6829162072), and
 [Android](https://play.google.com/store/apps/details?id=do.alma.app).
@@ -129,6 +129,12 @@ For an agent-assisted install, use [SETUP_PROMPT.md](./SETUP_PROMPT.md).
 
 ## Run on a server
 
+Choose a one-click deployment option.
+
+- [Deploy on DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy) (referral link)
+- [Deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](./infra/railway/README.md))
+- [Deploy on Render](https://render.com/deploy?repo=https://github.com/elie222/rakazo) ([setup guide](./infra/render/README.md))
+
 Bots stay on when the backend runs on a server. Use the same installer on a VPS with 2 vCPUs and
 4 GB of RAM, then connect from the desktop app, the mobile app, or a browser.
 
@@ -144,6 +150,7 @@ the `https://` address.
 
 Or [deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](./infra/railway/README.md))
 or [deploy to Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma) ([setup guide](./infra/render/README.md)).
+
 
 ## Local development (source checkout)
 
@@ -288,7 +295,12 @@ instance. The Docker stack keeps running after the app quits; the Docker-free se
 **Quit and Stop Bots** in the application menu stops the managed stack and quits; switching to
 another server also stops it.
 
-On Linux the desktop app ships as an AppImage, which needs FUSE 2 (`libfuse.so.2`). Distributions
+On Linux x64, [download the AppImage](https://rakazo.com/download/). It can connect to Rakazo Cloud,
+connect to an existing Rakazo server, or run a server on this computer. If you already use Snap,
+Rakazo is also available in the [Snap Store](https://snapcraft.io/rakazo) for connecting to Rakazo
+Cloud or an existing server.
+
+The AppImage needs FUSE 2 (`libfuse.so.2`). Distributions
 that only include FUSE 3, such as Fedora Silverblue or Ubuntu 24.04, show
 `dlopen(): error loading libfuse.so.2`. Install the FUSE 2 library (`fuse-libs` on Fedora,
 `libfuse2t64` on Ubuntu 24.04, `libfuse2` on older Ubuntu and Debian), or run the AppImage without
@@ -355,6 +367,7 @@ Chinese guides cover [self-hosting](./docs/zh-CN/self-host.md), [models](./docs/
 - [Sign-in and accounts](./docs/self-host-accounts.md)
 - [Models](./docs/self-host-models.md)
 - [Tools and integrations](./docs/self-host-integrations.md)
+- [Credential proxy for bot shells](./docs/self-host-credential-proxy.md)
 - [Computer providers](./docs/self-host-sandbox-providers.md)
 - [Docker computers](./docs/self-host-docker-computers.md)
 - [Kubernetes / k3s installation](./docs/self-host-kubernetes.md) ([한국어](./docs/ko-KR/self-host-kubernetes.md))

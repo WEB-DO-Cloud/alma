@@ -19,13 +19,16 @@ export const CLIENT_KINDS = ["web", "mobile"] as const;
 export type ClientKind = (typeof CLIENT_KINDS)[number];
 export type MinimumClientBuilds = Partial<Record<ClientKind, string>>;
 
-/** Store listings for the ALMA apps. There is no APK download. */
+/** Store listings for the ALMA apps. */
 export const MOBILE_APP_STORES = {
   ios: "https://apps.apple.com/app/id6829162072",
   android: "https://play.google.com/store/apps/details?id=do.alma.app",
 } as const;
 export const IOS_APP_STORE_URL = MOBILE_APP_STORES.ios;
 export const ANDROID_APP_STORE_URL = MOBILE_APP_STORES.android;
+export const ANDROID_APK_URL =
+  "https://github.com/WEB-DO-Cloud/alma/releases/download/android/alma.apk";
+export const CHANGELOG_URL = "https://alma.com.do/changelog/";
 
 /**
  * ALMA Desktop installers, served as static files from app.alma.com.do/downloads. macOS is one

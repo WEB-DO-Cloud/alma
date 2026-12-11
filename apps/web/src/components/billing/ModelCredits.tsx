@@ -20,20 +20,14 @@ import {
 } from "@rakazo/i18n/billing";
 import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
   Button,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  SectionHeading,
+  toast,
 } from "@rakazo/ui-web";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
@@ -42,9 +36,11 @@ import { useSave } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { PlanClarityCopy } from "../activation";
 import { ConfirmDialog } from "../ConfirmDialog";
+import { SettingsCard } from "../settings/SettingsRows";
 import { ComputerUsage } from "./ComputerUsage";
 import type { CreditAmount } from "./PlanControls";
 import { ByokIntervalToggle, ByokTierSelect, CreditAmountSelect } from "./PlanControls";
+import { IncludedUsageMeter } from "./PlanUsage";
 
 type TierOffer = NonNullable<BillingStatus["byokTiers"]>[number];
 
@@ -142,14 +138,15 @@ export function ModelCreditsSettings({
   // Saves through the space the billing panel opened for, not the current selection.
   const change = useSave({
     save: (work: (client: RpcClient) => Promise<void>, client) => work(client),
+    onFailed: (error) =>
+      toast.error(
+        error instanceof ORPCError && error.status === 402
+          ? t`Your card was not charged`
+          : t`Could not update billing`,
+      ),
   });
   const action = change.run;
   const pending = change.pending;
-  const error = !change.error
-    ? null
-    : change.error instanceof ORPCError && change.error.status === 402
-      ? "uncharged"
-      : "failed";
   const balance = new Intl.NumberFormat(i18n.locale, {
     style: "currency",
     currency: "USD",
@@ -215,10 +212,10 @@ export function ModelCreditsSettings({
     <div data-testid="model-credits" className="space-y-5">
       <PlanClarityCopy status={status} />
       {ownKeyPlan ? (
-        <div data-testid="own-key-plan" className="rounded-xl border border-border p-5">
-          <h3 className="text-body text-muted-foreground">
+        <SettingsCard data-testid="own-key-plan">
+          <SectionHeading variant="label">
             <Trans>Your subscription or API key</Trans>
-          </h3>
+          </SectionHeading>
           <p className="mt-2 text-display font-medium tabular-nums">{ownKeyPlan.price}</p>
           {ownKeyPlan.date ? (
             <p className="mt-2 text-body text-muted-foreground">{ownKeyPlan.date}</p>
@@ -251,15 +248,15 @@ export function ModelCreditsSettings({
               ) : null}
             </div>
           ) : null}
-        </div>
+        </SettingsCard>
       ) : null}
-      <div className="rounded-xl border border-border p-5">
+      <SettingsCard>
         <div className="flex items-center justify-between">
-          <h3 className="text-body text-muted-foreground">
-            <Trans>Available credits</Trans>
-          </h3>
+          <SectionHeading variant="label">
+            {status.planUsage ? <Trans>AI usage</Trans> : <Trans>Available credits</Trans>}
+          </SectionHeading>
           <Button
-            size="icon-sm"
+            size="icon"
             variant="ghost"
             aria-label={t`Refresh credits`}
             disabled={pending}
@@ -268,16 +265,24 @@ export function ModelCreditsSettings({
             <RefreshCw />
           </Button>
         </div>
-        <p className="mt-2 text-display font-medium tabular-nums">{balance}</p>
-        <p className="mt-2 text-body text-muted-foreground">
-          {status.funding === "byok" && freeUntil ? (
-            <Trans>Using your API key. Free plan ends {freeUntil}.</Trans>
-          ) : status.funding === "byok" ? (
-            <Trans>Using your API key</Trans>
-          ) : (
-            <Trans>Monthly credits expire at renewal. Top-ups do not expire.</Trans>
-          )}
-        </p>
+        {status.planUsage ? (
+          <div className="mt-3">
+            <IncludedUsageMeter usage={status.planUsage} ending={status.cancelAtPeriodEnd} />
+          </div>
+        ) : (
+          <p className="mt-2 text-display font-medium tabular-nums">{balance}</p>
+        )}
+        {status.planUsage ? null : (
+          <p className="mt-2 text-body text-muted-foreground">
+            {status.funding === "byok" && freeUntil ? (
+              <Trans>Using your API key. Free plan ends {freeUntil}.</Trans>
+            ) : status.funding === "byok" ? (
+              <Trans>Using your API key</Trans>
+            ) : (
+              <Trans>Monthly credits expire at renewal. Top-ups do not expire.</Trans>
+            )}
+          </p>
+        )}
         {status.canManage ? (
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {freeUntil && tiers.length > 1 ? (
@@ -321,16 +326,16 @@ export function ModelCreditsSettings({
               disabled={!status.creditPurchasesEnabled}
               onClick={() => setPurchaseOpen(true)}
             >
-              <Trans>Add credits</Trans>
+              {status.planUsage ? <Trans>Add extra usage</Trans> : <Trans>Add credits</Trans>}
             </Button>
           </div>
         ) : null}
-      </div>
+      </SettingsCard>
       {status.computerHoursLeft != null ? (
-        <div className="rounded-xl border border-border p-5">
-          <h3 className="text-body text-muted-foreground">
+        <SettingsCard>
+          <SectionHeading variant="label">
             <Trans>Computer hours left</Trans>
-          </h3>
+          </SectionHeading>
           <p className="mt-2 text-display font-medium tabular-nums">{status.computerHoursLeft}</p>
           {status.computerHoursResetAt ? (
             <p className="mt-2 text-body text-muted-foreground">
@@ -389,7 +394,7 @@ export function ModelCreditsSettings({
               ) : null}
             </>
           ) : null}
-        </div>
+        </SettingsCard>
       ) : null}
       <ConfirmDialog
         open={endTrialOpen}
@@ -437,58 +442,47 @@ export function ModelCreditsSettings({
         }
         confirmLabel={<Trans>Switch</Trans>}
       />
-      <AlertDialog
+      <ConfirmDialog
         open={tierTarget !== null}
-        onOpenChange={(open) => {
-          if (!open) setTierTarget(null);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              <Trans>Switch to {tierTargetName}?</Trans>
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {status.state === "trialing" ? (
-                <Trans>Your plan becomes {tierTargetLabel} when your trial ends.</Trans>
-              ) : (tierTargetPrice ?? 0) > (status.byokPriceCents ?? 0) ? (
-                <Trans>Your card is charged the prorated difference today.</Trans>
-              ) : (
-                <Trans>The unused difference is credited to your next invoice.</Trans>
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              <Trans>Cancel</Trans>
-            </AlertDialogCancel>
-            <AlertDialogAction
-              disabled={pending}
-              onClick={() =>
-                action(async (client) => {
-                  const tier = tierTarget?.tier;
-                  setTierTarget(null);
-                  if (!tier) return;
-                  await client.billing.changeTier({ tier });
-                  await refresh();
-                })
-              }
-            >
-              <Trans>Switch</Trans>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onCancel={() => setTierTarget(null)}
+        variant="default"
+        title={<Trans>Switch to {tierTargetName}?</Trans>}
+        description={
+          status.state === "trialing" ? (
+            <Trans>Your plan becomes {tierTargetLabel} when your trial ends.</Trans>
+          ) : (tierTargetPrice ?? 0) > (status.byokPriceCents ?? 0) ? (
+            <Trans>Your card is charged the prorated difference today.</Trans>
+          ) : (
+            <Trans>The unused difference is credited to your next invoice.</Trans>
+          )
+        }
+        confirmDisabled={pending}
+        onConfirm={() =>
+          action(async (client) => {
+            const tier = tierTarget?.tier;
+            setTierTarget(null);
+            if (!tier) return;
+            await client.billing.changeTier({ tier });
+            await refresh();
+          })
+        }
+        confirmLabel={<Trans>Switch</Trans>}
+      />
       {status.canManage ? (
-        <div className="rounded-xl border border-border p-5">
-          <h3 className="font-medium">
-            <Trans>Monthly credits</Trans>
-          </h3>
+        <SettingsCard>
+          <SectionHeading variant="label">
+            <Trans>AI included</Trans>
+          </SectionHeading>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <CreditAmountSelect
               monthly
               compact
               value={amount}
+              held={
+                recurring
+                  ? HeldCreditAmountSchema.safeParse(status.monthlyAmountCents).data
+                  : undefined
+              }
               onChange={(next) =>
                 setChosenAmount(ModelCreditAmountSchema.safeParse(next).data ?? null)
               }
@@ -545,7 +539,7 @@ export function ModelCreditsSettings({
               <Trans>Manage billing</Trans>
             </Button>
           ) : null}
-        </div>
+        </SettingsCard>
       ) : null}
       {status.canManage && status.funding === "byok" && (status.balanceUsd ?? 0) > 0 ? (
         <Button
@@ -578,23 +572,18 @@ export function ModelCreditsSettings({
           <Trans>Use my subscription or API key</Trans>
         </Button>
       ) : null}
-      {error ? (
-        <p role="alert" className="text-body text-destructive">
-          {error === "uncharged" ? (
-            <Trans>Your card was not charged</Trans>
-          ) : (
-            <Trans>Could not update billing</Trans>
-          )}
-        </p>
-      ) : null}
       <Dialog open={purchaseOpen} onOpenChange={setPurchaseOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>
-              <Trans>Add credits</Trans>
+              {status.planUsage ? <Trans>Add extra usage</Trans> : <Trans>Add credits</Trans>}
             </DialogTitle>
             <DialogDescription>
-              <Trans>One-time purchase. Credits do not expire.</Trans>
+              {status.planUsage ? (
+                <Trans>One-time purchase. Used after your monthly usage and does not expire.</Trans>
+              ) : (
+                <Trans>One-time purchase. Credits do not expire.</Trans>
+              )}
             </DialogDescription>
           </DialogHeader>
           <CreditAmountSelect

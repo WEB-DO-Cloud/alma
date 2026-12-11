@@ -11,12 +11,15 @@ const symbols = {
   reply: "arrowshape.turn.up.left",
   copy: "doc.on.doc",
   report: "flag",
+  copyId: "number",
   react: "face.smiling",
   quote: "text.quote",
   speak: "speaker.wave.2",
   select: "character.cursor.ibeam",
   selectMessages: "checkmark.circle",
   unread: "message.badge",
+  pin: "pin",
+  unpin: "pin.slash",
 } as const satisfies Record<MessageMenuSymbol, Extract<NonNullable<MenuAction["image"]>, string>>;
 
 const tapPoint = (event: GestureResponderEvent) => ({

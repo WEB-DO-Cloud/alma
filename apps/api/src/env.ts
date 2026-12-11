@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { WorkspaceExportLimits } from "@rakazo/adapter-kit";
 import type {
   ApnsVoipConfig,
+  McpOAuthDefaultClients,
   McpOAuthPreset,
   MessagingEnvironmentValues,
   SandboxProviderOptions,
@@ -18,6 +19,7 @@ import {
   mcpStdioOptionsFromEnv,
   messagingEnvFromProcess,
   openAiCompatAllowPublicHosts,
+  parseMcpOAuthDefaultClients,
   parseMcpOAuthPresetClients,
   readGooglePickerEnv,
   readGoogleScopeMode,
@@ -30,14 +32,20 @@ import {
   workspaceSaveLimits,
 } from "@rakazo/adapters";
 import type { OidcConfig, SocialAuthConfig } from "@rakazo/auth";
-import { oidcAuthorizationParams, socialAuthFromFields } from "@rakazo/auth";
+import { API_KEY_RATE_LIMIT, oidcAuthorizationParams, socialAuthFromFields } from "@rakazo/auth";
 import type { LabFeature, MinimumClientBuilds, NavLink } from "@rakazo/contracts";
-import { isPrivateNetworkHost, parseMinimumClientBuilds, parseNavLinks } from "@rakazo/contracts";
+import {
+  isPrivateNetworkHost,
+  parseMinimumClientBuilds,
+  parseNavLinks,
+  secureHttpOrigin,
+} from "@rakazo/contracts";
 import { parseCrispWebsiteId } from "@rakazo/contracts/content-security-policy";
 import {
   attachmentCountFromEnv,
   parseEnvFlag,
   phoneCallSettings,
+  positiveIntFromEnv,
   readDigestConfig,
   readMobileActionsConfig,
   readMonthlyReportConfig,
@@ -49,6 +57,7 @@ import {
   readUndoDispatchConfig,
   readVoiceNotesConfig,
   SIGNUPS_ENABLED_VALUES,
+  signupsOpen,
   uploadSizeFromEnv,
 } from "@rakazo/core";
 import {
@@ -66,12 +75,14 @@ import { readAlmaFlags } from "@rakazo/db";
 import { getLogger, monitoringPseudonymSecret } from "@rakazo/logging";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { parseCreditCodes } from "./billing/credit-codes.js";
+import { MAX_API_KEYS_PER_ACCOUNT } from "./bot-access/api-key-routes.js";
 import type { DeploymentVoice } from "./voice/deployment-config.js";
 import { deploymentVoiceFromEnv } from "./voice/deployment-config.js";
 
 export { resolveCloudAgentProvider, resolveSandboxProvider } from "@rakazo/adapters";
 
 export interface AppEnv extends MessagingEnvironmentValues {
+  firstAccountSetup?: boolean;
   deploymentVoice?: DeploymentVoice;
   passwordAuth?: boolean;
   /** Opt-in Have I Been Pwned check for new passwords. Default off: it calls an outside service. */
@@ -83,6 +94,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   scimBearerToken?: string;
   nodeEnv: string;
   desktopStackToken?: string;
+  desktopPhonePairing?: boolean;
   databaseUrl: string;
   realtimeDatabaseUrl: string;
   authSecret: string;
@@ -131,10 +143,18 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** What one computer save may copy; the worker reads the same setting. */
   workspaceSaveLimits: WorkspaceExportLimits;
   maxAttachmentsPerMessage: number;
+  /** Maximum API keys one account may hold (MAX_API_KEYS_PER_ACCOUNT, default 50). */
+  maxApiKeysPerAccount: number;
+  /** Requests one API key or MCP OAuth client may make per minute (API_KEY_REQUESTS_PER_MINUTE, default 60). */
+  apiKeyRequestsPerMinute: number;
   /** Bot replies longer than this are read aloud as a summary; unset reads every reply in full. */
   voiceSummaryMinChars: number | undefined;
   sandboxSupervisorUrl: string;
   sandboxSupervisorToken: string | undefined;
+  /** Opt-in private URL of the Compose updater sidecar (RAKAZO_UPDATER_URL). */
+  updaterUrl: string | undefined;
+  /** Shared bearer token for the updater sidecar (RAKAZO_UPDATER_TOKEN). */
+  updaterToken: string | undefined;
   screenProxySecret: string;
   sandboxProvider: string;
   cloudAgentProvider: string;
@@ -154,6 +174,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   composioApiKey: string | undefined;
   /** Optional integrations.sh-compatible catalog base URL. */
   integrationsCatalogUrl: string | undefined;
+  pluginShareCardsUrl: string | undefined;
   pipedreamClientId: string | undefined;
   pipedreamClientSecret: string | undefined;
   pipedreamProjectId: string | undefined;
@@ -224,6 +245,8 @@ export interface AppEnv extends MessagingEnvironmentValues {
   mcpStdio: ReturnType<typeof mcpStdioOptionsFromEnv>;
   /** Deployment-owner escape for remote MCP on RFC1918 / Docker-network hosts. */
   mcpAllowPrivateEndpoint: boolean;
+  /** Clients registered for every user, keyed by authorization server (MCP_OAUTH_DEFAULT_CLIENTS). */
+  mcpOAuthDefaultClients: McpOAuthDefaultClients;
   /** OAuth clients for MCP hosts that cannot register one. Secrets stay in this process. */
   mcpOAuthPresets: McpOAuthPreset[];
   /** Server-wide memory. Null when unset. Never includes the provider key or URL. */
@@ -295,6 +318,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     }
   }
   for (const key of [
+    "RAKAZO_FIRST_ACCOUNT_SETUP",
     "AUTH_PASSWORD_ENABLED",
     "AUTH_BREACHED_PASSWORD_CHECK_ENABLED",
     "OIDC_ALLOW_SIGNUP_BYPASS",
@@ -314,6 +338,18 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   autoReviewMinConfidence(source);
   liveModelCatalogEnabled(source);
   const passwordAuth = source.AUTH_PASSWORD_ENABLED !== "false";
+  const firstAccountSetup = source.RAKAZO_FIRST_ACCOUNT_SETUP === "true";
+  if (
+    firstAccountSetup &&
+    (signupsOpen(signupsEnabled) || !passwordAuth || source.RAKAZO_DESKTOP_STACK_TOKEN)
+  ) {
+    throw new Error(
+      "RAKAZO_FIRST_ACCOUNT_SETUP requires password sign-in and closed signups on a self-hosted server",
+    );
+  }
+  if (firstAccountSetup && !secureHttpOrigin(webOriginFromEnv(source))) {
+    throw new Error("RAKAZO_FIRST_ACCOUNT_SETUP requires HTTPS or a loopback web origin");
+  }
   if (!passwordAuth && !issuer)
     throw new Error("AUTH_PASSWORD_ENABLED=false requires OIDC configuration");
   const oidc =
@@ -358,6 +394,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     databaseUrl: required(source, "DATABASE_URL"),
     realtimeDatabaseUrl: source.REALTIME_DATABASE_URL ?? required(source, "DATABASE_URL"),
     desktopStackToken: optional(source.RAKAZO_DESKTOP_STACK_TOKEN),
+    desktopPhonePairing: source.RAKAZO_DESKTOP_PHONE_PAIRING === "true",
     authSecret,
     authUrl: absoluteHttpOrigin(source.BETTER_AUTH_URL, webOrigin, "BETTER_AUTH_URL"),
     webOrigin,
@@ -374,6 +411,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       .map((value) => value.trim())
       .filter(Boolean),
     clientIpHeader: optional(source.CLIENT_IP_HEADER)?.toLowerCase() ?? "x-forwarded-for",
+    firstAccountSetup,
     signupsEnabled: source.SIGNUPS_ENABLED,
     signupAllowlist: source.SIGNUP_ALLOWLIST,
     encryptionKey: resolveEncryptionKey(source),
@@ -391,6 +429,18 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     maxUploadSizeBytes: uploadSizeFromEnv(source),
     workspaceSaveLimits: workspaceSaveLimits(source),
     maxAttachmentsPerMessage: attachmentCountFromEnv(source),
+    maxApiKeysPerAccount: positiveIntFromEnv(
+      "MAX_API_KEYS_PER_ACCOUNT",
+      source.MAX_API_KEYS_PER_ACCOUNT,
+      MAX_API_KEYS_PER_ACCOUNT,
+      2_147_483_647,
+    ),
+    apiKeyRequestsPerMinute: positiveIntFromEnv(
+      "API_KEY_REQUESTS_PER_MINUTE",
+      source.API_KEY_REQUESTS_PER_MINUTE,
+      API_KEY_RATE_LIMIT.maxRequests,
+      2_147_483_647,
+    ),
     deploymentVoice: deploymentVoiceFromEnv(
       source.DEPLOYMENT_VOICE,
       source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
@@ -399,6 +449,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     sandboxSupervisorUrl: source.SANDBOX_SUPERVISOR_URL ?? "http://127.0.0.1:7091",
     sandboxSupervisorToken:
       sandboxProvider === "docker" ? resolveSupervisorToken(source) : undefined,
+    updaterUrl: updaterUrlFromEnv(source.RAKAZO_UPDATER_URL),
+    updaterToken: optional(source.RAKAZO_UPDATER_TOKEN),
     screenProxySecret: resolveScreenProxySecret(source),
     sandboxProvider,
     cloudAgentProvider,
@@ -418,6 +470,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     },
     composioApiKey: source.COMPOSIO_API_KEY,
     integrationsCatalogUrl: optional(source.INTEGRATIONS_CATALOG_URL),
+    pluginShareCardsUrl: optional(source.PLUGIN_SHARE_CARDS_URL),
     pipedreamClientId: optional(source.PIPEDREAM_CLIENT_ID),
     pipedreamClientSecret: optional(source.PIPEDREAM_CLIENT_SECRET),
     pipedreamProjectId: optional(source.PIPEDREAM_PROJECT_ID),
@@ -458,6 +511,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       .filter(Boolean),
     mcpStdio: mcpStdioOptionsFromEnv(source),
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
+    mcpOAuthDefaultClients: parseMcpOAuthDefaultClients(source.MCP_OAUTH_DEFAULT_CLIENTS),
     mcpOAuthPresets: parseMcpOAuthPresetClients(source.MCP_OAUTH_PRESET_CLIENTS),
     deploymentMemory: deploymentMemoryPublic(source),
     port: Number(source.API_PORT ?? 3100),
@@ -578,6 +632,21 @@ function almaFlags(source: NodeJS.ProcessEnv) {
     googleScopeMode: readGoogleScopeMode(source),
     googlePicker: readGooglePickerEnv(source),
   };
+}
+
+function updaterUrlFromEnv(raw: string | undefined): string | undefined {
+  const value = optional(raw);
+  if (!value) return undefined;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error("RAKAZO_UPDATER_URL must be an http:// or https:// URL.");
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("RAKAZO_UPDATER_URL must be an http:// or https:// URL.");
+  }
+  return value.replace(/\/+$/, "");
 }
 
 function optional(value: string | undefined): string | undefined {

@@ -7,6 +7,7 @@ export const SITE_DESCRIPTION =
 
 export const APP_URL = "https://app.alma.com.do";
 export const PLUGIN_SUBMISSIONS_URL = `${APP_URL}/api/v1/plugin-submissions`;
+export const APPROVED_PLUGINS_URL = `${APP_URL}/api/v1/plugin-submissions/approved`;
 export const INTEGRATION_CLAIMS_URL = `${APP_URL}/api/v1/integration-claims`;
 /** Marketing catalog snapshot on this site. `CATALOG_URL` in the environment overrides the file. */
 export const CATALOG_URL = `${SITE_URL}/integrations/catalog.json`;
@@ -26,7 +27,11 @@ export const SETUP_PROMPT_URL = `${GITHUB_URL}/blob/main/SETUP_PROMPT.md`;
 export const SELF_HOST_GUIDE_PATH = "/self-hosted-ai-agent/";
 export const PLUGIN_SUBMIT_PATH = "/plugins/submit/";
 export const OPENCLAW_ALTERNATIVE_PATH = "/openclaw-alternative/";
-export const CHANGELOG_URL = `${GITHUB_URL}/releases`;
-export const LATEST_RELEASE_URL = `${CHANGELOG_URL}/latest`;
+export const AFFILIATE_PROGRAM_URL = "https://partners.dub.co/inboxzero/rakazo";
+export const CHANGELOG_PATH = "/changelog/";
+export const GITHUB_RELEASES_URL = `${GITHUB_URL}/releases`;
+export const LATEST_RELEASE_URL = `${GITHUB_RELEASES_URL}/latest`;
 export const INBOX_ZERO_URL =
   "https://www.getinboxzero.com/?utm_source=alma&utm_medium=website&utm_campaign=footer";
+export const X_URL = "https://x.com/rakazobot";
+export const DISCORD_URL = "https://discord.gg/RWwKa2Sn7h";

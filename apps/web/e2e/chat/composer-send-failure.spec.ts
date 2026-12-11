@@ -5,9 +5,11 @@ import {
   activeBotId,
   completeOnboarding,
   createNamedBot,
+  isAttachmentUpload,
   readRouteJson,
   rpc,
   signup,
+  uploadedAttachmentText,
 } from "../helpers/helpers";
 
 async function openComposer(page: Page, prefix: string) {
@@ -155,10 +157,10 @@ test("separate picks with matching file metadata upload their own bytes", {
   tag: "@nightly",
 }, async ({ page }) => {
   const composer = await openComposer(page, "attachment-identity");
-  const uploads: string[] = [];
-  await page.route("**/rpc/artifacts/create", async (route) => {
-    uploads.push(route.request().postDataJSON().json.contentBase64);
-    await route.continue();
+  const uploads: Promise<string>[] = [];
+  page.on("response", (response) => {
+    if (isAttachmentUpload(response.request()))
+      uploads.push(uploadedAttachmentText(page, response));
   });
   const metadata: Array<{ name: string; size: number; lastModified: number }> = [];
   for (const content of ["first", "other"]) {
@@ -183,10 +185,7 @@ test("separate picks with matching file metadata upload their own bytes", {
   await expect(
     page.getByTestId("transcript").getByText("Process both files", { exact: true }),
   ).toBeVisible();
-  expect(uploads).toEqual([
-    Buffer.from("first").toString("base64"),
-    Buffer.from("other").toString("base64"),
-  ]);
+  expect(await Promise.all(uploads)).toEqual(["first", "other"]);
 });
 
 test("a retried send after an edit reuses the attachment's uploaded artifact", {
@@ -194,10 +193,10 @@ test("a retried send after an edit reuses the attachment's uploaded artifact", {
 }, async ({ page }) => {
   const composer = await openComposer(page, "attachment-retry");
   const botId = activeBotId(page);
-  const uploadNonces: string[] = [];
-  await page.route("**/rpc/artifacts/create", async (route) => {
-    uploadNonces.push(route.request().postDataJSON().json.clientNonce);
-    await route.continue();
+  const uploadNonces: Array<string | null> = [];
+  page.on("request", (request) => {
+    if (isAttachmentUpload(request))
+      uploadNonces.push(new URL(request.url()).searchParams.get("clientNonce"));
   });
   await page.locator('input[type="file"]').evaluate((element) => {
     const input = element as HTMLInputElement;

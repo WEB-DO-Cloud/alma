@@ -17,6 +17,7 @@ import {
   Check,
   Clock,
   Copy,
+  Download,
   Eraser,
   Folder,
   FolderPlus,
@@ -43,6 +44,7 @@ export function BotContextMenu({
   onSnooze,
   onEdit,
   onDuplicate,
+  onExportChat,
   onClear,
   onArchive,
   onDelete,
@@ -61,6 +63,7 @@ export function BotContextMenu({
   onSnooze: (until: string | null) => void;
   onEdit: () => void;
   onDuplicate: () => void;
+  onExportChat: () => void;
   onClear: () => void;
   onArchive: () => void;
   onDelete: () => void;
@@ -153,32 +156,32 @@ export function BotContextMenu({
           </ContextMenuSubContent>
         </ContextMenuSub>
       )}
-      {locked ? null : (
-        <>
-          <ContextMenuSeparator />
-          <ContextMenuItem onClick={onEdit}>
-            <Pencil />
-            {t`Edit Profile`}
-          </ContextMenuItem>
-          <ContextMenuItem onClick={onDuplicate}>
-            <Copy />
-            {t`Duplicate`}
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem onClick={onClear}>
-            <Eraser />
-            {t`Clear conversation`}
-          </ContextMenuItem>
-          <ContextMenuItem onClick={onArchive}>
-            <Archive />
-            {t`Archive`}
-          </ContextMenuItem>
-          <ContextMenuItem variant="destructive" onClick={onDelete}>
-            <Trash2 />
-            {t`Delete`}
-          </ContextMenuItem>
-        </>
-      )}
+      <ContextMenuSeparator />
+      <ContextMenuItem onClick={onEdit}>
+        <Pencil />
+        {t`Edit Profile`}
+      </ContextMenuItem>
+      <ContextMenuItem onClick={onDuplicate}>
+        <Copy />
+        {t`Duplicate`}
+      </ContextMenuItem>
+      <ContextMenuItem onClick={onExportChat}>
+        <Download />
+        {t`Export chat`}
+      </ContextMenuItem>
+      <ContextMenuSeparator />
+      <ContextMenuItem onClick={onClear}>
+        <Eraser />
+        {t`Clear conversation`}
+      </ContextMenuItem>
+      <ContextMenuItem onClick={onArchive}>
+        <Archive />
+        {t`Archive`}
+      </ContextMenuItem>
+      <ContextMenuItem variant="destructive" onClick={onDelete}>
+        <Trash2 />
+        {t`Delete`}
+      </ContextMenuItem>
     </ContextMenuContent>
   );
 }

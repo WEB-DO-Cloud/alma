@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { isRetryableError, reportUiLocale } from "@rakazo/core";
+import { createRefreshCoalescer, isRetryableError, reportUiLocale } from "@rakazo/core";
+import { needsFirstBot } from "@rakazo/core/first-bot";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import { useRouter } from "expo-router";
 import type { RefObject } from "react";
@@ -21,9 +22,10 @@ import { forgetReferrals, rememberReferral } from "../billing/referral";
 import { checkDeviceTimezone } from "../i18n/device-timezone";
 import { getActiveUiLocale } from "../i18n/i18n";
 import { appBadgeGeneration } from "../notifications/app-badge";
+import { accountRpcQuery, queryClient, rpcQuery } from "../query/query";
 import { ensureOrganizations } from "../spaces/organizations";
 import { subscribeDelivered } from "../thread/send/thread-feedback";
-import { askFirstBot, needsFirstBot } from "./first-bot";
+import { askFirstBot } from "./first-bot";
 import { retainInboxValue } from "./inbox-retention";
 import { saveInbox } from "./saved-chats";
 
@@ -40,7 +42,9 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
   const [spaces, setSpaces] = useState<MobileSpace[]>([]);
   // A cached inbox has no avatar set; the live load fills it in for the New bot preview.
   const [me, setMe] = useState<
-    (Pick<MobileMe, "userId" | "spaceId" | "name"> & Partial<Pick<MobileMe, "botAvatarSet">>) | null
+    | (Pick<MobileMe, "userId" | "spaceId" | "name"> &
+        Partial<Pick<MobileMe, "botAvatarSet" | "labs">>)
+    | null
   >(null);
   const [trialBanner, setTrialBanner] = useState<{ daysLeft: number; messagesLeft: number } | null>(
     null,
@@ -53,13 +57,17 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
     null,
   );
   const [refreshing, setRefreshing] = useState(false);
+  const [billingReady, setBillingReady] = useState(false);
   // While the server makes a new account's first bot, the empty inbox offers no New bot.
   const [creatingFirstBot, setCreatingFirstBot] = useState(false);
   const [badgeLoad, setBadgeLoad] = useState<{ generation: number } | null>(null);
   const inboxRequestId = useRef(0);
   const inboxLoaded = useRef(false);
+  const lastLoadResult = useRef<boolean | undefined>(undefined);
+  const coalescerRef = useRef<ReturnType<typeof createRefreshCoalescer> | null>(null);
+  const fetchBotsRef = useRef<() => Promise<boolean | undefined>>(async () => undefined);
 
-  const loadBots = useCallback(async () => {
+  const fetchBots = useCallback(async () => {
     const badgeGeneration = appBadgeGeneration();
     if (spaceActionRef.current.busy || spaceActionRef.current.recoveryId) return;
     const requestId = ++inboxRequestId.current;
@@ -85,8 +93,10 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
       )
         return;
       billingEnabled.current = Boolean(nextMe.billingEnabled);
-      if (!nextMe.billingEnabled) forgetReferrals();
-      else {
+      if (!nextMe.billingEnabled) {
+        forgetReferrals();
+        setBillingReady(true);
+      } else {
         // Filed under the Space it was fetched for, so a late answer never shows in another.
         const spaceId = selectedSpaceId();
         void bestEffort(
@@ -98,8 +108,9 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
               apiBase === currentApiBase();
             // Only while this session is still the live one: a reply after sign-out must not
             // restore the previous owner's link.
-            if (current) rememberReferral(spaceId, billing.referral);
             if (current) {
+              rememberReferral(spaceId, billing.referral);
+              setBillingReady(Boolean(billing.access));
               setTrialBanner(
                 billing.access && billing.almaTrial
                   ? {
@@ -120,6 +131,11 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
       setSpaces((current) => retainInboxValue(current, navigation.spaces));
       setMe((current) => retainInboxValue(current, nextMe));
       if (nextMe.needsSectorChoice) router.push("/sector");
+      // Seed shared React Query caches so opening chats or settings avoids redundant fetches.
+      queryClient.setQueryData(rpcQuery("me").queryKey, nextMe);
+      queryClient.setQueryData(accountRpcQuery("me").queryKey, nextMe);
+      queryClient.setQueryData(rpcQuery("bots/list").queryKey, navigation.current.bots);
+      queryClient.setQueryData(rpcQuery("groups/list").queryKey, navigation.current.groups);
       // Emails follow the app's language, so the account keeps the one this app runs in. Once
       // per account and launch: polls must not undo a language picked on another device since.
       // A server that predates it leaves `locale` out.
@@ -147,7 +163,7 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
         )
           .then(async (botId) => {
             if (botId && generation === currentSessionGeneration() && apiBase === currentApiBase())
-              await loadBots();
+              await fetchBotsRef.current();
           })
           .finally(() => setCreatingFirstBot(false));
       }
@@ -181,6 +197,8 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
     }
   }, []);
 
+  fetchBotsRef.current = fetchBots;
+
   const refreshTrialBanner = useCallback(() => {
     if (!billingEnabled.current) return;
     void rpc("billing/status")
@@ -198,6 +216,23 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
   }, []);
 
   useEffect(() => subscribeDelivered(() => refreshTrialBanner()), [refreshTrialBanner]);
+
+  useEffect(() => {
+    return () => {
+      coalescerRef.current?.dispose();
+      coalescerRef.current = null;
+    };
+  }, []);
+
+  const loadBots = useCallback(async () => {
+    if (!coalescerRef.current) {
+      coalescerRef.current = createRefreshCoalescer(async () => {
+        lastLoadResult.current = await fetchBotsRef.current();
+      });
+    }
+    await coalescerRef.current.invalidate();
+    return lastLoadResult.current;
+  }, []);
 
   const refreshBots = useCallback(async () => {
     setRefreshing(true);
@@ -225,6 +260,7 @@ export function useInbox(spaceActionRef: RefObject<{ busy: boolean; recoveryId: 
     inboxLoading,
     loadFailure,
     refreshing,
+    billingReady,
     creatingFirstBot,
     badgeLoad,
     inboxRequestId,

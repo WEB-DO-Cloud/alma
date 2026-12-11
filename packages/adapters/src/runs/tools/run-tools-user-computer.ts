@@ -5,6 +5,7 @@ import { redactSecrets } from "@rakazo/core";
 import { sandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import { z } from "zod";
+import { internalAgentToolResult } from "../../approvals/approval-effect.js";
 import type { HostComputerEnvironment } from "../../computers/host/host-computer-protocol.js";
 import { nativeShellCommandArgv } from "../../computers/host/native-shell.js";
 import {
@@ -460,7 +461,7 @@ function screenToolResult(
     ...(observation.title ? { title: redactSecrets(observation.title, ctx.secrets) } : {}),
     ...(image ? { width: image.width, height: image.height } : {}),
   };
-  return {
+  return internalAgentToolResult({
     kind: "agent_tool_result",
     content: [
       {
@@ -470,5 +471,5 @@ function screenToolResult(
       ...(image ? [{ type: "image" as const, data: image.data, mimeType: image.mimeType }] : []),
     ],
     details,
-  };
+  });
 }

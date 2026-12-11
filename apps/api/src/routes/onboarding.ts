@@ -1,8 +1,12 @@
 import { ORPCError } from "@orpc/server";
 import { loadSupportChatwootConfig, supportBotActive } from "@rakazo/adapters";
 import type { Actor, Bot } from "@rakazo/contracts";
-import { signupSurveyAsksTeamSize } from "@rakazo/contracts";
-import { ensureSupportBot } from "@rakazo/db";
+import {
+  signupSurveyAnalyticsText,
+  signupSurveyAsksTeamSize,
+  signupSurveyPersonProperties,
+} from "@rakazo/contracts";
+import { assertThreadVisible, ensureSupportBot } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { ensureFirstBot } from "../account/first-bot.js";
 import {
@@ -39,17 +43,25 @@ export function onboardingRoutes(ctx: RouterContext) {
           create: { userId: context.actor.userId, ...answers },
           update: answers,
         });
-        deps.analytics?.capture(
-          context.actor.userId,
-          {
-            name: "signup_survey_answered",
-            skipped: Object.values(answers).every((answer) => answer === null),
-            ...(answers.use ? { use: answers.use } : {}),
-            ...(answers.teamSize ? { teamSize: answers.teamSize } : {}),
-          },
-          // The first save's time keeps a resubmission a duplicate of the same event.
-          { id: context.actor.userId, at: saved.createdAt },
-        );
+        if (deps.billing) {
+          const text = signupSurveyAnalyticsText(answers);
+          deps.analytics?.capture(
+            context.actor.userId,
+            {
+              name: "signup_survey_answered",
+              skipped: Object.values(answers).every((answer) => answer === null),
+              ...(answers.use ? { use: answers.use } : {}),
+              ...(answers.teamSize ? { teamSize: answers.teamSize } : {}),
+              ...text,
+            },
+            // The first save's time keeps a resubmission a duplicate of the same event.
+            { id: context.actor.userId, at: saved.createdAt },
+          );
+          const personProperties = signupSurveyPersonProperties(answers);
+          if (personProperties) {
+            deps.analytics?.setPersonProperties(context.actor.userId, personProperties);
+          }
+        }
         return { ok: true as const };
       }),
       firstBot: authed.onboarding.firstBot.handler(async ({ context }) => {
@@ -66,20 +78,40 @@ export function onboardingRoutes(ctx: RouterContext) {
         }
         return created;
       }),
-      start: authed.onboarding.start.handler(async ({ context, input }) => {
-        await startOnboarding(onboardingDeps, context.actor, input.botId);
-        return { ok: true as const };
-      }),
+      start: authed.onboarding.start.handler(async ({ context, input }) => ({
+        ok: true as const,
+        ...(await startOnboarding(onboardingDeps, context.actor, input.botId)),
+      })),
       promptFocus: authed.onboarding.promptFocus.handler(async ({ context, input }) => {
         await promptFocus(onboardingDeps, context.actor, input.botId);
         return { ok: true as const };
       }),
       choose: authed.onboarding.choose.handler(async ({ context, input }) => {
-        await chooseFocus(onboardingDeps, context.actor, input.botId, input.optionId);
+        const claimed = await chooseFocus(
+          onboardingDeps,
+          context.actor,
+          input.botId,
+          input.optionId,
+        );
+        if (claimed) {
+          deps.analytics?.capture(context.actor.userId, {
+            name: "onboarding_opener_answered",
+            opener: "focus_choice",
+            method: "option",
+            optionId: input.optionId,
+          });
+        }
         return { ok: true as const };
       }),
       dismissFocus: authed.onboarding.dismissFocus.handler(async ({ context, input }) => {
-        await dismissFocus(onboardingDeps, context.actor, input.botId);
+        const claimed = await dismissFocus(onboardingDeps, context.actor, input.botId);
+        if (claimed) {
+          deps.analytics?.capture(context.actor.userId, {
+            name: "onboarding_opener_answered",
+            opener: "focus_choice",
+            method: "dismissed",
+          });
+        }
         return { ok: true as const };
       }),
       sector: authed.onboarding.sector.handler(async ({ context, input }) =>
@@ -96,6 +128,7 @@ export function onboardingRoutes(ctx: RouterContext) {
       ),
       event: authed.onboarding.event.handler(async ({ context }) => alma.event(context.actor)),
       appConnected: authed.onboarding.appConnected.handler(async ({ context, input }) => {
+        if (input.threadId) await assertThreadVisible(deps.prisma, context.actor, input.threadId);
         await markAppConnected(
           onboardingDeps,
           context.actor,

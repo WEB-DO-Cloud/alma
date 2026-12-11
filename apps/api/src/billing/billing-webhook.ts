@@ -1,5 +1,6 @@
 import type { BillingProvider } from "@rakazo/adapter-kit";
 import type { Actor } from "@rakazo/contracts";
+import { EXACT_BILLING_CALLBACK_URL } from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
 import type { Hono } from "hono";
 import { billingReturnPage } from "../billing-return-page.js";
@@ -53,7 +54,8 @@ export function mountBillingRoutes(
   app.get(BILLING_RETURN_PATH, async (c) => {
     // The in-app browser has no session; the app refreshes billing once it is back.
     // Android Custom Tabs block a custom-scheme redirect, so the page offers a button too.
-    if (c.req.query("client") === "mobile") {
+    const client = c.req.query("client");
+    if (client === "mobile") {
       return c.body(
         billingReturnPage({
           acceptLanguage: c.req.header("accept-language"),
@@ -64,6 +66,7 @@ export function mountBillingRoutes(
         { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
       );
     }
+    if (client === "exact") return c.redirect(EXACT_BILLING_CALLBACK_URL, 303);
     const actor = await deps.authenticate(c.req.raw);
     if (!actor) return c.redirect(deps.webOrigin, 303);
     try {
