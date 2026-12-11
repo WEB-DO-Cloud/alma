@@ -5714,7 +5714,7 @@ describe("user_computer_shell", () => {
     expect(f.results).toEqual([
       {
         error:
-          'The user\'s computer is not connected. If the task needs it, ask them to open the Rakazo desktop app and turn on "Let bots use this computer" in its settings.',
+          'The user\'s computer is not connected. If the task needs it, ask them to open the ALMA desktop app and turn on "Let bots use this computer" in its settings.',
       },
     ]);
     expect(requests).toEqual([]);

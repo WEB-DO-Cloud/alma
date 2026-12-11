@@ -174,7 +174,7 @@ async function runAcpTurn(
 ): Promise<void> {
   const refusal = options.accessCheck
     ? await options.accessCheck()
-    : `${descriptor.label} runs only inside the Rakazo API and worker.`;
+    : `${descriptor.label} runs only inside the ALMA API and worker.`;
   if (refusal) throw new Error(refusal);
   signal.throwIfAborted();
 
@@ -307,7 +307,7 @@ async function runAcpTurn(
 
     const refuse = (reason: string) => {
       violation ??= new OwnToolUseError(
-        `${descriptor.label} tried to use its own tools (${reason}), which Rakazo keeps off. The turn was stopped.`,
+        `${descriptor.label} tried to use its own tools (${reason}), which ALMA keeps off. The turn was stopped.`,
       );
       cancelTurn();
       // After any answer the agent is owed has gone out.

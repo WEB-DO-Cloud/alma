@@ -45,7 +45,7 @@ export {
 };
 
 const USER_COMPUTER_UNAVAILABLE =
-  'The user\'s computer is not connected. If the task needs it, ask them to open the Rakazo desktop app and turn on "Let bots use this computer" in its settings.';
+  'The user\'s computer is not connected. If the task needs it, ask them to open the ALMA desktop app and turn on "Let bots use this computer" in its settings.';
 /** Whether the run's owner has a desktop paired, or could pair one. */
 export type UserComputerState = "paired" | "unpaired" | undefined;
 

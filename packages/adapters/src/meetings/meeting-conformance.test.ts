@@ -19,7 +19,7 @@ const input: MeetingJoinRequest = {
   sessionId: "meeting-session-123",
   platform: "google_meet",
   meetingUrl: "https://meet.google.com/abc-defg-hij",
-  botName: "Atlas · Rakazo",
+  botName: "Atlas · ALMA",
   expiresAt: new Date("2026-11-19T19:30:00.000Z"),
 };
 const signal = new AbortController().signal;

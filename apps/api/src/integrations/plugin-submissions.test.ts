@@ -492,8 +492,8 @@ describe("reviewing submissions", () => {
   });
 
   it.each([
-    ["approved", "https://rakazo.com/integrations/acme-tickets/"],
-    ["pending", "https://rakazo.com/integrations/"],
+    ["approved", "https://alma.com.do/integrations/acme-tickets/"],
+    ["pending", "https://alma.com.do/integrations/"],
   ])(
     "links to the right integration destination when the linked claim is %s",
     async (status, url) => {
