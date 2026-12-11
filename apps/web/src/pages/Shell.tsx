@@ -29,6 +29,7 @@ import { useRailSpaceSwitch } from "./shell/app-rail";
 import type { CreateBotDialogInput } from "./shell/bots/create-bot-dialog";
 import { createBotInSpace } from "./shell/bots/create-bot-in-space";
 import { NewBotPrompt } from "./shell/bots/new-bot-prompt";
+import { chatAlertRoute } from "./shell/use-shell-navigation";
 import { useSpaceActions } from "./shell/use-space-actions";
 import { useOpenSpaceChat } from "./shell/use-space-switch";
 import { composerModelPicker, supportFeedback, useSectorRedirect } from "./shell-alma";

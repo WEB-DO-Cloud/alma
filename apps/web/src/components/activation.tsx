@@ -189,7 +189,7 @@ export function useChecklist(enabled: boolean) {
     let active = true;
     const load = () => {
       void rpc.onboarding
-        .checklist()
+        .almaChecklist()
         .then((next) => {
           if (active) setChecklist(next);
         })

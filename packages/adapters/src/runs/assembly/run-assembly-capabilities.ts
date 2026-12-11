@@ -283,6 +283,7 @@ export async function prepareRunComputer(
       earlierFiles,
       runComputer,
       computerKind: "none",
+      computerAvailable: false,
       workspaceCheckpoint: createRunWorkspaceCheckpoint(
         async () => undefined,
         { id: bot.id, kind: "none" },

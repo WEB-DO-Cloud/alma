@@ -152,7 +152,6 @@ export async function applyRequiredUpdate(timeoutMs = UPDATE_CHECK_TIMEOUT_MS): 
         : ANDROID_APK_URL;
   await bestEffort("open required update", Linking.openURL(url));
 }
-}
 
 let prompting = false;
 

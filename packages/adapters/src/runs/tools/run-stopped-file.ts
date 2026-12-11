@@ -135,7 +135,9 @@ export async function readStoppedRunFile(ctx: RunContext, storedPath: string, ma
     return undefined;
 
   const canReadProviderSnapshot = Boolean(
-    sandboxKindCapabilities(computer.stored.kind).readStoppedFiles && deps.sandbox.readStoppedFile,
+    computer.stored &&
+      sandboxKindCapabilities(computer.stored.kind).readStoppedFiles &&
+      deps.sandbox.readStoppedFile,
   );
   const resolved = await loadStoppedComputerForRead(ctx, canReadProviderSnapshot);
   if (!resolved) return undefined;
@@ -187,7 +189,9 @@ export async function listStoppedRunFiles(
     return undefined;
 
   const canReadProviderSnapshot = Boolean(
-    sandboxKindCapabilities(computer.stored.kind).readStoppedFiles && deps.sandbox.listStoppedFiles,
+    computer.stored &&
+      sandboxKindCapabilities(computer.stored.kind).readStoppedFiles &&
+      deps.sandbox.listStoppedFiles,
   );
   const resolved = await loadStoppedComputerForRead(ctx, canReadProviderSnapshot);
   if (!resolved) return undefined;

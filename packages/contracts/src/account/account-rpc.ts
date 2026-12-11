@@ -149,7 +149,7 @@ export const accountRpc = {
     sector: oc
       .input(AlmaSectorChoiceSchema)
       .output(z.object({ ok: z.literal(true), botId: z.string().nullable() })),
-    checklist: oc.output(AlmaChecklistSchema),
+    almaChecklist: oc.output(AlmaChecklistSchema),
     checklistDismiss: oc.output(AlmaChecklistSchema),
     checklistReopen: oc.output(AlmaChecklistSchema),
     /** The plan page reports that it was opened. Other names are rejected. */

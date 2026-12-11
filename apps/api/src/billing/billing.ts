@@ -53,9 +53,10 @@ import {
   runAsSystem,
   syncBillingSnapshot,
   syncCreditPurchases,
+  unexpiredCreditAccount,
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
-import { grantCreditCode } from "../auth/access-grants.js";
+import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
 import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
 import { readBillingStatus } from "./billing-status.js";
 import { createByokPlanChanger } from "./byok-plan-changes.js";

@@ -625,6 +625,7 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ["notifyPolicy/update", { channel: "push", quietStartMinute: null, quietEndMinute: null }],
       ["onboarding/sector", { use: "skip" }],
       ["onboarding/checklist"],
+      ["onboarding/almaChecklist"],
       ["onboarding/checklistDismiss"],
       ["onboarding/checklistReopen"],
       ["onboarding/event", { name: "plan_viewed" }],

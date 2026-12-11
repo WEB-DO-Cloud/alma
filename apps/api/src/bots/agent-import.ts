@@ -9,6 +9,7 @@ import {
 } from "@rakazo/adapters";
 import type {
   Actor,
+  AgentImportErrorReason,
   AgentImportFile,
   AgentImportLeftover,
   AgentImportManyInput,

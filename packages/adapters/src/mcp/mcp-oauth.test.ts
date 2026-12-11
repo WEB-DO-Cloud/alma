@@ -3796,7 +3796,6 @@ describe("MCP OAuth", () => {
       expect(url.searchParams.get("scope") ?? "").not.toContain("offline_access");
       expect(url.toString()).not.toContain(PRESET_SECRET);
     });
-  });
 
     describe("with a deployment default client", () => {
       const defaults = parseMcpOAuthDefaultClients(

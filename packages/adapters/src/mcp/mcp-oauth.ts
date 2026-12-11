@@ -394,7 +394,6 @@ export class StoredMcpOAuthProvider implements OAuthClientProvider {
 
   /** The scope configured with the pre-registered or default client, if any. */
   get configuredScope(): string | undefined {
-  get configuredScope(): string | undefined {
     return (
       (this.material.oauthClient ?? this.options.presetClient)?.scope ??
       this.deploymentClient()?.scope

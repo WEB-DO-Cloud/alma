@@ -36,6 +36,7 @@ export async function forwardSupportSend(
       actor,
       target.botId,
       input.artifactIds,
+      null,
     );
     const blocks = buildUserMessageBlocks(input.text, attachmentBlocks);
     const message = await createThreadMessageInTransaction(tx, {

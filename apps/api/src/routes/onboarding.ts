@@ -9,6 +9,7 @@ import {
 import { assertThreadVisible, ensureSupportBot } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { ensureFirstBot } from "../account/first-bot.js";
+import { getOnboardingChecklist } from "../account/onboarding-checklist.js";
 import {
   chooseFocus,
   dismissFocus,
@@ -117,7 +118,17 @@ export function onboardingRoutes(ctx: RouterContext) {
       sector: authed.onboarding.sector.handler(async ({ context, input }) =>
         alma.sector(context.actor, input),
       ),
-      checklist: authed.onboarding.checklist.handler(async ({ context }) =>
+      checklist: authed.onboarding.checklist.handler(({ context }) =>
+        getOnboardingChecklist(
+          {
+            prisma: deps.prisma,
+            billingEnabled: Boolean(deps.billing),
+            analytics: deps.analytics,
+          },
+          context.actor,
+        ),
+      ),
+      almaChecklist: authed.onboarding.almaChecklist.handler(async ({ context }) =>
         alma.checklist(context.actor),
       ),
       checklistDismiss: authed.onboarding.checklistDismiss.handler(async ({ context }) =>

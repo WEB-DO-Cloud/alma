@@ -34,7 +34,7 @@ export async function loadComputerInstructions(
   const { context } = parts.connected;
   const { computerAvailable, computerKind, computerMode, graphical, storedComputer } =
     parts.computer;
-  if (!computerAvailable)
+  if (!computerAvailable || !storedComputer)
     return { hostEnvironment: undefined, computerInstruction: "", workspaceInstruction: "" };
   const { disabledBuiltinTools, graphicalToolsAllowed } = parts.capabilities;
   const { tools } = parts.tools;

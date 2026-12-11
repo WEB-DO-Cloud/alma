@@ -25,6 +25,7 @@ describe("ALMA skill", () => {
       expect(existsSync(repoFile(`docs/${slug}.md`)), url).toBe(true);
     }
   });
+});
 
 /** Same cap as a plugin companion file. Not exported from the plugin installer. */
 const MAX_SKILL_FILE_BYTES = 100_000;
