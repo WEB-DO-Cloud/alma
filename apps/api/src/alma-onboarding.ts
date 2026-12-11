@@ -35,15 +35,8 @@ export function almaOnboarding(deps: Deps) {
     async sector(actor: Actor, input: unknown) {
       if (!readAlmaFlags().onboardingV2) throw new ORPCError("NOT_FOUND");
       const parsed = AlmaSectorChoiceSchema.parse(input);
-      try {
-        const saved = await saveSectorChoice(deps.prisma, actor, parsed);
-        return { ok: true as const, botId: saved.botId };
-      } catch (error) {
-        if (error instanceof Error && error.name === "AlmaForbidden") {
-          throw new ORPCError("FORBIDDEN");
-        }
-        throw error;
-      }
+      const saved = await saveSectorChoice(deps.prisma, actor, parsed);
+      return { ok: true as const, botId: saved.botId };
     },
     async checklist(actor: Actor) {
       return loadChecklist(deps.prisma, actor);

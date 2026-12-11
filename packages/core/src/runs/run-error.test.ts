@@ -839,6 +839,13 @@ it.each([
   });
 });
 
+it("explains a missing desktop instead of blaming the model provider", () => {
+  expect(normalizeRunError("Bot has no computer")).toEqual({
+    summary: "This assistant has no desktop, so it cannot start.",
+    details: "Bot has no computer",
+  });
+});
+
 it.each([
   COMPUTER_RATE_LIMIT_ERROR,
   COMPUTER_PROVIDER_UNAVAILABLE_ERROR,

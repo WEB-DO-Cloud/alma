@@ -4,6 +4,7 @@ import { Button, Input } from "@rakazo/ui-web";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { rpc } from "../lib/query/rpc";
+import { errorCode } from "../lib/query/user-error";
 
 /** First question: personal use, then a sector. Skip leaves the assistant unchanged. */
 export function SectorStartPage() {
@@ -22,7 +23,13 @@ export function SectorStartPage() {
     try {
       await rpc.onboarding.sector({ use, sector });
       navigate("/onboarding", { replace: true });
-    } catch {
+    } catch (error) {
+      // Someone who cannot answer (a guest or member) leaves for the app instead of staying
+      // on this page while the shell sends them back.
+      if (errorCode(error) === "FORBIDDEN") {
+        navigate("/app", { replace: true });
+        return;
+      }
       setError(true);
       setPending(false);
     }
