@@ -15,7 +15,7 @@ config.transformer.babelTransformerPath = require.resolve("./metro-transformer")
 config.transformer.getTransformOptions = async () => ({
   transform: {
     experimentalImportSupport: false,
-    inlineRequires: true,
+    inlineRequires: false,
   },
 });
 config.resolver.sourceExts = [...config.resolver.sourceExts, "po"];

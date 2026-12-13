@@ -25,7 +25,16 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { I18nManager, LogBox, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  I18nManager,
+  LogBox,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import type { SharedValue } from "react-native-reanimated";
@@ -111,6 +120,7 @@ import {
   markMobileStartupMounted,
   trackMobileStartup,
 } from "../lib/platform/startup";
+import { isStartupTimeout, withStartupTimeout } from "../lib/platform/startup-timeout";
 import {
   getCachedRemoteImagesEnabled,
   loadRemoteImagesPreference,
@@ -317,6 +327,8 @@ function LayoutContent() {
   const router = useRouter();
   const chatAnimation = split ? "none" : undefined;
   const [ready, setReady] = useState(false);
+  const [startupFailed, setStartupFailed] = useState(false);
+  const [startupAttempt, setStartupAttempt] = useState(0);
   useNavigatorMounted(ready);
   useNotificationResponses(ready);
   useDeviceRuntime();
@@ -400,6 +412,20 @@ function LayoutContent() {
         .catch(() => undefined);
   }, [appearanceReady, ready]);
 
+  // The splash must hide even when startup reads hang; show the recovery screen instead.
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setStartupFailed(true), 10_000);
+    return () => clearTimeout(timer);
+  }, [ready, startupAttempt]);
+
+  useEffect(() => {
+    if (!startupFailed) return;
+    void SplashScreen.hideAsync()
+      .then(completeMobileStartup)
+      .catch(() => undefined);
+  }, [startupFailed]);
+
   useEffect(() => {
     if (!ready) return;
     // A session revoked or expired on the server ends here, from whichever screen noticed it.
@@ -444,17 +470,25 @@ function LayoutContent() {
         trackMobileStartup("modelPicker", loadComposerModelPickerPreference()),
       ]),
     );
+    let timedOut = false;
+    // A failed read keeps its old defaults; only a read that never settles shows the retry screen.
+    const guard = <T,>(task: Promise<T>) =>
+      withStartupTimeout(task).catch((error: unknown) => {
+        if (isStartupTimeout(error)) timedOut = true;
+        throw error;
+      });
     void Promise.all([
       Promise.all([
-        trackMobileStartup("server", loadApiBase()),
-        trackMobileStartup("appearance", loadAppearancePreference()).finally(() =>
+        trackMobileStartup("server", guard(loadApiBase())),
+        trackMobileStartup("appearance", guard(loadAppearancePreference())).finally(() =>
           setAppearanceReady(true),
         ),
-        trackMobileStartup("inbox", loadInboxWidth()),
+        trackMobileStartup("inbox", guard(loadInboxWidth())),
       ]).catch(() => undefined),
-      trackMobileStartup("language", bootstrapI18n()).catch(() => undefined),
+      trackMobileStartup("language", guard(bootstrapI18n())).catch(() => undefined),
     ])
       .then(() => {
+        if (timedOut) return;
         // The native poller stores the locale its notification copy uses, so the
         // restart waits for the language to load rather than saving the default.
         // Notification restoration must not keep the native splash visible.
@@ -464,8 +498,8 @@ function LayoutContent() {
           )
           .catch(() => undefined);
       })
-      .finally(() => setReady(true));
-  }, []);
+      .finally(() => (timedOut ? setStartupFailed(true) : setReady(true)));
+  }, [startupAttempt]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -748,6 +782,48 @@ function LayoutContent() {
               <IncomingCall />
             </ThemeProvider>
           </ChatContentProviders>
+        ) : startupFailed ? (
+          <View
+            style={{
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+              padding: 24,
+              backgroundColor: "#002D62",
+            }}
+          >
+            <Text
+              style={{ color: "#FFFFFF", fontSize: 20, fontWeight: "600", textAlign: "center" }}
+            >
+              {t`ALMA could not start`}
+            </Text>
+            <Text
+              style={{
+                color: "#FFFFFF",
+                fontSize: 15,
+                textAlign: "center",
+                marginTop: 8,
+                opacity: 0.8,
+              }}
+            >
+              {t`Check your connection and try again.`}
+            </Text>
+            <Pressable
+              onPress={() => {
+                setStartupFailed(false);
+                setStartupAttempt((attempt) => attempt + 1);
+              }}
+              style={{
+                marginTop: 24,
+                paddingHorizontal: 24,
+                paddingVertical: 12,
+                borderRadius: 8,
+                backgroundColor: "#FFFFFF",
+              }}
+            >
+              <Text style={{ color: "#002D62", fontSize: 16, fontWeight: "600" }}>{t`Retry`}</Text>
+            </Pressable>
+          </View>
         ) : (
           <View style={{ flex: 1, backgroundColor: String(native.page) }} />
         )}

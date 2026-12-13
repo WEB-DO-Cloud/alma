@@ -17566,3 +17566,11 @@ msgstr "Sin retención de datos"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "Código postal"
+
+#: apps/mobile/app/_layout.tsx
+msgid "ALMA could not start"
+msgstr "ALMA no pudo iniciar"
+
+#: apps/mobile/app/_layout.tsx
+msgid "Check your connection and try again."
+msgstr "Revisa tu conexión e inténtalo de nuevo."
