@@ -13,7 +13,6 @@ Already running ALMA? [Find setup instructions for optional features](#configure
 
 Choose a one-click deployment option.
 
-- [Deploy on DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy) (referral link) to create a Droplet with ALMA preinstalled.
 - [Deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](../infra/railway/README.md))
 - [Deploy on Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma) ([setup guide](../infra/render/README.md))
 

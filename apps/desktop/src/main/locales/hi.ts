@@ -259,8 +259,8 @@ export const HI_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} हटा दिया गया।",
   "Move to Trash": "ट्रैश में ले जाएँ",
   "Can't read this part of the screen.": "स्क्रीन का यह हिस्सा पढ़ा नहीं जा सकता।",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "“दिखाएँ और पूछें” दूसरे ऐप में काम करता है। Rakazo की विंडो को एक तरफ़ हटाएँ।",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "“दिखाएँ और पूछें” दूसरे ऐप में काम करता है। ALMA की विंडो को एक तरफ़ हटाएँ।",
   "Can't tell which window is on top here.": "यहाँ पता नहीं चल रहा कि कौन-सी विंडो सबसे ऊपर है।",
   "Password fields can't be picked.": "पासवर्ड फ़ील्ड नहीं चुने जा सकते।",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -272,12 +272,12 @@ export const HI_MESSAGES: Record<string, string> = {
   "This looks like a password or key, so it can't be picked.":
     "यह पासवर्ड या कुंजी जैसा दिखता है, इसलिए इसे चुना नहीं जा सकता।",
   "This window is private, so it can't be picked.": "यह विंडो निजी है, इसलिए इसे चुना नहीं जा सकता।",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "क्षेत्र चुनने के लिए, सिस्टम सेटिंग्ज़ > गोपनीयता और सुरक्षा > स्क्रीन रिकॉर्डिंग में Rakazo को अनुमति दें।",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "चुनने के लिए, सिस्टम सेटिंग्ज़ > गोपनीयता और सुरक्षा > ऐक्सेसिबिलिटी में Rakazo को अनुमति दें।",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "क्षेत्र चुनने के लिए, सिस्टम सेटिंग्ज़ > गोपनीयता और सुरक्षा > स्क्रीन रिकॉर्डिंग में ALMA को अनुमति दें।",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "चुनने के लिए, सिस्टम सेटिंग्ज़ > गोपनीयता और सुरक्षा > ऐक्सेसिबिलिटी में ALMA को अनुमति दें।",
   "Turn on accessibility support to pick.": "चुनने के लिए ऐक्सेसिबिलिटी सहायता चालू करें।",
-  "Can’t reach Rakazo Cloud": "Rakazo Cloud से कनेक्ट नहीं हो पा रहा",
+  "Can’t reach ALMA Cloud": "ALMA Cloud से कनेक्ट नहीं हो पा रहा",
   "Can’t reach {host}": "{host} से कनेक्ट नहीं हो पा रहा",
   "Reconnecting…": "फिर से कनेक्ट हो रहा है…",
   "Switch server": "सर्वर बदलें",

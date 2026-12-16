@@ -266,8 +266,8 @@ export const AR_MESSAGES: Record<string, string> = {
   "{name} was removed.": "تمت إزالة {name}.",
   "Move to Trash": "نقل إلى سلة المهملات",
   "Can't read this part of the screen.": "تتعذر قراءة هذا الجزء من الشاشة.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "تعمل ميزة «أشِر واسأل» في التطبيقات الأخرى. حرّك نافذة Rakazo جانبًا.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "تعمل ميزة «أشِر واسأل» في التطبيقات الأخرى. حرّك نافذة ALMA جانبًا.",
   "Can't tell which window is on top here.": "يتعذر معرفة النافذة التي في المقدمة هنا.",
   "Password fields can't be picked.": "لا يمكن اختيار حقول كلمات السر.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -279,12 +279,12 @@ export const AR_MESSAGES: Record<string, string> = {
   "This looks like a password or key, so it can't be picked.":
     "يبدو هذا ككلمة سر أو مفتاح، لذا لا يمكن اختياره.",
   "This window is private, so it can't be picked.": "هذه النافذة خاصة، لذا لا يمكن اختيارها.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "لاختيار منطقة، اسمح لـ Rakazo في إعدادات النظام > الخصوصية والأمن > تسجيل الشاشة.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "للاختيار، اسمح لـ Rakazo في إعدادات النظام > الخصوصية والأمن > تسهيلات الاستخدام.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "لاختيار منطقة، اسمح لـ ALMA في إعدادات النظام > الخصوصية والأمن > تسجيل الشاشة.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "للاختيار، اسمح لـ ALMA في إعدادات النظام > الخصوصية والأمن > تسهيلات الاستخدام.",
   "Turn on accessibility support to pick.": "شغّل دعم تسهيلات الاستخدام للاختيار.",
-  "Can’t reach Rakazo Cloud": "تعذّر الوصول إلى Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "تعذّر الوصول إلى ALMA Cloud",
   "Can’t reach {host}": "تعذّر الوصول إلى {host}",
   "Reconnecting…": "جارٍ إعادة الاتصال…",
   "Switch server": "تبديل الخادم",

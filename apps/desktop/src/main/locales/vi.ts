@@ -260,8 +260,8 @@ export const VI_MESSAGES: Record<string, string> = {
   "{name} was removed.": "Đã gỡ {name}.",
   "Move to Trash": "Chuyển vào Thùng rác",
   "Can't read this part of the screen.": "Không thể đọc phần này của màn hình.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "“Chỉ và hỏi” hoạt động trong các ứng dụng khác. Hãy di chuyển cửa sổ Rakazo sang một bên.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "“Chỉ và hỏi” hoạt động trong các ứng dụng khác. Hãy di chuyển cửa sổ ALMA sang một bên.",
   "Can't tell which window is on top here.": "Không thể biết cửa sổ nào đang ở trên cùng tại đây.",
   "Password fields can't be picked.": "Không thể chọn trường mật khẩu.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -274,12 +274,12 @@ export const VI_MESSAGES: Record<string, string> = {
     "Đây có vẻ là mật khẩu hoặc khóa nên không thể chọn.",
   "This window is private, so it can't be picked.":
     "Cửa sổ này ở chế độ riêng tư nên không thể chọn.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Để chọn một vùng, hãy cho phép Rakazo trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Ghi màn hình.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Để chọn, hãy cho phép Rakazo trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Trợ năng.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Để chọn một vùng, hãy cho phép ALMA trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Ghi màn hình.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Để chọn, hãy cho phép ALMA trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật > Trợ năng.",
   "Turn on accessibility support to pick.": "Bật hỗ trợ trợ năng để chọn.",
-  "Can’t reach Rakazo Cloud": "Không thể kết nối tới Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "Không thể kết nối tới ALMA Cloud",
   "Can’t reach {host}": "Không thể kết nối tới {host}",
   "Reconnecting…": "Đang kết nối lại…",
   "Switch server": "Đổi máy chủ",

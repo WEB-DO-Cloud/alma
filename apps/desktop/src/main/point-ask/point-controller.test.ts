@@ -49,7 +49,7 @@ function setup(options: { enabled?: boolean; wayland?: boolean; mac?: boolean } 
       setBounds(rect) {
         win.bounds = rect as Panel["bounds"];
       },
-      getTitle: () => "Rakazo Point and Ask 1",
+      getTitle: () => "ALMA Point and Ask 1",
       show: vi.fn(),
       hide: vi.fn(),
       focus: vi.fn(),

@@ -326,7 +326,7 @@ export async function aiConsentStatus(
         !query.voiceOperation
       ) {
         for (const backup of included.deployment.liveFallbacks ?? []) {
-          add(aiRecipient({ provider: backup.provider, use: "voice" }), true);
+          add(aiRecipient({ provider: backup.provider, use: "voice" }), false, true);
         }
       }
     }

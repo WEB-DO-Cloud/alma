@@ -137,8 +137,6 @@ export function useComposerActions({
   const trialVisible = useRef(false);
   refreshTrial.current = refresh;
   trialVisible.current = Boolean(billingStatus?.access && billingStatus.almaTrial);
-  // The shell remounts per space and pins `rpc` to it on first render; uploads use the same space.
-  const [spaceId] = useState(selectedSpaceId);
   const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
   usePendingAttachmentPreviewCleanup(pendingAttachments);
   const [replyTarget, setReplyTarget] = useState<ThreadMessage | null>(null);

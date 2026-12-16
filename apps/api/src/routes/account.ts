@@ -734,8 +734,13 @@ export function accountRoutes(ctx: RouterContext) {
       }),
       status: authed.voice.status.handler(async ({ context, input }) => {
         if (managedVoiceEnabled()) {
-          const cred = await findDefaultVoiceCredential(deps.prisma, context.actor, input?.scope);
-          return currentVoiceStatus(cred);
+          const loaded = await loadDefaultVoiceCredential(
+            deps,
+            context.actor,
+            input?.scope,
+            context.signal,
+          );
+          return currentVoiceStatus(loaded?.cred ?? null);
         }
         return effectiveVoiceStatus(deps, context.actor, input?.scope);
       }),

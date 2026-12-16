@@ -267,8 +267,8 @@ export const FR_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} a été supprimé.",
   "Move to Trash": "Placer dans la corbeille",
   "Can't read this part of the screen.": "Impossible de lire cette partie de l'écran.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "« Pointer et demander » fonctionne dans les autres applications. Déplacez la fenêtre de Rakazo sur le côté.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "« Pointer et demander » fonctionne dans les autres applications. Déplacez la fenêtre de ALMA sur le côté.",
   "Can't tell which window is on top here.":
     "Impossible de savoir quelle fenêtre est au premier plan ici.",
   "Password fields can't be picked.":
@@ -283,13 +283,13 @@ export const FR_MESSAGES: Record<string, string> = {
     "Cela ressemble à un mot de passe ou une clé, donc impossible de le sélectionner.",
   "This window is private, so it can't be picked.":
     "Cette fenêtre est privée, donc impossible de la sélectionner.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Pour sélectionner une zone, autorisez Rakazo dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Pour sélectionner, autorisez Rakazo dans Réglages Système > Confidentialité et sécurité > Accessibilité.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Pour sélectionner une zone, autorisez ALMA dans Réglages Système > Confidentialité et sécurité > Enregistrement de l'écran.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Pour sélectionner, autorisez ALMA dans Réglages Système > Confidentialité et sécurité > Accessibilité.",
   "Turn on accessibility support to pick.":
     "Activez la prise en charge de l'accessibilité pour sélectionner.",
-  "Can’t reach Rakazo Cloud": "Impossible de joindre Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "Impossible de joindre ALMA Cloud",
   "Can’t reach {host}": "Impossible de joindre {host}",
   "Reconnecting…": "Reconnexion…",
   "Switch server": "Changer de serveur",

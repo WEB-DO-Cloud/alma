@@ -250,8 +250,8 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "{name} was removed.": "「{name}」已被移除。",
   "Move to Trash": "丟到垃圾桶",
   "Can't read this part of the screen.": "無法讀取螢幕的這個部分。",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "「指向提問」可用於其他 App。請將 Rakazo 視窗移到一旁。",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "「指向提問」可用於其他 App。請將 ALMA 視窗移到一旁。",
   "Can't tell which window is on top here.": "無法判斷這裡哪個視窗在最上層。",
   "Password fields can't be picked.": "無法選取密碼欄位。",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -263,12 +263,12 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "This looks like a password or key, so it can't be picked.":
     "這看起來像密碼或金鑰，因此無法選取。",
   "This window is private, so it can't be picked.": "此視窗是私密視窗，因此無法選取。",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "若要選取區域，請在「系統設定 > 隱私權與安全性 > 螢幕與系統錄音」中允許 Rakazo。",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "若要選取，請在「系統設定 > 隱私權與安全性 > 輔助使用」中允許 Rakazo。",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "若要選取區域，請在「系統設定 > 隱私權與安全性 > 螢幕與系統錄音」中允許 ALMA。",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "若要選取，請在「系統設定 > 隱私權與安全性 > 輔助使用」中允許 ALMA。",
   "Turn on accessibility support to pick.": "請開啟輔助使用支援以進行選取。",
-  "Can’t reach Rakazo Cloud": "無法連線至 Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "無法連線至 ALMA Cloud",
   "Can’t reach {host}": "無法連線至 {host}",
   "Reconnecting…": "正在重新連線…",
   "Switch server": "切換伺服器",

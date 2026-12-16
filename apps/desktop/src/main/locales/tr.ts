@@ -263,8 +263,8 @@ export const TR_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} kaldırıldı.",
   "Move to Trash": "Çöp Sepetine Taşı",
   "Can't read this part of the screen.": "Ekranın bu kısmı okunamıyor.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "“Göster ve sor” diğer uygulamalarda çalışır. Rakazo penceresini kenara taşıyın.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "“Göster ve sor” diğer uygulamalarda çalışır. ALMA penceresini kenara taşıyın.",
   "Can't tell which window is on top here.":
     "Burada hangi pencerenin en üstte olduğu anlaşılamıyor.",
   "Password fields can't be picked.": "Parola alanları seçilemez.",
@@ -277,12 +277,12 @@ export const TR_MESSAGES: Record<string, string> = {
   "This looks like a password or key, so it can't be picked.":
     "Bu bir parola veya anahtar gibi görünüyor, bu yüzden seçilemez.",
   "This window is private, so it can't be picked.": "Bu pencere özel, bu yüzden seçilemez.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Bir bölge seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı'nda Rakazo'ya izin verin.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik'te Rakazo'ya izin verin.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Bir bölge seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Ekran Kaydı'nda ALMA'ya izin verin.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Seçmek için Sistem Ayarları > Gizlilik ve Güvenlik > Erişilebilirlik'te ALMA'ya izin verin.",
   "Turn on accessibility support to pick.": "Seçmek için erişilebilirlik desteğini açın.",
-  "Can’t reach Rakazo Cloud": "Rakazo Cloud adresine ulaşılamıyor",
+  "Can’t reach ALMA Cloud": "ALMA Cloud adresine ulaşılamıyor",
   "Can’t reach {host}": "{host} adresine ulaşılamıyor",
   "Reconnecting…": "Yeniden bağlanılıyor…",
   "Switch server": "Sunucuyu değiştir",

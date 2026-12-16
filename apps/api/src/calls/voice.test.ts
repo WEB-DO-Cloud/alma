@@ -1042,7 +1042,7 @@ describe("managed xAI transcription", () => {
     });
     expect(response.status).toBe(409);
     await expect(response.json()).resolves.toEqual({
-      error: "Add a voice provider key in Voice settings to turn on speaking.",
+      error: "Connect a voice provider in Voice settings.",
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });

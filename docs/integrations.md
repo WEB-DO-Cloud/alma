@@ -135,7 +135,7 @@ Space owners can further limit available tools but cannot override the organizat
 - Turn off **Allow custom API connections** to block custom OpenAPI and GraphQL tools.
 
 Previously connected tools remain saved for other organizations. These controls apply to
-Rakazo integrations. Use separate network controls for web access and commands on computers.
+ALMA integrations. Use separate network controls for web access and commands on computers.
 
 ## Organization inventory
 

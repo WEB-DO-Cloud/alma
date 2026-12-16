@@ -15,6 +15,46 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
+msgid "Get permission to record. Everyone in this space can read the transcript."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Auto-join calendar meetings"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Set up calendar access so your bot can join upcoming meetings automatically."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Join by link"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "A meeting provider is connected. Ask the server administrator to enable this Space."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Connect a meeting provider on the server to join Google Meet, Zoom or Microsoft Teams calls."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Joining meetings by link is off for this Space."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Transcription paused. {reason}"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
 msgid "Chat privacy could not be verified. Get permission to record and transcribe. A copy of the audio is saved on this device. Sending to chat is disabled."
 msgstr "Không xác minh được quyền riêng tư của hội thoại. Hãy xin phép trước khi ghi âm và phiên âm. Một bản sao âm thanh được lưu trên thiết bị này. Đã tắt gửi vào hội thoại."
 
@@ -52,46 +92,6 @@ msgstr "Không xác minh được hội thoại gốc. Bản ghi âm của bạn
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid " (unread)"
 msgstr " (chưa đọc)"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Accounting"
-msgstr "Kế toán"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Chief of staff"
-msgstr "Chánh văn phòng"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Executive"
-msgstr "Điều hành"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Human resources"
-msgstr "Nhân sự"
-
-#: packages/i18n/src/app-icon.ts
-msgid "IT"
-msgstr "CNTT"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Legal"
-msgstr "Pháp lý"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Operations"
-msgstr "Vận hành"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Real estate"
-msgstr "Bất động sản"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Reception"
-msgstr "Lễ tân"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Sales"
-msgstr "Bán hàng"
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/web/src/pages/space/mail/MailThreadList.tsx
@@ -223,6 +223,11 @@ msgstr "Đã nhận {0} / {1}"
 msgid "{0} connection"
 msgstr "Kết nối {0}"
 
+#. placeholder {0}: trial.daysLeft
+#: apps/web/src/components/activation.tsx
+msgid "{0} days left"
+msgstr ""
+
 #. placeholder {0}: draft.source
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
@@ -282,6 +287,11 @@ msgstr "Còn {0}"
 msgid "{0} MB"
 msgstr "{0} MB"
 
+#. placeholder {0}: trial.messagesLeft
+#: apps/web/src/components/activation.tsx
+msgid "{0} messages"
+msgstr ""
+
 #. placeholder {0}: recurrence.count
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
 msgid "{0} occurrences"
@@ -334,8 +344,8 @@ msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
 #. placeholder {0}: dayLabel(point.date)
-#. placeholder {1}: number(point.totalTokens)
-#. placeholder {2}: cost(point.costUsd)
+#. placeholder {1}: figure(point, "totalTokens")
+#. placeholder {2}: figure(point, "costUsd")
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "{0}: {1} tokens, {2}"
 msgstr "{0}: {1} token, {2}"
@@ -360,6 +370,7 @@ msgstr "{agent} được mời vào {group}"
 msgid "{agent} was invited to a group"
 msgstr "{agent} được mời vào một nhóm"
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -454,6 +465,10 @@ msgstr "{channel} {id}, {date}"
 msgid "{chatCount, plural, one {# chat} other {# chats}}"
 msgstr "{chatCount, plural, other {# hội thoại}}"
 
+#: apps/web/src/pages/UndoPage.tsx
+msgid "{choice} seconds"
+msgstr ""
+
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "{commandVariable} is reserved and cannot be used as a command variable. Choose another name."
 msgstr "{commandVariable} là tên dành riêng, không dùng được làm biến lệnh. Chọn tên khác."
@@ -503,6 +518,7 @@ msgstr "{count} trợ lý đang làm việc"
 msgid "{count} connectors"
 msgstr "{count} đầu nối"
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} days"
 msgstr "{count} ngày"
@@ -515,6 +531,10 @@ msgstr "{count} tệp"
 #: apps/mobile/app/invite.tsx
 msgid "{count} free months earned"
 msgstr "Nhận {count} tháng miễn phí"
+
+#: apps/web/src/lib/billing.ts
+msgid "{count} months"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -539,10 +559,12 @@ msgstr "{count} đang bật"
 msgid "{count} unread"
 msgstr "{count} chưa đọc"
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} weeks"
 msgstr "{count} tuần"
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} years"
 msgstr "{count} năm"
@@ -558,6 +580,10 @@ msgstr "{count} giờ trước"
 #: packages/i18n/src/activity.ts
 msgid "{count}m ago"
 msgstr "{count} phút trước"
+
+#: apps/mobile/lib/trial-usage.ts
+msgid "{days, plural, one {# day left} other {# days left}} · {left, plural, one {# message} other {# messages}}"
+msgstr ""
 
 #: apps/mobile/app/paywall.tsx
 msgid "{days} days free"
@@ -859,6 +885,10 @@ msgstr "{price} / năm. Huỷ bất cứ lúc nào."
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "{price}, {usage}"
 msgstr "{price}, {usage}"
+
+#: apps/web/src/components/activation.tsx
+msgid "{price}/month, billed in US dollars."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -1190,6 +1220,11 @@ msgstr "**Thứ Năm**\n"
 msgid "/ month"
 msgstr "/ tháng"
 
+#: apps/mobile/app/(settings)/account.tsx
+#: apps/web/src/pages/settings/UsageSettingsPanel.tsx
+msgid "+ means some calls did not report this figure."
+msgstr ""
+
 #. placeholder {0}: nextStep.rewardCents
 #. placeholder {0}: step.rewardCents
 #: apps/mobile/components/inbox/onboarding-checklist.tsx
@@ -1201,6 +1236,10 @@ msgstr "+{0} tín dụng"
 msgid "1 connector"
 msgstr "1 đầu nối"
 
+#: apps/web/src/components/activation.tsx
+msgid "1 day left"
+msgstr ""
+
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/mobile/app/invite.tsx
 msgid "1 free month earned"
@@ -1210,6 +1249,10 @@ msgstr "Nhận 1 tháng miễn phí"
 #: apps/web/src/pages/shell/chat/bot-context-menu.tsx
 msgid "1 hour"
 msgstr "1 giờ"
+
+#: apps/web/src/components/activation.tsx
+msgid "1 message"
+msgstr ""
 
 #: apps/web/src/components/integrations/space-availability.tsx
 msgid "1 space"
@@ -1378,6 +1421,10 @@ msgstr "Tên tài khoản (tuỳ chọn)"
 #: apps/mobile/app/(settings)/account.tsx
 msgid "Account settings"
 msgstr "Cài đặt tài khoản"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Accounting"
+msgstr "Kế toán"
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
@@ -1609,6 +1656,10 @@ msgstr "Thêm tuỳ chỉnh"
 msgid "Add domain"
 msgstr "Thêm tên miền"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Add every scope listed here."
+msgstr ""
+
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Add extra usage"
@@ -1719,6 +1770,10 @@ msgstr "Thêm kỹ năng"
 msgid "Add the OAuth client's authorization server."
 msgstr "Thêm máy chủ uỷ quyền của client OAuth."
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Add the redirect URI shown here as an authorized redirect URI."
+msgstr ""
+
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 msgid "Add this URL in Linq webhooks to get your signing secret."
 msgstr "Thêm URL này vào webhook của Linq để lấy signing secret."
@@ -1746,14 +1801,17 @@ msgstr "Thêm điều kiện kích hoạt"
 msgid "Add workspace"
 msgstr "Thêm không gian làm việc"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/plugins/parts.tsx
+msgid "Added"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
 msgid "Added"
 msgstr "Đã thêm"
 
@@ -1817,6 +1875,10 @@ msgstr "Nâng cao"
 #: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
 msgid "Advanced..."
 msgstr "Nâng cao..."
+
+#: apps/web/src/components/activation.tsx
+msgid "After that, the plan renews at {price}/month until you cancel."
+msgstr ""
 
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Agenda"
@@ -1882,6 +1944,10 @@ msgstr "Tất cả"
 msgid "All bots"
 msgstr "Tất cả trợ lý"
 
+#: apps/web/src/pages/ReportPage.tsx
+msgid "All customers"
+msgstr ""
+
 #: apps/mobile/app/calendar/index.tsx
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -1935,8 +2001,6 @@ msgstr "Tất cả tác vụ"
 msgid "All time"
 msgstr "Toàn thời gian"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -1945,6 +2009,11 @@ msgstr "Toàn thời gian"
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
+msgid "Allow"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
 msgid "Allow"
 msgstr "Cho phép"
 
@@ -1964,6 +2033,10 @@ msgstr "Cho phép truy cập"
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Allow all current and future tools"
 msgstr "Cho phép mọi công cụ hiện tại và sau này"
+
+#: apps/web/src/lib/calls/dictation.ts
+msgid "Allow ALMA to use Speech Recognition and the microphone in System Settings."
+msgstr "Cho phép ALMA dùng Nhận dạng giọng nói và micro trong Cài đặt hệ thống."
 
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/shell/bots/bot-panel.tsx
@@ -2007,6 +2080,7 @@ msgstr "Cho phép khách mới"
 #: apps/mobile/lib/cards/ask-action-label.ts
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/pages/shell/point-ask/point-live.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Allow once"
 msgstr "Cho phép một lần"
 
@@ -2029,10 +2103,6 @@ msgstr "Cho phép tiện ích mở rộng cá nhân"
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Allow phones to connect"
 msgstr "Cho phép điện thoại kết nối"
-
-#: apps/web/src/lib/calls/dictation.ts
-msgid "Allow ALMA to use Speech Recognition and the microphone in System Settings."
-msgstr "Cho phép ALMA dùng Nhận dạng giọng nói và micro trong Cài đặt hệ thống."
 
 #: apps/mobile/lib/calls/call-session.ts
 #: apps/mobile/lib/composer/composer-dictation.ts
@@ -2082,6 +2152,30 @@ msgstr "Thị trường được phép"
 msgid "Allowed once"
 msgstr "Đã cho phép một lần"
 
+#: apps/mobile/app/(settings)/ai-data-sharing.tsx
+#: apps/mobile/components/thread/message-row.tsx
+#: apps/web/src/pages/shell/bots/agent-import.tsx
+msgid "ALMA"
+msgstr "ALMA"
+
+#: apps/mobile/app/_layout.tsx
+msgid "ALMA could not start"
+msgstr ""
+
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/mobile/components/models/model-role-settings.tsx
+msgid "ALMA credits"
+msgstr "Tín dụng ALMA"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "ALMA is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
+msgstr "ALMA miễn phí khi tự lưu trữ. Nếu bạn muốn ủng hộ, người đăng ký có thể email support@rakazo.com để được hỗ trợ."
+
+#: apps/mobile/components/thread/message-row.tsx
+#: apps/web/src/pages/shell/chat/message-view.tsx
+msgid "ALMA Support"
+msgstr ""
+
 #: packages/i18n/src/import-need.ts
 msgid "Already connected"
 msgstr "Đã kết nối"
@@ -2113,6 +2207,18 @@ msgstr "Luôn hành động"
 #: packages/i18n/src/approval-action.ts
 msgid "Always allow"
 msgstr "Luôn cho phép"
+
+#: packages/i18n/src/approval-action.ts
+msgid "Always allow for these items"
+msgstr ""
+
+#: packages/i18n/src/approval-action.ts
+msgid "Always allow for these owners"
+msgstr ""
+
+#: packages/i18n/src/approval-action.ts
+msgid "Always allow for these recipients"
+msgstr ""
 
 #: packages/i18n/src/routine-approval.ts
 msgid "Always allow routine updates"
@@ -2210,7 +2316,9 @@ msgid "Answer"
 msgstr "Trả lời"
 
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
+#: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/components/messages/ToolQuestionCard.tsx
 msgid "Answered"
 msgstr "Đã trả lời"
 
@@ -2364,8 +2472,10 @@ msgstr "Phê duyệt"
 
 #: apps/mobile/components/bots/memory-suggestions.tsx
 #: apps/mobile/components/cards/McpApprovalCard.tsx
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
+#: apps/web/src/pages/QueuePage.tsx
 #: apps/web/src/pages/shell/bots/memory-suggestions-section.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Approve"
@@ -2391,8 +2501,10 @@ msgstr "Duyệt máy chủ này để trợ lý của bạn dùng được công
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/mobile/components/cards/SettledApprovalRow.tsx
+#: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
+#: apps/web/src/components/messages/ToolQuestionCard.tsx
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Approved"
@@ -2525,6 +2637,7 @@ msgstr "Đang ngủ"
 msgid "Assign an MCP server to this bot first"
 msgstr "Gán một máy chủ MCP cho trợ lý này trước"
 
+#: apps/web/src/components/activation.tsx
 #: packages/i18n/src/phone-call.ts
 msgid "Assistant"
 msgstr "Trợ lý"
@@ -2596,6 +2709,7 @@ msgstr "Tham số uỷ quyền (không bắt buộc)"
 msgid "Authorization server"
 msgstr "Máy chủ uỷ quyền"
 
+#: apps/mobile/components/cards/McpApprovalCard.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Authorize"
 msgstr "Cấp quyền"
@@ -2611,10 +2725,13 @@ msgstr "Tự động"
 
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/meeting-calendar.tsx
-#: apps/mobile/app/meetings.tsx
-#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Auto-join"
 msgstr "Tự động tham gia"
+
+#: apps/mobile/app/meetings.tsx
+#: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
+msgid "Auto-join calendar meetings"
+msgstr ""
 
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -2659,6 +2776,10 @@ msgstr "Ảnh đại diện"
 msgid "Avatar"
 msgstr "Ảnh đại diện"
 
+#: apps/web/src/pages/shell/bots/avatar-download-menu.tsx
+msgid "Avatar actions"
+msgstr ""
+
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Avatar Studio"
 msgstr "Xưởng Avatar"
@@ -2672,6 +2793,7 @@ msgstr "Khi ở xa nhà"
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/app/new-group.tsx
 #: apps/mobile/app/sign-in.tsx
+#: apps/mobile/components/email-imap-form.tsx
 #: apps/mobile/components/integrations/add-custom-integration.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
@@ -2768,10 +2890,6 @@ msgstr "Basic auth"
 msgid "Basic auth ({username})"
 msgstr "Basic auth ({username})"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Beanie"
-msgstr "Mũ len"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Beanie"
@@ -2797,6 +2915,10 @@ msgstr "Bearer token"
 #: apps/mobile/app/(settings)/mcp-server.tsx
 msgid "Bearer token (optional)"
 msgstr "Bearer token (không bắt buộc)"
+
+#: apps/web/src/components/activation.tsx
+msgid "Billed in US dollars."
+msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
@@ -2825,11 +2947,14 @@ msgstr "Gán trong màn hình nền"
 msgid "Birds"
 msgstr "Chim"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
+msgid "Block"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
 msgid "Block"
 msgstr "Chặn"
 
@@ -2863,6 +2988,11 @@ msgstr "Đang khởi động màn hình trực tiếp…"
 msgid "bot"
 msgstr "trợ lý"
 
+#. js-lingui-explicit-id
+#: apps/web/src/lib/platform/browser-notifications.ts
+msgid "Bot"
+msgstr ""
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/bot-profile.tsx
@@ -2889,7 +3019,6 @@ msgstr "trợ lý"
 #: apps/web/src/pages/space/Mail.tsx
 #: packages/i18n/src/identity-display.ts
 #: packages/i18n/src/search.ts
-#: apps/web/src/lib/platform/browser-notifications.ts
 msgid "Bot"
 msgstr "Trợ lý"
 
@@ -2967,6 +3096,7 @@ msgstr "Mô hình của trợ lý"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
+#: apps/web/src/pages/QuietHoursPage.tsx
 msgid "Both"
 msgstr "Cả hai"
 
@@ -3027,10 +3157,6 @@ msgstr "Trợ lý có mô hình riêng"
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Bound to bots"
 msgstr "Gắn với trợ lý"
-
-#: packages/i18n/src/app-icon.ts
-msgid "Bow tie"
-msgstr "Nơ bướm"
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -3109,6 +3235,7 @@ msgstr "Lịch"
 #: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/(settings)/labs.tsx
 #: apps/mobile/app/calendar/index.tsx
+#: apps/web/src/components/activation.tsx
 #: apps/web/src/pages/settings/LabsSettingsPanel.tsx
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/Collections.tsx
@@ -3227,6 +3354,7 @@ msgstr "Không kết nối được máy chủ."
 
 #: apps/mobile/components/models/model-picker-list.tsx
 #: apps/web/src/components/models/TextOnlyMark.tsx
+#: apps/web/src/pages/model-settings/model-picker.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 msgid "Can't read images"
 msgstr "Không đọc được ảnh"
@@ -3297,6 +3425,7 @@ msgstr "Không đọc được ảnh"
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/credential-provider-vault.tsx
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 #: apps/mobile/lib/cards/ask-action-label.ts
 #: apps/mobile/lib/collections/crm-sheets.tsx
@@ -3329,6 +3458,7 @@ msgstr "Không đọc được ảnh"
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
+#: apps/web/src/pages/QueuePage.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/messaging/DeploymentMessagingSection.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
@@ -3352,6 +3482,10 @@ msgstr "Huỷ"
 #: apps/mobile/components/composer/dictation-bar.tsx
 msgid "Cancel dictation"
 msgstr "Huỷ đọc chính tả"
+
+#: apps/web/src/components/activation.tsx
+msgid "Cancel in the billing portal. Access lasts through the period already paid."
+msgstr ""
 
 #: apps/mobile/app/(settings)/organization/members.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
@@ -3377,6 +3511,11 @@ msgstr "Huỷ ghép nối, hoàn tất chỉnh sửa, rồi mở lại liên k�
 msgid "Cancel reply"
 msgstr "Huỷ trả lời"
 
+#: apps/mobile/components/meetings/in-person-meeting.tsx
+#: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
+msgid "Cancel send"
+msgstr ""
+
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Canceled"
 msgstr "Đã huỷ"
@@ -3388,7 +3527,6 @@ msgstr "đã huỷ"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
-#: apps/mobile/components/thread/message-bubble.tsx
 msgid "Cancelled"
 msgstr "Đã huỷ"
 
@@ -3616,6 +3754,7 @@ msgstr "Tự bạn kiểm tra"
 msgid "Check with me before"
 msgstr "Hỏi tôi trước khi"
 
+#: apps/mobile/app/_layout.tsx
 #: apps/web/src/components/pages/PageDrawing.tsx
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PageViewHost.tsx
@@ -3651,6 +3790,10 @@ msgstr "Đang kiểm tra CLI cục bộ…"
 #: apps/web/src/pages/shell/host-computer-prompt.tsx
 msgid "Checking…"
 msgstr "Đang kiểm tra…"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Chief of staff"
+msgstr "Chánh văn phòng"
 
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
 msgid "Choose"
@@ -3768,12 +3911,16 @@ msgid "Choose how to use ALMA"
 msgstr "Chọn cách dùng ALMA"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
-msgid "Choose Point and Ask from the Rakazo tray icon."
-msgstr "Chọn Chỉ và Hỏi từ biểu tượng Rakazo trên khay hệ thống."
+msgid "Choose Point and Ask from the ALMA tray icon."
+msgstr "Chọn Chỉ và Hỏi từ biểu tượng ALMA trên khay hệ thống."
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 msgid "Choose Same network to pair a phone on trusted Wi-Fi over plain HTTP."
 msgstr "Chọn Cùng mạng để ghép nối điện thoại qua Wi-Fi tin cậy bằng HTTP thường."
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Choose Test connection."
+msgstr ""
 
 #: apps/mobile/lib/api/client-update.ts
 msgid "Choose where you installed ALMA."
@@ -3788,10 +3935,13 @@ msgstr "Chọn thư mục {home} của bạn, hoặc một bản sao lưu của 
 msgid "Choosing a join option shares transcripts with this Space."
 msgstr "Chọn một tuỳ chọn tham gia sẽ chia sẻ bản ghi với Không gian này."
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
+msgid "Chosen bots"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
 msgid "Chosen bots"
 msgstr "Trợ lý đã chọn"
 
@@ -3876,18 +4026,25 @@ msgid "Click {0}?"
 msgstr "Nhấp vào {0}?"
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
-msgid "Click the Rakazo icon near the clock and choose Point and Ask."
-msgstr "Nhấp vào biểu tượng Rakazo cạnh đồng hồ và chọn Chỉ và Hỏi."
+msgid "Click the ALMA icon near the clock and choose Point and Ask."
+msgstr "Nhấp vào biểu tượng ALMA cạnh đồng hồ và chọn Chỉ và Hỏi."
 
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Client ID"
 msgstr "Client ID"
 
+#. placeholder {0}: view.clientIdLast4
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Client ID ending in {0}. Secret saved."
+msgstr ""
+
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Client secret"
 msgstr "Client secret"
 
@@ -3913,6 +4070,7 @@ msgstr "Client secret (tuỳ chọn)"
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
 #: apps/web/src/components/OverlayDialog.tsx
 #: apps/web/src/components/WindowChrome.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
@@ -4302,8 +4460,8 @@ msgid "Connect {app}"
 msgstr "Kết nối {app}"
 
 #: apps/web/src/pages/shell/meetings/meeting-calendar.tsx
-msgid "Connect {calendarLabel} with an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
-msgstr "Kết nối {calendarLabel} bằng mật khẩu ứng dụng tạo riêng cho Rakazo. Rakazo đọc các cuộc họp sắp tới của bạn, và bạn chọn những cuộc họp mà trợ lý của bạn tham gia."
+msgid "Connect {calendarLabel} with an app password made for ALMA. ALMA reads your upcoming meetings, and you choose which ones your bot joins."
+msgstr "Kết nối {calendarLabel} bằng mật khẩu ứng dụng tạo riêng cho ALMA. ALMA đọc các cuộc họp sắp tới của bạn, và bạn chọn những cuộc họp mà trợ lý của bạn tham gia."
 
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/wallet.tsx
@@ -4422,8 +4580,6 @@ msgstr "Kết nối khoá API của riêng bạn trong Mô hình, hoặc chọn 
 msgid "Connect your own free Linq account in the web or desktop app."
 msgstr "Kết nối tài khoản Linq miễn phí của riêng bạn trong ứng dụng web hoặc ứng dụng máy tính."
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/components/bots/bot-template-adds.tsx
@@ -4438,6 +4594,11 @@ msgstr "Kết nối tài khoản Linq miễn phí của riêng bạn trong ứng
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
+msgid "Connected"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
 msgid "Connected"
 msgstr "Đã kết nối"
 
@@ -4637,6 +4798,8 @@ msgstr "Hội thoại, tên, bộ nhớ, nội dung tìm kiếm và ID của tr�
 #: apps/web/src/components/spaces/InviteDialog.tsx
 #: apps/web/src/components/vault/BotEmailAddresses.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+#: apps/web/src/pages/ReferralPage.tsx
 #: apps/web/src/pages/routines/routine-editor/inbound-key-rows.tsx
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
@@ -4684,6 +4847,10 @@ msgstr "Sao chép {label}"
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 msgid "Copy {name}"
 msgstr "Sao chép {name}"
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Copy client ID"
+msgstr ""
 
 #: apps/mobile/components/messages/code-copy-button.tsx
 #: apps/mobile/components/thread/message-row.tsx
@@ -4747,6 +4914,7 @@ msgstr "Sao chép prompt"
 #: apps/mobile/components/integrations/mcp-oauth-client-group.tsx
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Copy redirect URI"
 msgstr "Sao chép Redirect URI"
 
@@ -4992,6 +5160,7 @@ msgstr "Không kết nối được. Bắt đầu lại từ client MCP của b�
 #: apps/mobile/lib/auth/phone-pairing.ts
 #: apps/mobile/lib/auth/sso.ts
 #: apps/mobile/lib/integrations/mcp-oauth.ts
+#: apps/mobile/lib/user-error.ts
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
@@ -5357,9 +5526,12 @@ msgstr "Không tải được trợ lý"
 msgid "Could not load bots."
 msgstr "Không tải được trợ lý."
 
+#: apps/web/src/pages/integrations/IntegrationSetup.tsx
+msgid "Could not load bots. Reload to try again."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
-#: apps/web/src/pages/integrations/IntegrationSetup.tsx
 msgid "Could not load bots. Reload to try again."
 msgstr "Không tải được trợ lý. Tải lại để thử lại."
 
@@ -5718,6 +5890,7 @@ msgstr "Không kết nối được máy chủ đó"
 #: apps/mobile/components/inbox/inbox-error-state.tsx
 #: apps/mobile/lib/api/user-error.ts
 #: apps/mobile/lib/pages/page-load-failure.tsx
+#: apps/mobile/lib/user-error.ts
 #: apps/web/src/components/account/PasskeyOffer.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/settings/AccountDataSettings.tsx
@@ -5732,6 +5905,10 @@ msgstr "Không kết nối được máy chủ"
 #: apps/web/src/pages/model-settings/use-model-connection-form.ts
 msgid "Could not reach this model server"
 msgstr "Không kết nối được máy chủ mô hình này"
+
+#: apps/web/src/pages/auth/ServerUpdateSection.tsx
+msgid "Could not read the server update status"
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/use-agent-import-source.ts
@@ -5906,6 +6083,7 @@ msgstr "Không chạy được tác vụ định kỳ"
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
+#: apps/web/src/pages/SectorStart.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
 #: apps/web/src/pages/settings/SharedNotesSettings.tsx
@@ -6054,6 +6232,7 @@ msgstr "Không lưu được quyền truy cập công cụ"
 #: apps/mobile/lib/auth/api-auth.ts
 #: apps/mobile/lib/auth/passkey.ts
 #: apps/mobile/lib/auth/sso.ts
+#: apps/mobile/lib/user-error.ts
 msgid "Could not save your sign-in on this device. Try again."
 msgstr "Không lưu được đăng nhập của bạn trên thiết bị này. Thử lại."
 
@@ -6663,6 +6842,10 @@ msgstr "Tạo tác vụ trên bảng Tác vụ cho "
 msgid "Create account"
 msgstr "Tạo tài khoản"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Create an OAuth client ID of type Web application."
+msgstr ""
+
 #: apps/mobile/app/(settings)/bot-template.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 msgid "Create bot"
@@ -6872,10 +7055,13 @@ msgstr "Tối"
 msgid "Dark mode"
 msgstr "Chế độ tối"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-category-messages.ts
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/settings-search.ts
+msgid "Data"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-category-messages.ts
 msgid "Data"
 msgstr "Dữ liệu"
 
@@ -6894,6 +7080,7 @@ msgstr "Khoảng thời gian"
 msgid "/ITcnz"
 msgstr "/ITcnz"
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "ngày"
@@ -7235,6 +7422,7 @@ msgstr "Đã từ chối"
 #: apps/mobile/lib/cards/ask-action-label.ts
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/pages/auth/McpConsent.tsx
+#: packages/i18n/src/approval-action.ts
 msgid "Deny"
 msgstr "Từ chối"
 
@@ -7454,7 +7642,6 @@ msgstr "Đang ngắt kết nối…"
 #: apps/mobile/components/cards/ChoiceCard.tsx
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/mobile/components/inbox/onboarding-checklist.tsx
-#: apps/mobile/components/inbox/product-changelog-card.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/PasskeyOffer.tsx
@@ -7517,8 +7704,6 @@ msgstr "Đang đọc tài liệu"
 msgid "Don’t have an account?"
 msgstr "Chưa có tài khoản?"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-status.ts
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -7533,6 +7718,7 @@ msgstr "Chưa có tài khoản?"
 #: apps/mobile/lib/board/board.ts
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/mobile/lib/inbox/use-inbox-header.ts
+#: apps/web/src/components/activation.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
@@ -7546,6 +7732,11 @@ msgstr "Chưa có tài khoản?"
 #: apps/web/src/pages/space/Calendar.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
 #: apps/web/src/pages/space/ticket-status.ts
+msgid "Done"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-status.ts
 msgid "Done"
 msgstr "Xong"
 
@@ -7584,12 +7775,25 @@ msgstr "Tải xuống {name}"
 msgid "Download audio"
 msgstr "Tải âm thanh xuống"
 
+#: apps/web/src/pages/shell/bots/avatar-download-menu.tsx
+msgid "Download avatar"
+msgstr ""
+
 #: apps/web/src/components/messages/markdown-copy.tsx
 msgid "Download CSV"
 msgstr "Tải CSV"
 
+#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
+msgid "Download desktop app"
+msgstr ""
+
+#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
+msgid "Download mobile app"
+msgstr ""
+
 #: apps/web/src/components/pages/DownloadPdfButton.tsx
 #: apps/web/src/components/pages/PageView.tsx
+#: apps/web/src/pages/ReportPage.tsx
 msgid "Download PDF"
 msgstr "Tải PDF"
 
@@ -7723,6 +7927,7 @@ msgstr "Chỉnh sửa đề xuất"
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
+#: apps/web/src/components/activation.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
@@ -7746,6 +7951,7 @@ msgstr "Email"
 msgid "Email address"
 msgstr "Địa chỉ email"
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Email is not allowed to register"
 msgstr "Email này không được phép đăng ký"
@@ -7780,6 +7986,7 @@ msgstr "Gửi email cho người gửi"
 msgid "Email us"
 msgstr "Gửi email cho chúng tôi"
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Email verification required"
 msgstr "Cần xác minh email"
@@ -7814,6 +8021,10 @@ msgstr "Đã bật tác vụ định kỳ \"{name}\""
 msgid "Encrypted connection (HTTPS)"
 msgstr "Kết nối được mã hóa (HTTPS)"
 
+#: apps/web/src/pages/QuietHoursPage.tsx
+msgid "End"
+msgstr ""
+
 #: apps/mobile/components/cards/PhoneCallCard.tsx
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 msgid "End call"
@@ -7844,6 +8055,7 @@ msgstr "Kết thúc"
 msgid "Ends {date}"
 msgstr "Kết thúc {date}"
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Ends {day}"
 msgstr "Kết thúc {day}"
@@ -7853,10 +8065,7 @@ msgstr "Kết thúc {day}"
 msgid "Ends in {reset}"
 msgstr "Kết thúc sau {reset}"
 
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Enjoying ALMA?"
-msgstr "Bạn thấy ALMA thế nào?"
-
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Enter a password"
 msgstr "Nhập mật khẩu"
@@ -7865,6 +8074,7 @@ msgstr "Nhập mật khẩu"
 msgid "Enter a server URL"
 msgstr "Nhập URL máy chủ"
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Enter a valid email"
 msgstr "Nhập email hợp lệ"
@@ -8079,6 +8289,10 @@ msgstr "exact-model-id"
 msgid "Excluded"
 msgstr "Đã loại trừ"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Executive"
+msgstr "Điều hành"
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Expand"
 msgstr "Mở rộng"
@@ -8212,10 +8426,13 @@ msgstr "Mức dùng thêm còn lại"
 msgid "failed"
 msgstr "thất bại"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-status.ts
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
+msgid "Failed"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-status.ts
 msgid "Failed"
 msgstr "Thất bại"
 
@@ -8236,6 +8453,7 @@ msgstr "Thất bại."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
+#: apps/web/src/pages/shell/chat/chat-header.tsx
 msgid "Feedback"
 msgstr "Góp ý"
 
@@ -8333,10 +8551,6 @@ msgstr "Hoàn tất kết nối trong trình duyệt, rồi tải lại trang n�
 msgid "Finish connecting in the browser. If the connection stays pending, select Reconnect."
 msgstr "Hoàn tất kết nối trong trình duyệt. Nếu kết nối vẫn chờ, chọn Kết nối lại."
 
-#: apps/mobile/components/cards/McpApprovalCard.tsx
-msgid "Finish MCP authorization in the web app."
-msgstr "Hoàn tất cấp quyền MCP trong ứng dụng web."
-
 #: apps/mobile/components/cards/ImportSetupCard.tsx
 #: apps/web/src/pages/shell/bots/import-setup-card.tsx
 msgid "Finish setting up"
@@ -8365,9 +8579,13 @@ msgstr "Đang hoàn tất kết nối MCP…"
 msgid "First ask your bot to read the app in a private chat. Then pick one control and choose Live."
 msgstr "Trước tiên hãy nhờ trợ lý đọc ứng dụng trong một hội thoại riêng tư. Sau đó chọn một điều khiển và chọn Trực tiếp."
 
-#: packages/i18n/src/app-icon.ts
-msgid "Flower"
-msgstr "Hoa"
+#: apps/web/src/components/activation.tsx
+msgid "First file"
+msgstr ""
+
+#: apps/web/src/components/activation.tsx
+msgid "First task"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -8401,6 +8619,7 @@ msgstr "Quên mật khẩu?"
 
 #: apps/mobile/app/paywall.tsx
 #: apps/web/src/components/billing/CreditChoice.tsx
+#: apps/web/src/pages/model-settings/model-picker.tsx
 msgid "Free"
 msgstr "Miễn phí"
 
@@ -8463,6 +8682,10 @@ msgstr "Toàn quyền, không mất phí"
 msgid "Full name"
 msgstr "Họ và tên"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Full steps"
+msgstr ""
+
 #: apps/web/src/components/WindowChrome.tsx
 msgid "Fullscreen"
 msgstr "Toàn màn hình"
@@ -8497,13 +8720,13 @@ msgstr "Chung"
 msgid "Generate"
 msgstr "Tạo"
 
-#: apps/web/src/pages/shell/bots/custom-avatars-option.tsx
-msgid "Generate a matching set"
-msgstr "Tạo một bộ đồng bộ"
-
 #: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
 msgid "Generate a portrait"
 msgstr "Tạo chân dung"
+
+#: apps/web/src/pages/shell/bots/custom-avatars-option.tsx
+msgid "Generate a set"
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 msgid "Get a free month for each friend who starts a trial."
@@ -8531,21 +8754,12 @@ msgstr "Lấy địa chỉ email"
 msgid "Get notified when this Bot finishes or needs input"
 msgstr "Nhận thông báo khi trợ lý này xong việc hoặc cần bạn nhập thêm"
 
-#: apps/mobile/app/meetings.tsx
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Get permission to record and share the transcript with this Space."
-msgstr "Xin phép ghi âm và chia sẻ bản ghi lời với không gian này."
-
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/components/inbox/onboarding-checklist.tsx
 #: apps/web/src/components/account/OnboardingChecklist.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Get started"
 msgstr "Bắt đầu"
-
-#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
-msgid "Get the mobile app"
-msgstr "Tải ứng dụng di động"
 
 #: apps/mobile/components/computers/computer-update-progress.tsx
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
@@ -8591,9 +8805,17 @@ msgstr "Về trang chủ"
 msgid "Go to bot"
 msgstr "Đến trợ lý"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Google apps connected with it may need to be connected again."
+msgstr ""
+
 #: apps/mobile/lib/api/client-update.ts
 msgid "Google Play"
 msgstr "Google Play"
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Google Workspace"
+msgstr ""
 
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 msgid "Grant"
@@ -8748,10 +8970,6 @@ msgstr "Header"
 msgid "Heading after sign-in"
 msgstr "Tiêu đề sau khi đăng nhập"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Headphones"
-msgstr "Tai nghe"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Headphones"
@@ -8802,6 +9020,7 @@ msgstr "Đã ẩn"
 msgid "Hidden from the bot"
 msgstr "Ẩn với trợ lý"
 
+#: apps/web/src/components/activation.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Hide"
 msgstr "Ẩn"
@@ -8959,6 +9178,10 @@ msgstr "https://example.com/mcp"
 msgid "https://example.com/openapi.json"
 msgstr "https://example.com/openapi.json"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Human resources"
+msgstr "Nhân sự"
+
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
@@ -8974,6 +9197,10 @@ msgstr "Bộ biểu tượng"
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "If something goes wrong"
 msgstr "Nếu có sự cố"
+
+#: packages/i18n/src/voice.ts
+msgid "If the main voice service can’t connect, this backup receives your audio and call context. You can decline and still call."
+msgstr ""
 
 #: apps/web/src/pages/settings/PointAskSettings.tsx
 msgid "If the shortcut doesn't work on Wayland, have your desktop run this command. On GNOME, add it under Settings, Keyboard, Custom shortcuts."
@@ -8993,16 +9220,22 @@ msgid "Ignore"
 msgstr "Bỏ qua"
 
 #: apps/mobile/app/(settings)/models.tsx
+#: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
+#: apps/mobile/components/thread/thread-composer-dock.tsx
 #: apps/mobile/components/thread/thread-pins.ts
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/shell/chat/message-pins.tsx
 msgid "Image"
 msgstr "Ảnh"
 
+#: apps/mobile/lib/user-error.ts
+#: packages/i18n/src/user-error.ts
+msgid "Image input is not configured for this model."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
-#: packages/i18n/src/user-error.ts
 msgid "Image input is not configured for this model."
 msgstr "Mô hình này chưa được cấu hình nhận ảnh."
 
@@ -9070,6 +9303,10 @@ msgstr "Đang nhập…"
 msgid "In call · {clock}"
 msgstr "Đang gọi · {clock}"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "In Google Cloud, open the OAuth consent screen for your Workspace project and set the user type to Internal."
+msgstr ""
+
 #: apps/mobile/lib/board/board.ts
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/pages/space/collection-dialogs.tsx
@@ -9086,14 +9323,22 @@ msgstr "Đang xem xét"
 msgid "In stock"
 msgstr "Còn hàng"
 
+#: apps/web/src/pages/QuietHoursPage.tsx
+msgid "In the app"
+msgstr ""
+
+#: apps/web/src/pages/DigestPage.tsx
+msgid "In the app and push"
+msgstr ""
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "In the Google Admin console, open Security, Access and data control, API controls, Manage third-party app access, then Configure new app."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
 msgid "In the meeting"
 msgstr "Trong cuộc họp"
-
-#: apps/mobile/app/pair.tsx
-msgid "In the ALMA desktop app, open Settings → Computers → Phone access to scan the QR code or paste a pairing link below."
-msgstr "Trong ứng dụng máy tính ALMA, mở Cài đặt → Máy tính → Quyền truy cập từ điện thoại để quét mã QR hoặc dán liên kết ghép nối bên dưới."
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -9262,6 +9507,7 @@ msgstr "Số lượng khoảng lặp"
 msgid "Interval unit"
 msgstr "Đơn vị khoảng lặp"
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Invalid code"
 msgstr "Mã không hợp lệ"
@@ -9325,6 +9571,10 @@ msgstr "Tách biệt"
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "Isolated preview: no access to your account"
 msgstr "Xem trước tách biệt: không truy cập tài khoản của bạn"
+
+#: packages/i18n/src/app-icon.ts
+msgid "IT"
+msgstr "CNTT"
 
 #: apps/web/src/components/pages/PageAppButton.tsx
 msgid "It can:"
@@ -9628,6 +9878,10 @@ msgstr "Đang rời…"
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Left"
 msgstr "Đã rời"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Legal"
+msgstr "Pháp lý"
 
 #: apps/mobile/app/(settings)/this-phone.tsx
 msgid "Let bots read app usage"
@@ -10151,9 +10405,11 @@ msgstr "Chú thích ảnh"
 msgid "Markdown table"
 msgstr "Bảng Markdown"
 
-#. js-lingui-explicit-id
 #: packages/i18n/src/app-icon.ts
-#: packages/i18n/src/plugin-catalog.ts
+msgid "Marketing"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
 msgid "Marketing"
 msgstr "Marketing"
@@ -10249,7 +10505,6 @@ msgid "Meeting failed"
 msgstr "Cuộc họp gặp lỗi"
 
 #: apps/mobile/app/meetings.tsx
-#: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
 msgid "Meeting joins are unavailable."
 msgstr "Không thể tham gia cuộc họp lúc này."
 
@@ -10351,18 +10606,24 @@ msgstr "Lượt nhắc: {mentions}"
 msgid "Menu bar"
 msgstr "Thanh menu"
 
+#. js-lingui-explicit-id
+#: apps/web/src/lib/platform/browser-notifications.ts
+msgid "Message"
+msgstr ""
+
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/mobile/components/thread/thread-pins.ts
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/mobile/lib/thread/thread-message-text.ts
 #: apps/web/src/components/account/FeedbackDialog.tsx
 #: apps/web/src/components/messages/OutgoingDraftCard.tsx
+#: apps/web/src/pages/QueuePage.tsx
 #: apps/web/src/pages/shell/chat/chat-shared.ts
 #: apps/web/src/pages/shell/chat/message-pins.tsx
 #: apps/web/src/pages/shell/composer/composer.tsx
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 #: packages/i18n/src/search.ts
-#: apps/web/src/lib/platform/browser-notifications.ts
 msgid "Message"
 msgstr "Tin nhắn"
 
@@ -10501,10 +10762,12 @@ msgstr "Chế độ"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
+#: apps/web/src/pages/model-settings/model-picker.tsx
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/routines/routine-editor/model-settings.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
+#: apps/web/src/pages/shell/bots/bot-panel.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
 #: apps/web/src/pages/shell/composer/composer-model-picker.tsx
 msgid "Model"
@@ -10526,6 +10789,7 @@ msgid "Model name unavailable"
 msgstr "Không có tên mô hình"
 
 #: apps/web/src/components/models/FoundModelPicker.tsx
+#: apps/web/src/pages/model-settings/model-picker.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 msgid "Model options"
 msgstr "Tuỳ chọn mô hình"
@@ -10560,7 +10824,6 @@ msgstr "Mô hình: {model}, {detail}"
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
-#: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 msgid "Models"
 msgstr "Mô hình"
 
@@ -10573,6 +10836,11 @@ msgstr "Mô hình từ máy chủ"
 msgid "Monday"
 msgstr "Thứ Hai"
 
+#: apps/web/src/pages/DigestPage.tsx
+msgid "Monday summary"
+msgstr ""
+
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "month"
 msgstr "tháng"
@@ -10651,6 +10919,10 @@ msgstr "Nhà cung cấp khác"
 msgid "Morning briefing"
 msgstr "Bản tin buổi sáng"
 
+#: apps/web/src/pages/DigestPage.tsx
+msgid "Morning summary"
+msgstr ""
+
 #: apps/mobile/components/inbox/bot-reorder-list.tsx
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
@@ -10714,6 +10986,7 @@ msgstr "Đã tắt tiếng"
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/credential-providers/ProviderLogins.tsx
@@ -10724,6 +10997,7 @@ msgstr "Đã tắt tiếng"
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
 #: apps/web/src/pages/plugins/source-form.tsx
+#: apps/web/src/pages/QueuePage.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
@@ -10783,10 +11057,14 @@ msgstr "Cần trả lời"
 msgid "Needs an email address"
 msgstr "Cần địa chỉ email"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
+#: apps/mobile/lib/user-error.ts
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 #: packages/i18n/src/user-error.ts
+msgid "Needs an OAuth client ID"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
 msgid "Needs an OAuth client ID"
 msgstr "Cần OAuth client ID"
 
@@ -10814,12 +11092,15 @@ msgstr "Cần xác thực"
 msgid "Needs input"
 msgstr "Cần phản hồi"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
+msgid "Needs sign-in"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
 msgid "Needs sign-in"
 msgstr "Cần đăng nhập"
 
@@ -10884,6 +11165,11 @@ msgstr "Thẻ mới"
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "New contact"
 msgstr "Liên hệ mới"
+
+#: apps/mobile/lib/approval-queue.tsx
+#: apps/web/src/pages/QueuePage.tsx
+msgid "New draft"
+msgstr ""
 
 #: apps/web/src/pages/space/mail/MailViewers.tsx
 msgid "New email"
@@ -11046,10 +11332,6 @@ msgstr "Trợ lý tiếp theo hoặc trước đó"
 msgid "Next page"
 msgstr "Trang tiếp"
 
-#: apps/mobile/components/media/image-artifact-viewer.tsx
-msgid "Next picture"
-msgstr "Ảnh tiếp theo"
-
 #: apps/web/src/pages/shell/chat/products-block.tsx
 msgid "Next products"
 msgstr "Sản phẩm tiếp theo"
@@ -11067,7 +11349,6 @@ msgstr "Các mục cài đặt tiếp theo"
 msgid "Next thinking level"
 msgstr "Mức suy luận tiếp theo"
 
-#: apps/mobile/components/inbox/product-changelog-card.tsx
 #: apps/web/src/components/account/ProductChangelogCard.tsx
 msgid "Next update"
 msgstr "Cập nhật sau"
@@ -11137,9 +11418,12 @@ msgstr "Không xác thực"
 msgid "No bot mailboxes yet"
 msgstr "Chưa có hộp thư của trợ lý"
 
+#: apps/web/src/components/integrations/agent-access.tsx
+msgid "No bots"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
-#: apps/web/src/components/integrations/agent-access.tsx
 msgid "No bots"
 msgstr "Không có trợ lý"
 
@@ -11151,6 +11435,10 @@ msgstr "Không có trợ lý nào khớp"
 #: apps/web/src/pages/routines/routine-editor/add-trigger-menu.tsx
 msgid "No chat app connected"
 msgstr "Chưa kết nối ứng dụng hội thoại nào"
+
+#: apps/mobile/app/(settings)/messaging.tsx
+msgid "No chat apps are connected on this server"
+msgstr ""
 
 #: apps/mobile/lib/pages/page-review-comments.tsx
 msgid "No comments yet."
@@ -11229,6 +11517,7 @@ msgstr "Không có trợ lý phù hợp"
 #: apps/mobile/components/models/connection-model-list.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
+#: apps/web/src/pages/model-settings/model-picker.tsx
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
@@ -11285,6 +11574,10 @@ msgstr "Chưa có trang nào được chia sẻ với bạn."
 #: apps/mobile/app/(settings)/computers.tsx
 msgid "No paired computers"
 msgstr "Chưa ghép nối máy tính nào"
+
+#: apps/mobile/lib/auth/passkey.ts
+msgid "No passkey found on this device. Sign in with your password, then add a passkey in your account."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
@@ -11474,12 +11767,20 @@ msgstr "Không khả dụng ở đây"
 msgid "Not checked yet"
 msgstr "Chưa kiểm tra"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
 #: apps/mobile/lib/vault/credential-providers.ts
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 msgid "Not connected"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
+msgid "Not connected"
 msgstr "Chưa kết nối"
+
+#: apps/mobile/components/thread/message-row.tsx
+#: apps/web/src/pages/shell/chat/message-view.tsx
+msgid "Not delivered. Tap to retry."
+msgstr ""
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
@@ -11494,6 +11795,10 @@ msgstr "Không thuộc {organization}. Họ chỉ thấy không gian này."
 msgid "Not in {organizationName}. They'll only see this Space."
 msgstr "Không thuộc {organizationName}. Họ chỉ thấy không gian này."
 
+#: apps/web/src/pages/shell/bots/import-status.ts
+msgid "Not in ALMA's catalog"
+msgstr "Không có trong danh mục của ALMA"
+
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 msgid "Not in the plugin catalog"
@@ -11506,7 +11811,6 @@ msgstr "Không có trong danh mục tiện ích mở rộng"
 #: apps/mobile/lib/settings/ai-consent.ts
 #: apps/mobile/lib/thread/thread-voice.ts
 #: apps/web/src/pages/shell/chat/message-cards.tsx
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
 msgid "Not now"
 msgstr "Để sau"
 
@@ -11534,6 +11838,7 @@ msgid "Not saved"
 msgstr "Chưa lưu"
 
 #: apps/mobile/components/thread/failed-send-bubble.tsx
+#: apps/web/src/components/SendUndoBar.tsx
 msgid "Not sent"
 msgstr "Chưa gửi"
 
@@ -11550,23 +11855,20 @@ msgid "Not sent. Tap to retry"
 msgstr "Chưa gửi. Chạm để thử lại"
 
 #: apps/web/src/pages/shell/bots/import-status.ts
+#: packages/i18n/src/import-need.ts
 msgid "Not supported in ALMA"
 msgstr "ALMA không hỗ trợ"
 
-#: apps/web/src/pages/shell/bots/agent-import-plan.tsx
+#: packages/i18n/src/import-need.ts
 msgid "Not used by ALMA"
 msgstr "ALMA không dùng"
-#: packages/i18n/src/import-need.ts
-msgid "Not supported in Rakazo"
-msgstr "Rakazo chưa hỗ trợ"
 
-#: packages/i18n/src/import-need.ts
-msgid "Not used by Rakazo"
-msgstr "Rakazo không dùng"
+#: apps/web/src/components/integrations/McpServerHealthLine.tsx
+msgid "Not working"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
-#: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Not working"
 msgstr "Không hoạt động"
 
@@ -11605,6 +11907,11 @@ msgstr "Chưa lưu gì."
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Nothing scheduled"
 msgstr "Chưa có lịch"
+
+#: apps/mobile/lib/approval-queue.tsx
+#: apps/web/src/pages/QueuePage.tsx
+msgid "Nothing waiting"
+msgstr ""
 
 #: apps/mobile/app/(settings)/general.tsx
 msgid "Notification settings"
@@ -11676,6 +11983,7 @@ msgid "OAuth connection failed"
 msgstr "Kết nối OAuth thất bại"
 
 #: apps/web/src/components/computers/PhonePairingSettings.tsx
+#: apps/web/src/pages/DigestPage.tsx
 #: packages/i18n/src/thinking-level.ts
 msgid "Off"
 msgstr "Tắt"
@@ -11693,6 +12001,10 @@ msgstr "OK, đang chuyển sang {name}."
 #: apps/web/src/components/pages/PageReviewComments.tsx
 msgid "Older comments"
 msgstr "Bình luận cũ hơn"
+
+#: apps/web/src/pages/DigestPage.tsx
+msgid "On"
+msgstr ""
 
 #: apps/mobile/components/calls/CallCard.tsx
 msgid "On a call with {name}"
@@ -11758,10 +12070,6 @@ msgstr "Chỉ nhập mã do {codeHost} gửi cho bạn."
 #: apps/mobile/components/thread/ask-block.tsx
 msgid "Only enter a code {host} sent you."
 msgstr "Chỉ nhập mã do {host} gửi cho bạn."
-
-#: apps/mobile/app/pair.tsx
-msgid "Only for ALMA running locally on your computer. If you use a server, enter its address on the previous screen instead."
-msgstr "Chỉ dành cho ALMA chạy cục bộ trên máy tính của bạn. Nếu bạn dùng máy chủ, hãy nhập địa chỉ của máy chủ ở màn hình trước."
 
 #: apps/mobile/components/routines/routine-email-trigger.tsx
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
@@ -11863,6 +12171,14 @@ msgstr "Mở issue trên GitHub"
 msgid "Open a GitHub issue or email {SUPPORT_EMAIL}."
 msgstr "Mở issue trên GitHub hoặc gửi email tới {SUPPORT_EMAIL}."
 
+#: apps/web/src/components/pages/PublicPageShell.tsx
+#: apps/web/src/pages/auth/Invite.tsx
+#: apps/web/src/pages/auth/JoinOrganization.tsx
+#: apps/web/src/pages/auth/Redeem.tsx
+#: apps/web/src/pages/SharedPage.tsx
+msgid "Open ALMA"
+msgstr "Mở ALMA"
+
 #: apps/web/src/pages/space/Calendar.tsx
 msgid "Open bot"
 msgstr "Mở trợ lý"
@@ -11902,6 +12218,10 @@ msgstr "Mở link bên ngoài?"
 msgid "Open image {name}"
 msgstr "Mở ảnh {name}"
 
+#: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
+msgid "Open in ALMA"
+msgstr "Mở trong ALMA"
+
 #: apps/mobile/app/page-share.tsx
 msgid "Open in browser"
 msgstr "Mở trong trình duyệt"
@@ -11920,10 +12240,6 @@ msgstr "Mở toàn cửa sổ"
 msgid "Open in new window"
 msgstr "Mở trong cửa sổ mới"
 
-#: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
-msgid "Open in Rakazo"
-msgstr "Mở trong Rakazo"
-
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Open link"
 msgstr "Mở link"
@@ -11937,14 +12253,6 @@ msgstr "Mở điều hướng"
 #: apps/mobile/components/media/image-attachment-deck.tsx
 msgid "Open photo {0} of {1}"
 msgstr "Mở ảnh {0}/{1}"
-
-#: apps/web/src/components/pages/PublicPageShell.tsx
-#: apps/web/src/pages/auth/Invite.tsx
-#: apps/web/src/pages/auth/JoinOrganization.tsx
-#: apps/web/src/pages/auth/Redeem.tsx
-#: apps/web/src/pages/SharedPage.tsx
-msgid "Open ALMA"
-msgstr "Mở ALMA"
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Open settings"
@@ -11991,6 +12299,10 @@ msgstr "Đang mở bản ghi âm…"
 #: apps/web/src/components/pages/DownloadPdfButton.tsx
 msgid "Opens your browser's print dialog. Choose Save as PDF as the destination."
 msgstr "Mở hộp thoại in của trình duyệt. Chọn Lưu dạng PDF làm đích."
+
+#: packages/i18n/src/app-icon.ts
+msgid "Operations"
+msgstr "Vận hành"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/app/(settings)/signup-survey.tsx
@@ -12075,14 +12387,6 @@ msgstr "Tuỳ chọn tổ chức"
 #: apps/mobile/components/inbox/organization-menu.tsx
 msgid "Organization settings"
 msgstr "Cài đặt tổ chức"
-
-#: apps/mobile/app/(settings)/general.tsx
-#: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-#: packages/i18n/src/app-icon.ts
-msgid "Original"
-msgstr "Bản gốc"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -12301,8 +12605,8 @@ msgid "Pairing did not return a session"
 msgstr "Không nhận được phiên sau khi ghép nối"
 
 #: apps/mobile/app/pair.tsx
-msgid "Pairing is for Rakazo running on your computer. For a separate server, enter its address on the Server screen."
-msgstr "Ghép nối dành cho Rakazo chạy trên máy tính của bạn. Với máy chủ riêng biệt, hãy nhập địa chỉ của nó ở màn hình Máy chủ."
+msgid "Pairing is for ALMA running on your computer. For a separate server, enter its address on the Server screen."
+msgstr "Ghép nối dành cho ALMA chạy trên máy tính của bạn. Với máy chủ riêng biệt, hãy nhập địa chỉ của nó ở màn hình Máy chủ."
 
 #: apps/mobile/app/pair.tsx
 msgid "Pairing link"
@@ -12340,6 +12644,7 @@ msgstr "Mật khẩu"
 msgid "Password field label"
 msgstr "Nhãn trường mật khẩu"
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Password must be {max} characters or fewer"
 msgstr "Mật khẩu tối đa {max} ký tự"
@@ -12354,6 +12659,7 @@ msgstr "Máy chủ này chưa cấu hình khôi phục mật khẩu"
 msgid "Password reset emails aren’t enabled on this server because outgoing email isn’t configured."
 msgstr "Email đặt lại mật khẩu chưa được bật trên máy chủ này vì chưa cấu hình email gửi đi."
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Password sign-in is turned off on this server"
 msgstr "Máy chủ này đã tắt đăng nhập bằng mật khẩu"
@@ -12388,6 +12694,10 @@ msgstr "Dán mã"
 #: apps/mobile/app/(settings)/agent-import.tsx
 msgid "Paste reply"
 msgstr "Dán câu trả lời"
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Paste the client ID and client secret, then save."
+msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Paste the code it shows you"
@@ -12454,7 +12764,9 @@ msgstr "Tính cách"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/index.tsx
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
+#: apps/web/src/pages/QueuePage.tsx
 msgid "Personal"
 msgstr "Cá nhân"
 
@@ -12464,6 +12776,11 @@ msgstr "Cá nhân"
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Personal access token"
 msgstr "Token truy cập cá nhân"
+
+#: apps/mobile/app/sector.tsx
+#: apps/web/src/pages/SectorStart.tsx
+msgid "Personal use"
+msgstr ""
 
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
@@ -12695,6 +13012,10 @@ msgstr "Đăng bình luận"
 msgid "PR reviewer"
 msgstr "Người duyệt PR"
 
+#: apps/web/src/pages/ReportPage.tsx
+msgid "Practice"
+msgstr ""
+
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 msgid "Preferences"
 msgstr "Tuỳ chỉnh"
@@ -12766,10 +13087,6 @@ msgstr "Tháng trước"
 msgid "Previous page"
 msgstr "Trang trước"
 
-#: apps/mobile/components/media/image-artifact-viewer.tsx
-msgid "Previous picture"
-msgstr "Ảnh trước"
-
 #: apps/web/src/pages/shell/chat/products-block.tsx
 msgid "Previous products"
 msgstr "Sản phẩm trước"
@@ -12778,7 +13095,6 @@ msgstr "Sản phẩm trước"
 msgid "Previous settings sections"
 msgstr "Các mục cài đặt trước"
 
-#: apps/mobile/components/inbox/product-changelog-card.tsx
 #: apps/web/src/components/account/ProductChangelogCard.tsx
 msgid "Previous update"
 msgstr "Cập nhật trước"
@@ -12936,6 +13252,10 @@ msgstr "pull request"
 msgid "Pull request"
 msgstr "Pull request"
 
+#: apps/web/src/pages/QuietHoursPage.tsx
+msgid "Push"
+msgstr ""
+
 #: apps/mobile/app/paywall.tsx
 msgid "Put your bots to work"
 msgstr "Cho trợ lý của bạn bắt tay vào việc"
@@ -12952,10 +13272,21 @@ msgstr "Mã QR để mở {app}"
 msgid "Questions, approvals, takeover"
 msgstr "Câu hỏi, phê duyệt, tiếp quản"
 
+#: apps/mobile/app/(settings)/_layout.tsx
+#: apps/mobile/lib/approval-queue.tsx
+#: apps/web/src/pages/QueuePage.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
+msgid "Queue"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
 msgid "Queued"
 msgstr "Đang xếp hàng"
+
+#: apps/web/src/pages/QuietHoursPage.tsx
+msgid "Quiet hours"
+msgstr ""
 
 #: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
 msgid "Quit and stop bots"
@@ -12979,28 +13310,6 @@ msgstr "Trích dẫn"
 #: packages/i18n/src/avatar-messages.ts
 msgid "Rain hat"
 msgstr "Mũ đi mưa"
-
-#: apps/mobile/app/(settings)/ai-data-sharing.tsx
-#: apps/web/src/pages/shell/bots/agent-import.tsx
-#: apps/web/src/pages/shell/bots/avatar-studio-popover.tsx
-msgid "ALMA"
-msgstr "ALMA"
-msgid "Rakazo"
-msgstr "Rakazo"
-
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/mobile/components/models/model-role-settings.tsx
-#: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
-#: apps/web/src/pages/onboarding/use-onboarding-model.ts
-msgid "ALMA credits"
-msgstr "Tín dụng ALMA"
-
-msgid "ALMA credits"
-msgstr "Tín dụng ALMA"
-
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "ALMA is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "ALMA miễn phí khi tự lưu trữ. Nếu bạn muốn ủng hộ, người đăng ký có thể email support@rakazo.com để được hỗ trợ."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "rakazo-shared and IDs starting with bot- are reserved for ALMA."
@@ -13070,6 +13379,10 @@ msgstr "Lượt đọc"
 msgid "Ready"
 msgstr "Sẵn sàng"
 
+#: packages/i18n/src/app-icon.ts
+msgid "Real estate"
+msgstr "Bất động sản"
+
 #: apps/web/src/pages/bot-templates/SharedBotsPanel.tsx
 #: apps/web/src/pages/plugins/PluginSubmissionsPanel.tsx
 msgid "Reason"
@@ -13092,8 +13405,8 @@ msgid "Recall from banks"
 msgstr "Truy xuất từ kho"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
-msgid "Recall from this peer; save to ALMA's own peers."
-msgstr "Truy xuất từ peer này; lưu vào các peer của ALMA."
+msgid "Recall from this peer; save to ALMA’s own peers."
+msgstr ""
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall only"
@@ -13127,6 +13440,15 @@ msgstr "Thanh toán gần đây"
 #: apps/mobile/app/server.tsx
 msgid "Recent servers"
 msgstr "Máy chủ gần đây"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Reception"
+msgstr "Lễ tân"
+
+#: apps/mobile/lib/approval-queue.tsx
+#: apps/web/src/pages/QueuePage.tsx
+msgid "Recipient"
+msgstr ""
 
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 msgid "Recommended"
@@ -13181,8 +13503,8 @@ msgstr "Đĩa than"
 #: apps/mobile/components/thread/header/thread-header-right.tsx
 #: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
 #: apps/web/src/pages/shell/meetings/meetings-dialog.tsx
-msgid "Record meeting"
-msgstr "Ghi âm cuộc họp"
+msgid "Record in-person meeting"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -13267,6 +13589,7 @@ msgstr "Đổi một mã"
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Redirect URI"
 msgstr "Redirect URI"
 
@@ -13318,6 +13641,7 @@ msgstr "Khu vực"
 msgid "Register an OAuth client with this redirect URI, then enter its client ID."
 msgstr "Đăng ký client OAuth với Redirect URI này, rồi nhập Client ID của nó."
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Registration is closed"
 msgstr "Đã đóng đăng ký"
@@ -13391,6 +13715,7 @@ msgstr "Máy chủ MCP từ xa"
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 #: apps/web/src/components/vault/LoginFieldsInput.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
 #: apps/web/src/pages/model-settings/ModelRoleSettings.tsx
@@ -13405,9 +13730,8 @@ msgstr "Gỡ"
 
 #. placeholder {0}: attachment.file.name
 #. placeholder {0}: device.name
-#. placeholder {0}: item.name
+#. placeholder {0}: member.name
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
-#: apps/web/src/pages/plugins/manage-view.tsx
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Remove {0}"
@@ -13439,6 +13763,7 @@ msgid "Remove {allowed}"
 msgstr "Gỡ {allowed}"
 
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
+#: apps/web/src/pages/plugins/manage-view.tsx
 msgid "Remove {label}"
 msgstr "Gỡ {label}"
 
@@ -13573,6 +13898,10 @@ msgstr "Gỡ kỹ năng"
 msgid "Remove the condition {condition}"
 msgstr "Gỡ điều kiện {condition}"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Remove this Google client?"
+msgstr ""
+
 #: apps/web/src/pages/settings/OrganizationVaultSettings.tsx
 msgid "Remove this saved session?"
 msgstr "Gỡ phiên đã lưu này?"
@@ -13589,6 +13918,10 @@ msgstr "Đã gỡ"
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Removes everyone you added"
 msgstr "Gỡ tất cả những người bạn đã thêm"
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Removing the client uses ALMA's Google sign-in again. Google apps already connected with this client may need to be connected again."
+msgstr ""
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -13632,6 +13965,7 @@ msgstr "Gia hạn gói"
 msgid "Renews"
 msgstr "Gia hạn"
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "Gia hạn {day}"
@@ -13739,6 +14073,14 @@ msgstr "Trả lời {replyToAddress}…"
 msgid "Replying to {replyName}"
 msgstr "Đang trả lời {replyName}"
 
+#: apps/mobile/components/thread/message-row.tsx
+msgid "Report"
+msgstr ""
+
+#: apps/web/src/pages/shell/chat/message-hover-actions.tsx
+msgid "Report response"
+msgstr ""
+
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Report unchanged checks"
 msgstr "Báo cả lần kiểm tra không thay đổi"
@@ -13747,6 +14089,7 @@ msgstr "Báo cả lần kiểm tra không thay đổi"
 msgid "repository"
 msgstr "kho mã"
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Request a new code"
 msgstr "Yêu cầu mã mới"
@@ -13926,6 +14269,7 @@ msgstr "Đang khôi phục…"
 msgid "Resume notifications"
 msgstr "Bật lại thông báo"
 
+#: apps/mobile/app/_layout.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/mobile/app/(settings)/profile.tsx
@@ -13984,6 +14328,11 @@ msgstr "Thử phiên âm lại"
 msgid "Retrying the model request…"
 msgstr "Đang thử lại yêu cầu mô hình…"
 
+#: apps/web/src/pages/integrations/ConnectionCallback.tsx
+#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
+msgid "Return to ALMA"
+msgstr "Quay lại ALMA"
+
 #. placeholder {0}: call.botName
 #: apps/web/src/components/call/CallCard.tsx
 msgid "Return to call with {0}"
@@ -13992,11 +14341,6 @@ msgstr "Quay lại cuộc gọi với {0}"
 #: apps/mobile/app/thread.tsx
 msgid "Return to inbox"
 msgstr "Quay lại hộp thư"
-
-#: apps/web/src/pages/integrations/ConnectionCallback.tsx
-#: apps/web/src/pages/integrations/McpOAuthCallback.tsx
-msgid "Return to ALMA"
-msgstr "Quay lại ALMA"
 
 #. placeholder {0}: bot.name
 #. placeholder {0}: row.name
@@ -14158,12 +14502,15 @@ msgstr "Thời điểm chạy phải ở tương lai."
 msgid "running"
 msgstr "đang chạy"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-status.ts
 #: apps/mobile/app/bot-profile.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
+msgid "Running"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-status.ts
 msgid "Running"
 msgstr "Đang chạy"
 
@@ -14196,6 +14543,10 @@ msgstr "Chạy khi trợ lý này nhận tin nhắn đã xác minh từ nhà cun
 #: packages/i18n/src/avatar-messages.ts
 msgid "Sailor"
 msgstr "Thuỷ thủ"
+
+#: packages/i18n/src/app-icon.ts
+msgid "Sales"
+msgstr "Bán hàng"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
@@ -14266,6 +14617,7 @@ msgstr "Thứ Bảy"
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/mobile/lib/collections/crm-sheets.tsx
 #: apps/mobile/lib/dialogs/text-prompt.ts
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
@@ -14278,12 +14630,16 @@ msgstr "Thứ Bảy"
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/DigestPage.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx
 #: apps/web/src/pages/model-settings/deployment-model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
+#: apps/web/src/pages/QueuePage.tsx
+#: apps/web/src/pages/QuietHoursPage.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
 #: apps/web/src/pages/settings/ExternalConversationSettings.tsx
@@ -14466,10 +14822,6 @@ msgstr "Dùng điện thoại kết nối cùng mạng Wi-Fi để quét. Mã ch
 msgid "Scan with your phone to connect over HTTPS. This code works once and expires in 5 minutes."
 msgstr "Quét bằng điện thoại để kết nối qua HTTPS. Mã chỉ dùng được một lần và hết hạn sau 5 phút."
 
-#: packages/i18n/src/app-icon.ts
-msgid "Scarf"
-msgstr "Khăn quàng"
-
 #: packages/i18n/src/routine-approval.ts
 msgid "Schedule"
 msgstr "Lịch"
@@ -14503,6 +14855,10 @@ msgstr "Tác vụ định kỳ đã lên lịch"
 msgid "Scheduled tasks"
 msgstr "Tác vụ đã lên lịch"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Scopes"
+msgstr ""
+
 #: apps/mobile/components/integrations/mcp-oauth-client-group.tsx
 #: apps/web/src/components/integrations/McpDefaultClientsSettings.tsx
 #: apps/web/src/pages/integrations/McpServerForm.tsx
@@ -14514,8 +14870,8 @@ msgid "Screen not connected"
 msgstr "Chưa kết nối màn hình"
 
 #: apps/web/src/pages/shell/point-ask/point-ask-layout.tsx
-msgid "Screen selections need a private chat. Click a bot’s name in Rakazo, then choose Settings → Conversations → Private per member."
-msgstr "Vùng chọn trên màn hình cần một hội thoại riêng tư. Nhấp vào tên trợ lý trong Rakazo, rồi chọn Cài đặt → Hội thoại → Riêng tư cho từng thành viên."
+msgid "Screen selections need a private chat. Click a bot’s name in ALMA, then choose Settings → Conversations → Private per member."
+msgstr "Vùng chọn trên màn hình cần một hội thoại riêng tư. Nhấp vào tên trợ lý trong ALMA, rồi chọn Cài đặt → Hội thoại → Riêng tư cho từng thành viên."
 
 #: apps/mobile/app/search.tsx
 #: apps/mobile/components/inbox/inbox-header.tsx
@@ -14526,6 +14882,7 @@ msgstr "Vùng chọn trên màn hình cần một hội thoại riêng tư. Nh�
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
+#: apps/web/src/pages/model-settings/model-picker.tsx
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
@@ -14568,6 +14925,10 @@ msgstr "Tìm trợ lý, thao tác và cài đặt"
 msgid "Search by domain"
 msgstr "Tìm theo tên miền"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Search for this client ID and set access to Trusted."
+msgstr ""
+
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 msgid "Search integrations.sh"
 msgstr "Tìm trên integrations.sh"
@@ -14582,6 +14943,7 @@ msgstr "Tìm thư…"
 
 #: apps/web/src/components/models/FoundModelPicker.tsx
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
+#: apps/web/src/pages/model-settings/model-picker.tsx
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/model-settings/role-model-picker.tsx
 #: apps/web/src/pages/shell/chat/chat-model-picker.tsx
@@ -14708,14 +15070,15 @@ msgstr "Người được chọn"
 msgid "Self-hosted"
 msgstr "Tự lưu trữ"
 
+#: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/paywall.tsx
 msgid "Self-hosting guide"
 msgstr "Hướng dẫn tự lưu trữ"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/model-provider.ts
-msgid "Self-hosting setup: install the CLI on the computer running Rakazo, run this command to sign in, then select Verify."
-msgstr "Thiết lập tự lưu trữ: cài CLI trên máy tính đang chạy Rakazo, chạy lệnh này để đăng nhập, rồi chọn Xác minh."
+msgid "Self-hosting setup: install the CLI on the computer running ALMA, run this command to sign in, then select Verify."
+msgstr "Thiết lập tự lưu trữ: cài CLI trên máy tính đang chạy ALMA, chạy lệnh này để đăng nhập, rồi chọn Xác minh."
 
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/app/mail/index.tsx
@@ -14820,6 +15183,11 @@ msgstr "Gửi bằng Enter"
 msgid "sender"
 msgstr "người gửi"
 
+#: apps/mobile/components/meetings/in-person-meeting.tsx
+#: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
+msgid "Sending when transcription finishes…"
+msgstr ""
+
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/web/src/components/account/FeedbackDialog.tsx
@@ -14827,15 +15195,14 @@ msgstr "người gửi"
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
+#: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
 msgid "Sending…"
 msgstr "Đang gửi…"
 
 #: apps/mobile/app/mail/index.tsx
-#: apps/mobile/components/cards/ToolQuestionCard.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
-#: apps/web/src/components/messages/ToolQuestionCard.tsx
 #: apps/web/src/pages/space/Mail.tsx
 msgid "Sent"
 msgstr "Đã gửi"
@@ -14990,14 +15357,21 @@ msgstr "Cài đặt: Chung"
 msgid "Settings: Usage"
 msgstr "Cài đặt: Mức sử dụng"
 
+#: apps/web/src/components/activation.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
+msgid "Setup"
+msgstr ""
+
 #: apps/mobile/components/cards/ImportSetupCard.tsx
 #: apps/web/src/pages/shell/bots/import-setup-card.tsx
 msgid "Setup complete"
 msgstr "Đã thiết lập xong"
 
+#: apps/mobile/app/meetings.tsx
 #: apps/mobile/components/integrations/mcp-oauth-client-group.tsx
 #: apps/mobile/components/integrations/mcp-oauth-client-setup.tsx
 #: apps/web/src/components/integrations/McpOAuthClientSetup.tsx
+#: apps/web/src/pages/shell/meetings/meeting-setup.tsx
 msgid "Setup guide"
 msgstr "Hướng dẫn thiết lập"
 
@@ -15032,6 +15406,7 @@ msgstr "Hình dạng {number}"
 #: apps/mobile/components/bots/bot-sharing.tsx
 #: apps/web/src/components/pages/PagesList.tsx
 #: apps/web/src/components/pages/SharePopover.tsx
+#: apps/web/src/pages/ReferralPage.tsx
 #: apps/web/src/pages/shell/bots/bot-access-section.tsx
 msgid "Share"
 msgstr "Chia sẻ"
@@ -15049,6 +15424,10 @@ msgstr "Chia sẻ {name}"
 #: packages/i18n/src/space-sharing.ts
 msgid "Share {spaceName} with {organizationName}?"
 msgstr "Chia sẻ {spaceName} với {organizationName}?"
+
+#: apps/web/src/pages/ReferralPage.tsx
+msgid "Share ALMA"
+msgstr ""
 
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/components/bots/bot-profile-menu.tsx
@@ -15073,6 +15452,10 @@ msgstr "Chia sẻ link"
 #: packages/i18n/src/space-sharing.ts
 msgid "Share Space"
 msgstr "Chia sẻ Không gian"
+
+#: apps/web/src/pages/ReferralPage.tsx
+msgid "Share text"
+msgstr ""
 
 #: apps/mobile/app/share.tsx
 msgid "Share to"
@@ -15298,6 +15681,7 @@ msgstr "Đăng nhập"
 #: apps/mobile/components/settings/account-deletion.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
 #: apps/mobile/lib/auth/passkey.ts
+#: apps/mobile/lib/user-error.ts
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/components/account/ConfirmIdentityDialog.tsx
 #: apps/web/src/lib/auth/passkeys.ts
@@ -15330,13 +15714,20 @@ msgid "Sign in to {0} again"
 msgstr "Đăng nhập lại {0}"
 
 #: apps/mobile/app/sign-in.tsx
-#: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to ALMA"
 msgstr "Đăng nhập ALMA"
+
+#: apps/mobile/components/cards/McpApprovalCard.tsx
+msgid "Sign in to let this bot use the server’s tools."
+msgstr ""
 
 #: apps/web/src/components/computers/ComputerDeviceSettings.tsx
 msgid "Sign in to the desktop app on a computer to let your bots use it."
 msgstr "Đăng nhập ứng dụng máy tính trên một máy tính để trợ lý của bạn dùng được máy đó."
+
+#: apps/mobile/lib/user-error.ts
+msgid "Sign in to your account, then link this provider in settings"
+msgstr ""
 
 #: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in with demo account"
@@ -15494,9 +15885,11 @@ msgstr "Kỹ năng"
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/app/new-group.tsx
+#: apps/mobile/app/sector.tsx
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
+#: apps/web/src/pages/SectorStart.tsx
 #: apps/web/src/pages/shell/computers/computer-release-actions.tsx
 msgid "Skip"
 msgstr "Bỏ qua"
@@ -15518,10 +15911,13 @@ msgstr "Bỏ qua cuộc họp này"
 msgid "Skip unrelated memories"
 msgstr "Bỏ qua bộ nhớ không liên quan"
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting-status.ts
 #: apps/mobile/components/cards/ComputerCard.tsx
 #: apps/web/src/components/computers/ComputerCard.tsx
+msgid "Skipped"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting-status.ts
 msgid "Skipped"
 msgstr "Đã bỏ qua"
 
@@ -15574,8 +15970,6 @@ msgstr "Khác"
 msgid "Something went wrong while it was starting. Try again in a moment."
 msgstr "Có lỗi khi khởi động. Thử lại sau giây lát."
 
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
 #: apps/mobile/app/(settings)/approval-rule-add.tsx
 #: apps/mobile/app/(settings)/approvals.tsx
 #: apps/mobile/app/(settings)/space.tsx
@@ -15591,6 +15985,7 @@ msgstr "Có lỗi khi khởi động. Thử lại sau giây lát."
 #: apps/mobile/lib/calls/incoming-calls.ts
 #: apps/mobile/lib/query/query.ts
 #: apps/mobile/lib/settings/approval-settings.ts
+#: apps/mobile/lib/user-error.ts
 #: apps/web/src/App.tsx
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
@@ -15598,6 +15993,11 @@ msgstr "Có lỗi khi khởi động. Thử lại sau giây lát."
 #: apps/web/src/pages/settings/SpacePolicySettings.tsx
 #: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: packages/i18n/src/user-error.ts
+msgid "Something went wrong. Try again."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-error.ts
 msgid "Something went wrong. Try again."
 msgstr "Đã có lỗi. Thử lại."
 
@@ -15716,10 +16116,6 @@ msgstr "Hạn mức chi tiêu"
 msgid "Split view"
 msgstr "Chế độ xem chia đôi"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Sprout"
-msgstr "Mầm cây"
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
 msgid "Sprout"
@@ -15730,6 +16126,7 @@ msgstr "Mầm cây"
 msgid "SSO"
 msgstr "SSO"
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "SSO is temporarily unavailable. Try again."
 msgstr "SSO tạm thời không khả dụng. Thử lại."
@@ -15743,10 +16140,7 @@ msgstr "Tiêu chuẩn"
 msgid "Standard hours by computer"
 msgstr "Số giờ tiêu chuẩn theo máy tính"
 
-#: apps/web/src/pages/shell/composer/github-star-prompt.tsx
-msgid "Star on GitHub"
-msgstr "Gắn sao trên GitHub"
-
+#: apps/web/src/pages/QuietHoursPage.tsx
 #: apps/web/src/pages/shell/computers/computer-overlay.tsx
 msgid "Start"
 msgstr "Bắt đầu"
@@ -15846,6 +16240,7 @@ msgid "Status"
 msgstr "Trạng thái"
 
 #: apps/web/src/components/teach/SkillDraftCard.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 msgid "Steps"
 msgstr "Các bước"
 
@@ -15875,6 +16270,11 @@ msgstr "Ngừng thêm thành viên mới vào {spaceName}?"
 #: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
 msgid "Stop and save"
 msgstr "Dừng và lưu"
+
+#: apps/mobile/components/meetings/in-person-meeting.tsx
+#: apps/web/src/pages/shell/meetings/in-person-meeting.tsx
+msgid "Stop and send"
+msgstr ""
 
 #: apps/mobile/components/composer/dictation-bar.tsx
 msgid "Stop dictating"
@@ -15949,7 +16349,9 @@ msgid "Subject"
 msgstr "Tiêu đề"
 
 #: apps/mobile/app/(settings)/model-connection.tsx
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
+#: apps/web/src/pages/QueuePage.tsx
 msgid "Submit"
 msgstr "Gửi"
 
@@ -16011,14 +16413,20 @@ msgstr "Tóm tắt"
 msgid "Sunday"
 msgstr "Chủ Nhật"
 
-#: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "Support for $25 / month"
-msgstr "Hỗ trợ với $25 / tháng"
+#: apps/mobile/components/inbox/inbox-rows.tsx
+#: apps/web/src/pages/shell/chat/chat-header.tsx
+#: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
+msgid "Support"
+msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/lib/billing/self-hosted-support.ts
 msgid "Support ALMA"
 msgstr "Ủng hộ ALMA"
+
+#: apps/mobile/lib/billing/self-hosted-support.ts
+msgid "Support for $25 / month"
+msgstr "Hỗ trợ với $25 / tháng"
 
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/web/src/pages/model-settings/model-settings-panel.tsx
@@ -16190,6 +16598,7 @@ msgid "Terms"
 msgstr "Điều khoản"
 
 #: apps/mobile/app/(settings)/mcp-server.tsx
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 msgid "Test connection"
 msgstr "Kiểm tra kết nối"
@@ -16212,13 +16621,13 @@ msgstr "Cảm ơn bạn đã góp ý"
 msgid "That address isn't available"
 msgstr "Địa chỉ đó không khả dụng"
 
-#: apps/mobile/app/pair.tsx
-msgid "That doesn’t look like a ALMA pairing link."
-msgstr "Đây có vẻ không phải liên kết ghép nối ALMA."
-
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That doesn’t look like a URL"
 msgstr "Có vẻ đó không phải URL"
+
+#: apps/mobile/app/pair.tsx
+msgid "That doesn’t look like an ALMA pairing link."
+msgstr ""
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "That isn't a bot export from ALMA."
@@ -16233,8 +16642,8 @@ msgid "That isn't a Grok Bot export. Paste the Bot's whole reply."
 msgstr "Đó không phải bản xuất Grok Bot. Hãy dán toàn bộ câu trả lời của Bot."
 
 #: apps/mobile/lib/api/endpoint.ts
-msgid "That URL did not look like a ALMA server"
-msgstr "URL đó có vẻ không phải máy chủ ALMA"
+msgid "That URL did not look like an ALMA server"
+msgstr ""
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "That URL is missing a host"
@@ -16282,6 +16691,10 @@ msgstr "Trình duyệt liên tục mất micro. Bắt đầu đọc chính tả 
 #: apps/web/src/components/phone-calls/PhoneCallCard.tsx
 msgid "The caller needs:"
 msgstr "Người gọi cần:"
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "The client ID is not set on this server."
+msgstr ""
 
 #: apps/web/src/components/computers/ComputerHomeVersions.tsx
 msgid "The computer gets the files from the chosen time when it next starts. Its current files stay restorable."
@@ -16342,6 +16755,10 @@ msgstr "Chủ sở hữu có thể đã tắt link hoặc đã xoá nó."
 msgid "The page and selected comment are sent to draft a revision."
 msgstr "Trang và bình luận đã chọn được gửi đi để soạn bản sửa."
 
+#: apps/web/src/components/activation.tsx
+msgid "The plan renews monthly until you cancel."
+msgstr ""
+
 #: apps/mobile/lib/cards/run-error-presentation.ts
 msgid "The provider couldn't serve the model selected for this bot."
 msgstr "Nhà cung cấp không phục vụ được mô hình đã chọn cho trợ lý này."
@@ -16366,6 +16783,10 @@ msgstr "Sự kiện MCP đã lưu không khả dụng"
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "The saved MCP server is unavailable"
 msgstr "Máy chủ MCP đã lưu không khả dụng"
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "The scope list could not be loaded."
+msgstr ""
 
 #: apps/mobile/app/computer.tsx
 #: apps/web/src/lib/computers/computer-screen.ts
@@ -16400,6 +16821,7 @@ msgid "The server had a problem"
 msgstr "Máy chủ gặp sự cố"
 
 #: apps/mobile/lib/api/user-error.ts
+#: apps/mobile/lib/user-error.ts
 msgid "The server had a problem. Try again in a moment."
 msgstr "Máy chủ gặp sự cố. Thử lại sau giây lát."
 
@@ -16421,6 +16843,17 @@ msgstr "Token đăng nhập đã hết hạn hoặc bị thu hồi. Hãy kết n
 #: apps/web/src/pages/shell/meetings/meeting-transcript.tsx
 msgid "The transcript will be removed from ALMA."
 msgstr "Bản ghi lời sẽ bị gỡ khỏi ALMA."
+
+#: apps/web/src/components/activation.tsx
+msgid "The trial ended."
+msgstr ""
+
+#: apps/mobile/lib/thread/send/unsent-sends.ts
+#: apps/mobile/lib/user-error.ts
+#: apps/web/src/pages/shell/composer/use-composer-actions.ts
+#: packages/i18n/src/user-error.ts
+msgid "The trial has reached its limit."
+msgstr ""
 
 #: apps/mobile/app/(settings)/billing.tsx
 #: apps/web/src/components/billing/ModelCredits.tsx
@@ -16512,6 +16945,7 @@ msgstr "Suy luận: {thinkingLabel} ({name})"
 msgid "Thinking…"
 msgstr "Đang suy luận…"
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "This account is deactivated"
 msgstr "Tài khoản này đã bị vô hiệu hoá"
@@ -16520,6 +16954,7 @@ msgstr "Tài khoản này đã bị vô hiệu hoá"
 msgid "This also removes its message filter."
 msgstr "Thao tác này cũng gỡ bộ lọc tin nhắn của nó."
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "This app needs its own sign-in setup to connect."
 msgstr "Ứng dụng này cần thiết lập đăng nhập riêng để kết nối."
@@ -16573,6 +17008,7 @@ msgid "This browser has no on-device dictation. Connect a voice provider with tr
 msgstr "Trình duyệt này không có đọc chính tả trên thiết bị. Hãy kết nối nhà cung cấp giọng nói có chuyển giọng nói thành chữ, hoặc dùng Chrome / ứng dụng máy tính."
 
 #: apps/mobile/lib/calls/incoming-calls.ts
+#: apps/mobile/lib/user-error.ts
 #: apps/web/src/components/call/IncomingCall.tsx
 #: packages/i18n/src/user-error.ts
 msgid "This call is no longer ringing."
@@ -16704,9 +17140,13 @@ msgstr "Chỉ giới hạn trợ lý trong không gian này. Các không gian kh
 msgid "this Mac"
 msgstr "máy Mac này"
 
+#: apps/mobile/lib/user-error.ts
+#: packages/i18n/src/user-error.ts
+msgid "This model cannot read images. Choose a model that supports images."
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
-#: packages/i18n/src/user-error.ts
 msgid "This model cannot read images. Choose a model that supports images."
 msgstr "Mô hình này không đọc được ảnh. Hãy chọn mô hình hỗ trợ ảnh."
 
@@ -16720,6 +17160,7 @@ msgstr "Cửa sổ ngữ cảnh của mô hình này quá nhỏ. Hãy chọn mô
 msgid "This model's image limit is {limit}. Send fewer images or choose another model."
 msgstr "Mô hình này nhận tối đa {limit} ảnh. Hãy gửi ít ảnh hơn hoặc chọn mô hình khác."
 
+#: apps/web/src/pages/ReportPage.tsx
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "This month"
 msgstr "Tháng này"
@@ -16941,11 +17382,8 @@ msgstr "Luồng"
 msgid "Thursday"
 msgstr "Thứ Năm"
 
-#: packages/i18n/src/app-icon.ts
-msgid "Tie"
-msgstr "Cà vạt"
-
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
+#: apps/web/src/pages/DigestPage.tsx
 msgid "Time"
 msgstr "Thời gian"
 
@@ -17048,6 +17486,7 @@ msgid "Too many attachments. Remove one and try again."
 msgstr "Quá nhiều tệp đính kèm. Gỡ một tệp rồi thử lại."
 
 #: apps/mobile/lib/api/user-error.ts
+#: apps/mobile/lib/user-error.ts
 msgid "Too many attempts. Try again in a few minutes."
 msgstr "Quá nhiều lần thử. Thử lại sau vài phút."
 
@@ -17180,6 +17619,10 @@ msgstr "Đối xử như một người"
 msgid "Trial"
 msgstr "Dùng thử"
 
+#: apps/web/src/lib/billing.ts
+msgid "Trial ends {day}"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
 msgid "Nlt+k3"
@@ -17193,6 +17636,10 @@ msgstr "Bản dùng thử được ít giờ hơn để tránh lạm dụng."
 #: apps/web/src/components/ErrorNotice.tsx
 msgid "Troubleshoot"
 msgstr "Khắc phục sự cố"
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Trusted app"
+msgstr ""
 
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
@@ -17342,10 +17789,18 @@ msgstr "Mô hình tổ chức không khả dụng"
 
 #: apps/mobile/components/cards/change-undo.tsx
 #: apps/mobile/components/media/image-markup.tsx
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/components/messages/AskCard.tsx
+#: apps/web/src/components/SendUndoBar.tsx
+#: apps/web/src/pages/QueuePage.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
 msgid "Undo"
 msgstr "Hoàn tác"
+
+#: apps/web/src/pages/QueuePage.tsx
+#: apps/web/src/pages/UndoPage.tsx
+msgid "Undo send"
+msgstr ""
 
 #: apps/mobile/app/(settings)/general.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -17482,6 +17937,10 @@ msgstr "Cuộc họp sắp tới"
 msgid "Update"
 msgstr "Cập nhật"
 
+#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
+msgid "Update ALMA to connect your calendar from the desktop app."
+msgstr "Hãy cập nhật ALMA để kết nối lịch từ ứng dụng máy tính."
+
 #: apps/web/src/pages/auth/ServerUpdateSection.tsx
 msgid "Update available"
 msgstr "Có bản cập nhật"
@@ -17507,10 +17966,6 @@ msgstr "Cập nhật chỉ dẫn?"
 #: apps/web/src/components/computers/ComputerUpdateProgress.tsx
 msgid "Update progress"
 msgstr "Tiến độ cập nhật"
-
-#: apps/web/src/lib/integrations/meeting-calendar-connect.ts
-msgid "Update ALMA to connect your calendar from the desktop app."
-msgstr "Hãy cập nhật ALMA để kết nối lịch từ ứng dụng máy tính."
 
 #: apps/mobile/lib/api/client-update.ts
 #: apps/web/src/lib/platform/client-update.ts
@@ -17569,6 +18024,7 @@ msgstr "Đang cập nhật…"
 #: apps/mobile/app/computer.tsx
 #: apps/mobile/components/computers/computer-size-row.tsx
 #: apps/mobile/lib/cards/run-error-presentation.ts
+#: apps/web/src/components/activation.tsx
 #: apps/web/src/components/computers/CloudComputerSizes.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
@@ -17654,13 +18110,19 @@ msgstr "Dùng cài đặt tài khoản"
 msgid "Use account settings for {label}"
 msgstr "Dùng cài đặt tài khoản cho {label}"
 
+#: apps/mobile/app/(settings)/billing.tsx
+#: apps/web/src/components/billing/ModelCredits.tsx
+msgid "Use ALMA credits"
+msgstr "Dùng tín dụng ALMA"
+
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Use an account with the same email address"
 msgstr "Dùng tài khoản có cùng địa chỉ email"
 
 #: apps/mobile/app/meeting-calendar.tsx
-msgid "Use an app password made for Rakazo. Rakazo reads your upcoming meetings, and you choose which ones your bot joins."
-msgstr "Dùng mật khẩu ứng dụng tạo riêng cho Rakazo. Rakazo đọc các cuộc họp sắp tới của bạn, và bạn chọn những cuộc họp mà trợ lý của bạn tham gia."
+msgid "Use an app password made for ALMA. ALMA reads your upcoming meetings, and you choose which ones your bot joins."
+msgstr "Dùng mật khẩu ứng dụng tạo riêng cho ALMA. ALMA đọc các cuộc họp sắp tới của bạn, và bạn chọn những cuộc họp mà trợ lý của bạn tham gia."
 
 #: apps/mobile/lib/api/endpoint.ts
 msgid "Use an http or https URL"
@@ -17718,11 +18180,6 @@ msgstr "Dùng gói đăng ký hoặc API key của tôi"
 msgid "Use Protected input for passwords."
 msgstr "Dùng Ô nhập được bảo vệ cho mật khẩu."
 
-#: apps/mobile/app/(settings)/billing.tsx
-#: apps/web/src/components/billing/ModelCredits.tsx
-msgid "Use ALMA credits"
-msgstr "Dùng tín dụng ALMA"
-
 #: apps/mobile/components/settings/space-bots-model.tsx
 msgid "Use space default"
 msgstr "Dùng mặc định của không gian"
@@ -17748,6 +18205,10 @@ msgstr "Dùng gói đăng ký ChatGPT hoặc Claude của bạn, thêm khoá API
 #: apps/web/src/components/account/SignupSurvey.tsx
 msgid "Use your own AI or ours"
 msgstr "Dùng AI của bạn hoặc của chúng tôi"
+
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Use your own Google client"
+msgstr ""
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Use your own key"
@@ -17943,7 +18404,6 @@ msgstr "Trợ lý xem được"
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
-#: apps/web/src/pages/settings/SpaceSettingOverrides.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
@@ -18065,6 +18525,7 @@ msgstr "Trang web"
 msgid "Wednesday"
 msgstr "Thứ Tư"
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "week"
 msgstr "tuần"
@@ -18110,6 +18571,11 @@ msgstr "Không gian này được dùng gì?"
 msgid "What do you most want ALMA to help with?"
 msgstr "Bạn muốn ALMA giúp việc gì nhất?"
 
+#: apps/mobile/app/sector.tsx
+#: apps/web/src/pages/SectorStart.tsx
+msgid "What do you want ALMA for first?"
+msgstr ""
+
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "What do you want me on first?"
 msgstr "Bạn muốn tôi làm việc gì trước?"
@@ -18130,6 +18596,11 @@ msgstr "Nó cần gì"
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 msgid "What it remembers"
 msgstr "Nó ghi nhớ gì"
+
+#: apps/mobile/app/sector.tsx
+#: apps/web/src/pages/SectorStart.tsx
+msgid "What kind of work?"
+msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "What result will you demonstrate?"
@@ -18293,7 +18764,11 @@ msgid "Won't do"
 msgstr "Sẽ không làm"
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
+#: apps/mobile/app/sector.tsx
+#: apps/mobile/lib/approval-queue.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
+#: apps/web/src/pages/QueuePage.tsx
+#: apps/web/src/pages/SectorStart.tsx
 msgid "Work"
 msgstr "Công việc"
 
@@ -18367,6 +18842,7 @@ msgstr "Viết thủ công"
 msgid "Write what this routine should do."
 msgstr "Viết việc tác vụ định kỳ này cần làm."
 
+#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "year"
 msgstr "năm"
@@ -18541,6 +19017,10 @@ msgstr "Địa chỉ email của bạn"
 msgid "Your free trial has started"
 msgstr "Bản dùng thử miễn phí đã bắt đầu"
 
+#: apps/web/src/pages/GoogleWorkspaceSettings.tsx
+msgid "Your Google client"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Your model provider"
@@ -18648,13 +19128,19 @@ msgstr "Đã dùng hết giờ máy tính của bản dùng thử."
 msgid "Your Vault is full. Remove items you no longer need, then try again."
 msgstr "Quản lý khoá đã đầy. Hãy gỡ các mục không cần nữa rồi thử lại."
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Your voice provider is out of credit."
 msgstr "Nhà cung cấp giọng nói của bạn đã hết tín dụng."
 
+#: apps/mobile/lib/user-error.ts
 #: packages/i18n/src/user-error.ts
 msgid "Your voice provider key was rejected."
 msgstr "Key của nhà cung cấp giọng nói bị từ chối."
+
+#: apps/web/src/pages/shell/sidebar/sidebar-footer.tsx
+msgid "Your work"
+msgstr ""
 
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/web/src/pages/model-settings/connection-controls.tsx

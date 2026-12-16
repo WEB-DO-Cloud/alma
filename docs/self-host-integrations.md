@@ -130,7 +130,7 @@ clients** with the issuer and servers below.
 | HubSpot                                                     | `https://mcp.hubspot.com`     | `https://mcp.hubspot.com`                                                                         | [MCP connectors](https://app.hubspot.com/l/mcp-auth-apps/): **Create MCP connector** ([guide](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-a-custom-mcp-connector))                              |
 | Asana                                                       | `https://app.asana.com`       | `https://mcp.asana.com`                                                                           | [My apps](https://app.asana.com/0/my-apps): **Create new app**, type **MCP app**, and under **Manage distribution** allow your workspace ([guide](https://developers.asana.com/docs/integrating-with-asanas-mcp-server))          |
 
-For multiple Gmail inboxes, use a standard Web application client. Google Personal mode allows only one account. If your app is in testing, add each inbox as a test user. Rakazo reuses the client for additional accounts on the same server and keeps their sign-ins separate.
+For multiple Gmail inboxes, use a standard Web application client. Google Personal mode allows only one account. If your app is in testing, add each inbox as a test user. ALMA reuses the client for additional accounts on the same server and keeps their sign-ins separate.
 
 Any other server that asks for a client works the same way: its provider's documentation names
 the console, and the issuer is the authorization server the setup form shows.

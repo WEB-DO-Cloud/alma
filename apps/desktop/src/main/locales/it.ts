@@ -281,8 +281,8 @@ export const IT_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} è stato rimosso.",
   "Move to Trash": "Sposta nel Cestino",
   "Can't read this part of the screen.": "Impossibile leggere questa parte dello schermo.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "«Indica e chiedi» funziona nelle altre app. Sposta di lato la finestra di Rakazo.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "«Indica e chiedi» funziona nelle altre app. Sposta di lato la finestra di ALMA.",
   "Can't tell which window is on top here.":
     "Impossibile capire quale finestra è in primo piano qui.",
   "Password fields can't be picked.": "I campi password non possono essere selezionati.",
@@ -296,12 +296,12 @@ export const IT_MESSAGES: Record<string, string> = {
     "Sembra una password o una chiave, quindi non può essere selezionata.",
   "This window is private, so it can't be picked.":
     "Questa finestra è privata, quindi non può essere selezionata.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Per selezionare un'area, consenti Rakazo in Impostazioni di Sistema > Privacy e sicurezza > Registrazione schermo.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Per selezionare, consenti Rakazo in Impostazioni di Sistema > Privacy e sicurezza > Accessibilità.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Per selezionare un'area, consenti ALMA in Impostazioni di Sistema > Privacy e sicurezza > Registrazione schermo.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Per selezionare, consenti ALMA in Impostazioni di Sistema > Privacy e sicurezza > Accessibilità.",
   "Turn on accessibility support to pick.": "Attiva il supporto all'accessibilità per selezionare.",
-  "Can’t reach Rakazo Cloud": "Impossibile raggiungere Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "Impossibile raggiungere ALMA Cloud",
   "Can’t reach {host}": "Impossibile raggiungere {host}",
   "Reconnecting…": "Riconnessione in corso…",
   "Switch server": "Cambia server",

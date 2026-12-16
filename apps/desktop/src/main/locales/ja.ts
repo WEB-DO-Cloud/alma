@@ -270,8 +270,8 @@ export const JA_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name}は削除されました。",
   "Move to Trash": "ゴミ箱に入れる",
   "Can't read this part of the screen.": "画面のこの部分は読み取れません。",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "「指して質問」は他のアプリで使えます。Rakazo のウインドウを横に移動してください。",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "「指して質問」は他のアプリで使えます。ALMA のウインドウを横に移動してください。",
   "Can't tell which window is on top here.": "ここでどのウインドウが最前面か判断できません。",
   "Password fields can't be picked.": "パスワード欄は選択できません。",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -283,13 +283,13 @@ export const JA_MESSAGES: Record<string, string> = {
   "This looks like a password or key, so it can't be picked.":
     "パスワードまたはキーのようなので選択できません。",
   "This window is private, so it can't be picked.": "このウインドウは非公開のため選択できません。",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "領域を選択するには、システム設定 > プライバシーとセキュリティ > 画面収録 で Rakazo を許可してください。",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "選択するには、システム設定 > プライバシーとセキュリティ > アクセシビリティ で Rakazo を許可してください。",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "領域を選択するには、システム設定 > プライバシーとセキュリティ > 画面収録 で ALMA を許可してください。",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "選択するには、システム設定 > プライバシーとセキュリティ > アクセシビリティ で ALMA を許可してください。",
   "Turn on accessibility support to pick.":
     "選択するには、アクセシビリティのサポートをオンにしてください。",
-  "Can’t reach Rakazo Cloud": "Rakazo Cloudに接続できません",
+  "Can’t reach ALMA Cloud": "ALMA Cloudに接続できません",
   "Can’t reach {host}": "{host}に接続できません",
   "Reconnecting…": "再接続しています…",
   "Switch server": "サーバーを切り替え",

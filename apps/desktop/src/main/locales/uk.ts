@@ -263,8 +263,8 @@ export const UK_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} видалено.",
   "Move to Trash": "Перемістити в кошик",
   "Can't read this part of the screen.": "Не вдається прочитати цю частину екрана.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "Функція «Вказати й запитати» працює в інших програмах. Посуньте вікно Rakazo вбік.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "Функція «Вказати й запитати» працює в інших програмах. Посуньте вікно ALMA вбік.",
   "Can't tell which window is on top here.": "Не вдається визначити, яке вікно тут зверху.",
   "Password fields can't be picked.": "Поля паролів вибрати не можна.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -277,12 +277,12 @@ export const UK_MESSAGES: Record<string, string> = {
     "Схоже на пароль або ключ, тому це не можна вибрати.",
   "This window is private, so it can't be picked.":
     "Це вікно приватне, тому його не можна вибрати.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Щоб вибрати область, дозвольте Rakazo в Системні параметри > Приватність і безпека > Запис екрана.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Щоб вибирати, дозвольте Rakazo в Системні параметри > Приватність і безпека > Доступність.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Щоб вибрати область, дозвольте ALMA в Системні параметри > Приватність і безпека > Запис екрана.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Щоб вибирати, дозвольте ALMA в Системні параметри > Приватність і безпека > Доступність.",
   "Turn on accessibility support to pick.": "Увімкніть підтримку доступності, щоб вибирати.",
-  "Can’t reach Rakazo Cloud": "Не вдається підключитися до Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "Не вдається підключитися до ALMA Cloud",
   "Can’t reach {host}": "Не вдається підключитися до {host}",
   "Reconnecting…": "Повторне підключення…",
   "Switch server": "Змінити сервер",

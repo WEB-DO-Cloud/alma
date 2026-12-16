@@ -57,9 +57,9 @@ Either way, the app asks **Allow bots to use this computer?** before access is g
 ### Recover files from an older desktop workspace
 
 Remote servers now keep separate bot folders. Older folders identify only the bot, and servers
-restored from the same backup can have identical bot IDs. Rakazo leaves those folders in place.
+restored from the same backup can have identical bot IDs. ALMA leaves those folders in place.
 
-If a remote bot starts with an empty workspace after upgrading, open the Rakazo application data
+If a remote bot starts with an empty workspace after upgrading, open the ALMA application data
 folder and look under `computers/desktop-computers`. Check the contents to identify the files
 you need. In the intended server window, ask the bot to create a uniquely named empty file in its workspace.
 Find that file under `computers/servers` and copy only the files you recognize into the same

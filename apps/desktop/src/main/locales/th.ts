@@ -251,8 +251,8 @@ export const TH_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} ถูกลบแล้ว",
   "Move to Trash": "ย้ายไปที่ถังขยะ",
   "Can't read this part of the screen.": "อ่านส่วนนี้ของหน้าจอไม่ได้",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "ใช้ «ชี้แล้วถาม» ได้ในแอปอื่น เลื่อนหน้าต่าง Rakazo ไปด้านข้าง",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "ใช้ «ชี้แล้วถาม» ได้ในแอปอื่น เลื่อนหน้าต่าง ALMA ไปด้านข้าง",
   "Can't tell which window is on top here.": "บอกไม่ได้ว่าหน้าต่างใดอยู่บนสุดตรงนี้",
   "Password fields can't be picked.": "เลือกช่องรหัสผ่านไม่ได้",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -263,12 +263,12 @@ export const TH_MESSAGES: Record<string, string> = {
   "Screen region": "พื้นที่หน้าจอ",
   "This looks like a password or key, so it can't be picked.": "ดูเหมือนเป็นรหัสผ่านหรือคีย์ จึงเลือกไม่ได้",
   "This window is private, so it can't be picked.": "หน้าต่างนี้เป็นแบบส่วนตัว จึงเลือกไม่ได้",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "หากต้องการเลือกพื้นที่ ให้อนุญาต Rakazo ใน การตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > การบันทึกหน้าจอ",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "หากต้องการเลือก ให้อนุญาต Rakazo ใน การตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > การช่วยการเข้าถึง",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "หากต้องการเลือกพื้นที่ ให้อนุญาต ALMA ใน การตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > การบันทึกหน้าจอ",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "หากต้องการเลือก ให้อนุญาต ALMA ใน การตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > การช่วยการเข้าถึง",
   "Turn on accessibility support to pick.": "เปิดการรองรับการช่วยการเข้าถึงเพื่อเลือก",
-  "Can’t reach Rakazo Cloud": "ไม่สามารถเชื่อมต่อกับ Rakazo Cloud ได้",
+  "Can’t reach ALMA Cloud": "ไม่สามารถเชื่อมต่อกับ ALMA Cloud ได้",
   "Can’t reach {host}": "ไม่สามารถเชื่อมต่อกับ {host} ได้",
   "Reconnecting…": "กำลังเชื่อมต่อใหม่…",
   "Switch server": "เปลี่ยนเซิร์ฟเวอร์",

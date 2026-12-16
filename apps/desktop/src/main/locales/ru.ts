@@ -268,8 +268,8 @@ export const RU_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} удалено.",
   "Move to Trash": "Переместить в Корзину",
   "Can't read this part of the screen.": "Не удаётся прочитать эту часть экрана.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "Функция «Указать и спросить» работает в других приложениях. Сдвиньте окно Rakazo в сторону.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "Функция «Указать и спросить» работает в других приложениях. Сдвиньте окно ALMA в сторону.",
   "Can't tell which window is on top here.": "Не удаётся определить, какое окно здесь сверху.",
   "Password fields can't be picked.": "Поля паролей выбрать нельзя.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -281,13 +281,13 @@ export const RU_MESSAGES: Record<string, string> = {
   "This looks like a password or key, so it can't be picked.":
     "Похоже на пароль или ключ, поэтому это нельзя выбрать.",
   "This window is private, so it can't be picked.": "Это окно личное, поэтому его нельзя выбрать.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Чтобы выбрать область, разрешите Rakazo в Системные настройки > Конфиденциальность и безопасность > Запись экрана.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Чтобы выбирать, разрешите Rakazo в Системные настройки > Конфиденциальность и безопасность > Универсальный доступ.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Чтобы выбрать область, разрешите ALMA в Системные настройки > Конфиденциальность и безопасность > Запись экрана.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Чтобы выбирать, разрешите ALMA в Системные настройки > Конфиденциальность и безопасность > Универсальный доступ.",
   "Turn on accessibility support to pick.":
     "Включите поддержку специальных возможностей, чтобы выбирать.",
-  "Can’t reach Rakazo Cloud": "Не удаётся подключиться к Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "Не удаётся подключиться к ALMA Cloud",
   "Can’t reach {host}": "Не удаётся подключиться к {host}",
   "Reconnecting…": "Повторное подключение…",
   "Switch server": "Сменить сервер",

@@ -270,8 +270,8 @@ export const NL_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} is verwijderd.",
   "Move to Trash": "Verplaats naar prullenmand",
   "Can't read this part of the screen.": "Dit deel van het scherm kan niet worden gelezen.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "‘Aanwijzen en vragen’ werkt in andere apps. Schuif het Rakazo-venster opzij.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "‘Aanwijzen en vragen’ werkt in andere apps. Schuif het ALMA-venster opzij.",
   "Can't tell which window is on top here.": "Hier is niet te zien welk venster bovenaan ligt.",
   "Password fields can't be picked.": "Wachtwoordvelden kunnen niet worden gekozen.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -284,13 +284,13 @@ export const NL_MESSAGES: Record<string, string> = {
     "Dit lijkt op een wachtwoord of sleutel en kan daarom niet worden gekozen.",
   "This window is private, so it can't be picked.":
     "Dit venster is privé en kan daarom niet worden gekozen.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Sta Rakazo toe in Systeeminstellingen > Privacy en beveiliging > Schermopname om een gebied te kiezen.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Sta Rakazo toe in Systeeminstellingen > Privacy en beveiliging > Toegankelijkheid om te kiezen.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Sta ALMA toe in Systeeminstellingen > Privacy en beveiliging > Schermopname om een gebied te kiezen.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Sta ALMA toe in Systeeminstellingen > Privacy en beveiliging > Toegankelijkheid om te kiezen.",
   "Turn on accessibility support to pick.":
     "Zet ondersteuning voor toegankelijkheid aan om te kiezen.",
-  "Can’t reach Rakazo Cloud": "Kan Rakazo Cloud niet bereiken",
+  "Can’t reach ALMA Cloud": "Kan ALMA Cloud niet bereiken",
   "Can’t reach {host}": "Kan {host} niet bereiken",
   "Reconnecting…": "Opnieuw verbinden…",
   "Switch server": "Server wisselen",

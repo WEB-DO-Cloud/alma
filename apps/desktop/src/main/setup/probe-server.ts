@@ -3,7 +3,7 @@ import { desktop } from "../desktop-state.js";
 import { t, withDetail } from "../i18n.js";
 import { PROBE_TIMEOUT_MS, ServerUnavailable, serverProbeSession } from "../windows/app-window.js";
 import {
-  isALMAHealth,
+  isRakazoHealth,
   normalizeServerUrl,
   probeFailureMessage,
   readProbeJson,
@@ -46,7 +46,7 @@ export async function probeServer(
       };
     }
     const health = await readProbeJson(response);
-    if (!isALMAHealth(health)) {
+    if (!isRakazoHealth(health)) {
       return {
         ok: false,
         status: response.status,

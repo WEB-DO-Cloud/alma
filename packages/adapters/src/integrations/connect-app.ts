@@ -351,6 +351,7 @@ export async function connectApp(
           )
             return candidate.status;
         } else if (
+          candidate.kind === "app_connect" &&
           candidate.status === "pending" &&
           mailEntries.some((item) =>
             matchesAppConnection(candidate, item.connectorId, item.slug, DEFAULT_CONNECTOR_ID),

@@ -162,6 +162,8 @@ export function SettingsOverlay({
     thisComputer !== null ||
     plainHttp;
   const showUpdates = Boolean(desktopBridge()?.update);
+  const hideModels: boolean = true;
+  const hideVoice: boolean = true;
   const { navItems, hasPhoneAccess } = useSettingsNavItems({
     messaging: messagingEnabled,
     wallet: Boolean(paymentWalletProvider),
@@ -179,6 +181,8 @@ export function SettingsOverlay({
     (requestedSection === "messaging" && !messagingEnabled) ||
     (requestedSection === "wallet" && !paymentWalletProvider) ||
     (requestedSection === "updates" && !showUpdates) ||
+    (requestedSection === "models" && hideModels) ||
+    (requestedSection === "voice" && hideVoice) ||
     (requestedSection === "labs" && labsAvailable.length === 0)
       ? "general"
       : requestedSection;

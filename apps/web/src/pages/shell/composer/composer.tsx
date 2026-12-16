@@ -976,7 +976,7 @@ export const ComposerBody = memo(function Composer({
           secondRow={grid.secondRow}
           talk={talk}
           running={running && !supportChat}
-          showTalk={showDictation && draft.trim().length === 0 ? (point ? "voice" : true) : false}
+          showTalk={showDictation && (point && !draft.trim() ? "voice" : true)}
           voiceCall={!disabled && !canSend && !imeComposing ? voiceCall : undefined}
           talkDisabled={disabled || onCall}
           sendDisabled={sending || !canSend || disabled}

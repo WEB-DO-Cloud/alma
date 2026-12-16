@@ -576,4 +576,4 @@ and mobile calls use turn-based speech recognition and text-to-speech.
 Under **Settings → Organization → Policies**, turn off **Allow personal model connections**
 to keep personal keys out of this organization's spaces. Configure an organization or deployment
 model first. Personal connections remain saved for other organizations. This setting governs
-Rakazo model connections. Use network controls separately to restrict other outbound traffic.
+ALMA model connections. Use network controls separately to restrict other outbound traffic.

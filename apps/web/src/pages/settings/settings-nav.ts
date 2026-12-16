@@ -3,7 +3,6 @@ import {
   Brain,
   Building2,
   CloudDownload,
-  Cpu,
   CreditCard,
   FlaskConical,
   Gauge,
@@ -13,7 +12,6 @@ import {
   Monitor,
   Settings,
   ShieldCheck,
-  Volume2,
   Wallet,
 } from "lucide-react";
 import type { ComponentType } from "react";
@@ -44,13 +42,6 @@ export function useSettingsNavItems(available: {
     // The essentials, then what bots can use, then how work is organized, then optional
     // features, then the account's usage and billing, then experiments.
     { id: "general", label: t`General`, icon: Settings },
-    {
-      id: "models",
-      label: t`Models`,
-      icon: Cpu,
-      keywords: [t`Providers`, t`Connections`, t`API key`],
-      description: t`Which LLMs your bots use.`,
-    },
     {
       id: "confirmations",
       label: t`Approvals`,
@@ -95,12 +86,6 @@ export function useSettingsNavItems(available: {
       label: t`Memory`,
       icon: Brain,
       description: t`What your bots remember between chats.`,
-    },
-    {
-      id: "voice",
-      label: t`Voice`,
-      icon: Volume2,
-      description: t`Calls, dictation, and replies read aloud.`,
     },
     ...(available.messaging
       ? [

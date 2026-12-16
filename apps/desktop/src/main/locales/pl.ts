@@ -280,8 +280,8 @@ export const PL_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} zostało usunięte.",
   "Move to Trash": "Przenieś do kosza",
   "Can't read this part of the screen.": "Nie można odczytać tej części ekranu.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "„Wskaż i zapytaj” działa w innych aplikacjach. Przesuń okno Rakazo na bok.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "„Wskaż i zapytaj” działa w innych aplikacjach. Przesuń okno ALMA na bok.",
   "Can't tell which window is on top here.": "Nie można ustalić, które okno jest tu na wierzchu.",
   "Password fields can't be picked.": "Pól haseł nie można wybrać.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -294,12 +294,12 @@ export const PL_MESSAGES: Record<string, string> = {
     "To wygląda na hasło lub klucz, więc nie można tego wybrać.",
   "This window is private, so it can't be picked.":
     "To okno jest prywatne, więc nie można go wybrać.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Aby wybrać obszar, zezwól Rakazo w Ustawienia systemowe > Prywatność i ochrona > Nagrywanie ekranu.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Aby wybierać, zezwól Rakazo w Ustawienia systemowe > Prywatność i ochrona > Dostępność.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Aby wybrać obszar, zezwól ALMA w Ustawienia systemowe > Prywatność i ochrona > Nagrywanie ekranu.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Aby wybierać, zezwól ALMA w Ustawienia systemowe > Prywatność i ochrona > Dostępność.",
   "Turn on accessibility support to pick.": "Włącz obsługę dostępności, aby wybierać.",
-  "Can’t reach Rakazo Cloud": "Nie można połączyć z Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "Nie można połączyć z ALMA Cloud",
   "Can’t reach {host}": "Nie można połączyć z {host}",
   "Reconnecting…": "Ponowne łączenie…",
   "Switch server": "Zmień serwer",

@@ -276,8 +276,8 @@ export const ID_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} telah dihapus.",
   "Move to Trash": "Pindahkan ke Sampah",
   "Can't read this part of the screen.": "Tidak dapat membaca bagian layar ini.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "Tunjuk dan Tanya berfungsi di aplikasi lain. Geser jendela Rakazo ke samping.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "Tunjuk dan Tanya berfungsi di aplikasi lain. Geser jendela ALMA ke samping.",
   "Can't tell which window is on top here.":
     "Tidak dapat mengetahui jendela mana yang paling atas di sini.",
   "Password fields can't be picked.": "Kolom kata sandi tidak dapat dipilih.",
@@ -291,12 +291,12 @@ export const ID_MESSAGES: Record<string, string> = {
     "Ini tampak seperti kata sandi atau kunci, jadi tidak dapat dipilih.",
   "This window is private, so it can't be picked.":
     "Jendela ini pribadi, jadi tidak dapat dipilih.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Untuk memilih area, izinkan Rakazo di Pengaturan Sistem > Privasi & Keamanan > Perekaman Layar.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Untuk memilih, izinkan Rakazo di Pengaturan Sistem > Privasi & Keamanan > Aksesibilitas.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Untuk memilih area, izinkan ALMA di Pengaturan Sistem > Privasi & Keamanan > Perekaman Layar.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Untuk memilih, izinkan ALMA di Pengaturan Sistem > Privasi & Keamanan > Aksesibilitas.",
   "Turn on accessibility support to pick.": "Aktifkan dukungan aksesibilitas untuk memilih.",
-  "Can’t reach Rakazo Cloud": "Tidak dapat menjangkau Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "Tidak dapat menjangkau ALMA Cloud",
   "Can’t reach {host}": "Tidak dapat menjangkau {host}",
   "Reconnecting…": "Menyambungkan kembali…",
   "Switch server": "Ganti server",

@@ -283,8 +283,8 @@ export const ES_MESSAGES: Record<string, string> = {
   "{name} was removed.": "{name} se eliminó.",
   "Move to Trash": "Trasladar a la papelera",
   "Can't read this part of the screen.": "No se puede leer esta parte de la pantalla.",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "«Señalar y preguntar» funciona en otras aplicaciones. Mueve la ventana de Rakazo a un lado.",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "«Señalar y preguntar» funciona en otras aplicaciones. Mueve la ventana de ALMA a un lado.",
   "Can't tell which window is on top here.": "No se puede saber qué ventana está delante aquí.",
   "Password fields can't be picked.": "Los campos de contraseña no se pueden seleccionar.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -297,13 +297,13 @@ export const ES_MESSAGES: Record<string, string> = {
     "Parece una contraseña o clave, así que no se puede seleccionar.",
   "This window is private, so it can't be picked.":
     "Esta ventana es privada, así que no se puede seleccionar.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Para seleccionar una región, permite Rakazo en Ajustes del Sistema > Privacidad y seguridad > Grabación de pantalla.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Para seleccionar, permite Rakazo en Ajustes del Sistema > Privacidad y seguridad > Accesibilidad.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Para seleccionar una región, permite ALMA en Ajustes del Sistema > Privacidad y seguridad > Grabación de pantalla.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Para seleccionar, permite ALMA en Ajustes del Sistema > Privacidad y seguridad > Accesibilidad.",
   "Turn on accessibility support to pick.":
     "Activa la compatibilidad con accesibilidad para seleccionar.",
-  "Can’t reach Rakazo Cloud": "No se puede conectar con Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "No se puede conectar con ALMA Cloud",
   "Can’t reach {host}": "No se puede conectar con {host}",
   "Reconnecting…": "Reconectando…",
   "Switch server": "Cambiar servidor",
