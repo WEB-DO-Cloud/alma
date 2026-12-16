@@ -94,7 +94,6 @@ patchedDependencies:
   expo-speech@58.0.4: patches/expo-speech@58.0.4.patch
   fflate@0.8.3: patches/fflate@0.8.3.patch
   node-gyp@12.4.0: patches/node-gyp@12.4.0.patch
-  react-native@0.88.2: patches/react-native@0.88.2.patch
   react-native-enriched-markdown@1.2.0: patches/react-native-enriched-markdown@1.2.0.patch
   react-native-screens@4.30.1: patches/react-native-screens@4.30.1.patch
 
