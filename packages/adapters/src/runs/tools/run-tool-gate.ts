@@ -30,8 +30,8 @@ import {
 import { normalizedHttpUrl, urlSite } from "@rakazo/core/egress";
 import { approvalEffectKey, toolEffectIdempotencyKey } from "@rakazo/core/node/approval-effect-key";
 import type { Prisma } from "@rakazo/db";
-import { holdExternalSend, readJsonColumn, runSecretKind } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
+import { holdExternalSend, organizationPolicyForSpace, readJsonColumn, runSecretKind } from "@rakazo/db";
 import { z } from "zod";
 import type { ApprovalCardOptions } from "../../approvals/approval-ask.js";
 import {
@@ -485,7 +485,9 @@ export async function gateToolCall(
           (outsideScreenshot ||
             ((name === "respond_agent_connection" || name === "place_call") &&
               (!ctx.source.ownerStartedRun || (await isRunTainted(ctx))))),
-        consequential: requiresApprovalByDefault,
+        consequential:
+          requiresApprovalByDefault ||
+          (reviewOnly && !checkerConfigured && reviewSettings?.reviewerBlocked === true),
         reviewOnly,
         checkerConfigured,
         newDestination: siteGate === "new",
@@ -514,10 +516,10 @@ export async function gateToolCall(
     nextApprovedTool !== name &&
     !approvedEffectKey
   ) {
-    const mismatch = await userComputerCallRefusal(ctx, name, args);
-    if (mismatch) {
-      await auditToolCall(ctx, name, "denied", { reason: "user_computer_unsupported" });
-      return { result: refusal("user_computer_unsupported", mismatch) };
+    const rejected = await userComputerCallRefusal(ctx, name, args);
+    if (rejected) {
+      await auditToolCall(ctx, name, "denied", { reason: rejected.reason });
+      return { result: refusal(rejected.reason, rejected.message) };
     }
   }
   // A pay click counts against the user's spending limit, unless it pays with a wallet purchase,
@@ -703,13 +705,16 @@ export async function gateToolCall(
       reviewSettings,
       memberChecker,
     });
-    if (!judged) return;
+    if (!judged) {
+      gateDecision = "ask";
+      return;
+    }
     reviewReason = judged.reason;
     gateDecision = judged.decision;
     passedByReview = judged.decision === "allow";
   };
 
-  if (applied && plan === "judge" && (injectedReview || checker)) {
+  if (applied && plan === "judge") {
     if (!applied.duplicate) {
       await runAutoReview();
     } else {
@@ -978,7 +983,12 @@ async function showApprovalCard(ctx: RunContext, call: ToolCall, card: ApprovalC
         name,
         name === "update_bot" && "previousInstructions" in args ? { ...args, botId: bot.id } : args,
         ctx.secrets,
-        card,
+        {
+          ...card,
+          onceOnly:
+            card.onceOnly ||
+            !(await organizationPolicyForSpace(deps.prisma, run.spaceId)).allowPermanentApprovals,
+        },
       ),
     ],
   });

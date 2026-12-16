@@ -28,7 +28,8 @@ import {
   removePageAppData,
 } from "./page-apps/page-app-files.js";
 import { launchedPageAppId } from "./page-apps/page-app-launch.js";
-import { DEEP_LINK_SCHEME } from "./windows/deep-link.js";
+import { pageAppDeepLink } from "./windows/deep-link.js";
+import { revealSecondInstanceWindow } from "./windows/second-instance.js";
 import { systemWindowBackground } from "./windows/window-options.js";
 
 /** Set when a Windows or Linux launcher started ALMA as this app; macOS apps are bundles. */
@@ -124,8 +125,8 @@ async function start() {
       const notification = new Notification({ title: heading, body });
       notifications.add(notification);
       notification.on("click", () => {
-        openWindow()?.show();
-        openWindow()?.focus();
+        const current = openWindow();
+        if (current) revealSecondInstanceWindow(current);
       });
       notification.on("close", () => notifications.delete(notification));
       notification.show();
@@ -160,9 +161,7 @@ async function start() {
         canOpenInRakazo: botId !== null,
         openInRakazo: () => {
           if (botId === null) return;
-          const link =
-            `${DEEP_LINK_SCHEME}://app/${encodeURIComponent(botId)}` +
-            `?page=${encodeURIComponent(pageId)}`;
+          const link = pageAppDeepLink(server, botId, pageId);
           void bestEffort("open page in ALMA", shell.openExternal(link));
         },
         reload: () => controller.refresh(true),

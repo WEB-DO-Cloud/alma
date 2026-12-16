@@ -6,6 +6,10 @@
 
 /** Request header: `web/20261022093015`. */
 export const CLIENT_BUILD_HEADER = "x-rakazo-client-build";
+export const DESKTOP_SSO_EVENT_PATH = "/api/monitoring/desktop-sso";
+export const IPAD_HEADER = "x-rakazo-ipad";
+/** Native OS and app version, independent of the running JavaScript build. */
+export const MOBILE_APP_HEADER = "x-rakazo-mobile-app";
 /** Response header: the web build deployed beside the API. */
 export const SERVER_BUILD_HEADER = "x-rakazo-build";
 /** Request header naming the surface a request was made for, when it is not the app itself. */
@@ -29,6 +33,8 @@ export const ANDROID_APP_STORE_URL = MOBILE_APP_STORES.android;
 export const ANDROID_APK_URL =
   "https://github.com/WEB-DO-Cloud/alma/releases/download/android/alma.apk";
 export const CHANGELOG_URL = "https://alma.com.do/changelog/";
+export const FEEDBACK_ISSUE_URL = "https://github.com/WEB-DO-Cloud/alma/issues/new";
+export const SUPPORT_EMAIL = "support@alma.com.do";
 
 /**
  * ALMA Desktop installers, served as static files from app.alma.com.do/downloads. macOS is one

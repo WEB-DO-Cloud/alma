@@ -1,8 +1,9 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { CapabilityInstall, ConnectionCatalogItem, McpServer } from "@rakazo/contracts";
 import { catalogItemLabel, mcpServerNeedsSignIn } from "@rakazo/contracts";
-import { catalogItemKey } from "@rakazo/core";
+import { catalogItemAccounts, catalogItemKey, mcpPresetSite } from "@rakazo/core";
 import { Button } from "@rakazo/ui-web";
+import { ChevronRight, Trash2 } from "lucide-react";
 import { useId } from "react";
 import type { PluginSelection } from "../../components/integrations/plugin-marketplace";
 import {
@@ -16,7 +17,7 @@ import {
   AvailabilityLabel,
 } from "../../components/integrations/space-availability";
 import type { TileContext } from "./parts";
-import { CatalogTile, ConnectionStatus, ConnectorIcon, ViewTitle } from "./parts";
+import { ConnectionStatus, ConnectorIcon, ViewTitle } from "./parts";
 import type { PluginConnections } from "./use-plugin-connections";
 
 /** "Your apps": connected apps, installed plugins, MCP servers, and custom tool sources. */
@@ -87,14 +88,7 @@ export function ManageView({
           ) : null}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {connectedItems.map((item) => (
-              <CatalogTile
-                key={catalogItemKey(item)}
-                item={item}
-                label={catalogItemLabel(item, i18n.locale)}
-                logo={item.logo}
-                tileTestId={false}
-                context={tileContext}
-              />
+              <ConnectedAppRow key={catalogItemKey(item)} item={item} context={tileContext} />
             ))}
             {appPlugins.map((install) => (
               <InstalledPluginRow
@@ -112,7 +106,11 @@ export function ManageView({
                   data-testid="registered-mcp-server"
                   className="flex min-w-0 items-center gap-3 rounded-xl px-2.5 py-2"
                 >
-                  <ConnectorIcon name={server.name} logo={server.logo} />
+                  <PluginLogo
+                    name={server.name}
+                    logo={server.logo}
+                    site={mcpPresetSite(server.endpoint) ?? server.endpoint}
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-body-lg font-medium">{server.name}</span>
                     <ConnectionStatus server={server} />
@@ -239,6 +237,57 @@ function InstalledPluginRow({
           <Trans>Sign in</Trans>
         </Button>
       ) : null}
+    </div>
+  );
+}
+
+function ConnectedAppRow({ item, context }: { item: ConnectionCatalogItem; context: TileContext }) {
+  const { t, i18n } = useLingui();
+  const label = catalogItemLabel(item, i18n.locale);
+  const { connections, onOpenApp } = context;
+  const key = catalogItemKey(item);
+  const shared = catalogItemAccounts(connections.connections, item).some((row) => row.organization);
+  const uninstalling = connections.pending === `uninstall:${key}`;
+  return (
+    <div className={`group/app ${ROW_SHELL} ${ROW_HOVER} self-start`}>
+      <button type="button" className={ROW_BUTTON} onClick={() => onOpenApp(item)}>
+        <ConnectorIcon name={item.name} logo={item.logo} />
+        <span className="min-w-0 flex-1 text-start">
+          <span className="block truncate text-body-lg font-medium text-foreground">
+            {label}
+          </span>
+          {shared ? (
+            <span className="block text-body-sm text-muted-foreground">
+              <Trans>Organization</Trans>
+            </span>
+          ) : null}
+        </span>
+      </button>
+      {uninstalling ? (
+        <span className="shrink-0 text-body-sm text-muted-foreground">
+          <Trans>Removing…</Trans>
+        </span>
+      ) : (
+        <>
+          {!shared ? (
+            <Button
+              type="button"
+              variant="destructive-ghost"
+              size="icon-sm"
+              className="shrink-0 pointer-fine:pointer-events-none pointer-fine:opacity-0 pointer-fine:group-focus-within/app:pointer-events-auto pointer-fine:group-focus-within/app:opacity-100 pointer-fine:group-hover/app:pointer-events-auto pointer-fine:group-hover/app:opacity-100"
+              aria-label={t`Remove ${label}`}
+              disabled={Boolean(connections.pending)}
+              onClick={() => void connections.uninstall(item)}
+            >
+              <Trash2 />
+            </Button>
+          ) : null}
+          <ChevronRight
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground/60 rtl:rotate-180"
+          />
+        </>
+      )}
     </div>
   );
 }

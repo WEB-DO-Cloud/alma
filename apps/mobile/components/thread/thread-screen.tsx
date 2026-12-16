@@ -11,16 +11,26 @@ import {
   messageAuthorName,
   newClientId,
   newestPageCards,
+  resolvePersonaColorDef,
   displayName as safeDisplayName,
   shownBotThreadId,
   workingRoutineName,
 } from "@rakazo/core";
 import { cronLabels } from "@rakazo/i18n/cron";
 import { imageSkipFailedLabel } from "@rakazo/i18n/image-skip";
+import { modelRetryLabel } from "@rakazo/i18n/run-error";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import { Stack, useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useCallback, useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Alert, I18nManager, Platform, View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -39,6 +49,7 @@ import {
   useContentBottomInset,
 } from "../../lib/layout/content-bottom-inset";
 import { useSplitView } from "../../lib/layout/split-view";
+import { announceToScreenReader } from "../../lib/native/announce";
 import { useThemedStyles } from "../../lib/native/native";
 import { NewestPageCards } from "../../lib/pages/page-card";
 import { useChatOnScreen } from "../../lib/pages/page-card-detail";
@@ -48,6 +59,7 @@ import { rpcQuery, useSave } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { useInboxBot } from "../../lib/search/search-inbox";
 import { reportAssistantMessage, retrySupportMessage } from "../../lib/thread/report-message";
+import { displayedFrontierSeq } from "../../lib/thread/displayed-frontier";
 import {
   THREAD_HEADER_PILL_BOTTOM_INSET,
   threadColumnPadding,
@@ -180,6 +192,26 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   activeBotId.current = botId;
   const activeGroupId = useRef(groupId);
   activeGroupId.current = groupId;
+  // Refresh chat preferences and model availability on focus and when the app returns.
+  const uploadConfig = useScreenQuery(rpcQuery("me")).data;
+  const history = useThreadSnapshot(uploadConfig?.chatPreferences?.streamReplies);
+  const { snap, composingBots, showingSaved } = history;
+  // Highest sequence actually rendered. The read ack is capped here so a cached snapshot cannot
+  // acknowledge messages the user has not seen (#8449). While a search/pinned window is open the
+  // backing snapshot still retains the live tail, which the list hides behind newerCursor; use the
+  // same window filter as ThreadMessageList so the cap never runs past what is on screen.
+  const pinnedTarget = history.pinnedAroundRef.current;
+  const showPinnedWindow = Boolean(
+    history.jumpScrollTarget.current ||
+      (pinnedTarget &&
+        ((pinnedTarget.botId && pinnedTarget.botId === botId) ||
+          (pinnedTarget.groupId && pinnedTarget.groupId === groupId))),
+  );
+  const pinnedNewerCursor = showPinnedWindow ? (pinnedTarget?.newerCursor ?? null) : null;
+  const displayedSeq = useMemo(
+    () => (snap ? displayedFrontierSeq(snap.messages, pinnedNewerCursor) : undefined),
+    [snap, pinnedNewerCursor],
+  );
   const {
     threadKey,
     activeThreadId,
@@ -190,17 +222,20 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     markedUnreadMessageId,
     markUnreadFrom,
     markReadIfVisible,
-  } = useThreadRead({ botId, groupId, focused, readOnly });
+  } = useThreadRead({
+    botId,
+    groupId,
+    focused,
+    readOnly,
+    displayedSeq,
+    snapshotReady: snap !== null,
+  });
   const markCaughtUp = () => setReadBoundary({ visit: readVisit.current.visit, seq: null });
   const artifactTarget: MobileArtifactTarget | undefined = groupId
     ? { groupId }
     : botId
       ? { botId }
       : undefined;
-  // Refresh chat preferences and model availability on focus and when the app returns.
-  const uploadConfig = useScreenQuery(rpcQuery("me")).data;
-  const history = useThreadSnapshot(uploadConfig?.chatPreferences?.streamReplies);
-  const { snap, composingBots, showingSaved } = history;
   const needsModel = uploadConfig?.needsModel;
 
   const {
@@ -319,7 +354,12 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   const hasLiveProgress = visibleMessages.some(
     (message) => message.id.startsWith("progress:") && liveMessageComposing(message.blocks),
   );
-  const activityLine = liveActivityLine(snap?.messages ?? []);
+  const activity = liveActivityLine(snap?.messages ?? []);
+  const retryLabel = activity?.modelRetry ? modelRetryLabel() : undefined;
+  const activityLine = retryLabel ?? (activity?.text.trim() || undefined);
+  useEffect(() => {
+    if (focused && retryLabel) announceToScreenReader(retryLabel);
+  }, [focused, retryLabel]);
   const workingRoutine = workingRoutineName(snap?.activeRuns ?? (snap?.run ? [snap.run] : []));
   const userBubble = useMemo(
     () => (!inGroup && titleBot ? chatUserBubbleColors(titleBot.color, titleBot.id) : undefined),
@@ -502,6 +542,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
   });
 
   const headerOptions = useThreadHeader({
+    threadId: shownThreadId,
     botId,
     groupId,
     inGroup,
@@ -511,6 +552,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     titleName,
     groupMembers,
     currentBotStatus,
+    canManageAccess: currentBot?.canManageAccess,
     composingBots,
     onShowPins: pins.show,
     onCleared: history.clear,
@@ -572,13 +614,14 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     dismissChoice: transcript.dismissChoice,
     openPeerChat: (peer) => {
       if (!botId) return;
+      const other = mentionBots.find((bot) => bot.id === peer.peerBotId);
       router.push({
         pathname: "/peer-chat",
         params: {
           botId,
           botName: displayName,
-          botColor: currentBot?.color,
-          peerBotColor: mentionBots.find((bot) => bot.id === peer.peerBotId)?.color,
+          botColor: currentBot && resolvePersonaColorDef(botId, currentBot.color).hex,
+          peerBotColor: other && resolvePersonaColorDef(other.id, other.color).hex,
           ...peer,
         },
       });
@@ -762,7 +805,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
             }))}
             attachmentIds={attachments.activePendingAttachments.map((attachment) => attachment.id)}
             botId={botId}
-            onCall={onCall}
+            onCall={call !== null}
             // Until the bot's chat is known, a send could land in a chat a mode switch replaced.
             sending={attachments.shareImporting || Boolean(botId && !shownThreadId)}
             styles={styles}

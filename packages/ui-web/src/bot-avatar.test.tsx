@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 import {
   BOT_COLORS,
   BotAvatar,
-  BotShapePreview,
   DEFAULT_BOT_AVATAR_COLOR,
   defaultBotAvatarValue,
   parseBotAvatar,
   resolvePersonaColorDef,
 } from "./bot-avatar.js";
+import { BotShapePreview } from "./components/ui/bot-shape-preview.js";
 
 describe("BotAvatar", () => {
   it("draws the support bot as a question mark in the theme ink", () => {

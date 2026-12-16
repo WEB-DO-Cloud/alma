@@ -143,6 +143,7 @@ x-app-environment: &app-environment # Runtime
   ANTHROPIC_API_KEY:
   TYPESAFE_API_KEY:
   MAX_TOOL_CALLS_PER_TURN:
+  CODE_MODE_DENO:
   MODEL_STREAM_MAX_RETRIES:
   MODEL_STREAM_TIMEOUT_MS:
   MODEL_CONNECT_TIMEOUT_MS:
@@ -194,6 +195,7 @@ x-app-environment: &app-environment # Runtime
   MEETING_SIGNING_KEY:
   MEETING_PUBLIC_ORIGIN:
   MEETING_LIVE_VOICE:
+  MEETING_CALENDAR_PROVIDER:
   MEETING_CALENDAR_CLIENT_ID:
   MEETING_CALENDAR_CLIENT_SECRET:
   MEETING_CALENDAR_WEBHOOK_SECRET:
@@ -210,6 +212,7 @@ x-app-environment: &app-environment # Runtime
   PAID_SERVICES_API_KEY:
   PAID_SERVICES_BASE_URL:
   CREDENTIAL_PROXY_PROVIDER:
+  CREDENTIAL_PROXY_ALLOW_INSECURE_HTTP:
   CREDENTIAL_PROXY_BASE_URL:
   # Provider keys Pi reads itself when a model has no stored credential
   AI_GATEWAY_API_KEY:
@@ -322,6 +325,7 @@ x-app-environment: &app-environment # Runtime
   BOXD_API_KEY:
   BOXD_ORG:
   INSTABOX_API_KEY:
+  INTEGRATIONS_CATALOG_URL:
   DIGITALOCEAN_TOKEN:
   RAILWAY_API_TOKEN:
   RAILWAY_ENVIRONMENT_ID:
@@ -465,7 +469,7 @@ services:
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    pids_limit: 200
+    pids_limit: 512
     mem_limit: ${POSTGRES_MEMORY_LIMIT:-2g}
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-rakazo}
@@ -528,6 +532,8 @@ services:
     user: root
     security_opt:
       - no-new-privileges:true
+      # SELinux would block the socket and host mounts; Docker access is root-equivalent anyway.
+      - label=disable
     pids_limit: 256
     mem_limit: 512m
     environment:
@@ -643,6 +649,7 @@ services:
       TRUSTED_PROXIES:
       CLIENT_IP_HEADER:
       OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_DISCOVERY_URL: ${OIDC_DISCOVERY_URL:-}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       OIDC_NAME: ${OIDC_NAME:-SSO}
@@ -657,6 +664,7 @@ services:
       APPLE_KEY_ID: ${APPLE_KEY_ID:-}
       APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
       APPLE_PRIVATE_KEY_FILE: ${APPLE_PRIVATE_KEY_FILE:-}
+      AUTH_ENROLLMENT_ORGANIZATION_ID: ${AUTH_ENROLLMENT_ORGANIZATION_ID:-}
       SCIM_BEARER_TOKEN: ${SCIM_BEARER_TOKEN:-}
       SIGNUPS_ENABLED:
       RAKAZO_FIRST_ACCOUNT_SETUP:
@@ -696,7 +704,6 @@ services:
       ALMA_GOOGLE_PICKER_APP_ID:
       DUB_API_KEY:
       CRISP_WEBSITE_ID:
-      INTEGRATIONS_CATALOG_URL:
       PLUGIN_SHARE_CARDS_URL:
       TEAM_CHAT_BOT_ID:
       SLACK_RAKAZO_BOT_ID:
@@ -889,6 +896,8 @@ services:
     user: root
     security_opt:
       - no-new-privileges:true
+      # SELinux would block the socket and host mounts; Docker access is root-equivalent anyway.
+      - label=disable
     pids_limit: 256
     mem_limit: 1g
     environment:

@@ -38,6 +38,10 @@ const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
   ["Self-hosting", `${HELP_DOCS_ORIGIN}/docs/self-host.md`],
   ["Self-hosted server configuration", `${HELP_DOCS_ORIGIN}/docs/self-host-configuration.md`],
   ["Release notes, what changed in each version", `${HELP_DOCS_ORIGIN}/changelog.md`],
+  [
+    "Self-hosted computer providers and dev sandboxes",
+    `${HELP_DOCS_ORIGIN}/docs/self-host-sandbox-providers.md`,
+  ],
 ];
 
 /** Fixed URLs, so fetching one can't carry anything out of a run. */
@@ -61,9 +65,11 @@ If a question can be answered by exploring the codebase or available context, ex
   {
     name: "ALMA",
     description: "How to use or set up ALMA: chat apps, your computer, billing, hosting",
-    body: `Answer questions about ALMA itself from its docs. Fetch the matching page with web_fetch before answering, then answer briefly in your own words and link the page. If fetching fails or is unavailable, answer only what this index says and link the page. Never invent menus, buttons, or steps the page doesn't show. Account-specific facts (credit balance, plan, usage) aren't in the docs: point to the screen that shows them.
+    body: `Answer questions about ALMA itself from its docs. Fetch the matching page with web_fetch before answering, then answer briefly in your own words and link the page. If fetching fails or is unavailable, use only this index and currentRun and link the page. Never invent menus, buttons, or steps the page doesn't show. Account-specific facts (credit balance, plan, usage) aren't in the docs: point to the screen that shows them.
 
 ${RAKAZO_DOCS.map(([topics, url]) => `- ${topics}: ${url}`).join("\n")}
+
+Check currentRun and find_tool. Verify menus before suggesting them. Supported providers may be unconfigured. A working computer can lack dev sandboxes.
 
 In the release notes, entries under Unreleased are not in a release yet, and a self-hosted server may run an older release than the newest one listed.
 

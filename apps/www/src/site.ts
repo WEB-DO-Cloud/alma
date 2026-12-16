@@ -5,6 +5,7 @@ export const SITE_URL = "https://alma.com.do";
 export const SITE_DESCRIPTION =
   "ALMA is an open source Grok Bot alternative for persistent AI teammates that do real work. Your keys, your model, your machine.";
 
+export const STATUS_URL = "https://rakazo.openstatus.dev/";
 export const APP_URL = "https://app.alma.com.do";
 export const PLUGIN_SUBMISSIONS_URL = `${APP_URL}/api/v1/plugin-submissions`;
 export const APPROVED_PLUGINS_URL = `${APP_URL}/api/v1/plugin-submissions/approved`;

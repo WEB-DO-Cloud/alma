@@ -46,14 +46,14 @@
         "expo-audio",
         {
           "enableBackgroundPlayback": false,
-          "microphonePermission": "ALMA uses the microphone for dictation and voice calls."
+          "microphonePermission": "ALMA uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "speechRecognitionPermission": "ALMA turns your speech into a message.",
-          "microphonePermission": "ALMA uses the microphone for dictation and voice calls."
+          "speechRecognitionPermission": "ALMA turns your speech into messages during voice calls.",
+          "microphonePermission": "ALMA uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       "expo-localization",
@@ -82,9 +82,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "ALMA uses your photo library so you can attach an image to a message.",
-          "cameraPermission": "ALMA uses the camera so you can attach a photo to a message.",
-          "microphonePermission": "ALMA uses the microphone for dictation and voice calls."
+          "photosPermission": "ALMA uses your photo library so you can attach images to a bot message.",
+          "cameraPermission": "ALMA uses the camera so you can attach photos to a bot message.",
+          "microphonePermission": "ALMA uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       "./plugins/with-share-extension",
@@ -124,6 +124,7 @@
           }
         }
       ],
+      "./plugins/with-ios-text-cache",
       "./plugins/with-worklets-headers",
       "./plugins/with-lan-cleartext",
       "./plugins/with-strip-foreground-services",
@@ -207,7 +208,10 @@
               "appExtensions": [
                 {
                   "targetName": "RakazoWidgets",
-                  "bundleIdentifier": "do.alma.app.widgets"
+                  "bundleIdentifier": "do.alma.app.widgets",
+                  "entitlements": {
+                    "com.apple.security.application-groups": ["group.do.alma.app"]
+                  }
                 },
                 {
                   "targetName": "expo-sharing-extension",

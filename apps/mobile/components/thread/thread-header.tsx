@@ -23,6 +23,7 @@ import { chatMenuLead, openInvite, threadHeaderRight } from "./header/thread-hea
  * bot.
  */
 export function useThreadHeader({
+  threadId,
   botId,
   groupId,
   inGroup,
@@ -33,11 +34,13 @@ export function useThreadHeader({
   titleName,
   groupMembers,
   currentBotStatus,
+  canManageAccess,
   composingBots,
   onCleared,
   onShowPins,
 }: {
   botId?: string;
+  threadId?: string;
   groupId?: string;
   inGroup: boolean;
   readOnly: boolean;
@@ -48,6 +51,7 @@ export function useThreadHeader({
   titleName?: string;
   groupMembers?: ChatTitle["members"];
   currentBotStatus?: MobileBot["status"];
+  canManageAccess?: boolean;
   /** Bots writing reply text right now, comma-separated. */
   composingBots: string;
   /** Runs once the server has cleared the conversation, from the bot's profile. */
@@ -66,9 +70,9 @@ export function useThreadHeader({
   // chat while exporting), not on every transcript update; a press runs the latest action.
   // Duplicate stays on the profile: it closes every screen first, which in split view would
   // take the chat list with it.
-  const latestActions = useBotProfileActions(botId ?? "", titleName || displayName || "").filter(
-    (action) => action.id !== "duplicate",
-  );
+  const latestActions = useBotProfileActions(botId ?? "", titleName || displayName || "", {
+    canManageAccess: canManageAccess ?? true,
+  }).filter((action) => action.id !== "duplicate");
   const profileActionsRef = useRef(latestActions);
   profileActionsRef.current = latestActions;
   const actionLabels = latestActions.map((action) => action.text).join("\n");
@@ -154,6 +158,7 @@ export function useThreadHeader({
           botId && !inGroup && !readOnly
             ? [
                 ...chatMenuLead(router, {
+                  threadId,
                   botId,
                   name: titleName ?? "",
                   onShowPins: hasPins ? () => showPins.current?.() : undefined,
@@ -161,9 +166,10 @@ export function useThreadHeader({
                 ...profileActions,
               ]
             : undefined,
-        restore: readOnly
-          ? { onPress: () => void restoreConversation(), pending: restoring }
-          : undefined,
+        restore:
+          readOnly && (canManageAccess ?? true)
+            ? { onPress: () => void restoreConversation(), pending: restoring }
+            : undefined,
       }),
     }),
     [
@@ -174,6 +180,7 @@ export function useThreadHeader({
       groupId,
       canInvite,
       botId,
+      threadId,
       hasPins,
       restoreConversation,
       restoring,

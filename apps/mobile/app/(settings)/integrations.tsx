@@ -49,7 +49,6 @@ import { useCustomSourceForm } from "../../components/integrations/use-custom-so
 import { NativeActionButton } from "../../components/native/native-action-button";
 import { NativeMenuPicker } from "../../components/native/native-menu-picker";
 import { LoadFailure } from "../../components/ui/load-failure";
-import { Chevron } from "../../components/ui/row-accessories";
 import { selectedSpaceId } from "../../lib/api/api";
 import { useLiveStream } from "../../lib/api/roster-signals";
 import { errorText } from "../../lib/api/user-error";
@@ -216,9 +215,7 @@ export default function Integrations() {
     pending: sourcePending,
     formProps,
   } = useCustomSourceForm({
-    sourcePresets: presetsOutsideCatalog(sourcePresets, catalog).filter(
-      ({ url }) => !url || !addedEndpoints.has(url),
-    ),
+    sourcePresets: presetsOutsideCatalog(sourcePresets, catalog),
     stale,
     authorizeMcp,
     setOauthServerId,
@@ -521,18 +518,6 @@ export default function Integrations() {
                 onAuthorize={authorizeMcp}
                 onRetry={retry}
               />
-            ) : null}
-            {!detailItem && !filtering ? (
-              <Pressable
-                testID="open-bot-templates"
-                accessibilityRole="button"
-                onPress={() => router.push("/bot-templates")}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-              >
-                <BotTemplateIcon size={LOGO_SIZE} />
-                <Text style={[styles.title, styles.grow]}>{t`Templates`}</Text>
-                <Chevron />
-              </Pressable>
             ) : null}
             {!detailItem && savedServerMatches.length ? (
               <View testID="connected-apps" style={styles.catalogStack}>
