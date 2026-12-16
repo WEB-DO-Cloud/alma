@@ -13,12 +13,7 @@ import {
   HeldCreditAmountSchema,
 } from "@rakazo/contracts";
 import { tierPriceCents } from "@rakazo/core";
-import {
-  formatBillingAmount,
-  formatBillingPrice,
-  formatMonthlyPrice,
-  planUsageLabel,
-} from "@rakazo/i18n/billing";
+import { formatBillingAmount, planUsageLabel } from "@rakazo/i18n/billing";
 import { tierComputerSummary } from "@rakazo/i18n/computer-usage";
 import {
   Select,
@@ -30,6 +25,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@rakazo/ui-web";
+import { DualPrice } from "./alma-price";
 
 export type CreditAmount = (typeof MODEL_CREDIT_AMOUNTS)[number];
 
@@ -52,17 +48,13 @@ export function ByokTierSelect({
   /** Fills a plan card at the credits picker's height, showing the chosen price per month. */
   wide?: boolean;
 }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const offered = tiers.flatMap((offer) => {
     const cents = tierPriceCents(offer, interval);
     if (cents === null) return [];
-    const price = wide
-      ? formatMonthlyPrice(interval === "year" ? Math.round(cents / 12) : cents, i18n.locale)
-      : formatBillingPrice(
-          { amount: cents, currency: "usd", interval, intervalCount: 1 },
-          i18n.locale,
-        );
-    return [{ offer, price }];
+    const priceCents = wide ? (interval === "year" ? Math.round(cents / 12) : cents) : cents;
+    const pricePeriod = wide ? "month" : interval;
+    return [{ offer, priceCents, pricePeriod }];
   });
   const chosen = offered.find(({ offer }) => offer.tier === value);
   return (
@@ -83,7 +75,11 @@ export function ByokTierSelect({
         {wide && chosen ? (
           <span className="flex flex-1 justify-between gap-3">
             <span>{chosen.offer.name}</span>
-            <span className="text-muted-foreground">{chosen.price}</span>
+            <DualPrice
+              cents={chosen.priceCents}
+              period={chosen.pricePeriod}
+              className="text-right"
+            />
           </span>
         ) : (
           <SelectValue />
@@ -95,12 +91,12 @@ export function ByokTierSelect({
         className="w-auto min-w-(--anchor-width)"
       >
         <SelectGroup>
-          {offered.map(({ offer, price }) => (
+          {offered.map(({ offer, priceCents, pricePeriod }) => (
             <SelectItem key={offer.tier} value={offer.tier} className="py-2">
               <span className="flex flex-1 flex-col gap-0.5">
                 <span className="flex justify-between gap-4">
                   <span>{offer.name}</span>
-                  <span className="text-muted-foreground">{price}</span>
+                  <DualPrice cents={priceCents} period={pricePeriod} className="text-right" />
                 </span>
                 <span className="text-label text-muted-foreground">
                   {tierComputerSummary(offer)}
@@ -170,9 +166,11 @@ export function CreditAmountSelect({
   const { t, i18n } = useLingui();
   const items = creditAmountChoices(held ?? value).map((amount) => ({
     value: amount,
-    label: monthly
-      ? formatMonthlyPrice(amount, i18n.locale)
-      : formatBillingAmount(amount, "usd", i18n.locale),
+    label: monthly ? (
+      <DualPrice cents={amount} period="month" />
+    ) : (
+      formatBillingAmount(amount, "usd", i18n.locale)
+    ),
     usage: monthly ? planUsageLabel(amount, i18n.locale) : null,
   }));
   const chosen = items.find((item) => item.value === value);

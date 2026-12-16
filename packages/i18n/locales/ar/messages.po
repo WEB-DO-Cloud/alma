@@ -50,11 +50,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
-msgid "Transcription paused. {reason}"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
 msgid "Chat privacy could not be verified. Get permission to record and transcribe. A copy of the audio is saved on this device. Sending to chat is disabled."
 msgstr "تعذّر التحقق من خصوصية المحادثة. احصل على إذن بالتسجيل والتفريغ النصي. تُحفظ نسخة من الصوت على هذا الجهاز. الإرسال إلى المحادثة معطّل."
 
@@ -77,6 +72,11 @@ msgstr "التفريغ النصي متوقف مؤقتًا. تعذّرت قراء
 #: packages/i18n/src/meeting.ts
 msgid "Review AI data sharing in Account settings to resume transcription."
 msgstr "راجع «مشاركة البيانات مع الذكاء الاصطناعي» في إعدادات الحساب لاستئناف التفريغ النصي."
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Transcription paused. {reason}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -370,7 +370,6 @@ msgstr "تمت دعوة {agent} إلى {group}"
 msgid "{agent} was invited to a group"
 msgstr "تمت دعوة {agent} إلى مجموعة"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -518,7 +517,6 @@ msgstr "عدد الوكلاء العاملين: {count}"
 msgid "{count} connectors"
 msgstr "عدد الموصلات: {count}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} days"
 msgstr "عدد الأيام: {count}"
@@ -531,10 +529,6 @@ msgstr "عدد الملفات: {count}"
 #: apps/mobile/app/invite.tsx
 msgid "{count} free months earned"
 msgstr "الأشهر المجانية المكتسبة: {count}"
-
-#: apps/web/src/lib/billing.ts
-msgid "{count} months"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -559,12 +553,10 @@ msgstr "{count} قيد التشغيل"
 msgid "{count} unread"
 msgstr "{count} غير مقروءة"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} weeks"
 msgstr "عدد الأسابيع: {count}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} years"
 msgstr "عدد السنوات: {count}"
@@ -1215,10 +1207,6 @@ msgstr "**الخميس**\n"
 "**يستحق المعرفة**\n"
 "- أمطار خفيفة بعد الساعة 4 مساءً\n"
 "- قصتان عن المواضيع التي تتابعها"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "/ شهر"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
@@ -2380,7 +2368,6 @@ msgstr "سيتوقف كل ما يستخدم هذا المفتاح عن العم�
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "مفتاح API"
@@ -3320,10 +3307,6 @@ msgstr "المكالمات"
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Calls need transcription"
 msgstr "تحتاج المكالمات إلى تحويل الكلام إلى نص"
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Calls, dictation, and replies read aloud."
-msgstr "المكالمات والإملاء الصوتي وقراءة الردود بصوت عالٍ."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -4665,10 +4648,6 @@ msgstr "الاتصال قيد الانتظار"
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "الاتصال بـ {0} لا يزال قيد الانتظار. يمكنك إغلاق هذا والتحقق مرة أخرى."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Connections"
-msgstr "الاتصالات"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -7080,7 +7059,7 @@ msgstr "النطاق الزمني"
 msgid "/ITcnz"
 msgstr "يوم"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "يوم"
@@ -8055,7 +8034,6 @@ msgstr "ينتهي"
 msgid "Ends {date}"
 msgstr "ينتهي في {date}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Ends {day}"
 msgstr "ينتهي في {day}"
@@ -10823,7 +10801,6 @@ msgstr "النموذج: {model}، {detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Models"
 msgstr "النماذج"
 
@@ -10840,7 +10817,7 @@ msgstr "الاثنين"
 msgid "Monday summary"
 msgstr ""
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "month"
 msgstr "شهر"
@@ -13211,7 +13188,6 @@ msgstr "رسالة المزوّد"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Providers"
 msgstr "المزوّدون"
 
@@ -13965,7 +13941,6 @@ msgstr "تجديد الخطة"
 msgid "Renews"
 msgstr "يتجدد"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "يتجدد في {day}"
@@ -15714,6 +15689,7 @@ msgid "Sign in to {0} again"
 msgstr "تسجيل الدخول إلى {0} مرة أخرى"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to ALMA"
 msgstr "تسجيل الدخول إلى ALMA"
 
@@ -17619,10 +17595,6 @@ msgstr "التعامل معه كشخص"
 msgid "Trial"
 msgstr "فترة تجريبية"
 
-#: apps/web/src/lib/billing.ts
-msgid "Trial ends {day}"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
 msgid "Nlt+k3"
@@ -18403,7 +18375,6 @@ msgstr "مرئي للبوت"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
@@ -18525,7 +18496,7 @@ msgstr "الموقع الإلكتروني"
 msgid "Wednesday"
 msgstr "الأربعاء"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "week"
 msgstr "أسبوع"
@@ -18605,6 +18576,10 @@ msgstr ""
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "What result will you demonstrate?"
 msgstr "ما النتيجة التي ستعرضها؟"
+
+#: apps/web/src/components/account/SignupSurvey.tsx
+msgid "What sector are you in?"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -18708,10 +18683,6 @@ msgstr "أين يجب أن تعمل البوتات؟"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Where your bots pay from."
 msgstr "مصدر الدفع لبوتاتك."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "نماذج اللغة الكبيرة التي تستخدمها بوتاتك."
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
@@ -18842,7 +18813,7 @@ msgstr "الكتابة يدويًا"
 msgid "Write what this routine should do."
 msgstr "اكتب ما يجب أن يفعله هذا الروتين."
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "year"
 msgstr "سنة"

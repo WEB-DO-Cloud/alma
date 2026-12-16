@@ -370,6 +370,36 @@ it("keeps the linked pricing plan when onboarding takes a user with access to th
   expect(destination).toBe(`/app/chief-1${search}`);
 });
 
+it("keeps the welcome survey flow instead of redirecting to the old sector screen", async () => {
+  vi.mocked(rpc.onboarding.firstBot).mockResolvedValue({ botId: "chief-1" });
+  const root = mountRoot();
+  let destination = "";
+  function Location() {
+    destination = useLocation().pathname;
+    return null;
+  }
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={["/onboarding"]}>
+        <Routes>
+          <Route path="/onboarding/:step?" element={<OnboardingPage />} />
+          <Route path="/app/*" element={null} />
+        </Routes>
+        <Location />
+      </MemoryRouter>,
+    ),
+  );
+  await act(async () =>
+    account.resolve({
+      needsModel: false,
+      needsSignupSurvey: false,
+      needsSectorChoice: true,
+      billingEnabled: false,
+    }),
+  );
+  await vi.waitFor(() => expect(destination).toBe("/app/chief-1"));
+});
+
 it("cleans up the account session before the browser globals are torn down", async () => {
   const removeListener = vi.spyOn(window, "removeEventListener");
   const root = mountRoot();

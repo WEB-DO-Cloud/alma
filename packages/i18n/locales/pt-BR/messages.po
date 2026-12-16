@@ -50,11 +50,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
-msgid "Transcription paused. {reason}"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
 msgid "Chat privacy could not be verified. Get permission to record and transcribe. A copy of the audio is saved on this device. Sending to chat is disabled."
 msgstr "Não foi possível verificar a privacidade do chat. Peça permissão para gravar e transcrever. Uma cópia do áudio fica salva neste dispositivo. O envio para o chat está desativado."
 
@@ -77,6 +72,11 @@ msgstr "Transcrição pausada. Não foi possível ler o áudio salvo ou salvar a
 #: packages/i18n/src/meeting.ts
 msgid "Review AI data sharing in Account settings to resume transcription."
 msgstr "Revise o Compartilhamento de dados com IA nas Configurações da conta para retomar a transcrição."
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Transcription paused. {reason}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -370,7 +370,6 @@ msgstr "{agent} foi convidado para {group}"
 msgid "{agent} was invited to a group"
 msgstr "{agent} foi convidado para um grupo"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -518,7 +517,6 @@ msgstr "{count} agentes trabalhando"
 msgid "{count} connectors"
 msgstr "{count} conectores"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} days"
 msgstr "{count} dias"
@@ -531,10 +529,6 @@ msgstr "{count} arquivos"
 #: apps/mobile/app/invite.tsx
 msgid "{count} free months earned"
 msgstr "{count} meses grátis ganhos"
-
-#: apps/web/src/lib/billing.ts
-msgid "{count} months"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -559,12 +553,10 @@ msgstr "{count} ativas"
 msgid "{count} unread"
 msgstr "{count} não lidas"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} weeks"
 msgstr "{count} semanas"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} years"
 msgstr "{count} anos"
@@ -1216,10 +1208,6 @@ msgstr "**Quinta-feira**\n"
 "- Chuva fraca depois das 16h\n"
 "- Duas matérias sobre os temas que você acompanha"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "/ mês"
-
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "+ means some calls did not report this figure."
@@ -1801,6 +1789,11 @@ msgstr "Adicionar gatilho"
 msgid "Add workspace"
 msgstr "Adicionar workspace"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
+msgid "Added"
+msgstr "Adicionado"
+
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
@@ -1809,11 +1802,6 @@ msgstr "Adicionar workspace"
 #: apps/web/src/pages/plugins/parts.tsx
 msgid "Added"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
-msgid "Added"
-msgstr "Adicionado"
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/plugins/parts.tsx
@@ -2001,6 +1989,11 @@ msgstr "Todas as tarefas"
 msgid "All time"
 msgstr "Todo o período"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
+msgid "Allow"
+msgstr "Permitir"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -2011,11 +2004,6 @@ msgstr "Todo o período"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Allow"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
-msgid "Allow"
-msgstr "Permitir"
 
 #: apps/web/src/pages/auth/McpConsent.tsx
 msgid "Allow {client} to list your bots, send them messages, and read your tasks?"
@@ -2380,7 +2368,6 @@ msgstr "Tudo o que usa esta chave para de funcionar."
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "Chave de API"
@@ -2947,16 +2934,16 @@ msgstr "Configure no seu desktop"
 msgid "Birds"
 msgstr "Pássaros"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
+msgid "Block"
+msgstr "Bloquear"
+
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Block"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
-msgid "Block"
-msgstr "Bloquear"
 
 #: apps/mobile/app/(settings)/approvals.tsx
 #: apps/mobile/lib/board/board.ts
@@ -2988,11 +2975,6 @@ msgstr "Iniciando a área de trabalho ao vivo..."
 msgid "bot"
 msgstr "bot"
 
-#. js-lingui-explicit-id
-#: apps/web/src/lib/platform/browser-notifications.ts
-msgid "Bot"
-msgstr ""
-
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/bot-profile.tsx
@@ -3021,6 +3003,11 @@ msgstr ""
 #: packages/i18n/src/search.ts
 msgid "Bot"
 msgstr "Bot"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/platform/browser-notifications.ts
+msgid "Bot"
+msgstr ""
 
 #: apps/mobile/app/bot-profile.tsx
 msgid "Bot actions"
@@ -3320,10 +3307,6 @@ msgstr "Chamadas"
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Calls need transcription"
 msgstr "Chamadas precisam de transcrição"
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Calls, dictation, and replies read aloud."
-msgstr "Ligações, ditado e respostas lidas em voz alta."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -3935,15 +3918,15 @@ msgstr "Escolha sua pasta {home} ou um backup dela."
 msgid "Choosing a join option shares transcripts with this Space."
 msgstr "Ao escolher uma opção de entrada, as transcrições são compartilhadas com este Espaço."
 
-#: apps/mobile/app/(settings)/mcp-server.tsx
-#: apps/mobile/components/vault/vault-item-editor.tsx
-msgid "Chosen bots"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Chosen bots"
 msgstr "Bots escolhidos"
+
+#: apps/mobile/app/(settings)/mcp-server.tsx
+#: apps/mobile/components/vault/vault-item-editor.tsx
+msgid "Chosen bots"
+msgstr ""
 
 #: packages/i18n/src/routine-event-messages.ts
 msgid "CI result"
@@ -4580,6 +4563,11 @@ msgstr "Conecte sua própria chave de API em Modelos ou escolha créditos ALMA e
 msgid "Connect your own free Linq account in the web or desktop app."
 msgstr "Conecte sua própria conta gratuita do Linq no app web ou para desktop."
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
+msgid "Connected"
+msgstr "Conectado"
+
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/components/bots/bot-template-adds.tsx
@@ -4596,11 +4584,6 @@ msgstr "Conecte sua própria conta gratuita do Linq no app web ou para desktop."
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Connected"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
-msgid "Connected"
-msgstr "Conectado"
 
 #. placeholder {0}: selected.name
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -4665,10 +4648,6 @@ msgstr "Conexão pendente"
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "A conexão com o {0} ainda está pendente. Você pode fechar isso e verificar novamente."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Connections"
-msgstr "Conexões"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -5526,14 +5505,14 @@ msgstr "Não foi possível carregar os bots"
 msgid "Could not load bots."
 msgstr "Não foi possível carregar os bots."
 
-#: apps/web/src/pages/integrations/IntegrationSetup.tsx
-msgid "Could not load bots. Reload to try again."
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Could not load bots. Reload to try again."
 msgstr "Não foi possível carregar os bots. Recarregue para tentar novamente."
+
+#: apps/web/src/pages/integrations/IntegrationSetup.tsx
+msgid "Could not load bots. Reload to try again."
+msgstr ""
 
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/mobile/app/meetings.tsx
@@ -7055,15 +7034,15 @@ msgstr "Escuro"
 msgid "Dark mode"
 msgstr "Modo escuro"
 
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/settings/settings-search.ts
-msgid "Data"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
 msgid "Data"
 msgstr "Dados"
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/settings/settings-search.ts
+msgid "Data"
+msgstr ""
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/web/src/components/views/table-view.tsx
@@ -7080,7 +7059,7 @@ msgstr "Período"
 msgid "/ITcnz"
 msgstr "dia"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "dia"
@@ -7704,6 +7683,11 @@ msgstr "Lendo um pouco"
 msgid "Don’t have an account?"
 msgstr "Não tem uma conta?"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-status.ts
+msgid "Done"
+msgstr "Concluído"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -7734,11 +7718,6 @@ msgstr "Não tem uma conta?"
 #: apps/web/src/pages/space/ticket-status.ts
 msgid "Done"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-status.ts
-msgid "Done"
-msgstr "Concluído"
 
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
@@ -8055,7 +8034,6 @@ msgstr "Termina"
 msgid "Ends {date}"
 msgstr "Termina em {date}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Ends {day}"
 msgstr "Termina em {day}"
@@ -8426,15 +8404,15 @@ msgstr "Uso extra restante"
 msgid "failed"
 msgstr "falhou"
 
-#: apps/mobile/components/thread/special-message-card.tsx
-#: apps/web/src/components/messages/SubagentCard.tsx
-msgid "Failed"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
 msgid "Failed"
 msgstr "Falha"
+
+#: apps/mobile/components/thread/special-message-card.tsx
+#: apps/web/src/components/messages/SubagentCard.tsx
+msgid "Failed"
+msgstr ""
 
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/mobile/lib/thread/send/unsent-sends.ts
@@ -9229,15 +9207,15 @@ msgstr "Ignorar"
 msgid "Image"
 msgstr "Imagem"
 
-#: apps/mobile/lib/user-error.ts
-#: packages/i18n/src/user-error.ts
-msgid "Image input is not configured for this model."
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Image input is not configured for this model."
 msgstr "A entrada de imagens não está configurada para este modelo."
+
+#: apps/mobile/lib/user-error.ts
+#: packages/i18n/src/user-error.ts
+msgid "Image input is not configured for this model."
+msgstr ""
 
 #: apps/mobile/components/models/media-model-settings.tsx
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
@@ -10606,11 +10584,6 @@ msgstr "Menciona: {mentions}"
 msgid "Menu bar"
 msgstr "Barra de menus"
 
-#. js-lingui-explicit-id
-#: apps/web/src/lib/platform/browser-notifications.ts
-msgid "Message"
-msgstr ""
-
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/mobile/components/thread/thread-pins.ts
@@ -10626,6 +10599,11 @@ msgstr ""
 #: packages/i18n/src/search.ts
 msgid "Message"
 msgstr "Mensagem"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/platform/browser-notifications.ts
+msgid "Message"
+msgstr ""
 
 #: apps/web/src/pages/shell/composer/composer.tsx
 msgid "Message {activeName}"
@@ -10823,7 +10801,6 @@ msgstr "Modelo: {model}, {detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Models"
 msgstr "Modelos"
 
@@ -10840,7 +10817,7 @@ msgstr "segunda-feira"
 msgid "Monday summary"
 msgstr ""
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "month"
 msgstr "mês"
@@ -11057,16 +11034,16 @@ msgstr "Precisa de resposta"
 msgid "Needs an email address"
 msgstr "Precisa de um endereço de e-mail"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
+msgid "Needs an OAuth client ID"
+msgstr "Requer um ID de cliente OAuth"
+
 #: apps/mobile/lib/user-error.ts
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Needs an OAuth client ID"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
-msgid "Needs an OAuth client ID"
-msgstr "Requer um ID de cliente OAuth"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/lib/bots/grok-bot-import.ts
@@ -11092,17 +11069,17 @@ msgstr "Requer autenticação"
 msgid "Needs input"
 msgstr "Precisa de resposta"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
+msgid "Needs sign-in"
+msgstr "Requer login"
+
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Needs sign-in"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
-msgid "Needs sign-in"
-msgstr "Requer login"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
@@ -11418,14 +11395,14 @@ msgstr "Sem autenticação"
 msgid "No bot mailboxes yet"
 msgstr "Nenhum bot com caixa de e-mail"
 
-#: apps/web/src/components/integrations/agent-access.tsx
-msgid "No bots"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "No bots"
 msgstr "Nenhum bot"
+
+#: apps/web/src/components/integrations/agent-access.tsx
+msgid "No bots"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/bot-picker.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
@@ -11767,15 +11744,15 @@ msgstr "Não disponível aqui"
 msgid "Not checked yet"
 msgstr "Ainda não verificado"
 
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Not connected"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Not connected"
 msgstr "Não conectado"
+
+#: apps/mobile/lib/vault/credential-providers.ts
+#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
+msgid "Not connected"
+msgstr ""
 
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/chat/message-view.tsx
@@ -11863,14 +11840,14 @@ msgstr "Não compatível com o ALMA"
 msgid "Not used by ALMA"
 msgstr "Não usado pelo ALMA"
 
-#: apps/web/src/components/integrations/McpServerHealthLine.tsx
-msgid "Not working"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Not working"
 msgstr "Não está funcionando"
+
+#: apps/web/src/components/integrations/McpServerHealthLine.tsx
+msgid "Not working"
+msgstr ""
 
 #. placeholder {0}: index + 1
 #: apps/mobile/components/media/image-markup.tsx
@@ -13211,7 +13188,6 @@ msgstr "Mensagem do provedor"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Providers"
 msgstr "Provedores"
 
@@ -13965,7 +13941,6 @@ msgstr "Renovar plano"
 msgid "Renews"
 msgstr "Renova"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "Renova em {day}"
@@ -14502,17 +14477,17 @@ msgstr "O horário de execução deve estar no futuro."
 msgid "running"
 msgstr "em execução"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-status.ts
+msgid "Running"
+msgstr "Em execução"
+
 #: apps/mobile/app/bot-profile.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "Running"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-status.ts
-msgid "Running"
-msgstr "Em execução"
 
 #: apps/mobile/components/thread/thread-screen.tsx
 msgid "Running {name}…"
@@ -15714,6 +15689,7 @@ msgid "Sign in to {0} again"
 msgstr "Entrar no {0} novamente"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to ALMA"
 msgstr "Entrar no ALMA"
 
@@ -15911,15 +15887,15 @@ msgstr "Pular esta reunião"
 msgid "Skip unrelated memories"
 msgstr "Ignorar memórias não relacionadas"
 
-#: apps/mobile/components/cards/ComputerCard.tsx
-#: apps/web/src/components/computers/ComputerCard.tsx
-msgid "Skipped"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
 msgid "Skipped"
 msgstr "Pulada"
+
+#: apps/mobile/components/cards/ComputerCard.tsx
+#: apps/web/src/components/computers/ComputerCard.tsx
+msgid "Skipped"
+msgstr ""
 
 #. placeholder {0}: skipped.join(", ")
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
@@ -15970,6 +15946,11 @@ msgstr "Outra coisa"
 msgid "Something went wrong while it was starting. Try again in a moment."
 msgstr "Algo deu errado durante a inicialização. Tente novamente em instantes."
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-error.ts
+msgid "Something went wrong. Try again."
+msgstr "Algo deu errado. Tente novamente."
+
 #: apps/mobile/app/(settings)/approval-rule-add.tsx
 #: apps/mobile/app/(settings)/approvals.tsx
 #: apps/mobile/app/(settings)/space.tsx
@@ -15995,11 +15976,6 @@ msgstr "Algo deu errado durante a inicialização. Tente novamente em instantes.
 #: packages/i18n/src/user-error.ts
 msgid "Something went wrong. Try again."
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
-msgid "Something went wrong. Try again."
-msgstr "Algo deu errado. Tente novamente."
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
@@ -17140,15 +17116,15 @@ msgstr "Isso limita só os bots deste Espaço. Seus outros Espaços escolhem por
 msgid "this Mac"
 msgstr "esse Mac"
 
-#: apps/mobile/lib/user-error.ts
-#: packages/i18n/src/user-error.ts
-msgid "This model cannot read images. Choose a model that supports images."
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "This model cannot read images. Choose a model that supports images."
 msgstr "Este modelo não consegue ler imagens. Escolha um modelo que aceite imagens."
+
+#: apps/mobile/lib/user-error.ts
+#: packages/i18n/src/user-error.ts
+msgid "This model cannot read images. Choose a model that supports images."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -17618,10 +17594,6 @@ msgstr "Tratar como uma pessoa"
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Trial"
 msgstr "Avaliação"
-
-#: apps/web/src/lib/billing.ts
-msgid "Trial ends {day}"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -18403,7 +18375,6 @@ msgstr "Visível para o bot"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
@@ -18525,7 +18496,7 @@ msgstr "Site"
 msgid "Wednesday"
 msgstr "quarta-feira"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "week"
 msgstr "semana"
@@ -18605,6 +18576,10 @@ msgstr ""
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "What result will you demonstrate?"
 msgstr "Que resultado você demonstrará?"
+
+#: apps/web/src/components/account/SignupSurvey.tsx
+msgid "What sector are you in?"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -18708,10 +18683,6 @@ msgstr "Onde os bots devem ser executados?"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Where your bots pay from."
 msgstr "De onde seus bots pagam."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "Quais LLMs seus bots usam."
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
@@ -18842,7 +18813,7 @@ msgstr "Escrever manualmente"
 msgid "Write what this routine should do."
 msgstr "Escreva o que esta rotina deve fazer."
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "year"
 msgstr "ano"

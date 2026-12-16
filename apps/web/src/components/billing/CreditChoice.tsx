@@ -6,7 +6,6 @@ import {
   ModelCreditAmountSchema,
   SELF_HOST_URL,
 } from "@rakazo/contracts";
-import { formatBillingAmount, formatMonthlyPrice } from "@rakazo/i18n/billing";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
@@ -26,6 +25,7 @@ import type { RpcClient } from "../../lib/query/rpc";
 import { rpc } from "../../lib/query/rpc";
 import { AccountMenu } from "../account/AccountMenu";
 import { InfoTooltip } from "../InfoTooltip";
+import { DualPrice } from "./alma-price";
 import type { CreditAmount } from "./PlanControls";
 import { ByokIntervalToggle, ByokTierSelect, CreditAmountSelect } from "./PlanControls";
 
@@ -84,16 +84,8 @@ function PlanCard({
 
 /** "$12 / month", the way a plan card shows its price. */
 function MonthlyPrice({ cents }: { cents: number }) {
-  const { i18n } = useLingui();
   return (
-    <p className="flex items-baseline gap-1">
-      <span className="text-display font-medium tracking-tight">
-        {formatBillingAmount(cents, "usd", i18n.locale)}
-      </span>
-      <span className="text-body text-muted-foreground">
-        <Trans>/ month</Trans>
-      </span>
-    </p>
+    <DualPrice cents={cents} period="month" className="text-display font-medium tracking-tight" />
   );
 }
 
@@ -110,7 +102,7 @@ export function CreditChoice({
   initialTier?: ByokTier;
   initialInterval?: ByokInterval;
 }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const features = [
     t`Bots and browser automation`,
     t`Scheduled routines`,
@@ -249,7 +241,7 @@ export function CreditChoice({
                 ) : (
                   <p className="text-display font-medium tracking-tight">
                     {monthlyCents ? (
-                      formatMonthlyPrice(monthlyCents, i18n.locale)
+                      <DualPrice cents={monthlyCents} period="month" />
                     ) : (
                       <Trans>Free</Trans>
                     )}

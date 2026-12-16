@@ -9,6 +9,7 @@ import { linkedPlanSearch } from "../../lib/billing/plan-selection";
 import type { ModelCatalogEntry } from "../../lib/models/model-auth";
 import { rpc } from "../../lib/query/rpc";
 import { errorText } from "../../lib/query/user-error";
+import { ALMA_SECTOR_SCREEN } from "./alma-sector-screen";
 import { FirstBotRetry } from "./first-bot";
 import { ModelStep } from "./model-step";
 import { useOnboardingModel } from "./use-onboarding-model";
@@ -23,7 +24,6 @@ export function OnboardingPage() {
     currentSearch.current = search;
   }, [search]);
   const fieldId = useId();
-  // /onboarding/survey opens from the URL. /onboarding/model stays only while a model is still due.
   const { step: routeStep } = useParams();
   const linkedStep = routeStep === "survey" || routeStep === "model" ? routeStep : undefined;
   const [creatingBot, setCreatingBot] = useState(false);
@@ -50,20 +50,14 @@ export function OnboardingPage() {
       .then(([me]) => {
         if (signal.aborted) return;
         setBillingEnabled(me.billingEnabled);
-        const next = me.managedModel || !me.needsModel ? "bot" : "model";
+        const next = me.needsModel ? "model" : "bot";
         setAfterSurvey(next);
-        if (me.needsSectorChoice) {
+        if (ALMA_SECTOR_SCREEN && me.needsSectorChoice) {
           navigate("/onboarding/sector", { replace: true });
           return;
         }
-        if (!linkedStep) {
-          const survey = !me.onboardingV2 && me.needsSignupSurvey;
-          goTo(survey ? "survey" : next);
-        } else if (linkedStep === "model" && next === "bot") {
-          goTo(next);
-        } else if (linkedStep === "survey" && !me.needsSignupSurvey) {
-          goTo(next);
-        }
+        if (!linkedStep) goTo(me.needsSignupSurvey ? "survey" : next);
+        else if (linkedStep === "survey" && !me.needsSignupSurvey) goTo(next);
       })
       .catch(() => {
         if (signal.aborted) return;

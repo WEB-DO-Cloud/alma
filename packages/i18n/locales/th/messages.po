@@ -44,11 +44,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
-msgid "Transcription paused. {reason}"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
 msgid "Chat privacy could not be verified. Get permission to record and transcribe. A copy of the audio is saved on this device. Sending to chat is disabled."
 msgstr "ยืนยันความเป็นส่วนตัวของแชทไม่ได้ ขออนุญาตก่อนบันทึกเสียงและถอดเสียง สำเนาเสียงจะบันทึกไว้ในอุปกรณ์นี้ ปิดการส่งไปยังแชทอยู่"
 
@@ -71,6 +66,11 @@ msgstr "หยุดถอดเสียงชั่วคราว อ่า�
 #: packages/i18n/src/meeting.ts
 msgid "Review AI data sharing in Account settings to resume transcription."
 msgstr "ตรวจสอบการแชร์ข้อมูลกับ AI ในการตั้งค่าบัญชีเพื่อถอดเสียงต่อ"
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Transcription paused. {reason}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -364,7 +364,6 @@ msgstr "{agent} ได้รับเชิญเข้า {group}"
 msgid "{agent} was invited to a group"
 msgstr "{agent} ได้รับเชิญเข้ากลุ่ม"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -512,7 +511,6 @@ msgstr "เอเจนต์กำลังทำงาน {count} ตัว"
 msgid "{count} connectors"
 msgstr "{count} คอนเนกเตอร์"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} days"
 msgstr "{count} วัน"
@@ -525,10 +523,6 @@ msgstr "{count} ไฟล์"
 #: apps/mobile/app/invite.tsx
 msgid "{count} free months earned"
 msgstr "ได้รับฟรี {count} เดือน"
-
-#: apps/web/src/lib/billing.ts
-msgid "{count} months"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -553,12 +547,10 @@ msgstr "เปิดอยู่ {count} ตัว"
 msgid "{count} unread"
 msgstr "ยังไม่อ่าน {count}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} weeks"
 msgstr "{count} สัปดาห์"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} years"
 msgstr "{count} ปี"
@@ -1210,10 +1202,6 @@ msgstr "**วันพฤหัสบดี**\n"
 "- ฝนปรอดหลัง 16:00\n"
 "- บทความ 2 เรื่องจากหัวข้อที่ติดตาม"
 
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "/ เดือน"
-
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
 msgid "+ means some calls did not report this figure."
@@ -1795,6 +1783,11 @@ msgstr "เพิ่มทริกเกอร์"
 msgid "Add workspace"
 msgstr "เพิ่มพื้นที่ทำงาน"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
+msgid "Added"
+msgstr "เพิ่มแล้ว"
+
 #: apps/mobile/app/(settings)/integrations.tsx
 #: apps/mobile/app/(settings)/skills.tsx
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
@@ -1803,11 +1796,6 @@ msgstr "เพิ่มพื้นที่ทำงาน"
 #: apps/web/src/pages/plugins/parts.tsx
 msgid "Added"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
-msgid "Added"
-msgstr "เพิ่มแล้ว"
 
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/pages/plugins/parts.tsx
@@ -1995,6 +1983,11 @@ msgstr "งานทั้งหมด"
 msgid "All time"
 msgstr "ทุกช่วงเวลา"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
+msgid "Allow"
+msgstr "อนุญาต"
+
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/mobile/lib/personal-calendar/device-calendar.ts
@@ -2005,11 +1998,6 @@ msgstr "ทุกช่วงเวลา"
 #: apps/web/src/pages/settings/MessagingSettingsPanel.tsx
 msgid "Allow"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
-msgid "Allow"
-msgstr "อนุญาต"
 
 #: apps/web/src/pages/auth/McpConsent.tsx
 msgid "Allow {client} to list your bots, send them messages, and read your tasks?"
@@ -2374,7 +2362,6 @@ msgstr "ทุกอย่างที่ใช้ key นี้จะหยุ�
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "API key"
@@ -2941,16 +2928,16 @@ msgstr "ตั้งค่าในเดสก์ท็อปของคุณ
 msgid "Birds"
 msgstr "นก"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/vault.ts
+msgid "Block"
+msgstr "บล็อก"
+
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Block"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/vault.ts
-msgid "Block"
-msgstr "บล็อก"
 
 #: apps/mobile/app/(settings)/approvals.tsx
 #: apps/mobile/lib/board/board.ts
@@ -2982,11 +2969,6 @@ msgstr "กำลังบูตเดสก์ท็อปแบบสด…"
 msgid "bot"
 msgstr "บอท"
 
-#. js-lingui-explicit-id
-#: apps/web/src/lib/platform/browser-notifications.ts
-msgid "Bot"
-msgstr ""
-
 #: apps/mobile/app/(settings)/messaging.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
 #: apps/mobile/app/bot-profile.tsx
@@ -3015,6 +2997,11 @@ msgstr ""
 #: packages/i18n/src/search.ts
 msgid "Bot"
 msgstr "บอท"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/platform/browser-notifications.ts
+msgid "Bot"
+msgstr ""
 
 #: apps/mobile/app/bot-profile.tsx
 msgid "Bot actions"
@@ -3314,10 +3301,6 @@ msgstr "การโทร"
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Calls need transcription"
 msgstr "การโทรต้องมีการถอดเสียง"
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Calls, dictation, and replies read aloud."
-msgstr "การโทร การพิมพ์ด้วยเสียง และการอ่านข้อความตอบออกเสียง"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -3929,15 +3912,15 @@ msgstr "เลือกโฟลเดอร์ {home} หรือไฟล์�
 msgid "Choosing a join option shares transcripts with this Space."
 msgstr "เมื่อเลือกตัวเลือกการเข้าร่วม ระบบจะแชร์บทถอดเสียงกับสเปซนี้"
 
-#: apps/mobile/app/(settings)/mcp-server.tsx
-#: apps/mobile/components/vault/vault-item-editor.tsx
-msgid "Chosen bots"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Chosen bots"
 msgstr "บอทที่เลือก"
+
+#: apps/mobile/app/(settings)/mcp-server.tsx
+#: apps/mobile/components/vault/vault-item-editor.tsx
+msgid "Chosen bots"
+msgstr ""
 
 #: packages/i18n/src/routine-event-messages.ts
 msgid "CI result"
@@ -4574,6 +4557,11 @@ msgstr "เชื่อมต่อ API key ของคุณในหน้า
 msgid "Connect your own free Linq account in the web or desktop app."
 msgstr "เชื่อมต่อบัญชี Linq ฟรีของคุณเองในแอปเว็บหรือแอปเดสก์ท็อป"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
+msgid "Connected"
+msgstr "เชื่อมต่อแล้ว"
+
 #: apps/mobile/app/(settings)/computers.tsx
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/mobile/components/bots/bot-template-adds.tsx
@@ -4590,11 +4578,6 @@ msgstr "เชื่อมต่อบัญชี Linq ฟรีของคุ
 #: apps/web/src/pages/shell/composer/composer-parts.tsx
 msgid "Connected"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
-msgid "Connected"
-msgstr "เชื่อมต่อแล้ว"
 
 #. placeholder {0}: selected.name
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -4659,10 +4642,6 @@ msgstr "รอการเชื่อมต่อ"
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "การเชื่อมต่อกับ {0} ยังอยู่ระหว่างรอ ปิดหน้านี้แล้วตรวจสอบอีกครั้งได้"
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Connections"
-msgstr "การเชื่อมต่อ"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -5520,14 +5499,14 @@ msgstr "โหลดบอทไม่สำเร็จ"
 msgid "Could not load bots."
 msgstr "โหลดบอทไม่สำเร็จ"
 
-#: apps/web/src/pages/integrations/IntegrationSetup.tsx
-msgid "Could not load bots. Reload to try again."
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "Could not load bots. Reload to try again."
 msgstr "โหลดบอทไม่สำเร็จ โหลดซ้ำเพื่อลองอีกครั้ง"
+
+#: apps/web/src/pages/integrations/IntegrationSetup.tsx
+msgid "Could not load bots. Reload to try again."
+msgstr ""
 
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/mobile/app/meetings.tsx
@@ -7049,15 +7028,15 @@ msgstr "มืด"
 msgid "Dark mode"
 msgstr "โหมดมืด"
 
-#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
-#: apps/web/src/pages/settings/settings-search.ts
-msgid "Data"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-category-messages.ts
 msgid "Data"
 msgstr "ข้อมูล"
+
+#: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+#: apps/web/src/pages/settings/settings-search.ts
+msgid "Data"
+msgstr ""
 
 #: apps/mobile/lib/calendar/new-event-sheet.tsx
 #: apps/web/src/components/views/table-view.tsx
@@ -7074,7 +7053,7 @@ msgstr "ช่วงวันที่"
 msgid "/ITcnz"
 msgstr "วัน"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "วัน"
@@ -7698,6 +7677,11 @@ msgstr "กำลังอ่านข้อมูล"
 msgid "Don’t have an account?"
 msgstr "ยังไม่มีบัญชี?"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-status.ts
+msgid "Done"
+msgstr "เสร็จสิ้น"
+
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/bot-settings.tsx
@@ -7728,11 +7712,6 @@ msgstr "ยังไม่มีบัญชี?"
 #: apps/web/src/pages/space/ticket-status.ts
 msgid "Done"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-status.ts
-msgid "Done"
-msgstr "เสร็จสิ้น"
 
 #: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
@@ -8049,7 +8028,6 @@ msgstr "วันสิ้นสุด"
 msgid "Ends {date}"
 msgstr "สิ้นสุด {date}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Ends {day}"
 msgstr "สิ้นสุด {day}"
@@ -8420,15 +8398,15 @@ msgstr "การใช้งานเพิ่มเติมที่เหล
 msgid "failed"
 msgstr "ล้มเหลว"
 
-#: apps/mobile/components/thread/special-message-card.tsx
-#: apps/web/src/components/messages/SubagentCard.tsx
-msgid "Failed"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
 msgid "Failed"
 msgstr "ไม่สำเร็จ"
+
+#: apps/mobile/components/thread/special-message-card.tsx
+#: apps/web/src/components/messages/SubagentCard.tsx
+msgid "Failed"
+msgstr ""
 
 #: apps/mobile/lib/thread/send/thread-send.ts
 #: apps/mobile/lib/thread/send/unsent-sends.ts
@@ -9223,15 +9201,15 @@ msgstr "ไม่สนใจ"
 msgid "Image"
 msgstr "รูปภาพ"
 
-#: apps/mobile/lib/user-error.ts
-#: packages/i18n/src/user-error.ts
-msgid "Image input is not configured for this model."
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "Image input is not configured for this model."
 msgstr "ยังไม่ได้ตั้งค่าอินพุตรูปภาพสำหรับโมเดลนี้"
+
+#: apps/mobile/lib/user-error.ts
+#: packages/i18n/src/user-error.ts
+msgid "Image input is not configured for this model."
+msgstr ""
 
 #: apps/mobile/components/models/media-model-settings.tsx
 #: apps/web/src/pages/model-settings/media-model-settings.tsx
@@ -10600,11 +10578,6 @@ msgstr "เมนชัน: {mentions}"
 msgid "Menu bar"
 msgstr "แถบเมนู"
 
-#. js-lingui-explicit-id
-#: apps/web/src/lib/platform/browser-notifications.ts
-msgid "Message"
-msgstr ""
-
 #: apps/mobile/app/(settings)/feedback/index.tsx
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/mobile/components/thread/thread-pins.ts
@@ -10620,6 +10593,11 @@ msgstr ""
 #: packages/i18n/src/search.ts
 msgid "Message"
 msgstr "ข้อความ"
+
+#. js-lingui-explicit-id
+#: apps/web/src/lib/platform/browser-notifications.ts
+msgid "Message"
+msgstr ""
 
 #: apps/web/src/pages/shell/composer/composer.tsx
 msgid "Message {activeName}"
@@ -10817,7 +10795,6 @@ msgstr "โมเดล: {model}, {detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Models"
 msgstr "โมเดล"
 
@@ -10834,7 +10811,7 @@ msgstr "วันจันทร์"
 msgid "Monday summary"
 msgstr ""
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "month"
 msgstr "เดือน"
@@ -11051,16 +11028,16 @@ msgstr "ต้องการคำตอบ"
 msgid "Needs an email address"
 msgstr "ต้องการที่อยู่อีเมล"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
+msgid "Needs an OAuth client ID"
+msgstr "ต้องมี OAuth client ID"
+
 #: apps/mobile/lib/user-error.ts
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Needs an OAuth client ID"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
-msgid "Needs an OAuth client ID"
-msgstr "ต้องมี OAuth client ID"
 
 #: apps/mobile/app/(settings)/agent-import.tsx
 #: apps/mobile/lib/bots/grok-bot-import.ts
@@ -11086,17 +11063,17 @@ msgstr "ต้องยืนยันตัวตน"
 msgid "Needs input"
 msgstr "ต้องการข้อมูล"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/plugin-catalog.ts
+msgid "Needs sign-in"
+msgstr "ต้องเข้าสู่ระบบ"
+
 #: apps/mobile/components/cards/AppConnectCard.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/web/src/pages/plugins/connector-detail.tsx
 #: apps/web/src/pages/shell/chat/message-cards.tsx
 msgid "Needs sign-in"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/plugin-catalog.ts
-msgid "Needs sign-in"
-msgstr "ต้องเข้าสู่ระบบ"
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-status.ts
@@ -11412,14 +11389,14 @@ msgstr "ไม่มีการยืนยันตัวตน"
 msgid "No bot mailboxes yet"
 msgstr "ยังไม่มีกล่องจดหมายของบอท"
 
-#: apps/web/src/components/integrations/agent-access.tsx
-msgid "No bots"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/vault.ts
 msgid "No bots"
 msgstr "ไม่มีบอท"
+
+#: apps/web/src/components/integrations/agent-access.tsx
+msgid "No bots"
+msgstr ""
 
 #: apps/web/src/pages/shell/bots/bot-picker.tsx
 #: apps/web/src/pages/space/GroupPanel.tsx
@@ -11761,15 +11738,15 @@ msgstr "ใช้ที่นี่ไม่ได้"
 msgid "Not checked yet"
 msgstr "ยังไม่ได้ตรวจสอบ"
 
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Not connected"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Not connected"
 msgstr "ไม่ได้เชื่อมต่อ"
+
+#: apps/mobile/lib/vault/credential-providers.ts
+#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
+msgid "Not connected"
+msgstr ""
 
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/chat/message-view.tsx
@@ -11857,14 +11834,14 @@ msgstr "ALMA ไม่รองรับ"
 msgid "Not used by ALMA"
 msgstr "ALMA ไม่ได้ใช้"
 
-#: apps/web/src/components/integrations/McpServerHealthLine.tsx
-msgid "Not working"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
 msgid "Not working"
 msgstr "ใช้งานไม่ได้"
+
+#: apps/web/src/components/integrations/McpServerHealthLine.tsx
+msgid "Not working"
+msgstr ""
 
 #. placeholder {0}: index + 1
 #: apps/mobile/components/media/image-markup.tsx
@@ -13205,7 +13182,6 @@ msgstr "ข้อความจากผู้ให้บริการ"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Providers"
 msgstr "ผู้ให้บริการ"
 
@@ -13959,7 +13935,6 @@ msgstr "ต่ออายุแผน"
 msgid "Renews"
 msgstr "ต่ออายุ"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "ต่ออายุวันที่ {day}"
@@ -14496,17 +14471,17 @@ msgstr "เวลารันต้องอยู่ในอนาคต"
 msgid "running"
 msgstr "กำลังรัน"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-status.ts
+msgid "Running"
+msgstr "กำลังรัน"
+
 #: apps/mobile/app/bot-profile.tsx
 #: apps/mobile/components/thread/special-message-card.tsx
 #: apps/web/src/components/messages/SubagentCard.tsx
 #: apps/web/src/pages/routines/RoutineList.tsx
 msgid "Running"
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-status.ts
-msgid "Running"
-msgstr "กำลังรัน"
 
 #: apps/mobile/components/thread/thread-screen.tsx
 msgid "Running {name}…"
@@ -15708,6 +15683,7 @@ msgid "Sign in to {0} again"
 msgstr "เข้าสู่ระบบ {0} อีกครั้ง"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to ALMA"
 msgstr "เข้าสู่ระบบ ALMA"
 
@@ -15905,15 +15881,15 @@ msgstr "ข้ามการประชุมนี้"
 msgid "Skip unrelated memories"
 msgstr "ข้ามความจำที่ไม่เกี่ยวข้อง"
 
-#: apps/mobile/components/cards/ComputerCard.tsx
-#: apps/web/src/components/computers/ComputerCard.tsx
-msgid "Skipped"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting-status.ts
 msgid "Skipped"
 msgstr "ข้ามแล้ว"
+
+#: apps/mobile/components/cards/ComputerCard.tsx
+#: apps/web/src/components/computers/ComputerCard.tsx
+msgid "Skipped"
+msgstr ""
 
 #. placeholder {0}: skipped.join(", ")
 #: apps/web/src/pages/shell/composer/use-composer-actions.ts
@@ -15964,6 +15940,11 @@ msgstr "อย่างอื่น"
 msgid "Something went wrong while it was starting. Try again in a moment."
 msgstr "เกิดข้อผิดพลาดขณะเริ่มต้น รอสักครู่แล้วลองอีกครั้ง"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/run-error.ts
+msgid "Something went wrong. Try again."
+msgstr "เกิดข้อผิดพลาด ลองอีกครั้ง"
+
 #: apps/mobile/app/(settings)/approval-rule-add.tsx
 #: apps/mobile/app/(settings)/approvals.tsx
 #: apps/mobile/app/(settings)/space.tsx
@@ -15989,11 +15970,6 @@ msgstr "เกิดข้อผิดพลาดขณะเริ่มต้
 #: packages/i18n/src/user-error.ts
 msgid "Something went wrong. Try again."
 msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/run-error.ts
-msgid "Something went wrong. Try again."
-msgstr "เกิดข้อผิดพลาด ลองอีกครั้ง"
 
 #: apps/mobile/lib/bots/grok-bot-import.ts
 #: apps/web/src/lib/bots/agent-import-errors.ts
@@ -17134,15 +17110,15 @@ msgstr "การจำกัดนี้มีผลเฉพาะบอทข
 msgid "this Mac"
 msgstr "Mac นี้"
 
-#: apps/mobile/lib/user-error.ts
-#: packages/i18n/src/user-error.ts
-msgid "This model cannot read images. Choose a model that supports images."
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
 msgid "This model cannot read images. Choose a model that supports images."
 msgstr "โมเดลนี้อ่านรูปภาพไม่ได้ เลือกโมเดลที่รองรับรูปภาพ"
+
+#: apps/mobile/lib/user-error.ts
+#: packages/i18n/src/user-error.ts
+msgid "This model cannot read images. Choose a model that supports images."
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/run-error.ts
@@ -17612,10 +17588,6 @@ msgstr "ปฏิบัติเหมือนบุคคล"
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Trial"
 msgstr "ทดลองใช้"
-
-#: apps/web/src/lib/billing.ts
-msgid "Trial ends {day}"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -18397,7 +18369,6 @@ msgstr "บอทมองเห็นได้"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
@@ -18519,7 +18490,7 @@ msgstr "เว็บไซต์"
 msgid "Wednesday"
 msgstr "วันพุธ"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "week"
 msgstr "สัปดาห์"
@@ -18599,6 +18570,10 @@ msgstr ""
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "What result will you demonstrate?"
 msgstr "จะสาธิตผลลัพธ์อะไร"
+
+#: apps/web/src/components/account/SignupSurvey.tsx
+msgid "What sector are you in?"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -18702,10 +18677,6 @@ msgstr "บอทควรรันที่ไหน"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Where your bots pay from."
 msgstr "แหล่งชำระเงินของบอท"
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "LLM ที่บอทใช้"
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
@@ -18836,7 +18807,7 @@ msgstr "เขียนเอง"
 msgid "Write what this routine should do."
 msgstr "เขียนว่ารูทีนนี้ควรทำอะไร"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "year"
 msgstr "ปี"

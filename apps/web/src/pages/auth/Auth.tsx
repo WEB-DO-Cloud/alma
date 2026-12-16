@@ -35,6 +35,7 @@ import { clearComposerDrafts } from "../../lib/composer/composer-draft";
 import { desktopBridge, windowChromeKind } from "../../lib/platform/desktop";
 import { clearSpaceSelection } from "../../lib/query/rpc";
 import { authErrorText, credentialIssueText } from "../../lib/query/user-error";
+import { AlmaAuthLogo } from "./alma-auth-logo";
 import { PasswordResetUnavailable } from "./PasswordResetUnavailable";
 
 const fieldClass = "mt-2";
@@ -147,7 +148,7 @@ export function AuthPage({
     ) : presented && mode === "in" ? (
       <Trans>Welcome back</Trans>
     ) : mode === "in" ? (
-      <Trans>Sign in</Trans>
+      <Trans>Sign in to ALMA</Trans>
     ) : mode === "up" ? (
       <Trans>Create your account</Trans>
     ) : (
@@ -497,7 +498,7 @@ export function AuthPage({
             )}
             <a
               className="text-body text-muted-foreground underline"
-              href="https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host-accounts.md#first-account-setup-link"
+              href="https://github.com/elie222/rakazo/blob/main/docs/self-host-accounts.md#first-account-setup-link"
             >
               <Trans>Get a setup link</Trans>
             </a>
@@ -515,7 +516,6 @@ export function AuthPage({
     <AuthFrame
       onSubmit={submit}
       title={title}
-      logo={mode !== "forgot"}
       surface={presented}
       leading={
         presented && emailStep ? (
@@ -730,9 +730,9 @@ export function AuthPage({
                       <Trans>Create account</Trans>
                     )}
                   </Button>
-                  {mode === "in" && !codeStep ? (
+                  {mode === "in" && !codeStep && presented ? (
                     <PasskeySignIn
-                      autoFillOnly={presented}
+                      autoFillOnly
                       disabled={pending}
                       className={submitClass}
                       onSignedIn={enterApp}
@@ -895,14 +895,12 @@ export function AuthFrame({
   leading,
   onSubmit,
   children,
-  logo = false,
 }: {
   title: React.ReactNode;
   surface?: boolean;
   leading?: React.ReactNode;
   onSubmit: (event: React.FormEvent) => void;
   children: React.ReactNode;
-  logo?: boolean;
 }) {
   const desktop = desktopBridge();
   const server = desktop?.server;
@@ -928,25 +926,7 @@ export function AuthFrame({
         >
           {leading ? <div className="mb-4 self-start">{leading}</div> : null}
           <div className={surface ? "flex w-full flex-col items-center" : "contents"}>
-            {logo ? (
-              <>
-                <img
-                  alt="ALMA"
-                  src="/alma-logo-black.svg"
-                  className="h-auto w-[min(45vw,13rem)] dark:hidden"
-                />
-                <img
-                  alt=""
-                  src="/alma-logo-white.svg"
-                  className="hidden h-auto w-[min(45vw,13rem)] dark:block"
-                />
-              </>
-            ) : (
-              <div className="flex h-[74px] w-[74px] items-center justify-center gap-[11px] rounded-full bg-muted">
-                <span className="h-5 w-[9px] rounded-full bg-primary" />
-                <span className="h-5 w-[9px] rounded-full bg-primary" />
-              </div>
-            )}
+            <AlmaAuthLogo />
             <h1
               aria-live="polite"
               className={

@@ -8,7 +8,6 @@
   "apps/mobile/app/index.tsx": 14,
   "apps/mobile/modules/rakazo-notifications/android/src/main/java/com/rakazo/notifications/RakazoNotificationService.kt": 124,
   "apps/web/src/pages/Shell.tsx": 36,
-  "apps/web/src/pages/auth/Auth.tsx": 8,
   "apps/web/src/pages/space/Artifacts.tsx": 127,
   "apps/www/src/components/ProductDemo.tsx": 422,
   "apps/www/src/styles/global.css": 5061,

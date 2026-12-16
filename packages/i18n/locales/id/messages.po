@@ -44,11 +44,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
-msgid "Transcription paused. {reason}"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
 msgid "Chat privacy could not be verified. Get permission to record and transcribe. A copy of the audio is saved on this device. Sending to chat is disabled."
 msgstr "Privasi obrolan tidak dapat diverifikasi. Minta izin untuk merekam dan mentranskripsi. Salinan audio disimpan di perangkat ini. Pengiriman ke obrolan dinonaktifkan."
 
@@ -71,6 +66,11 @@ msgstr "Transkripsi dijeda. Tidak dapat membaca audio tersimpan atau menyimpan t
 #: packages/i18n/src/meeting.ts
 msgid "Review AI data sharing in Account settings to resume transcription."
 msgstr "Tinjau berbagi data AI di Pengaturan akun untuk melanjutkan transkripsi."
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Transcription paused. {reason}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -364,7 +364,6 @@ msgstr "{agent} diundang ke {group}"
 msgid "{agent} was invited to a group"
 msgstr "{agent} diundang ke sebuah grup"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -512,7 +511,6 @@ msgstr "{count} agen sedang bekerja"
 msgid "{count} connectors"
 msgstr "{count} konektor"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} days"
 msgstr "{count} hari"
@@ -525,10 +523,6 @@ msgstr "{count} file"
 #: apps/mobile/app/invite.tsx
 msgid "{count} free months earned"
 msgstr "{count} bulan gratis diperoleh"
-
-#: apps/web/src/lib/billing.ts
-msgid "{count} months"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -553,12 +547,10 @@ msgstr "{count} aktif"
 msgid "{count} unread"
 msgstr "{count} belum dibaca"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} weeks"
 msgstr "{count} minggu"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} years"
 msgstr "{count} tahun"
@@ -1209,10 +1201,6 @@ msgstr "**Kamis**\n"
 "**Perlu diketahui**\n"
 "- Hujan ringan setelah pukul 16.00\n"
 "- Dua berita tentang topik yang Anda ikuti"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "/ bulan"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
@@ -2374,7 +2362,6 @@ msgstr "Apa pun yang menggunakan kunci ini akan berhenti berfungsi."
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "Kunci API"
@@ -3314,10 +3301,6 @@ msgstr "Panggilan"
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Calls need transcription"
 msgstr "Panggilan memerlukan transkripsi"
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Calls, dictation, and replies read aloud."
-msgstr "Panggilan, dikte, dan balasan dibacakan dengan lantang."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -4659,10 +4642,6 @@ msgstr "Koneksi tertunda"
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "Koneksi ke {0} masih tertunda. Anda dapat menutup ini dan memeriksanya lagi."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Connections"
-msgstr "Koneksi"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -7074,7 +7053,7 @@ msgstr "Rentang tanggal"
 msgid "/ITcnz"
 msgstr "hari"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "hari"
@@ -8049,7 +8028,6 @@ msgstr "Berakhir"
 msgid "Ends {date}"
 msgstr "Berakhir {date}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Ends {day}"
 msgstr "Berakhir {day}"
@@ -10817,7 +10795,6 @@ msgstr "Model: {model}, {detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Models"
 msgstr "Model"
 
@@ -10834,7 +10811,7 @@ msgstr "Senin"
 msgid "Monday summary"
 msgstr ""
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "month"
 msgstr "bulan"
@@ -13205,7 +13182,6 @@ msgstr "Pesan penyedia"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Providers"
 msgstr "Penyedia"
 
@@ -13959,7 +13935,6 @@ msgstr "Perpanjang paket"
 msgid "Renews"
 msgstr "Diperpanjang"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "Diperpanjang {day}"
@@ -15708,6 +15683,7 @@ msgid "Sign in to {0} again"
 msgstr "Masuk ke {0} lagi"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to ALMA"
 msgstr "Masuk ke ALMA"
 
@@ -17613,10 +17589,6 @@ msgstr "Perlakukan seperti orang"
 msgid "Trial"
 msgstr "Uji coba"
 
-#: apps/web/src/lib/billing.ts
-msgid "Trial ends {day}"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
 msgid "Nlt+k3"
@@ -18397,7 +18369,6 @@ msgstr "Terlihat oleh bot"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
@@ -18519,7 +18490,7 @@ msgstr "Situs web"
 msgid "Wednesday"
 msgstr "Rabu"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "week"
 msgstr "minggu"
@@ -18599,6 +18570,10 @@ msgstr ""
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "What result will you demonstrate?"
 msgstr "Hasil apa yang akan Anda tunjukkan?"
+
+#: apps/web/src/components/account/SignupSurvey.tsx
+msgid "What sector are you in?"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -18702,10 +18677,6 @@ msgstr "Di mana bot harus dijalankan?"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Where your bots pay from."
 msgstr "Sumber pembayaran bot Anda."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "LLM mana yang digunakan bot Anda."
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
@@ -18836,7 +18807,7 @@ msgstr "Tulis manual"
 msgid "Write what this routine should do."
 msgstr "Tulis apa yang harus dilakukan rutinitas ini."
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "year"
 msgstr "tahun"

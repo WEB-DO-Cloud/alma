@@ -45,11 +45,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
-msgid "Transcription paused. {reason}"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
 msgid "Chat privacy could not be verified. Get permission to record and transcribe. A copy of the audio is saved on this device. Sending to chat is disabled."
 msgstr "Не вдалося перевірити приватність чату. Отримайте дозвіл на запис і транскрибування. Копія аудіо зберігається на цьому пристрої. Надсилання в чат вимкнено."
 
@@ -72,6 +67,11 @@ msgstr "Транскрипцію призупинено. Не вдалося п�
 #: packages/i18n/src/meeting.ts
 msgid "Review AI data sharing in Account settings to resume transcription."
 msgstr "Перегляньте обмін даними з AI в налаштуваннях облікового запису, щоб відновити транскрипцію."
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Transcription paused. {reason}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -365,7 +365,6 @@ msgstr "{agent} запрошено до {group}"
 msgid "{agent} was invited to a group"
 msgstr "{agent} запрошено до групи"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -513,7 +512,6 @@ msgstr "{count} агентів працює"
 msgid "{count} connectors"
 msgstr "{count} конекторів"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} days"
 msgstr "{count} днів"
@@ -526,10 +524,6 @@ msgstr "{count} файлів"
 #: apps/mobile/app/invite.tsx
 msgid "{count} free months earned"
 msgstr "отримано безплатних місяців: {count}"
-
-#: apps/web/src/lib/billing.ts
-msgid "{count} months"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -554,12 +548,10 @@ msgstr "{count} увімкнено"
 msgid "{count} unread"
 msgstr "{count} непрочитаних"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} weeks"
 msgstr "{count} тижнів"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} years"
 msgstr "{count} років"
@@ -1210,10 +1202,6 @@ msgstr "**Четвер**\n"
 "**Варто знати**\n"
 "- Після 16:00 невеликий дощ\n"
 "- Дві статті на теми, за якими ви стежите"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "на місяць"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
@@ -2375,7 +2363,6 @@ msgstr "Усе, що використовує цей ключ, перестан�
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "Ключ API"
@@ -3315,10 +3302,6 @@ msgstr "Виклики"
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Calls need transcription"
 msgstr "Викликам потрібна транскрипція"
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Calls, dictation, and replies read aloud."
-msgstr "Виклики, диктування й читання відповідей уголос."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -4660,10 +4643,6 @@ msgstr "З'єднання очікує"
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "З'єднання з {0} досі очікує. Можете закрити це й перевірити пізніше."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Connections"
-msgstr "З'єднання"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -7075,7 +7054,7 @@ msgstr "Діапазон дат"
 msgid "/ITcnz"
 msgstr "/ITcnz"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "день"
@@ -8050,7 +8029,6 @@ msgstr "Завершується"
 msgid "Ends {date}"
 msgstr "Завершується {date}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Ends {day}"
 msgstr "Завершується {day}"
@@ -10818,7 +10796,6 @@ msgstr "Модель: {model}, {detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Models"
 msgstr "Моделі"
 
@@ -10835,7 +10812,7 @@ msgstr "Понеділок"
 msgid "Monday summary"
 msgstr ""
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "month"
 msgstr "місяць"
@@ -13206,7 +13183,6 @@ msgstr "Повідомлення постачальника"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Providers"
 msgstr "Постачальники"
 
@@ -13960,7 +13936,6 @@ msgstr "Поновити тариф"
 msgid "Renews"
 msgstr "Поновлюється"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "Поновлюється {day}"
@@ -15709,6 +15684,7 @@ msgid "Sign in to {0} again"
 msgstr "Увійти в {0} знову"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to ALMA"
 msgstr "Увійти в ALMA"
 
@@ -17614,10 +17590,6 @@ msgstr "Ставитися як до людини"
 msgid "Trial"
 msgstr "Пробний період"
 
-#: apps/web/src/lib/billing.ts
-msgid "Trial ends {day}"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
 msgid "Nlt+k3"
@@ -18398,7 +18370,6 @@ msgstr "Видиме ботові"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
@@ -18520,7 +18491,7 @@ msgstr "Вебсайт"
 msgid "Wednesday"
 msgstr "Середа"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "week"
 msgstr "тиждень"
@@ -18600,6 +18571,10 @@ msgstr ""
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "What result will you demonstrate?"
 msgstr "Який результат ви продемонструєте?"
+
+#: apps/web/src/components/account/SignupSurvey.tsx
+msgid "What sector are you in?"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -18703,10 +18678,6 @@ msgstr "Де мають працювати боти?"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Where your bots pay from."
 msgstr "Звідки платять ваші боти."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "Які LLM використовують ваші боти."
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
@@ -18837,7 +18808,7 @@ msgstr "Написати вручну"
 msgid "Write what this routine should do."
 msgstr "Напишіть, що має робити ця рутина."
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "year"
 msgstr "рік"

@@ -44,11 +44,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
-msgid "Transcription paused. {reason}"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/i18n/src/meeting.ts
 msgid "Chat privacy could not be verified. Get permission to record and transcribe. A copy of the audio is saved on this device. Sending to chat is disabled."
 msgstr "Impossibile verificare la privacy della chat. Chiedi il permesso di registrare e trascrivere. Una copia dell'audio viene salvata su questo dispositivo. L'invio alla chat è disattivato."
 
@@ -71,6 +66,11 @@ msgstr "Trascrizione in pausa. Impossibile leggere l'audio salvato o salvare i s
 #: packages/i18n/src/meeting.ts
 msgid "Review AI data sharing in Account settings to resume transcription."
 msgstr "Controlla la condivisione dati IA nelle Impostazioni account per riprendere la trascrizione."
+
+#. js-lingui-explicit-id
+#: packages/i18n/src/meeting.ts
+msgid "Transcription paused. {reason}"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/meeting.ts
@@ -364,7 +364,6 @@ msgstr "{agent} è stato invitato in {group}"
 msgid "{agent} was invited to a group"
 msgstr "{agent} è stato invitato in un gruppo"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{amount} / {period}"
 msgstr "{amount} / {period}"
@@ -512,7 +511,6 @@ msgstr "{count} agenti al lavoro"
 msgid "{count} connectors"
 msgstr "{count} connettori"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} days"
 msgstr "{count} giorni"
@@ -525,10 +523,6 @@ msgstr "{count} file"
 #: apps/mobile/app/invite.tsx
 msgid "{count} free months earned"
 msgstr "{count} mesi gratis guadagnati"
-
-#: apps/web/src/lib/billing.ts
-msgid "{count} months"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
@@ -553,12 +547,10 @@ msgstr "{count} attivi"
 msgid "{count} unread"
 msgstr "{count} non letti"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} weeks"
 msgstr "{count} settimane"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "{count} years"
 msgstr "{count} anni"
@@ -1209,10 +1201,6 @@ msgstr "**Giovedì**\n"
 "**Utile da sapere**\n"
 "- Pioggia leggera dopo le 16:00\n"
 "- Due articoli sugli argomenti che segui"
-
-#: apps/web/src/components/billing/CreditChoice.tsx
-msgid "/ month"
-msgstr "/ mese"
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/UsageSettingsPanel.tsx
@@ -2374,7 +2362,6 @@ msgstr "Tutto ciò che usa questa chiave smetterà di funzionare."
 #: apps/web/src/pages/onboarding/model-step.tsx
 #: apps/web/src/pages/settings/messaging/PersonalLinqDialog.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 msgid "API key"
 msgstr "Chiave API"
@@ -3314,10 +3301,6 @@ msgstr "Chiamate"
 #: apps/mobile/lib/thread/thread-voice.ts
 msgid "Calls need transcription"
 msgstr "Le chiamate richiedono la trascrizione"
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Calls, dictation, and replies read aloud."
-msgstr "Chiamate, dettatura e risposte lette ad alta voce."
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/avatar-messages.ts
@@ -4659,10 +4642,6 @@ msgstr "Connessione in sospeso"
 #: apps/web/src/pages/plugins/use-plugin-connections.ts
 msgid "Connection to {0} is still pending. You can close this and check again."
 msgstr "La connessione a {0} è ancora in sospeso. Puoi chiudere e ricontrollare."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Connections"
-msgstr "Connessioni"
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -7074,7 +7053,7 @@ msgstr "Intervallo di date"
 msgid "/ITcnz"
 msgstr "giorno"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/cron.ts
 msgid "day"
 msgstr "giorno"
@@ -8049,7 +8028,6 @@ msgstr "Termina"
 msgid "Ends {date}"
 msgstr "Termina il {date}"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Ends {day}"
 msgstr "Termina {day}"
@@ -10817,7 +10795,6 @@ msgstr "Modello: {model}, {detail}"
 #: apps/web/src/pages/model-settings/provider-page.tsx
 #: apps/web/src/pages/settings/OrganizationModelsSettings.tsx
 #: apps/web/src/pages/settings/OrganizationSettingsPanel.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Models"
 msgstr "Modelli"
 
@@ -10834,7 +10811,7 @@ msgstr "Lunedì"
 msgid "Monday summary"
 msgstr ""
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "month"
 msgstr "mese"
@@ -13205,7 +13182,6 @@ msgstr "Messaggio del provider"
 
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/web/src/pages/model-settings/providers-section.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 msgid "Providers"
 msgstr "Provider"
 
@@ -13959,7 +13935,6 @@ msgstr "Rinnova piano"
 msgid "Renews"
 msgstr "Si rinnova"
 
-#: apps/web/src/lib/billing.ts
 #: packages/i18n/src/billing.ts
 msgid "Renews {day}"
 msgstr "Si rinnova {day}"
@@ -15708,6 +15683,7 @@ msgid "Sign in to {0} again"
 msgstr "Accedi di nuovo a {0}"
 
 #: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgid "Sign in to ALMA"
 msgstr "Accedi a ALMA"
 
@@ -17613,10 +17589,6 @@ msgstr "Tratta come una persona"
 msgid "Trial"
 msgstr "Prova"
 
-#: apps/web/src/lib/billing.ts
-msgid "Trial ends {day}"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/i18n/src/billing.ts
 msgid "Nlt+k3"
@@ -18397,7 +18369,6 @@ msgstr "Visibile al bot"
 #: apps/mobile/app/(settings)/space.tsx
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/mobile/app/bot-settings.tsx
-#: apps/web/src/pages/settings/settings-nav.ts
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
 #: apps/web/src/pages/shell/bots/bot-settings-sections.tsx
 msgid "Voice"
@@ -18519,7 +18490,7 @@ msgstr "Sito web"
 msgid "Wednesday"
 msgstr "Mercoledì"
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "week"
 msgstr "settimana"
@@ -18599,6 +18570,10 @@ msgstr ""
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "What result will you demonstrate?"
 msgstr "Quale risultato dimostrerai?"
+
+#: apps/web/src/components/account/SignupSurvey.tsx
+msgid "What sector are you in?"
+msgstr ""
 
 #: apps/mobile/components/media/image-markup.tsx
 #: apps/web/src/pages/shell/chat/image-markup.tsx
@@ -18702,10 +18677,6 @@ msgstr "Dove devono essere eseguiti i bot?"
 #: apps/web/src/pages/settings/settings-nav.ts
 msgid "Where your bots pay from."
 msgstr "Da dove pagano i tuoi bot."
-
-#: apps/web/src/pages/settings/settings-nav.ts
-msgid "Which LLMs your bots use."
-msgstr "Quali LLM usano i tuoi bot."
 
 #: apps/web/src/components/pages/SharePopover.tsx
 msgid "Who can open this page"
@@ -18836,7 +18807,7 @@ msgstr "Scrivi manualmente"
 msgid "Write what this routine should do."
 msgstr "Scrivi cosa deve fare questa routine."
 
-#: apps/web/src/lib/billing.ts
+#: apps/web/src/components/billing/alma-price.tsx
 #: packages/i18n/src/billing.ts
 msgid "year"
 msgstr "anno"
