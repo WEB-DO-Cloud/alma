@@ -15,10 +15,12 @@ import {
   UpdateGroupInput,
 } from "@rakazo/contracts";
 import {
+  ALMA_MANAGED_MODEL_NAME,
   ALMA_PUBLIC_PROVIDER_NAME,
   CARD_TITLE_ESCAPED_CHARACTERS,
   ClientError,
   isAlmaUpstreamProvider,
+  isManagedChatModel,
   messagingProviderNamed,
   ONCE_ROUTINE_CRON,
   presentModelCopy,
@@ -1376,6 +1378,7 @@ export function botModelLabel(
 
 export function modelLabel(provider: string | null, model: string | null): string {
   if (!provider || !model) return "Default model";
+  if (isManagedChatModel(provider, model)) return ALMA_MANAGED_MODEL_NAME;
   const catalog = [...listPiCatalog(), scriptedCatalogEntry];
   const catalogProvider = canonicalPiProviderId(provider);
   const modelId = resolveModelId(provider, model);

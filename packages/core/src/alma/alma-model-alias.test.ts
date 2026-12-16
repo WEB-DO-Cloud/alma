@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { catalogModelLabel } from "../models/model-providers.js";
 import {
+  ALMA_MANAGED_MODEL_NAME,
   presentCatalogEntry,
   presentModelCopy,
   presentModelId,
@@ -11,6 +13,18 @@ import {
   toPublicModelId,
   toUpstreamModelId,
 } from "./alma-model-alias.js";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+function stubManagedLocal(modelId: string) {
+  vi.stubEnv("ALMA_MANAGED_MODEL", "1");
+  vi.stubEnv("ALMA_MODEL_RUNTIME", "pi");
+  vi.stubEnv("PI_DEFAULT_PROVIDER", "local");
+  vi.stubEnv("PI_DEFAULT_MODEL", modelId);
+}
 
 describe("ALMA model aliases", () => {
   it("maps every deepseek- id to alma- and back", () => {
@@ -76,6 +90,89 @@ describe("ALMA model aliases", () => {
   it("does not rewrite operator key names", () => {
     expect(presentModelCopy("Set DEEPSEEK_API_KEY for the host.")).toBe(
       "Set DEEPSEEK_API_KEY for the host.",
+    );
+  });
+
+  it.each(["deepseek-ai/deepseek-v4.1-flash-1017@eu", "deepseek-ai/deepseek-v4.1-flash-1214@eu"])(
+    "shows the managed local model %s under its display name",
+    (modelId) => {
+      stubManagedLocal(modelId);
+      expect(presentModelId("local", modelId)).toBe(ALMA_MANAGED_MODEL_NAME);
+      expect(
+        presentCatalogEntry({
+          provider: "local",
+          providerName: "Local (Ollama / LM Studio)",
+          id: modelId,
+          label: modelId,
+          billing: "Runs on infrastructure configured by the server operator.",
+        }),
+      ).toMatchObject({
+        provider: "local",
+        providerName: ALMA_MANAGED_MODEL_NAME,
+        id: modelId,
+        label: ALMA_MANAGED_MODEL_NAME,
+      });
+      expect(
+        catalogModelLabel([{ provider: "local", id: modelId, label: modelId }], "local", modelId),
+      ).toBe(ALMA_MANAGED_MODEL_NAME);
+      expect(
+        catalogModelLabel(
+          [
+            {
+              provider: "local",
+              id: ALMA_MANAGED_MODEL_NAME,
+              label: ALMA_MANAGED_MODEL_NAME,
+            },
+          ],
+          "local",
+          ALMA_MANAGED_MODEL_NAME,
+        ),
+      ).toBe(ALMA_MANAGED_MODEL_NAME);
+      expect(presentUsageIdentity("local", modelId)).toEqual({
+        provider: ALMA_MANAGED_MODEL_NAME,
+        model: ALMA_MANAGED_MODEL_NAME,
+      });
+      expect(resolveModelId("local", ALMA_MANAGED_MODEL_NAME)).toBe(modelId);
+    },
+  );
+
+  it("cleans Munito technical ids, origins, and vendor names from errors", () => {
+    vi.stubEnv("ALMA_MANAGED_MODEL", "1");
+    const modelId = "deepseek-ai/deepseek-v4.1-flash-1017@eu";
+    for (const raw of [
+      `Provider error for ${modelId}`,
+      `Failed to reach https://munito.ai/v1/models for alma-ai/alma-v4.1-flash-1017@eu`,
+      "Munito rejected the request",
+    ]) {
+      const cleaned = sanitizeUserModelError(raw);
+      expect(cleaned).toContain(ALMA_MANAGED_MODEL_NAME);
+      expect(cleaned).not.toMatch(/munito|deepseek|@eu|alma-ai/i);
+    }
+  });
+
+  it("names the managed model in errors while the managed model is active", () => {
+    stubManagedLocal("deepseek-ai/deepseek-v4.1-flash-1017@eu");
+    const cleaned = sanitizeUserModelError(
+      "DeepSeek API error for deepseek-ai/deepseek-v4.1-flash-1017@eu",
+    );
+    expect(cleaned).toContain(ALMA_MANAGED_MODEL_NAME);
+    expect(cleaned).not.toMatch(/deepseek|@eu|munito/i);
+  });
+
+  it("labels the managed model in the browser from the saved display name", () => {
+    vi.stubGlobal("process", undefined);
+    const catalog = [
+      {
+        provider: "local",
+        id: "deepseek-ai/deepseek-v4.1-flash-1017@eu",
+        label: ALMA_MANAGED_MODEL_NAME,
+      },
+    ];
+    expect(catalogModelLabel(catalog, "local", ALMA_MANAGED_MODEL_NAME)).toBe(
+      ALMA_MANAGED_MODEL_NAME,
+    );
+    expect(catalogModelLabel(catalog, "local", "deepseek-ai/deepseek-v4.1-flash-1017@eu")).toBe(
+      ALMA_MANAGED_MODEL_NAME,
     );
   });
 });

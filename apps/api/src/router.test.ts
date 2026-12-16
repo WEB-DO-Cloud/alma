@@ -1541,7 +1541,7 @@ describe("model setup gate", () => {
         managedModel: true,
         needsModel: false,
         defaultProvider: "deepseek",
-        defaultModel: "alma-flash",
+        defaultModel: "ALMA IA v1",
       });
       expect(JSON.stringify(body)).not.toContain("sk-deepseek-fixture");
     } finally {

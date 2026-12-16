@@ -53,6 +53,7 @@ import {
   isAbortError,
   modelSettingsDefaults,
   sanitizeModelConnectionError,
+  sanitizeUserModelError,
 } from "@rakazo/core";
 import {
   deleteUnreferencedCredentialSecret,
@@ -491,10 +492,12 @@ export function modelConnectionErrorMessage(
   const headerValues = attempted.flatMap(({ headers }) => Object.values(headers ?? {}));
   // The sanitizer only masks short values as whole words, but a provider can echo one anywhere.
   if (headerValues.some((value) => value.trim().length < 8)) return fallback;
-  return sanitizeModelConnectionError(error.message, [
-    ...attempted.map(({ apiKey }) => apiKey),
-    ...headerValues,
-  ]);
+  return sanitizeUserModelError(
+    sanitizeModelConnectionError(error.message, [
+      ...attempted.map(({ apiKey }) => apiKey),
+      ...headerValues,
+    ]),
+  );
 }
 
 /** The key and headers a saved connection holds, which a request that leaves them out reuses. */

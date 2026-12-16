@@ -384,9 +384,7 @@ export function modelsRoutes(ctx: RouterContext) {
           return saved;
         } catch (error) {
           record(input.provider, { name: "model_connect_failed", error });
-          if (error instanceof Error && /deepseek/i.test(error.message)) {
-            error.message = sanitizeUserModelError(error.message);
-          }
+          if (error instanceof Error) error.message = sanitizeUserModelError(error.message);
           throw error;
         }
       }),

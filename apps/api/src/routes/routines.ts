@@ -206,7 +206,7 @@ export function routinesRoutes(ctx: RouterContext) {
           },
         });
         const botOwners = new Map(bots.map((bot) => [bot.id, bot.userId]));
-        const views = await routineViews(deps, actor, rows, botOwners);
+        const views = (await routineViews(deps, actor, rows, botOwners)).map(presentRoutine);
         return bots.map((bot) => ({
           botId: bot.id,
           routines: views.filter((routine) => routine.botId === bot.id),
@@ -302,7 +302,9 @@ export function routinesRoutes(ctx: RouterContext) {
           name: row.name,
           routine: { webhookEnabled: row.webhookEnabled, active: row.active },
         });
-        return await routineView(deps, context.actor, row, new Map([[bot.id, bot.userId]]));
+        return presentRoutine(
+          await routineView(deps, context.actor, row, new Map([[bot.id, bot.userId]])),
+        );
       }),
       update: authed.routines.update.handler(async ({ context, input }) => {
         // Archived bots keep their routines paused, so resolve an active parent before any write.
@@ -673,7 +675,9 @@ export function routinesRoutes(ctx: RouterContext) {
             routine: { webhookEnabled: row.webhookEnabled, active: row.active },
           });
         }
-        return await routineView(deps, context.actor, row, new Map([[bot.id, bot.userId]]));
+        return presentRoutine(
+          await routineView(deps, context.actor, row, new Map([[bot.id, bot.userId]])),
+        );
       }),
       remove: authed.routines.remove.handler(async ({ context, input }) => {
         // Any member can delete a routine, as they can turn it off.

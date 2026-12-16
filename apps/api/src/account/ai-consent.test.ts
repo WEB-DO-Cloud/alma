@@ -398,7 +398,7 @@ describe("consent grants", () => {
     expect(status.recipients).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          name: "ALMA",
+          name: "ALMA IA v1",
           detail: "",
           use: "model",
           allowed: true,
@@ -412,6 +412,33 @@ describe("consent grants", () => {
       ]),
     );
     expect(deps.prisma.aiDataConsent.findMany).toHaveBeenCalled();
+  });
+  it("names the managed local model recipient without showing its endpoint", async () => {
+    const modelId = "deepseek-ai/deepseek-v4.1-flash-1017@eu";
+    vi.stubEnv("ALMA_MANAGED_MODEL", "1");
+    vi.stubEnv("AGENT_RUNTIME", "pi");
+    vi.stubEnv("ALMA_MODEL_RUNTIME", "pi");
+    vi.stubEnv("PI_DEFAULT_PROVIDER", "local");
+    vi.stubEnv("PI_DEFAULT_MODEL", modelId);
+    vi.stubEnv("RAKAZO_LOCAL_MODELS", modelId);
+    vi.stubEnv("RAKAZO_LOCAL_MODELS_URL", "https://munito.ai/v1");
+    const { deps, actor } = setup();
+    deps.env.agentRuntime = "pi";
+    deps.env.deploymentModelConfigured = true;
+    deps.env.defaultProvider = "local";
+    deps.env.defaultModel = modelId;
+
+    const status = await aiConsentStatus(deps, actor, { uses: ["model"] });
+
+    expect(status.recipients).toEqual([
+      expect.objectContaining({
+        name: "ALMA IA v1",
+        detail: "",
+        use: "model",
+        allowed: true,
+      }),
+    ]);
+    expect(JSON.stringify(status)).not.toMatch(/munito|Local \(Ollama|deepseek-ai|@eu/i);
   });
   it("treats operator voice and Honcho memory as allowed without a stored grant", async () => {
     vi.stubEnv("ALMA_MANAGED_MODEL", "1");

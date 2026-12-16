@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import type { AiDataUse, AiRecipient } from "@rakazo/contracts";
+import { canonicalPiProviderId } from "@rakazo/contracts";
+import { ALMA_MANAGED_MODEL_NAME, managedModelDisplayActive } from "@rakazo/core";
+import { managedChatModel } from "../managed-model.js";
 import { localBaseUrl } from "../runtime/pi/models/pi-local-provider.js";
+import { LOCAL_PROVIDER_ID } from "../runtime/pi/models/pi-local-provider-id.js";
 import { listPiCatalog } from "../runtime/pi/models/pi-models.js";
 import { voiceCatalogEntry } from "../voice/voice-factory.js";
 
@@ -29,9 +33,11 @@ export function aiRecipient(input: {
   baseUrl?: string;
 }): Omit<AiRecipient, "allowed"> | null {
   if (input.provider === "scripted") return null;
-  const endpoint = input.baseUrl ?? (input.provider === "local" ? localBaseUrl() : undefined);
+  const endpoint =
+    input.baseUrl ?? (input.provider === LOCAL_PROVIDER_ID ? localBaseUrl() : undefined);
   const origin = endpoint ? new URL(endpoint).origin : undefined;
-  const name = recipientName(input.provider, input.use);
+  const managed = managedModelRecipient(input.provider, input.use, endpoint);
+  const name = managed ? ALMA_MANAGED_MODEL_NAME : recipientName(input.provider, input.use);
   // One approval per service: switching models never asks again, while a different custom
   // endpoint is a different recipient. Private URL components stay out of the disclosure.
   const key = createHash("sha256")
@@ -39,13 +45,31 @@ export function aiRecipient(input: {
     .digest("hex");
   return {
     key,
-    name: origin ? `${name} (${origin})` : name,
+    name: origin && !managed ? `${name} (${origin})` : name,
     use: input.use,
     detail: ["openrouter", "vercel-ai-gateway"].includes(input.provider)
       ? "Forwards to model providers"
       : "",
     privacyUrl: PRIVACY_URLS[input.provider],
   };
+}
+
+/** The managed model's own recipient is named for the product, never its local endpoint. */
+function managedModelRecipient(
+  provider: string,
+  use: AiDataUse,
+  endpoint: string | undefined,
+): boolean {
+  if (use !== "model" || !managedModelDisplayActive()) return false;
+  const managed = managedChatModel();
+  if (!managed) return false;
+  if (canonicalPiProviderId(provider) !== canonicalPiProviderId(managed.provider)) return false;
+  if (canonicalPiProviderId(provider) !== LOCAL_PROVIDER_ID) return true;
+  try {
+    return Boolean(endpoint && new URL(endpoint).origin === new URL(localBaseUrl()).origin);
+  } catch {
+    return false;
+  }
 }
 
 function recipientName(provider: string, use: AiDataUse) {

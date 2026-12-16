@@ -15,7 +15,9 @@ import {
   withConnectionName,
 } from "@rakazo/contracts";
 import {
+  ALMA_MANAGED_MODEL_NAME,
   isAlmaUpstreamProvider,
+  isManagedChatModel,
   presentModelCopy,
   presentModelId,
   resolveModelId,
@@ -768,6 +770,8 @@ export function catalogModelLabel(
   modelId: string | null | undefined,
 ): string | null {
   if (!modelId) return null;
+  if (modelId === ALMA_MANAGED_MODEL_NAME) return ALMA_MANAGED_MODEL_NAME;
+  if (isManagedChatModel(provider, modelId)) return ALMA_MANAGED_MODEL_NAME;
   const canonical = provider ? canonicalPiProviderId(provider) : "";
   const wanted = isAlmaUpstreamProvider(provider)
     ? new Set([modelId, presentModelId(provider, modelId), resolveModelId(provider, modelId)])
@@ -776,6 +780,7 @@ export function catalogModelLabel(
     (item) => canonicalPiProviderId(item.provider) === canonical && wanted.has(item.id),
   );
   if (!entry) return isAlmaUpstreamProvider(provider) ? presentModelId(provider, modelId) : modelId;
+  if (entry.label === ALMA_MANAGED_MODEL_NAME) return ALMA_MANAGED_MODEL_NAME;
   return isAlmaUpstreamProvider(provider) || /deepseek/i.test(entry.label)
     ? presentModelCopy(entry.label)
     : entry.label;

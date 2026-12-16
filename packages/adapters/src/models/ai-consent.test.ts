@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { aiRecipient } from "./ai-consent.js";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("mobile AI recipient disclosure", () => {
   it("identifies both gateways without querying or changing their routing", () => {
@@ -42,5 +45,19 @@ describe("mobile AI recipient disclosure", () => {
       aiRecipient({ provider: "local", use: "model", baseUrl: "http://127.0.0.1:11434/v1" })?.name,
     ).toContain("http://127.0.0.1:11434");
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it("names the managed local endpoint without its origin", () => {
+    vi.stubEnv("ALMA_MANAGED_MODEL", "1");
+    vi.stubEnv("ALMA_MODEL_RUNTIME", "pi");
+    vi.stubEnv("PI_DEFAULT_PROVIDER", "local");
+    vi.stubEnv("PI_DEFAULT_MODEL", "deepseek-ai/deepseek-v4.1-flash-1017@eu");
+    vi.stubEnv("RAKAZO_LOCAL_MODELS_URL", "https://munito.ai/v1");
+    const recipient = aiRecipient({
+      provider: "local",
+      use: "model",
+      baseUrl: "https://munito.ai/v1",
+    });
+    expect(recipient?.name).toBe("ALMA IA v1");
+    expect(JSON.stringify(recipient)).not.toMatch(/munito|Local \(Ollama|deepseek-ai|@eu/i);
   });
 });
