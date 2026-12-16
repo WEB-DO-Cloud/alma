@@ -395,7 +395,7 @@ export default function SignIn() {
                         : presented && mode === "up"
                           ? t`Create your account`
                           : mode === "in"
-                            ? t`Sign in to ALMA`
+                            ? t({ message: "Sign in", context: "sign-in heading" })
                             : mode === "up"
                               ? t`Sign up for ALMA`
                               : t`Reset your password`}

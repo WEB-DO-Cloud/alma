@@ -191,7 +191,7 @@ it.each(["in", "up", "forgot"] as const)(
     expect(logo?.getAttribute("src")).toBe("/alma-wordmark-metal.png");
     expect(title?.textContent?.trim()).toBe(
       mode === "in"
-        ? "Sign in to ALMA"
+        ? "Sign in"
         : mode === "up"
           ? "Create your account"
           : "Reset your password",

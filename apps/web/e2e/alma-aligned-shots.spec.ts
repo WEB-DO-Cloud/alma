@@ -61,7 +61,7 @@ test("auth screenshots", async ({ page }) => {
   await mockSignedOut(page);
 
   await page.goto("/sign-in");
-  await expect(page.getByRole("heading", { name: "Sign in to ALMA" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   await shot(page, "01-sign-in.png");
 
   await page.goto("/sign-in/email");

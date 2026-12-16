@@ -15651,6 +15651,12 @@ msgstr "साइडबार घनत्व"
 msgid "Sign in"
 msgstr "साइन इन करें"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgctxt "sign-in heading"
+msgid "Sign in"
+msgstr "साइन इन करें"
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
@@ -15687,11 +15693,6 @@ msgstr "{0} में साइन इन करें"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Sign in to {0} again"
 msgstr "{0} में फिर से साइन इन करें"
-
-#: apps/mobile/app/sign-in.tsx
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Sign in to ALMA"
-msgstr "ALMA में साइन इन करें"
 
 #: apps/mobile/components/cards/McpApprovalCard.tsx
 msgid "Sign in to let this bot use the server’s tools."

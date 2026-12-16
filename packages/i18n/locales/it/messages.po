@@ -15645,6 +15645,12 @@ msgstr "Densità barra laterale"
 msgid "Sign in"
 msgstr "Accedi"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgctxt "sign-in heading"
+msgid "Sign in"
+msgstr "Accedi"
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
@@ -15681,11 +15687,6 @@ msgstr "Accedi a {0}"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Sign in to {0} again"
 msgstr "Accedi di nuovo a {0}"
-
-#: apps/mobile/app/sign-in.tsx
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Sign in to ALMA"
-msgstr "Accedi a ALMA"
 
 #: apps/mobile/components/cards/McpApprovalCard.tsx
 msgid "Sign in to let this bot use the server’s tools."

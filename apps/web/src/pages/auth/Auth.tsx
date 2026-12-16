@@ -148,7 +148,7 @@ export function AuthPage({
     ) : presented && mode === "in" ? (
       <Trans>Welcome back</Trans>
     ) : mode === "in" ? (
-      <Trans>Sign in to ALMA</Trans>
+      <Trans context="sign-in heading">Sign in</Trans>
     ) : mode === "up" ? (
       <Trans>Create your account</Trans>
     ) : (

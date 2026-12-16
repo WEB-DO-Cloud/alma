@@ -4,7 +4,7 @@ appId: do.alma.app
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
-    visible: "Account|Settings|Sign up for ALMA|Sign in to ALMA"
+    visible: "Account|Settings|Sign up for ALMA|^Sign in$"
     timeout: 40000
 - runFlow:
     when:

@@ -15651,6 +15651,12 @@ msgstr "サイドバーの密度"
 msgid "Sign in"
 msgstr "ログイン"
 
+#: apps/mobile/app/sign-in.tsx
+#: apps/web/src/pages/auth/Auth.tsx
+msgctxt "sign-in heading"
+msgid "Sign in"
+msgstr "ログイン"
+
 #: apps/mobile/app/(settings)/model-connection.tsx
 #: apps/mobile/components/models/model-providers.tsx
 #: apps/mobile/components/settings/account-deletion.tsx
@@ -15687,11 +15693,6 @@ msgstr "{0}にログイン"
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
 msgid "Sign in to {0} again"
 msgstr "{0}に再ログイン"
-
-#: apps/mobile/app/sign-in.tsx
-#: apps/web/src/pages/auth/Auth.tsx
-msgid "Sign in to ALMA"
-msgstr "ALMAにログイン"
 
 #: apps/mobile/components/cards/McpApprovalCard.tsx
 msgid "Sign in to let this bot use the server’s tools."
