@@ -10,12 +10,6 @@ on:
         description: Fail instead of building unsigned when Windows signing is not configured
         type: boolean
         default: false
-  push:
-    # Test builds from the branch that adds this workflow, before it reaches main.
-    branches: [desktop-flatpak-win]
-    paths:
-      - .github/workflows/build-desktop-windows.yml
-      - apps/desktop/**
 
 permissions:
   contents: read
