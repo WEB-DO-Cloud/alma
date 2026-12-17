@@ -82,12 +82,12 @@ export async function writeServerOverride(appId: string, server: string, appData
 }
 
 export function pageAppsFolder(home = os.homedir()): string {
-  return path.join(home, "Applications", "Rakazo Apps");
+  return path.join(home, "Applications", "ALMA Apps");
 }
 
 /** Where every app keeps its own data, inside the system's app data folder (Electron's `appData`). */
 export function pageAppsDataDir(appData: string): string {
-  return path.join(appData, "Rakazo Apps");
+  return path.join(appData, "ALMA Apps");
 }
 
 /** An app's own data: its token and its window's browser data. */

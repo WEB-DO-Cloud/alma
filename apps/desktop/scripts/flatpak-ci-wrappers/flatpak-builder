@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# CI wrapper: Bitrise's Linux stack runs builds in a container without FUSE, so flatpak-builder
+# cannot mount rofiles-fuse over the build directory. The flag does not change the bundle.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+real=""
+IFS=: read -r -a dirs <<< "$PATH"
+for dir in "${dirs[@]}"; do
+  [[ "$dir" == "$here" ]] && continue
+  if [[ -x "$dir/flatpak-builder" ]]; then real="$dir/flatpak-builder"; break; fi
+done
+[[ -n "$real" ]] || { echo "flatpak-builder is not installed." >&2; exit 127; }
+if [[ "${1:-}" == "--version" ]]; then exec "$real" "$@"; fi
+exec "$real" --disable-rofiles-fuse "$@"

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# CI wrapper: without user namespaces, bubblewrap cannot start, so "flatpak build-export" validates
+# the icons without its sandbox. Every other flatpak command runs unchanged.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+real=""
+IFS=: read -r -a dirs <<< "$PATH"
+for dir in "${dirs[@]}"; do
+  [[ "$dir" == "$here" ]] && continue
+  if [[ -x "$dir/flatpak" ]]; then real="$dir/flatpak"; break; fi
+done
+[[ -n "$real" ]] || { echo "flatpak is not installed." >&2; exit 127; }
+if [[ "${1:-}" == "build-export" ]]; then
+  shift
+  exec "$real" build-export --disable-sandbox "$@"
+fi
+exec "$real" "$@"

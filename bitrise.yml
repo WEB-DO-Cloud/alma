@@ -455,6 +455,109 @@ workflows:
                 # GH_RELEASES_TOKEN (Contents write on the public repo the app already checks).
                 node scripts/release/publish-desktop-assets.mjs apps/desktop/out latest-linux.yml
 
+  desktop-linux-flatpak:
+    description: >-
+      Manual only. ALMA Desktop for Linux as an x64 Flatpak bundle (ALMA-linux.flatpak) on the
+      Freedesktop 26.08 runtime, for Ubuntu, Fedora and any distribution with Flatpak. Updates come
+      through Flatpak, so the in-app updater is off. Builds artifacts on Bitrise and never publishes.
+    meta:
+      bitrise.io:
+        stack: ubuntu-resolute-26.04-bitrise-2026-android
+    steps:
+      - git-clone@8: {}
+      - script@1:
+          title: Install Node 24, pnpm and Flatpak
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                base="https://nodejs.org/dist/latest-v24.x"
+                tarball="$(curl -fsSL "$base/SHASUMS256.txt" | awk '$2 ~ /linux-x64\.tar\.xz$/ {print $2; exit}')"
+                curl -fsSL "$base/$tarball" -o "/tmp/$tarball"
+                (cd /tmp && curl -fsSL "$base/SHASUMS256.txt" | grep " $tarball\$" | sha256sum -c -)
+                mkdir -p "$HOME/node24"
+                tar -xJf "/tmp/$tarball" -C "$HOME/node24" --strip-components 1
+                envman add --key PATH --value "$HOME/node24/bin:$PATH"
+                export PATH="$HOME/node24/bin:$PATH"
+                export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+                corepack enable
+                node --version
+                pnpm --version
+                sudo apt-get update -qq
+                sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq flatpak flatpak-builder dbus-daemon
+                flatpak --version
+                flatpak-builder --version
+      - script@1:
+          title: Install the Flatpak runtime, SDK and Electron base app
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                branch="$(node -p "require('./apps/desktop/package.json').build.flatpak.runtimeVersion")"
+                flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+                flatpak install --user --no-deps --noninteractive flathub \
+                  "org.freedesktop.Platform//$branch" "org.freedesktop.Sdk//$branch"
+                # The base app is an application; installing one looks up the system bus, so a
+                # session bus stands in for it inside the build container.
+                dbus-run-session -- sh -c 'DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS flatpak install --user --no-deps --noninteractive flathub "org.electronjs.Electron2.BaseApp//'"$branch"'"'
+                flatpak list --user
+      - script@1:
+          title: Build the x64 Flatpak bundle
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+                pnpm install --frozen-lockfile
+                DATABASE_URL="${DATABASE_URL:-postgres://rakazo:rakazo@127.0.0.1:5433/rakazo}" pnpm db:generate
+                RAKAZO_ALLOW_DEV_SECRETS=1 RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/web build
+                RAKAZO_ALLOW_DEV_SECRETS=1 RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/desktop build
+                node scripts/app-version.mjs sync
+                # No FUSE or user namespaces in the container: the wrappers add the two flags for that.
+                export PATH="$PWD/apps/desktop/scripts/flatpak-ci-wrappers:$PATH"
+                export DEBUG="${DEBUG:-@malept/flatpak-bundler}"
+                dbus-run-session -- sh -c 'DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS pnpm --filter @rakazo/desktop exec electron-builder --linux flatpak --x64 --publish never'
+                bundle="apps/desktop/out/ALMA-linux.flatpak"
+                test -s "$bundle"
+                ls -lh "$bundle"
+      - script@1:
+          title: Verify the Flatpak bundle
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                bundle="apps/desktop/out/ALMA-linux.flatpak"
+                # Install the bundle for this user, then check what it ships.
+                dbus-run-session -- sh -c 'DBUS_SYSTEM_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS flatpak install --user --noninteractive --bundle "'"$bundle"'"'
+                flatpak info --user do.alma.desktop
+                files="$(flatpak info --user --show-location do.alma.desktop)/files"
+                # bin/alma links to the app inside the sandbox's /app, so check the link and its target.
+                test -L "$files/bin/alma"
+                test -x "$files/lib/do.alma.desktop/alma"
+                test -f "$files/share/applications/do.alma.desktop.desktop"
+                cat "$files/share/applications/do.alma.desktop.desktop"
+                grep -Fq "Name=ALMA" "$files/share/applications/do.alma.desktop.desktop"
+                ls "$files/share/icons/hicolor"
+                metadata="$(flatpak info --user --show-metadata do.alma.desktop)"
+                printf '%s\n' "$metadata"
+                grep -Fq "RAKAZO_DISABLE_AUTO_UPDATE=1" <<< "$metadata"
+                grep -Fq "runtime=org.freedesktop.Platform/x86_64/26.08" <<< "$metadata"
+                if grep -Rqi "rakazo" "$files/share/applications"; then
+                  echo "The desktop entry shows the upstream name." >&2
+                  exit 1
+                fi
+      - script@1:
+          title: Collect the bundle
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                out="$BITRISE_DEPLOY_DIR"
+                mkdir -p "$out"
+                cp apps/desktop/out/ALMA-linux.flatpak "$out"/
+                (cd "$out" && sha256sum ALMA-linux.flatpak > SHA256SUMS-flatpak.txt && cat SHA256SUMS-flatpak.txt)
+      - deploy-to-bitrise-io@2: {}
+
 trigger_map:
   - push_branch: main
     workflow: mobile-tests

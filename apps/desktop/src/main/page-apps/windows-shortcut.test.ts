@@ -7,14 +7,14 @@ describe("pageAppShortcut", () => {
       pageAppShortcut({
         executable: "C:\\Programs\\rakazo\\Rakazo.exe",
         appId: "App_1",
-        icon: "C:\\Data\\Rakazo Apps\\App_1\\icon.ico",
+        icon: "C:\\Data\\ALMA Apps\\App_1\\icon.ico",
         title: "Deal Tracker",
       }),
     ).toEqual({
       target: "C:\\Programs\\rakazo\\Rakazo.exe",
       args: "--page-app=App_1",
       appUserModelId: "dev.rakazo.page-app.app-1",
-      icon: "C:\\Data\\Rakazo Apps\\App_1\\icon.ico",
+      icon: "C:\\Data\\ALMA Apps\\App_1\\icon.ico",
       iconIndex: 0,
       description: "Deal Tracker",
     });

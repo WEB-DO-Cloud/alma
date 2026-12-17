@@ -147,10 +147,30 @@
     },
     "linux": {
       "artifactName": "ALMA-linux.${ext}",
-      "executableName": "rakazo",
+      "executableName": "alma",
       "icon": "assets/icon.png",
       "target": [
         "AppImage"
+      ]
+    },
+    "flatpak": {
+      "artifactName": "ALMA-linux.${ext}",
+      "runtime": "org.freedesktop.Platform",
+      "runtimeVersion": "26.08",
+      "sdk": "org.freedesktop.Sdk",
+      "base": "org.electronjs.Electron2.BaseApp",
+      "baseVersion": "26.08",
+      "finishArgs": [
+        "--socket=wayland",
+        "--socket=x11",
+        "--share=ipc",
+        "--device=dri",
+        "--socket=pulseaudio",
+        "--filesystem=home",
+        "--share=network",
+        "--talk-name=org.freedesktop.Notifications",
+        "--talk-name=org.freedesktop.secrets",
+        "--env=RAKAZO_DISABLE_AUTO_UPDATE=1"
       ]
     },
     "snapcraft": {

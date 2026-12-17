@@ -1,0 +1,167 @@
+name: build-desktop-windows
+
+# Builds the ALMA Windows installer as a workflow artifact for review. It never creates or edits a
+# GitHub Release. It signs with Azure Artifact Signing when the signing settings exist, the same way
+# release-desktop does; without them it builds an unsigned installer and says so.
+on:
+  workflow_dispatch:
+    inputs:
+      require_signing:
+        description: Fail instead of building unsigned when Windows signing is not configured
+        type: boolean
+        default: false
+  push:
+    # Test builds from the branch that adds this workflow, before it reaches main.
+    branches: [desktop-flatpak-win]
+    paths:
+      - .github/workflows/build-desktop-windows.yml
+      - apps/desktop/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-desktop-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Build the x64 Windows installer
+    runs-on: windows-2022
+    timeout-minutes: 60
+    # Azure trusts GitHub OIDC tokens only from this environment, as in release-desktop.
+    environment: desktop-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - name: Generate the database client for desktop compilation
+        run: pnpm db:generate
+        env:
+          DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
+      - name: Apply the mobile version to the desktop app
+        run: node scripts/app-version.mjs sync
+      - name: Build renderer and Electron main process
+        run: pnpm --filter @rakazo/web build && pnpm --filter @rakazo/desktop build
+        env:
+          RAKAZO_ALLOW_DEV_SECRETS: "1"
+          RAKAZO_DESKTOP_RELEASE: "1"
+
+      - name: Check whether Windows signing is configured
+        id: signing
+        shell: bash
+        env:
+          AZURE_CLIENT_ID: ${{ secrets.DESKTOP_WIN_AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ secrets.DESKTOP_WIN_AZURE_TENANT_ID }}
+          SIGNING_ENDPOINT: ${{ vars.DESKTOP_WIN_SIGNING_ENDPOINT }}
+          SIGNING_ACCOUNT: ${{ vars.DESKTOP_WIN_SIGNING_ACCOUNT }}
+          SIGNING_PROFILE: ${{ vars.DESKTOP_WIN_SIGNING_PROFILE }}
+          SIGNING_PUBLISHER: ${{ vars.DESKTOP_WIN_PUBLISHER }}
+          REQUIRE_SIGNING: ${{ inputs.require_signing }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in AZURE_CLIENT_ID AZURE_TENANT_ID SIGNING_ENDPOINT SIGNING_ACCOUNT SIGNING_PROFILE SIGNING_PUBLISHER; do
+            if [[ -z "${!name:-}" ]]; then missing+=("$name"); fi
+          done
+          if [[ ${#missing[@]} -eq 0 ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "enabled=false" >> "$GITHUB_OUTPUT"
+          if [[ "$REQUIRE_SIGNING" == "true" ]]; then
+            echo "::error::Windows signing is not configured (missing: ${missing[*]})."
+            exit 1
+          fi
+          echo "::warning::Windows signing is not configured (missing: ${missing[*]}). Building an unsigned installer; Windows SmartScreen will warn on first launch."
+
+      - name: Log in to Azure for Windows signing
+        if: steps.signing.outputs.enabled == 'true'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.DESKTOP_WIN_AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.DESKTOP_WIN_AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Package signed x64 Windows app
+        if: steps.signing.outputs.enabled == 'true'
+        shell: bash
+        env:
+          SIGNING_ENDPOINT: ${{ vars.DESKTOP_WIN_SIGNING_ENDPOINT }}
+          SIGNING_ACCOUNT: ${{ vars.DESKTOP_WIN_SIGNING_ACCOUNT }}
+          SIGNING_PROFILE: ${{ vars.DESKTOP_WIN_SIGNING_PROFILE }}
+          SIGNING_PUBLISHER: ${{ vars.DESKTOP_WIN_PUBLISHER }}
+        run: |
+          set -euo pipefail
+          pnpm --filter @rakazo/desktop exec electron-builder \
+            --win --x64 --publish never -c.forceCodeSigning=true \
+            "-c.win.azureSignOptions.endpoint=$SIGNING_ENDPOINT" \
+            "-c.win.azureSignOptions.codeSigningAccountName=$SIGNING_ACCOUNT" \
+            "-c.win.azureSignOptions.certificateProfileName=$SIGNING_PROFILE" \
+            "-c.win.azureSignOptions.publisherName=$SIGNING_PUBLISHER"
+      - name: Package unsigned x64 Windows app
+        if: steps.signing.outputs.enabled != 'true'
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: pnpm --filter @rakazo/desktop exec electron-builder --win --x64 --publish never
+
+      - name: Verify the installer, update feed and signature
+        shell: pwsh
+        env:
+          SIGNED: ${{ steps.signing.outputs.enabled }}
+          SIGNING_PUBLISHER: ${{ vars.DESKTOP_WIN_PUBLISHER }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installer = Get-ChildItem "apps/desktop/out/ALMA-Setup*.exe"
+          if ($installer.Count -ne 1) { throw "Expected one ALMA-Setup installer." }
+          $app = Get-ChildItem "apps/desktop/out/win-unpacked/*.exe"
+          if ($app.Count -lt 1) { throw "The Windows application was not created." }
+          if (-not (Test-Path "apps/desktop/out/latest.yml")) { throw "latest.yml was not created." }
+          $config = "apps/desktop/out/win-unpacked/resources/app-update.yml"
+          $feed = Get-Content -Raw $config
+          foreach ($expected in @("provider: github", "owner: WEB-DO-Cloud", "repo: alma")) {
+            if ($feed -notmatch "(?m)^$([regex]::Escape($expected))\r?$") { throw "Update config missing '$expected'." }
+          }
+          $version = (Get-Content -Raw apps/desktop/package.json | ConvertFrom-Json).version
+          if ((Get-Content -Raw apps/desktop/out/latest.yml) -notmatch "(?m)^version: $([regex]::Escape($version))\r?$") {
+            throw "latest.yml does not name version $version."
+          }
+          $product = (Get-Item $app[0].FullName).VersionInfo.ProductName
+          Write-Host "Installer: $($installer.Name) ($([math]::Round($installer.Length / 1MB, 1)) MB), app: $($app[0].Name), product: $product"
+          if ($product -match "(?i)rakazo") { throw "The Windows app shows the upstream name." }
+          foreach ($exe in @($installer) + @($app)) {
+            $signature = Get-AuthenticodeSignature $exe.FullName
+            Write-Host "$($exe.Name): $($signature.Status)"
+            if ($env:SIGNED -eq "true") {
+              if ($signature.Status -ne "Valid") { throw "$($exe.Name) signature is $($signature.Status)." }
+              if (-not $signature.TimeStamperCertificate) { throw "$($exe.Name) is not timestamped." }
+              if ($signature.SignerCertificate.GetNameInfo("SimpleName", $false) -ne $env:SIGNING_PUBLISHER) {
+                throw "$($exe.Name) is not signed by the configured publisher."
+              }
+            }
+          }
+          Get-FileHash -Algorithm SHA256 $installer.FullName, "apps/desktop/out/latest.yml" |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path -Leaf $_.Path)" } |
+            Set-Content -Encoding ascii apps/desktop/out/SHA256SUMS-windows.txt
+          Get-Content apps/desktop/out/SHA256SUMS-windows.txt
+
+      - name: Keep the installer for review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: alma-desktop-windows-${{ steps.signing.outputs.enabled == 'true' && 'signed' || 'unsigned' }}-${{ github.sha }}
+          path: |
+            apps/desktop/out/ALMA-Setup*.exe
+            apps/desktop/out/ALMA-Setup*.exe.blockmap
+            apps/desktop/out/latest.yml
+            apps/desktop/out/SHA256SUMS-windows.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
