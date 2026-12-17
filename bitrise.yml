@@ -8,6 +8,45 @@ meta:
     stack: osx-xcode-27.1.x
 
 workflows:
+  server-image:
+    description: Manual. Builds the ALMA server container image from infra/compose/Dockerfile and uploads it as a gzipped tarball. No deploy. Set SOURCE_SHA to build a specific commit.
+    meta:
+      bitrise.io:
+        stack: ubuntu-resolute-26.04-bitrise-2026-android
+    steps:
+      - git-clone@8: {}
+      - script@1:
+          title: Build and save the server image
+          inputs:
+            - content: |-
+                #!/usr/bin/env bash
+                set -euo pipefail
+                SRC="${SOURCE_SHA:-$BITRISE_GIT_COMMIT}"
+                if [ "$SRC" != "$(git rev-parse HEAD)" ]; then
+                  git fetch --depth=1 origin "$SRC" || true
+                  git checkout --detach "$SRC"
+                fi
+                FULL_SHA="$(git rev-parse HEAD)"
+                SHORT_SHA="${FULL_SHA:0:8}"
+                envman add --key SHORT_SHA --value "$SHORT_SHA"
+                IMAGE="localhost/alma-preview/app:${SHORT_SHA}"
+                OUT="$BITRISE_DEPLOY_DIR/alma-app-${SHORT_SHA}.tar.gz"
+                if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+                  ENGINE=docker
+                  export DOCKER_BUILDKIT=1
+                elif command -v podman >/dev/null 2>&1; then
+                  ENGINE=podman
+                else
+                  echo "Neither docker nor podman is available on this stack" >&2
+                  exit 1
+                fi
+                echo "Engine: $ENGINE  commit: $FULL_SHA"; $ENGINE --version
+                df -h / || true
+                $ENGINE build -f infra/compose/Dockerfile --build-arg GIT_SHA="$FULL_SHA" -t "$IMAGE" .
+                $ENGINE image ls "$IMAGE"
+                $ENGINE save "$IMAGE" | gzip -1 > "$OUT"
+                ls -lh "$OUT"
+      - deploy-to-bitrise-io@2: {}
   mobile-tests:
     description: Unit tests for the mobile app and the privacy checks it depends on.
     meta:
