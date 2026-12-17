@@ -148,7 +148,7 @@
     "linux": {
       "artifactName": "ALMA-linux.${ext}",
       "executableName": "alma",
-      "icon": "assets/icon.png",
+      "icon": "assets/linux-icons",
       "target": [
         "AppImage"
       ]

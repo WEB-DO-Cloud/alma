@@ -133,9 +133,20 @@ describe("desktop install artwork", () => {
   it("points packaging at the blue icns and the DMG background", () => {
     expect(packageJson.build.mac.icon).toBe("assets/icon.icns");
     expect(packageJson.build.win.icon).toBe("assets/icon.ico");
-    expect(packageJson.build.linux.icon).toBe("assets/icon.png");
+    expect(packageJson.build.linux.icon).toBe("assets/linux-icons");
     expect(packageJson.build.dmg.background).toBe("background.png");
     expect(packageJson.build.dmg.window).toEqual({ width: 660, height: 400 });
+  });
+
+  it("ships Linux icons up to 512px, the largest size Flatpak exports", () => {
+    // electron-builder's Flatpak target drops icons above 512px, so a lone 1024px icon leaves
+    // the Flatpak without any icon. The set is the blue desktop icon scaled down.
+    for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) {
+      const icon = readPng(path.join(assets, "linux-icons", `${size}x${size}.png`));
+      expect(icon.width).toBe(size);
+      expect(icon.height).toBe(size);
+      expect(pixel(icon, 0, 0)).toEqual([0, 45, 98]);
+    }
   });
 
   it("lifts only the square desktop star and keeps the ALMA blue plate", () => {
