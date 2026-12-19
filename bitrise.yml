@@ -63,6 +63,17 @@ workflows:
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 corepack prepare pnpm@9.15.0 --activate
+                # The upstream sync raised the Node floor to 24.24.0; this stack ships 24.22.1.
+                if ! node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);process.exit(a>24||(a===24&&(b>=24))?0:1)'; then
+                  NODE_DIR="$HOME/.alma-node"
+                  if [ ! -x "$NODE_DIR/bin/node" ]; then
+                    mkdir -p "$NODE_DIR"
+                    curl -fsSL https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz | tar -xz -C "$NODE_DIR" --strip-components=1
+                  fi
+                  export PATH="$NODE_DIR/bin:$PATH"
+                  hash -r
+                fi
+                node --version
                 pnpm install --frozen-lockfile
                 # The privacy checks import the database package. Generate does not connect.
                 DATABASE_URL="${DATABASE_URL:-postgres://rakazo:rakazo@127.0.0.1:5433/rakazo}" pnpm db:generate
@@ -89,6 +100,17 @@ workflows:
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 corepack prepare pnpm@9.15.0 --activate
+                # The upstream sync raised the Node floor to 24.24.0; this stack ships 24.22.1.
+                if ! node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);process.exit(a>24||(a===24&&(b>=24))?0:1)'; then
+                  NODE_DIR="$HOME/.alma-node"
+                  if [ ! -x "$NODE_DIR/bin/node" ]; then
+                    mkdir -p "$NODE_DIR"
+                    curl -fsSL https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz | tar -xz -C "$NODE_DIR" --strip-components=1
+                  fi
+                  export PATH="$NODE_DIR/bin:$PATH"
+                  hash -r
+                fi
+                node --version
                 pnpm install --frozen-lockfile
                 cd apps/mobile
                 gem install bundler --no-document
@@ -129,6 +151,17 @@ workflows:
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 corepack prepare pnpm@9.15.0 --activate
+                # The upstream sync raised the Node floor to 24.24.0; this stack ships 24.22.1.
+                if ! node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);process.exit(a>24||(a===24&&(b>=24))?0:1)'; then
+                  NODE_DIR="$HOME/.alma-node"
+                  if [ ! -x "$NODE_DIR/bin/node" ]; then
+                    mkdir -p "$NODE_DIR"
+                    curl -fsSL https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz | tar -xz -C "$NODE_DIR" --strip-components=1
+                  fi
+                  export PATH="$NODE_DIR/bin:$PATH"
+                  hash -r
+                fi
+                node --version
                 pnpm install --frozen-lockfile
                 cd apps/mobile
                 gem install bundler --no-document
@@ -169,6 +202,17 @@ workflows:
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 corepack prepare pnpm@9.15.0 --activate
+                # The upstream sync raised the Node floor to 24.24.0; this stack ships 24.22.1.
+                if ! node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);process.exit(a>24||(a===24&&(b>=24))?0:1)'; then
+                  NODE_DIR="$HOME/.alma-node"
+                  if [ ! -x "$NODE_DIR/bin/node" ]; then
+                    mkdir -p "$NODE_DIR"
+                    curl -fsSL https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz | tar -xz -C "$NODE_DIR" --strip-components=1
+                  fi
+                  export PATH="$NODE_DIR/bin:$PATH"
+                  hash -r
+                fi
+                node --version
                 pnpm install --frozen-lockfile
                 cd apps/mobile
                 gem install bundler --no-document
@@ -265,6 +309,17 @@ workflows:
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 corepack prepare pnpm@9.15.0 --activate
+                # The upstream sync raised the Node floor to 24.24.0; this stack ships 24.22.1.
+                if ! node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);process.exit(a>24||(a===24&&(b>=24))?0:1)'; then
+                  NODE_DIR="$HOME/.alma-node"
+                  if [ ! -x "$NODE_DIR/bin/node" ]; then
+                    mkdir -p "$NODE_DIR"
+                    curl -fsSL https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.gz | tar -xz -C "$NODE_DIR" --strip-components=1
+                  fi
+                  export PATH="$NODE_DIR/bin:$PATH"
+                  hash -r
+                fi
+                node --version
                 pnpm install --frozen-lockfile
                 cd apps/mobile
                 gem install bundler --no-document
