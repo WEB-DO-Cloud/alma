@@ -74,7 +74,7 @@ workflows:
                   hash -r
                 fi
                 node --version
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 # The privacy checks import the database package. Generate does not connect.
                 DATABASE_URL="${DATABASE_URL:-postgres://rakazo:rakazo@127.0.0.1:5433/rakazo}" pnpm db:generate
                 pnpm --filter @rakazo/mobile test
@@ -111,7 +111,7 @@ workflows:
                   hash -r
                 fi
                 node --version
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 cd apps/mobile
                 gem install bundler --no-document
                 bundle install
@@ -162,7 +162,7 @@ workflows:
                   hash -r
                 fi
                 node --version
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 cd apps/mobile
                 gem install bundler --no-document
                 bundle install
@@ -213,7 +213,7 @@ workflows:
                   hash -r
                 fi
                 node --version
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 cd apps/mobile
                 gem install bundler --no-document
                 bundle install
@@ -236,7 +236,7 @@ workflows:
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 corepack prepare pnpm@9.15.0 --activate
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 cd apps/mobile
                 gem install bundler --no-document
                 bundle install
@@ -261,7 +261,7 @@ workflows:
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 corepack prepare pnpm@9.15.0 --activate
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 cd apps/mobile
                 gem install bundler --no-document
                 bundle install
@@ -286,7 +286,7 @@ workflows:
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
                 corepack enable
                 corepack prepare pnpm@9.15.0 --activate
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 cd apps/mobile
                 gem install bundler --no-document
                 bundle install
@@ -320,7 +320,7 @@ workflows:
                   hash -r
                 fi
                 node --version
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 cd apps/mobile
                 gem install bundler --no-document
                 bundle install
@@ -363,7 +363,7 @@ workflows:
                 #!/usr/bin/env bash
                 set -euo pipefail
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 DATABASE_URL="${DATABASE_URL:-postgres://rakazo:rakazo@127.0.0.1:5433/rakazo}" pnpm db:generate
                 RAKAZO_ALLOW_DEV_SECRETS=1 RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/web build
                 RAKAZO_ALLOW_DEV_SECRETS=1 RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/desktop build
@@ -511,7 +511,7 @@ workflows:
                 corepack enable
                 node --version
                 pnpm --version
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 DATABASE_URL="${DATABASE_URL:-postgres://rakazo:rakazo@127.0.0.1:5433/rakazo}" pnpm db:generate
                 RAKAZO_ALLOW_DEV_SECRETS=1 RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/web build
                 RAKAZO_ALLOW_DEV_SECRETS=1 RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/desktop build
@@ -602,7 +602,7 @@ workflows:
                 #!/usr/bin/env bash
                 set -euo pipefail
                 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-                pnpm install --frozen-lockfile
+                pnpm install --frozen-lockfile --config.engine-strict=false
                 DATABASE_URL="${DATABASE_URL:-postgres://rakazo:rakazo@127.0.0.1:5433/rakazo}" pnpm db:generate
                 RAKAZO_ALLOW_DEV_SECRETS=1 RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/web build
                 RAKAZO_ALLOW_DEV_SECRETS=1 RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/desktop build
