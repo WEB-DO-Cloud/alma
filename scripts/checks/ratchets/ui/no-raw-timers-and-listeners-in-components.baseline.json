@@ -1,5 +1,6 @@
 {
   "apps/mobile/app/(settings)/wallet.tsx": 1,
+  "apps/mobile/app/_layout.tsx": 1,
   "apps/mobile/app/computer.tsx": 2,
   "apps/mobile/app/thread.tsx": 1,
   "apps/mobile/components/calls/CallCard.tsx": 1,

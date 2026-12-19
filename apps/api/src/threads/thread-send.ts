@@ -9,6 +9,7 @@ import type { RouterDeps } from "../router.js";
 import { botsRunOwnModels, modelSetup } from "../routes/shared.js";
 import { forwardSupportSend } from "../support-chatwoot-send.js";
 import { assertShownThread } from "./chat-moved.js";
+import { sendThreadMessage } from "./thread-dispatch.js";
 import { isStopMessage } from "./thread-stop.js";
 import { takeoverReleaser } from "./thread-takeover.js";
 import type { ThreadTarget } from "./thread-target.js";
@@ -17,7 +18,6 @@ import {
   replyParentBotId,
   resolveThreadTarget,
   sendTargetBotIds,
-  sendThreadMessage,
 } from "./thread-target.js";
 
 export type UserSendInput = Parameters<typeof sendThreadMessage>[3] & {

@@ -111,9 +111,8 @@ function launch(extraEnv: Record<string, string> = {}) {
   });
 }
 
-test("first run offers ALMA Cloud first, with local and existing instances", async () => {
-  // A packaged build hides This computer unless ALMA_DESKTOP_LOCAL_SERVER=1 turns it on.
-  app = await launch({ ALMA_DESKTOP_LOCAL_SERVER: "1" });
+test("setup offers ALMA Cloud first, with local and existing instances", async () => {
+  app = await launch();
   if (process.env.RAKAZO_E2E_EXECUTABLE) {
     expect(await app.evaluate(({ app }) => app.isPackaged)).toBe(true);
   }
@@ -183,7 +182,9 @@ test("setup opens in the language the app last used", async () => {
   const setup = await app.firstWindow();
 
   await expect(setup.locator("html")).toHaveAttribute("lang", "es");
-  await expect(setup.getByRole("heading", { name: "Te damos la bienvenida a ALMA" })).toBeVisible();
+  await expect(
+    setup.getByRole("heading", { name: "Te damos la bienvenida a ALMA" }),
+  ).toBeVisible();
   await expect(setup.getByRole("button", { name: "Continuar" })).toBeEnabled();
   await setup.screenshot({
     path: path.join(import.meta.dirname, "screenshots", "10-setup-spanish.png"),
@@ -555,7 +556,7 @@ test("a malformed address is rejected before anything is written", async () => {
   }).toPass();
 });
 
-test("a generic web page is not accepted as an ALMA server", async () => {
+test("a generic web page is not accepted as a ALMA server", async () => {
   const plain = createServer((_request, response) => {
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
     response.end("<!doctype html><p>not ALMA</p>");
@@ -572,7 +573,7 @@ test("a generic web page is not accepted as an ALMA server", async () => {
     await setup.getByRole("button", { name: "Continue" }).click();
 
     await expect(setup.locator("#status")).toHaveText(
-      "That address did not respond like an ALMA server.",
+      "That address did not respond like a ALMA server.",
     );
     await expect(async () => {
       await expect(readFile(path.join(userData, "setup.json"), "utf8")).rejects.toThrow();
@@ -615,8 +616,9 @@ test("the setup probe refuses redirects instead of following them", async () => 
   }
 });
 
-test("an unreachable saved server falls back to setup with a recovery message", async () => {
+test("an unreachable saved server stays in the app window with retry and switch server", async () => {
   const closedUrl = await reserveClosedPort();
+  const closedHost = new URL(closedUrl).host;
   await writeFile(
     path.join(userData, "setup.json"),
     `${JSON.stringify({ mode: "existing", serverUrl: closedUrl }, null, 2)}\n`,
@@ -624,15 +626,22 @@ test("an unreachable saved server falls back to setup with a recovery message", 
   );
 
   app = await launch();
-  const setup = await app.firstWindow();
+  const offline = await app.firstWindow();
 
+  await expect(offline.getByRole("heading", { name: `Can’t reach ${closedHost}` })).toBeVisible();
+  await expect(offline.getByRole("button", { name: "Retry" })).toBeVisible();
+  await expect(offline.getByRole("button", { name: "Switch server" })).toBeVisible();
+  await offline.screenshot({
+    path: path.join(import.meta.dirname, "screenshots", "05-saved-server-recovery.png"),
+  });
+
+  // Switching servers from the offline screen still opens setup with the saved address prefilled.
+  const setupPromise = app.waitForEvent("window");
+  await offline.getByRole("button", { name: "Switch server" }).click();
+  const setup = await setupPromise;
   await expect(setup.getByRole("heading", { name: "Welcome to ALMA" })).toBeVisible();
   await expect(setup.getByRole("radio", { name: /Existing instance/ })).toBeChecked();
   await expect(setup.locator("#server-url")).toHaveValue(closedUrl);
-  await expect(setup.locator("#status")).toContainText("Could not reconnect to the saved server.");
-  await setup.screenshot({
-    path: path.join(import.meta.dirname, "screenshots", "05-saved-server-recovery.png"),
-  });
 });
 
 test("the native application menu can reopen setup without exposing setup IPC to the server", async () => {

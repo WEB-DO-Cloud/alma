@@ -2,6 +2,7 @@ import type { Bot } from "@rakazo/contracts";
 import { isSupportBot } from "@rakazo/contracts";
 import { useEffect } from "react";
 import { requestComposerFill, writeComposerDraft } from "../lib/composer/composer-draft";
+import { ALMA_SECTOR_SCREEN } from "./onboarding/alma-sector-screen";
 
 /** Sends a new account to the sector question once, until it has answered. */
 export function useSectorRedirect(
@@ -9,7 +10,7 @@ export function useSectorRedirect(
   navigate: (path: string, options: { replace: boolean }) => void,
 ) {
   useEffect(() => {
-    if (needed) navigate("/onboarding/sector", { replace: true });
+    if (ALMA_SECTOR_SCREEN && needed) navigate("/onboarding/sector", { replace: true });
   }, [needed, navigate]);
 }
 

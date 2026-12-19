@@ -74,6 +74,13 @@ it("draws the support tile smaller than the other pinned tiles", () => {
   act(() => {
     root.render(
       <SidebarRoster
+        inbox={{
+          options: [],
+          selected: undefined,
+          labels: new Map(),
+          spaces: [],
+        }}
+        setFilter={() => undefined}
         sidebarGroups={sidebarGroups}
         collapsedSidebarSections={new Set()}
         bootstrapMe={{ spaceId: "space-1" }}

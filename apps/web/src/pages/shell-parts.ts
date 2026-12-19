@@ -42,7 +42,7 @@ export { SnoozedChats } from "./shell/sidebar/snoozed-chats";
 export { useChatSnooze } from "./shell/sidebar/use-chat-snooze";
 export { useMobileSidebar } from "./shell/sidebar/use-mobile-sidebar";
 export { useSidebarExpansion } from "./shell/sidebar/use-sidebar-expansion";
-export { useSidebarScroll } from "./shell/sidebar/use-sidebar-scroll";
+export { useInboxNavigation } from "./shell/sidebar/use-sidebar-scroll";
 export { useSidebarSearch } from "./shell/sidebar/use-sidebar-search";
 export { useSidebarView } from "./shell/sidebar/use-sidebar-view";
 export { useSnoozeClock } from "./shell/sidebar/use-snooze-clock";

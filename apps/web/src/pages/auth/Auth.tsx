@@ -23,17 +23,19 @@ import { cancelAddingAccount } from "../../lib/auth/account-switching";
 import { authClient } from "../../lib/auth/auth";
 import type { AuthCapabilities } from "../../lib/auth/auth-capabilities";
 import { fetchAuthCapabilities } from "../../lib/auth/auth-capabilities";
+import { beforeEmailSignIn, runSsoFlow } from "../../lib/auth/browser-sign-in";
 import {
   readFirstAccountSetupToken,
   storeFirstAccountSetupToken,
 } from "../../lib/auth/first-account-token";
 import { newAccountDestination, signInNext } from "../../lib/auth/sign-in-next";
 import { holdSsoAutoStart, ssoAutoStartAllowed } from "../../lib/auth/sso-auto-start";
-import { runSsoFlow } from "../../lib/auth/sso-flow";
+import { cancelSsoFlow } from "../../lib/auth/sso-flow";
 import { clearComposerDrafts } from "../../lib/composer/composer-draft";
 import { desktopBridge, windowChromeKind } from "../../lib/platform/desktop";
 import { clearSpaceSelection } from "../../lib/query/rpc";
 import { authErrorText, credentialIssueText } from "../../lib/query/user-error";
+import { AlmaAuthLogo } from "./alma-auth-logo";
 import { PasswordResetUnavailable } from "./PasswordResetUnavailable";
 
 const fieldClass = "mt-2";
@@ -54,6 +56,8 @@ export function AuthPage({
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  // In-app navigation can replace this step without unloading the document.
+  useEffect(() => cancelSsoFlow, [location.key]);
   const chooserPath = at ?? (mode === "up" ? "/sign-up" : "/sign-in");
   const emailStep = location.pathname === `${chooserPath}/email`;
   const next = signInNext(searchParams.get("next"));
@@ -144,7 +148,7 @@ export function AuthPage({
     ) : presented && mode === "in" ? (
       <Trans>Welcome back</Trans>
     ) : mode === "in" ? (
-      <Trans>Sign in</Trans>
+      <Trans context="sign-in heading">Sign in</Trans>
     ) : mode === "up" ? (
       <Trans>Create your account</Trans>
     ) : (
@@ -233,6 +237,7 @@ export function AuthPage({
     setError(null);
     let setupAccountCreated = false;
     try {
+      await beforeEmailSignIn();
       if (firstAccountSetup) {
         if (!setupToken) return;
         const response = await fetch("/api/auth/first-account", {
@@ -340,6 +345,7 @@ export function AuthPage({
     setPending(true);
     setError(null);
     try {
+      await beforeEmailSignIn();
       const trimmedEmail = email.trim();
       const result = await authClient.signIn.emailOtp({
         email: trimmedEmail,
@@ -374,6 +380,7 @@ export function AuthPage({
     setPending(true);
     setError(null);
     try {
+      await beforeEmailSignIn();
       const result = await authClient.signIn.email(account);
       if (result.error) {
         setError(authErrorText(result.error, t`Could not continue`));
@@ -491,7 +498,7 @@ export function AuthPage({
             )}
             <a
               className="text-body text-muted-foreground underline"
-              href="https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host-accounts.md#first-account-setup-link"
+              href="https://github.com/elie222/rakazo/blob/main/docs/self-host-accounts.md#first-account-setup-link"
             >
               <Trans>Get a setup link</Trans>
             </a>
@@ -509,7 +516,6 @@ export function AuthPage({
     <AuthFrame
       onSubmit={submit}
       title={title}
-      logo={mode !== "forgot"}
       surface={presented}
       leading={
         presented && emailStep ? (
@@ -724,9 +730,9 @@ export function AuthPage({
                       <Trans>Create account</Trans>
                     )}
                   </Button>
-                  {mode === "in" && !codeStep ? (
+                  {mode === "in" && !codeStep && presented ? (
                     <PasskeySignIn
-                      autoFillOnly={presented}
+                      autoFillOnly
                       disabled={pending}
                       className={submitClass}
                       onSignedIn={enterApp}
@@ -889,14 +895,12 @@ export function AuthFrame({
   leading,
   onSubmit,
   children,
-  logo = false,
 }: {
   title: React.ReactNode;
   surface?: boolean;
   leading?: React.ReactNode;
   onSubmit: (event: React.FormEvent) => void;
   children: React.ReactNode;
-  logo?: boolean;
 }) {
   const desktop = desktopBridge();
   const server = desktop?.server;
@@ -922,25 +926,7 @@ export function AuthFrame({
         >
           {leading ? <div className="mb-4 self-start">{leading}</div> : null}
           <div className={surface ? "flex w-full flex-col items-center" : "contents"}>
-            {logo ? (
-              <>
-                <img
-                  alt="ALMA"
-                  src="/alma-logo-black.svg"
-                  className="h-auto w-[min(45vw,13rem)] dark:hidden"
-                />
-                <img
-                  alt=""
-                  src="/alma-logo-white.svg"
-                  className="hidden h-auto w-[min(45vw,13rem)] dark:block"
-                />
-              </>
-            ) : (
-              <div className="flex h-[74px] w-[74px] items-center justify-center gap-[11px] rounded-full bg-muted">
-                <span className="h-5 w-[9px] rounded-full bg-primary" />
-                <span className="h-5 w-[9px] rounded-full bg-primary" />
-              </div>
-            )}
+            <AlmaAuthLogo />
             <h1
               aria-live="polite"
               className={

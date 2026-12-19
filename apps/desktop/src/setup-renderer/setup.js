@@ -567,9 +567,9 @@
         state.saved.mode === "existing" &&
         state.saved.serverUrl !== cloudUrl;
       if (!savedOwnServer) serverUrl.value = cloudUrl;
-      // A relaunch with the stack down starts it before this window opens; show that
-      // attempt instead of the saved mode, and follow it while it is still running.
-      const stack = await bridge.stack.state();
+      // Only resume a local start for local setup or onboarding. A running stack
+      // can belong to another server window.
+      const stack = state.saved?.mode === "existing" ? null : await bridge.stack.state();
       const attached = localServer && stack !== null && stack.phase !== "idle";
       if (attached) document.getElementById("mode-new").checked = true;
       syncPanels();

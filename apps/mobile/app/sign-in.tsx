@@ -395,7 +395,7 @@ export default function SignIn() {
                         : presented && mode === "up"
                           ? t`Create your account`
                           : mode === "in"
-                            ? t`Sign in to ALMA`
+                            ? t({ message: "Sign in", context: "sign-in heading" })
                             : mode === "up"
                               ? t`Sign up for ALMA`
                               : t`Reset your password`}
@@ -789,6 +789,18 @@ export default function SignIn() {
                 </Text>
               </Pressable>
             ) : null}
+            {!custom && !returnTo && !codeStep && mode !== "forgot" ? (
+              <Pressable
+                accessibilityRole="button"
+                disabled={pending}
+                onPress={() => router.push("/pair")}
+                style={{ alignItems: "center", paddingHorizontal: 24, paddingVertical: 12 }}
+              >
+                <Text style={{ color: tokens.foreground, fontSize: 15, fontWeight: "600" }}>
+                  {t`Pair with computer`}
+                </Text>
+              </Pressable>
+            ) : null}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
@@ -796,7 +808,7 @@ export default function SignIn() {
                   ? t`Custom server ${ph({ host: displayApiHost(apiBase) })}`
                   : t`Use a custom server`
               }
-              hitSlop={12}
+              hitSlop={{ bottom: 12 }}
               onPress={() => router.push("/server")}
               style={{
                 alignItems: "center",

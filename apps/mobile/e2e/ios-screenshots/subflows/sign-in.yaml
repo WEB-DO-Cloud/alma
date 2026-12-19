@@ -16,7 +16,9 @@ appId: do.alma.app
 - tapOn: "Password"
 - inputText: ${RAKAZO_SCREENSHOT_PASSWORD}
 # hideKeyboard fails on newer simulators; tapping the title dismisses the keyboard everywhere.
-- tapOn: "Sign in to ALMA"
+- tapOn:
+    text: "^Sign in$"
+    above: "Email"
 - tapOn: "Sign in"
 - tapOn:
     text: "Not Now"

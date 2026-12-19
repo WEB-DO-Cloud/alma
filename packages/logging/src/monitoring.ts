@@ -1,4 +1,4 @@
-import { redactSensitiveText } from "./redaction.js";
+import { redactBindings, redactSensitiveText } from "./redaction.js";
 
 /** Hosted Sentry (US). A self-hosted collector does not use these names. */
 const VENDOR_SENTRY_HOST = /(^|\.)(sentry\.io|sentry-cdn\.com)$/i;
@@ -66,7 +66,13 @@ export function sanitizedError(
   // A driver's code and Prisma's meta tell a timeout from a conflict; keep them, scrubbed.
   const { code, meta } = value as { code?: unknown; meta?: unknown };
   if (typeof code === "string") Object.assign(result, { code: scrub(code) });
-  if (meta && typeof meta === "object") Object.assign(result, { meta: scrubbed(meta, scrub) });
+  if (meta && typeof meta === "object")
+    Object.assign(result, {
+      meta: scrubbed(
+        Array.isArray(meta) ? meta : redactBindings(meta as Record<string, unknown>),
+        scrub,
+      ),
+    });
   if (value.cause !== undefined) result.cause = sanitizedError(value.cause, scrub, seen);
   return result;
 }

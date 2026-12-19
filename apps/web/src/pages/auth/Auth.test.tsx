@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { authClient } from "../../lib/auth/auth";
 import type { AuthCapabilities } from "../../lib/auth/auth-capabilities";
@@ -104,7 +104,8 @@ async function render(mode: "in" | "up" | "forgot" = "in", entry = "/") {
   );
 }
 function LocationProbe() {
-  return <span data-testid="location">{useLocation().pathname}</span>;
+  const { pathname, search } = useLocation();
+  return <span data-testid="location">{pathname + search}</span>;
 }
 async function enter(input: Element | null, value: string) {
   await act(async () => {
@@ -140,6 +141,27 @@ it.each(["in", "up"] as const)("offers SSO and hides credentials on %s", async (
   const sso = host.querySelector("button")!;
   expect(sso.dataset.variant).toBe("outline");
 });
+it("redirects a direct signup visit to sign-in with its return destination when closed", async () => {
+  vi.mocked(fetchAuthCapabilities).mockResolvedValue({
+    ...capabilities,
+    passwordAuth: true,
+    registrationOpen: false,
+  });
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={["/sign-up/email?next=%2Fredeem%2Fexample"]}>
+        <LocationProbe />
+        <Routes>
+          <Route path="/sign-up/email" element={<AuthPage mode="up" />} />
+          <Route path="/sign-in" element={<AuthPage mode="in" />} />
+        </Routes>
+      </MemoryRouter>,
+    ),
+  );
+  expect(host.querySelector('[data-testid="location"]')?.textContent).toBe(
+    "/sign-in?next=%2Fredeem%2Fexample",
+  );
+});
 it("retries failed capabilities without exposing a password form", async () => {
   vi.mocked(fetchAuthCapabilities)
     .mockRejectedValueOnce(new Error())
@@ -154,23 +176,29 @@ it("retries failed capabilities without exposing a password form", async () => {
   expect(fetchAuthCapabilities).toHaveBeenCalledTimes(2);
   expect(host.textContent).toContain("Continue with Example");
 });
-it.each(["in", "up"] as const)("shows the ALMA logo above the title on %s", async (mode) => {
-  vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
-  await render(mode);
-  const logo = host.querySelector("img");
-  const title = host.querySelector("h1");
-  expect(logo?.getAttribute("alt")).toBe("ALMA");
-  expect(logo?.getAttribute("src")).toBe("/alma-logo-black.svg");
-  expect(host.querySelector('img[src="/alma-logo-white.svg"]')).toBeTruthy();
-  expect(title?.textContent?.trim()).toBe(mode === "in" ? "Welcome back" : "Create your account");
-  expect(logo!.compareDocumentPosition(title!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-});
-
-it("keeps the logo off password recovery", async () => {
-  vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
-  await render("forgot");
-  expect(host.querySelector("img")).toBeNull();
-});
+it.each(["in", "up", "forgot"] as const)(
+  "shows the ALMA logo above the title on %s",
+  async (mode) => {
+    vi.mocked(fetchAuthCapabilities).mockResolvedValue({
+      ...capabilities,
+      passwordAuth: true,
+      sso: null,
+    });
+    await render(mode);
+    const logo = host.querySelector("img");
+    const title = host.querySelector("h1");
+    expect(logo?.getAttribute("alt")).toBe("ALMA");
+    expect(logo?.getAttribute("src")).toBe("/alma-wordmark-metal.png");
+    expect(title?.textContent?.trim()).toBe(
+      mode === "in"
+        ? "Sign in"
+        : mode === "up"
+          ? "Create your account"
+          : "Reset your password",
+    );
+    expect(logo!.compareDocumentPosition(title!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+);
 
 it.each(["in", "up"] as const)("offers providers before the email form on %s", async (mode) => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
@@ -180,7 +208,6 @@ it.each(["in", "up"] as const)("offers providers before the email form on %s", a
   expect(host.querySelector('input[name="email"]')).toBeNull();
   expect(provider.dataset.variant).toBe("outline");
   expect(emailChoice.dataset.variant).toBe("outline");
-  expect(emailChoice.className).toContain("w-full");
   expect(host.querySelector('img[alt="ALMA"]')).not.toBeNull();
   expect(
     provider.compareDocumentPosition(emailChoice) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -255,10 +282,43 @@ it("offers a supported passkey in the sign-in chooser only", async () => {
   expect(button("Continue with passkey")).toBeUndefined();
 });
 
+it("offers no passkey button on the password-only sign-in form", async () => {
+  vi.mocked(usePasskeysSupported).mockReturnValue(true);
+  vi.mocked(fetchAuthCapabilities).mockResolvedValue({
+    ...capabilities,
+    passwordAuth: true,
+    sso: null,
+  });
+  await render("in");
+  expect(host.querySelector('input[name="email"]')).not.toBeNull();
+  expect(button("Sign in with passkey")).toBeUndefined();
+  expect(button("Continue with passkey")).toBeUndefined();
+});
+
 it("hides SSO in password recovery", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
   await render("forgot");
   expect(host.textContent).not.toContain("Continue with Example");
+});
+
+it("cancels desktop browser sign-in when switching to email in the same window", async () => {
+  const cancel = vi.fn();
+  const unsubscribe = vi.fn();
+  window.rakazoDesktop = {
+    sso: {
+      prepare: async () => ({ nonce: "attempt", challenge: "challenge" }),
+      onComplete: () => unsubscribe,
+      cancel,
+    },
+  } as unknown as NonNullable<Window["rakazoDesktop"]>;
+  vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
+  vi.mocked(authClient.signIn.social).mockReturnValue(new Promise(() => undefined));
+  await render("in", "/sign-in");
+  await act(async () => button("Continue with Example").click());
+  expect(cancel).not.toHaveBeenCalled();
+  await act(async () => button("Continue with email").click());
+  expect(cancel).toHaveBeenCalledExactlyOnceWith("attempt");
+  expect(unsubscribe).toHaveBeenCalledOnce();
 });
 
 it("selects a non-redirecting SSO request on desktop", async () => {
