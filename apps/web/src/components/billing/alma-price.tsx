@@ -1,8 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
-import { formatDopUsd } from "../../lib/alma-price";
+import { formatBillingAmount } from "@rakazo/i18n/billing";
 
 type PricePeriod = "day" | "week" | "month" | "year";
 
+/**
+ * The plan price in US dollars, the currency Stripe Checkout charges, so the plan screen
+ * and the payment screen show the same currency ("$59 / month" in English, "US$59 / mes" in Spanish).
+ */
 export function DualPrice({
   cents,
   period,
@@ -12,8 +16,8 @@ export function DualPrice({
   period: PricePeriod;
   className?: string;
 }) {
-  const { t } = useLingui();
-  const { dop, usd } = formatDopUsd(cents);
+  const { t, i18n } = useLingui();
+  const price = formatBillingAmount(cents, "usd", i18n.locale);
   const label =
     period === "day"
       ? t`day`
@@ -23,12 +27,9 @@ export function DualPrice({
           ? t`month`
           : t`year`;
   return (
-    <span className={`flex flex-col leading-tight ${className}`}>
-      <span className="flex items-baseline gap-1 whitespace-nowrap">
-        <span>{dop}</span>
-        <span className="text-body font-normal text-muted-foreground">/ {label}</span>
-      </span>
-      <span className="text-label font-normal whitespace-nowrap text-muted-foreground">{usd}</span>
+    <span className={`flex items-baseline gap-1 whitespace-nowrap ${className}`}>
+      <span>{price}</span>
+      <span className="text-body font-normal text-muted-foreground">/ {label}</span>
     </span>
   );
 }

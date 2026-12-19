@@ -232,6 +232,8 @@ export class StripeBillingProvider implements BillingProvider {
       customer: input.customerId,
       line_items: [{ price: this.config.priceId, quantity: input.seats }],
       payment_method_collection: "always",
+      // Charge in USD, the currency the plans are priced in, as the other checkouts do.
+      adaptive_pricing: { enabled: false },
       ...this.promotionParams(monthly),
       subscription_data: {
         billing_mode: { type: "classic" },

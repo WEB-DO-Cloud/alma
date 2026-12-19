@@ -73,6 +73,7 @@ describe("Stripe billing HTTP boundary", () => {
       "line_items[0][price]": wire.priceId,
       "line_items[0][quantity]": "4",
       payment_method_collection: "always",
+      "adaptive_pricing[enabled]": "false",
       allow_promotion_codes: "true",
       success_url: urls.successUrl,
       cancel_url: urls.cancelUrl,

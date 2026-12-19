@@ -2156,8 +2156,8 @@ msgid "ALMA credits"
 msgstr "Środki ALMA"
 
 #: apps/mobile/lib/billing/self-hosted-support.ts
-msgid "ALMA is free to self-host. If you'd like to support it, subscribers can email support@rakazo.com for help."
-msgstr "ALMA można bezpłatnie hostować samodzielnie. Jeśli chcesz je wesprzeć, subskrybenci mogą napisać na support@rakazo.com."
+msgid "ALMA is free to self-host. If you'd like to support it, subscribers can contact ALMA support for help."
+msgstr "ALMA można bezpłatnie hostować samodzielnie. Jeśli chcesz je wesprzeć, subskrybenci mogą skontaktować się z pomocą techniczną ALMA."
 
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/web/src/pages/shell/chat/message-view.tsx
