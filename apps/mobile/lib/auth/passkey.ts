@@ -195,6 +195,8 @@ async function signInWithBrowserPasskey(
   if (result.type !== "success") return false;
   const callback = new URL(result.url);
   if (
+    result.url.split("?")[0] !== MOBILE_SIGN_IN_CALLBACK ||
+    callback.hash ||
     callback.protocol !== "alma:" ||
     callback.host !== "sign-in" ||
     (callback.pathname && callback.pathname !== "/")

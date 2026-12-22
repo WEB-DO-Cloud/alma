@@ -159,8 +159,10 @@ export function crossSiteCookieRequest(
   request: Request,
   env: Parameters<typeof isTrustedOrigin>[1],
 ): boolean {
-  if (!cookieAuthenticated(request)) return false;
   const origin = request.headers.get("origin");
+  // Bearer clients skip the browser cookie check, but a native identity must still be exact.
+  if (origin && /^(alma|rakazo):/i.test(origin) && origin !== "alma://") return true;
+  if (!cookieAuthenticated(request)) return false;
   return origin !== null && !isTrustedOrigin(origin, env);
 }
 

@@ -16,7 +16,7 @@ The native workflows require ALMA_MOBILE_RELEASE_ENABLED and ALMA_NATIVE_CUTOVER
 
 The workflow trusts this manual review, then checks EAS build JSON against the reviewed identity and counter before publishing. It cannot query store truth independently. Keep it off if evidence is unavailable or EAS omits required fields. OTA is independent.
 
-Run Expo prebuild from apps/mobile with the approved EXPO_PUBLIC_API_URL and pnpm exec expo prebuild --platform android --no-install. The finalized plugin changes the Java namespace to app.alma without changing the Play ID, authorities or link schemes. Inspect generated Gradle, Kotlin, autolinking and manifest output after Expo upgrades. Both alma and rakazo links are registered. New links use alma. Local release variants use Android Debug signing and cannot update a store install.
+Run Expo prebuild from apps/mobile with the approved EXPO_PUBLIC_API_URL and pnpm exec expo prebuild --platform android --no-install. The finalized plugin changes the Java namespace to app.alma without changing the Play ID, authorities or link schemes. Inspect generated Gradle, Kotlin, autolinking and manifest output after Expo upgrades. Only alma links are registered. The server and clients must change together. Local release variants use Android Debug signing and cannot update a store install.
 
 ## Desktop
 

@@ -83,6 +83,8 @@ export async function continueWithSso(
     if (result.type !== "success") return false;
     const callback = new URL(result.url);
     if (
+      result.url.split("?")[0] !== callbackURL ||
+      callback.hash ||
       callback.protocol !== "alma:" ||
       callback.host !== new URL(callbackURL).host ||
       (callback.pathname && callback.pathname !== "/")

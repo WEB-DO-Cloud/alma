@@ -207,3 +207,18 @@ it("maps a malformed oauth_state cookie to a friendly error instead of URIError"
   await expect(continueWithSso()).rejects.toThrow("Could not continue");
   expect(openAuthSessionAsync).not.toHaveBeenCalled();
 });
+
+it.each([
+  "rakazo://sign-in",
+  "alma://other@sign-in",
+  "alma://sign-in/extra",
+  "alma://sign-in.invalid",
+  "ALMA://sign-in",
+])("rejects a noncanonical return %s", async (target) => {
+  vi.mocked(openAuthSessionAsync).mockResolvedValue({
+    type: "success",
+    url: target + "?cookie=fixture",
+  });
+  await expect(continueWithSso()).rejects.toThrow();
+  expect(replaceSessionTokenIfCurrent).not.toHaveBeenCalled();
+});

@@ -142,8 +142,14 @@ it.each(["rakazo://", "alma://untrusted", "alma://sign-in", "alma:///", "alma://
     expect(crossSiteCookieRequest(rpcRequest({ cookie: "session=fixture", origin }), env)).toBe(
       true,
     );
-    expect(nativeDeviceRequest(rpcRequest({ authorization: "Bearer fixture", origin }))).toBe(
-      false,
-    );
+    const bearer = rpcRequest({ authorization: "Bearer fixture", origin });
+    expect(crossSiteCookieRequest(bearer, env)).toBe(true);
+    expect(nativeDeviceRequest(bearer)).toBe(false);
   },
 );
+
+it("accepts the exact native bearer identity", () => {
+  const request = rpcRequest({ authorization: "Bearer fixture", origin: "alma://" });
+  expect(crossSiteCookieRequest(request, env)).toBe(false);
+  expect(nativeDeviceRequest(request)).toBe(true);
+});
