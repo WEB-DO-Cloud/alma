@@ -13,10 +13,11 @@ import {
   unreadDividerMessageId,
   voiceChatHoldsMessage,
 } from "@rakazo/core";
-import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { Fragment, useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import type { ListRenderItemInfo } from "react-native";
 import { StyleSheet, View } from "react-native";
 import type { MobileBot, MobileMessage, MobileSnapshot } from "../../lib/api/mobile-types";
+import { callClock } from "../../lib/calls/call-session";
 import { useUiLocale } from "../../lib/i18n/i18n";
 import type { UserBubble } from "../../lib/messages/user-bubble";
 import { threadHeaderFloats } from "../../lib/thread/scroll/thread-edges";
@@ -83,9 +84,8 @@ export function useLatestRowActions(current: MessageRowActions): MessageRowActio
       speak: (message) => rowActionsRef.current.speak(message),
       react: (message, reaction) => rowActionsRef.current.react(message, reaction),
       markUnread: (message) => rowActionsRef.current.markUnread(message),
-      report: (message) => rowActionsRef.current.report(message),
-      retrySupport: (message) => rowActionsRef.current.retrySupport(message),
       setPin: (pin) => rowActionsRef.current.setPin(pin),
+      sharePage: (id, hasChart) => rowActionsRef.current.sharePage(id, hasChart),
       skipImage: (input) => rowActionsRef.current.skipImage(input),
       answer: (message, answer, fields, dismiss, remember) =>
         rowActionsRef.current.answer(message, answer, fields, dismiss, remember),
@@ -105,6 +105,7 @@ export function useLatestRowActions(current: MessageRowActions): MessageRowActio
 
 /** Renders the chat's message rows and voice call cards for the live list and pinned pages. */
 export function useThreadRows({
+  receipts,
   snap,
   userId,
   transcript,
@@ -126,6 +127,7 @@ export function useThreadRows({
   highlightedMessageId,
   selectedIds,
 }: {
+  receipts?: ReadonlyMap<string, React.ReactNode[]>;
   snap: MobileSnapshot | null;
   userId: string;
   transcript: ReturnType<typeof useThreadTranscript>;
@@ -236,7 +238,7 @@ export function useThreadRows({
         ? (snap?.activeRuns?.find((run) => run.botId === activityBotId)?.status ??
           (snap?.run?.botId === activityBotId ? snap.run.status : currentBotStatus))
         : undefined;
-      return (
+      const row = (
         <MessageRow
           key={message.id}
           message={message}
@@ -277,7 +279,6 @@ export function useThreadRows({
           activityBotId={activityBotId}
           activityColor={activityBot?.color}
           activityAvatarSet={activityBot?.avatarSet}
-          activityKind={currentBot && currentBot.id === activityBotId ? currentBot.kind : undefined}
           activityStatus={activityStatus}
           userBubble={userBubble}
           inGroup={inGroup}
@@ -288,8 +289,26 @@ export function useThreadRows({
           selected={selectedIds?.has(message.id) ?? false}
         />
       );
+      const links = receipts?.get(message.id);
+      if (!links) return row;
+      // Pinned rows measure their offset relative to the scroll content.
+      if (options?.enableJump)
+        return (
+          <Fragment key={message.id}>
+            {row}
+            {links}
+          </Fragment>
+        );
+      // Only the inverted list needs a wrapper to keep links below the message.
+      return (
+        <View key={message.id} collapsable={false}>
+          {row}
+          {links}
+        </View>
+      );
     },
     [
+      receipts,
       messagesById,
       separateAnswers,
       continuedSenderIds,
@@ -347,6 +366,7 @@ export function useThreadRows({
           />
         ) : null}
         <VoiceChatCard
+          callClock={callClock}
           group={item}
           selectedIds={selectedIds}
           onToggleSelection={rowActions.toggleSelection}
@@ -376,6 +396,7 @@ export function useThreadRows({
           />
         ) : null}
         <VoiceChatCard
+          callClock={callClock}
           group={item}
           selectedIds={selectedIds}
           onToggleSelection={rowActions.toggleSelection}
@@ -394,6 +415,7 @@ export function useThreadRows({
   // Only cross-row inputs that affect already-settled rows invalidate FlatList cells.
   const listExtraData = useMemo(
     () => ({
+      receipts,
       continuedSenderIds,
       showBotSenderName,
       members: snap?.members,
@@ -427,6 +449,7 @@ export function useThreadRows({
       locale,
     }),
     [
+      receipts,
       continuedSenderIds,
       showBotSenderName,
       snap?.members,

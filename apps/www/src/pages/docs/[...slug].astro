@@ -5,6 +5,7 @@ import DocsNav from "../../components/DocsNav.astro";
 import Footer from "../../components/Footer.astro";
 import Header from "../../components/Header.astro";
 import { DOCS_PAGES, DOCS_PATH, DOCS_SLUGS, docsPath } from "../../docs";
+import { githubStarsLabel } from "../../github";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { GITHUB_URL } from "../../site";
 
@@ -28,6 +29,7 @@ const toc = headings.filter((heading) => heading.depth === 2);
 const index = DOCS_SLUGS.indexOf(entry.id);
 const previous = pages.get(DOCS_SLUGS[index - 1]);
 const next = pages.get(DOCS_SLUGS[index + 1]);
+const starsLabel = await githubStarsLabel();
 const currentPath = docsPath(entry.id);
 const COPY_ICONS =
   '<svg class="docs-icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><svg class="docs-icon-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>';
@@ -39,9 +41,22 @@ const markdownPath = currentPath === DOCS_PATH ? "/docs.md" : `${currentPath.sli
   description={entry.data.description ?? `${title} in the ALMA documentation.`}
   markdownAlternate={markdownPath}
 >
+  {
+    entry.id === "bot-api" && (
+      <script is:inline>
+        function redirectMovedSection() {
+          if (location.hash === "#mcp-server") location.replace("/docs/mcp-server/");
+          if (location.hash === "#cli") location.replace("/docs/cli/");
+          if (location.hash === "#build-from-source") location.replace("/docs/cli/#build-from-source");
+        }
+        window.addEventListener("hashchange", redirectMovedSection);
+        redirectMovedSection();
+      </script>
+    )
+  }
   <div class="docs-topbar">
     <div class="docs-shell">
-      <Header section={{ label: "Docs", href: DOCS_PATH }}>
+      <Header starsLabel={starsLabel} section={{ label: "Docs", href: DOCS_PATH }}>
         <button class="docs-search-trigger" type="button" aria-label="Search" aria-keyshortcuts="Meta+K Control+K">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="7"></circle>

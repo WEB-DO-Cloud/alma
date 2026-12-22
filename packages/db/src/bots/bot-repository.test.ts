@@ -535,7 +535,6 @@ describe("createRepos.listSpaceBotsForSpaces", () => {
         name: "Support",
         title: "",
         color: "#123456",
-        kind: "standard",
         avatarSet: "organic",
         notifyOnFinish: false,
         pinned: true,
@@ -550,6 +549,8 @@ describe("createRepos.listSpaceBotsForSpaces", () => {
         updatedAt: "2026-08-19T12:00:00.000Z",
         conversationMode: "shared",
         access: "space",
+        canEdit: true,
+        canManageAccess: false,
       },
     ]);
     const query = findMany.mock.calls.at(-1)![0];

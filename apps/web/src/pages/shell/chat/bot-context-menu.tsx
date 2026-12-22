@@ -26,8 +26,7 @@ import {
   Trash2,
 } from "lucide-react";
 
-type ChatMenuTarget = Pick<Bot, "name" | "pinned" | "sectionId" | "unread"> &
-  Partial<Pick<Bot, "kind">>;
+type ChatMenuTarget = Pick<Bot, "name" | "pinned" | "sectionId" | "unread">;
 
 const PRESET_DAYS: ReadonlySet<SnoozePreset> = new Set(["tomorrow", "nextWeek"]);
 
@@ -69,7 +68,6 @@ export function BotContextMenu({
   onDelete?: () => void;
 }) {
   const { t, i18n } = useLingui();
-  const locked = bot.kind === "support";
   const presetLabels: Record<SnoozePreset, string> = {
     hour: t`1 hour`,
     threeHours: t`3 hours`,
@@ -83,12 +81,10 @@ export function BotContextMenu({
       aria-label={t`Actions for ${bot.name}`}
       className="max-h-[min(420px,calc(100vh-16px))] w-[264px] overflow-y-auto"
     >
-      {locked ? null : (
-        <ContextMenuItem onClick={onTogglePinned}>
-          <Pin />
-          {bot.pinned ? t`Unpin` : t`Pin`}
-        </ContextMenuItem>
-      )}
+      <ContextMenuItem onClick={onTogglePinned}>
+        <Pin />
+        {bot.pinned ? t`Unpin` : t`Pin`}
+      </ContextMenuItem>
       <ContextMenuSub>
         <ContextMenuSubTrigger>
           <Folder />

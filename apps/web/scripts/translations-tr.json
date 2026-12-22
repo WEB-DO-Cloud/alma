@@ -576,6 +576,5 @@
   "Credentials are encrypted and never sent to the model.": "Kimlik bilgileri şifrelenir ve modele asla gönderilmez.",
   "Rename section": "Bölümü yeniden adlandır",
   "Could not rename section": "Bölüm yeniden adlandırılamadı",
-  "{count, plural, one {# message with {peer}} other {# messages with {peer}}}": "{count, plural, one {{peer} ile # mesaj} other {{peer} ile # mesaj}}",
-  "No passkey found on this device. Sign in with your password, then add a passkey in your account.": "Bu cihazda geçiş anahtarı bulunamadı. Parolanla oturum aç, sonra hesabına bir geçiş anahtarı ekle."
+  "{count, plural, one {# message with {peer}} other {# messages with {peer}}}": "{count, plural, one {{peer} ile # mesaj} other {{peer} ile # mesaj}}"
 }

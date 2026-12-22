@@ -1,12 +1,6 @@
 import { lookup } from "node:dns/promises";
 import { MIMEType } from "node:util";
-import {
-  ipVersion,
-  isCloudMetadataHost,
-  isInternalHostname,
-  isNonPublicAddress,
-  normalizeHost,
-} from "@rakazo/contracts";
+import { isBlockedHostname, isNonPublicAddress } from "@rakazo/contracts";
 import {
   parseRetryAfter,
   ResponseTooLargeError,
@@ -22,7 +16,7 @@ import { dispatcherFetch, fetchPairedWithDispatcher } from "../network/undici-fe
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
-const DEFAULT_USER_AGENT = "ALMA/0.1 (+https://alma.com.do)";
+const DEFAULT_USER_AGENT = "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma-clean)";
 
 export class WebHttpError extends Error {
   constructor(
@@ -111,11 +105,7 @@ async function resolvePublicHost(
   return addresses;
 }
 
-export function isBlockedHostname(hostname: string): boolean {
-  const host = normalizeHost(hostname);
-  if (isInternalHostname(host) || isCloudMetadataHost(host)) return true;
-  return ipVersion(host) !== 0 && isNonPublicAddress(host);
-}
+export { isBlockedHostname };
 
 type SafeWebResponse<Body> = {
   url: string;

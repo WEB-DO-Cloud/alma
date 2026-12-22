@@ -3,7 +3,6 @@ import type { WorkspaceExportLimits } from "@rakazo/adapter-kit";
 import type {
   ApnsVoipConfig,
   McpOAuthDefaultClients,
-  McpOAuthPreset,
   MessagingEnvironmentValues,
   SandboxProviderOptions,
 } from "@rakazo/adapters";
@@ -11,18 +10,14 @@ import {
   absoluteHttpOrigin,
   apnsVoipConfig,
   autoReviewMinConfidence,
-  deploymentGoogleClientId,
   deploymentLabsFromEnv,
-  deploymentMemoryPublic,
+  digitalOceanActionGatewayTokenFromEnv,
   inboundOrigin,
   liveModelCatalogEnabled,
   mcpStdioOptionsFromEnv,
   messagingEnvFromProcess,
   openAiCompatAllowPublicHosts,
   parseMcpOAuthDefaultClients,
-  parseMcpOAuthPresetClients,
-  readGooglePickerEnv,
-  readGoogleScopeMode,
   resolveCloudAgentProvider,
   resolveDeploymentModel,
   resolveSandboxProvider,
@@ -46,16 +41,6 @@ import {
   parseEnvFlag,
   phoneCallSettings,
   positiveIntFromEnv,
-  readDigestConfig,
-  readMobileActionsConfig,
-  readMonthlyReportConfig,
-  readNotifyPolicyConfig,
-  readPhase2aConfig,
-  readReferralPromptConfig,
-  readReferralRewardsConfig,
-  readSendUndoConfig,
-  readUndoDispatchConfig,
-  readVoiceNotesConfig,
   SIGNUPS_ENABLED_VALUES,
   signupsOpen,
   uploadSizeFromEnv,
@@ -71,7 +56,6 @@ import {
   resolveScreenProxySecret,
   resolveSupervisorToken,
 } from "@rakazo/core/node/secrets-guard";
-import { readAlmaFlags } from "@rakazo/db";
 import { getLogger, monitoringPseudonymSecret } from "@rakazo/logging";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { parseCreditCodes } from "./billing/credit-codes.js";
@@ -117,6 +101,7 @@ export interface AppEnv extends MessagingEnvironmentValues {
   clientIpHeader: string;
   signupsEnabled: string | undefined;
   signupAllowlist: string | undefined;
+  blockDisposableEmails?: boolean;
   encryptionKey: string;
   contentEncryption: boolean;
   dataDir: string;
@@ -191,38 +176,11 @@ export interface AppEnv extends MessagingEnvironmentValues {
   emailReplyTo?: string;
   /** Mail to bots' addresses, posted by a relay; off unless the domain and secret are both set. */
   inboundEmail?: { domain: string; secret: string };
-  /** Billing turns on only when the secret and webhook are set. Price and coupon are optional. */
+  /** Billing turns on only when all three are set; self-hosted installs leave them unset. */
+  storeBillingConfig?: string;
   stripeSecretKey: string | undefined;
   stripeWebhookSecret: string | undefined;
   stripePriceId: string | undefined;
-  /** Repeating amount-off coupon for new monthly checkouts. Unset keeps promotion codes. */
-  stripePromoCouponId: string | undefined;
-  almaTrialEnabled: boolean;
-  almaTrialDays: number;
-  almaTrialMessageCap: number;
-  almaOnboardingV2: boolean;
-  phase2aEnabled: boolean;
-  phase2aDispatchDelaySeconds: number;
-  notifyPolicyEnabled: boolean;
-  sendUndoEnabled: boolean;
-  undoDispatchEnabled: boolean;
-  voiceNotesEnabled: boolean;
-  digestEnabled: boolean;
-  monthlyReportEnabled: boolean;
-  referralPromptEnabled: boolean;
-  mobileActionsEnabled: boolean;
-  /** Exactly ALMA_GOOGLE_BYO_OAUTH=true. */
-  googleByoOauth: boolean;
-  /** Exactly ALMA_COMPOSIO_INTEGRATIONS=true. */
-  composioIntegrations: boolean;
-  /** Exactly ALMA_EMAIL_IMAP_CONNECTOR=true. */
-  emailImapConnector: boolean;
-  /** ALMA_GOOGLE_OAUTH_CLIENT_ID when it is a Google client ID. Otherwise absent. */
-  googleOAuthClientId?: string;
-  /** Exactly restricted, or limited for every other value. */
-  googleScopeMode: "limited" | "restricted";
-  /** Browser key and Cloud project number. Null when both are unset. */
-  googlePicker: { apiKey: string; appId: string } | null;
   /** Reports signups and plan payments to the affiliate program; off when unset. */
   dubApiKey: string | undefined;
   emailEmulator: boolean;
@@ -248,10 +206,6 @@ export interface AppEnv extends MessagingEnvironmentValues {
   mcpAllowPrivateEndpoint: boolean;
   /** Clients registered for every user, keyed by authorization server (MCP_OAUTH_DEFAULT_CLIENTS). */
   mcpOAuthDefaultClients: McpOAuthDefaultClients;
-  /** OAuth clients for MCP hosts that cannot register one. Secrets stay in this process. */
-  mcpOAuthPresets: McpOAuthPreset[];
-  /** Server-wide memory. Null when unset. Never includes the provider key or URL. */
-  deploymentMemory: { defaultScope: "isolated" | "shared" } | null;
   port: number;
   gitSha: string | undefined;
   /** Oldest client build per kind the API still serves (RAKAZO_MIN_CLIENT_BUILD). */
@@ -337,7 +291,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   for (const key of [
     "RAKAZO_FIRST_ACCOUNT_SETUP",
     "AUTH_PASSWORD_ENABLED",
+    "AUTH_SOCIAL_ENABLED",
     "AUTH_BREACHED_PASSWORD_CHECK_ENABLED",
+    "BLOCK_DISPOSABLE_EMAILS",
     "OIDC_ALLOW_SIGNUP_BYPASS",
   ]) {
     const value = source[key];
@@ -367,8 +323,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   if (firstAccountSetup && !secureHttpOrigin(webOriginFromEnv(source))) {
     throw new Error("RAKAZO_FIRST_ACCOUNT_SETUP requires HTTPS or a loopback web origin");
   }
-  if (!passwordAuth && !issuer)
-    throw new Error("AUTH_PASSWORD_ENABLED=false requires OIDC configuration");
   const oidc =
     issuer && clientId && clientSecret
       ? {
@@ -385,7 +339,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
           authorizationParams: oidcAuthorizationParams(source.OIDC_AUTHORIZATION_PARAMS),
         }
       : undefined;
-  const social = socialAuthFromFields({
+  const configuredSocial = socialAuthFromFields({
     googleClientId: optional(source.GOOGLE_CLIENT_ID),
     googleClientSecret: optional(source.GOOGLE_CLIENT_SECRET),
     appleClientId: optional(source.APPLE_CLIENT_ID),
@@ -393,6 +347,17 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     appleKeyId: optional(source.APPLE_KEY_ID),
     applePrivateKey: applePrivateKey(source),
   });
+  // Keep existing OIDC-only deployments restricted unless the operator opts in.
+  const socialEnabled = source.AUTH_SOCIAL_ENABLED
+    ? source.AUTH_SOCIAL_ENABLED === "true"
+    : passwordAuth || !oidc;
+  if (!socialEnabled && configuredSocial)
+    getLogger().warn(
+      "Google and Apple sign-in are disabled. Set AUTH_SOCIAL_ENABLED=true to enable them.",
+    );
+  const social = socialEnabled ? configuredSocial : undefined;
+  if (!passwordAuth && !oidc && !social)
+    throw new Error("AUTH_PASSWORD_ENABLED=false requires OIDC, Google or Apple sign-in");
   const scimBearerToken = optional(source.SCIM_BEARER_TOKEN);
   if (scimBearerToken && (scimBearerToken.length < 32 || /\s/.test(scimBearerToken)))
     throw new Error("SCIM_BEARER_TOKEN must be at least 32 characters with no spaces");
@@ -443,6 +408,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     firstAccountSetup,
     signupsEnabled: source.SIGNUPS_ENABLED,
     signupAllowlist: source.SIGNUP_ALLOWLIST,
+    blockDisposableEmails: source.BLOCK_DISPOSABLE_EMAILS === "true",
     encryptionKey: resolveEncryptionKey(source),
     contentEncryption: resolveContentEncryption(source),
     dataDir: source.DATA_DIR ?? "./data",
@@ -505,7 +471,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     pipedreamProjectId: optional(source.PIPEDREAM_PROJECT_ID),
     pipedreamEnvironment:
       source.PIPEDREAM_ENVIRONMENT === "production" ? "production" : "development",
-    digitaloceanActionGatewayToken: optional(source.DIGITALOCEAN_ACTION_GATEWAY_TOKEN),
+    digitaloceanActionGatewayToken: digitalOceanActionGatewayTokenFromEnv(source),
     expoAccessToken: optional(source.EXPO_ACCESS_TOKEN),
     apnsVoip: apnsVoipConfig(source),
     smtpUrl: optional(source.SMTP_URL),
@@ -515,11 +481,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     emailFrom: optional(source.EMAIL_FROM),
     emailReplyTo: optional(source.EMAIL_REPLY_TO),
     inboundEmail: inboundEmailFromEnv(source),
+    storeBillingConfig: optional(source.STORE_BILLING_CONFIG),
     stripeSecretKey: optional(source.STRIPE_SECRET_KEY),
     stripeWebhookSecret: optional(source.STRIPE_WEBHOOK_SECRET),
     stripePriceId: optional(source.STRIPE_PRICE_ID),
-    stripePromoCouponId: optional(source.STRIPE_PROMO_COUPON_ID),
-    ...almaFlags(source),
     dubApiKey: optional(source.DUB_API_KEY),
     emailEmulator: source.EMAIL_EMULATOR === "true" && source.NODE_ENV !== "production",
     experiments: optional(source.EXPERIMENTS),
@@ -541,8 +506,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     mcpStdio: mcpStdioOptionsFromEnv(source),
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
     mcpOAuthDefaultClients: parseMcpOAuthDefaultClients(source.MCP_OAUTH_DEFAULT_CLIENTS),
-    mcpOAuthPresets: parseMcpOAuthPresetClients(source.MCP_OAUTH_PRESET_CLIENTS),
-    deploymentMemory: deploymentMemoryPublic(source),
     port: Number(source.API_PORT ?? 3100),
     gitSha: optional(source.GIT_SHA) ?? optional(source.RAKAZO_GIT_SHA),
     minimumClientBuilds: parseMinimumClientBuilds(source.RAKAZO_MIN_CLIENT_BUILD),
@@ -633,34 +596,6 @@ function applePrivateKey(source: NodeJS.ProcessEnv): string | undefined {
   } catch (cause) {
     throw new Error("APPLE_PRIVATE_KEY_FILE could not be read", { cause });
   }
-}
-
-function almaFlags(source: NodeJS.ProcessEnv) {
-  const flags = readAlmaFlags(source);
-  const phase2a = readPhase2aConfig(source);
-  readReferralRewardsConfig(source);
-  return {
-    almaTrialEnabled: flags.trialEnabled,
-    almaTrialDays: flags.trialDays,
-    almaTrialMessageCap: flags.trialMessageCap,
-    almaOnboardingV2: flags.onboardingV2,
-    phase2aEnabled: phase2a.enabled,
-    phase2aDispatchDelaySeconds: phase2a.dispatchDelaySeconds,
-    notifyPolicyEnabled: readNotifyPolicyConfig(source).enabled,
-    sendUndoEnabled: readSendUndoConfig(source).enabled,
-    undoDispatchEnabled: readUndoDispatchConfig(source).enabled,
-    voiceNotesEnabled: readVoiceNotesConfig(source).enabled,
-    digestEnabled: readDigestConfig(source).enabled,
-    monthlyReportEnabled: readMonthlyReportConfig(source).enabled,
-    referralPromptEnabled: readReferralPromptConfig(source).enabled,
-    mobileActionsEnabled: readMobileActionsConfig(source).enabled,
-    googleByoOauth: flags.googleByoOauth,
-    composioIntegrations: flags.composioIntegrations,
-    emailImapConnector: flags.emailImapConnector,
-    googleOAuthClientId: deploymentGoogleClientId(source.ALMA_GOOGLE_OAUTH_CLIENT_ID) ?? undefined,
-    googleScopeMode: readGoogleScopeMode(source),
-    googlePicker: readGooglePickerEnv(source),
-  };
 }
 
 function updaterUrlFromEnv(raw: string | undefined): string | undefined {

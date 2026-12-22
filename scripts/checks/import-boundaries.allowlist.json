@@ -62,7 +62,6 @@
   ],
   "relative": [
     "apps/api/src/account/account-deletion.postgres.test.ts -> ../../../../packages/adapters/src/storage/object-storage.test-support.js",
-    "apps/api/src/account/chief-signup.postgres.test.ts -> ../../../../packages/testkit/src/index.js",
     "apps/api/src/auth/desktop-host-choice.postgres.test.ts -> ../../../../packages/testkit/src/index.js",
     "apps/api/src/auth/request-auth-queries.postgres.test.ts -> ../../../../packages/testkit/src/index.js",
     "apps/api/src/auth/user-device-pair-limit.postgres.test.ts -> ../../../../packages/testkit/src/index.js",
@@ -77,7 +76,6 @@
     "apps/api/src/messaging/team-chat-bridge.test.ts -> ../../../../packages/adapters/src/storage/thread-artifacts.js",
     "apps/api/src/router-test-support.ts -> ../../../packages/adapters/src/models/model-roles.test-support.js",
     "apps/api/src/spaces/organizations.postgres.test.ts -> ../../../../packages/adapters/src/storage/object-storage.test-support.js",
-    "apps/api/src/threads/support-forward.postgres.test.ts -> ../../../../packages/testkit/src/index.js",
     "apps/api/src/threads/thread-lock-budget.postgres.test.ts -> ../../../../packages/adapters/src/bots/child-bots.js",
     "apps/api/src/threads/thread-lock-budget.postgres.test.ts -> ../../../../packages/adapters/src/runs/assembly/run-messages.js",
     "apps/api/src/threads/upload-limit.postgres.test.ts -> ../../../../packages/testkit/src/discard-bot-intro.js",
@@ -148,7 +146,6 @@
     "packages/adapters/src/providers/memory/hindsight/hindsight-memory-provider.test.ts -> ../serenity/serenity-memory-provider.js",
     "packages/adapters/src/providers/memory/honcho/honcho-memory-provider.test.ts -> ../serenity/serenity-memory-provider.js",
     "packages/adapters/src/providers/memory/supermemory/supermemory-memory-provider.test.ts -> ../serenity/serenity-memory-provider.js",
-    "packages/adapters/src/providers/voice/openai-compatible/openai-compatible-voice.ts -> ../openai/openai-voice.js",
     "packages/adapters/src/providers/web/keyless-http/keyless-http-web.test.ts -> ../fake/fake-web.js"
   ]
 }

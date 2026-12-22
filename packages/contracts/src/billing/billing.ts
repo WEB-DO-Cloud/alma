@@ -73,26 +73,25 @@ export interface ByokTierTerms {
  * The own-model plan's tiers, in order. Standard is the plan new organizations start on; the
  * others add computer hours and may offer bigger computers.
  */
-export const BYOK_MONTHLY_PRICE_CENTS: number | null = 5900;
 export const BYOK_TIERS: Record<ByokTier, ByokTierTerms> = {
   standard: {
     name: "Standard",
-    monthlyPriceCents: BYOK_MONTHLY_PRICE_CENTS,
-    annualPriceCents: null,
-    computerAllowanceCents: 500,
+    monthlyPriceCents: 1500,
+    annualPriceCents: 14400,
+    computerAllowanceCents: 750,
     computerSize: "standard",
   },
   pro: {
     name: "Pro",
-    monthlyPriceCents: null,
-    annualPriceCents: null,
+    monthlyPriceCents: 4900,
+    annualPriceCents: 46800,
     computerAllowanceCents: 2000,
     computerSize: "large",
   },
   max: {
     name: "Max",
-    monthlyPriceCents: null,
-    annualPriceCents: null,
+    monthlyPriceCents: 9900,
+    annualPriceCents: 94800,
     computerAllowanceCents: 4000,
     computerSize: "xlarge",
   },
@@ -105,23 +104,9 @@ export const BYOK_TIERS: Record<ByokTier, ByokTierTerms> = {
   },
 };
 
-/** Server price for the standard plan. Unset uses {@link BYOK_MONTHLY_PRICE_CENTS}. `0` is free. */
-export function resolveByokMonthlyPriceCents(
-  settings: NodeJS.ProcessEnv = process.env,
-): number | null {
-  const raw = settings.BYOK_MONTHLY_PRICE_CENTS?.trim();
-  if (raw === "0") return null;
-  if (raw && /^[1-9]\d*$/.test(raw)) return Number(raw);
-  return BYOK_MONTHLY_PRICE_CENTS;
-}
-
 /** The tier's price for new subscriptions billed every `interval`; null when it is not offered. */
 export function byokTierPriceCents(tier: ByokTier, interval: ByokInterval): number | null {
-  const standardMonthly = resolveByokMonthlyPriceCents();
-  if (standardMonthly === null) return null;
-  if (tier === "standard") {
-    return interval === "year" ? BYOK_TIERS.standard.annualPriceCents : standardMonthly;
-  }
+  if (BYOK_TIERS.standard.monthlyPriceCents === null) return null;
   const terms = BYOK_TIERS[tier];
   if (terms.monthlyPriceCents === null) return null;
   return interval === "year" ? terms.annualPriceCents : terms.monthlyPriceCents;
@@ -147,6 +132,7 @@ export const DEFAULT_MONTHLY_CREDIT_AMOUNT = MODEL_CREDIT_AMOUNTS[0];
 export const ModelCreditAmountSchema = z.union(
   MODEL_CREDIT_AMOUNTS.map((amount) => z.literal(amount)),
 );
+export type ModelCreditAmount = z.infer<typeof ModelCreditAmountSchema>;
 /** An amount a purchase or monthly plan may already carry, retired ones included. */
 export const HeldCreditAmountSchema = z.union(
   [...MODEL_CREDIT_AMOUNTS, ...RETIRED_MODEL_CREDIT_AMOUNTS].map((amount) => z.literal(amount)),
@@ -154,18 +140,21 @@ export const HeldCreditAmountSchema = z.union(
 export type HeldCreditAmount = z.infer<typeof HeldCreditAmountSchema>;
 
 /** The amounts to pick from, keeping a plan's retired amount so it still shows as chosen. */
-export function creditAmountChoices(current: HeldCreditAmount): HeldCreditAmount[] {
-  const offered: HeldCreditAmount[] = [...MODEL_CREDIT_AMOUNTS];
-  return offered.includes(current) ? offered : [...offered, current];
+export function creditAmountChoices(
+  current: HeldCreditAmount,
+  offered: readonly ModelCreditAmount[] = MODEL_CREDIT_AMOUNTS,
+): HeldCreditAmount[] {
+  const choices: HeldCreditAmount[] = [...offered];
+  return choices.includes(current) ? choices : [...choices, current];
 }
 
 /** Which native app checkout returns to, when it should leave the browser. */
-export const BillingClientSchema = z.enum(["mobile", "exact"]).optional();
+export const BillingClientSchema = z.enum(["mobile", "exact", "desktop"]).optional();
 export type BillingClient = z.infer<typeof BillingClientSchema>;
 
 /** The deep links the API uses to return checkout to each native app. */
-export const MOBILE_BILLING_CALLBACK_URL = "rakazo://billing";
-export const EXACT_BILLING_CALLBACK_URL = "rakazo-exact://billing-checkout";
+export const MOBILE_BILLING_CALLBACK_URL = "alma://billing";
+export const EXACT_BILLING_CALLBACK_URL = "alma-exact-alpha://billing-checkout";
 
 export const BILLING_CANCELLATION_REASONS = [
   "too_expensive",
@@ -179,7 +168,7 @@ export const BILLING_CANCELLATION_REASONS = [
 ] as const;
 export type BillingCancellationReason = (typeof BILLING_CANCELLATION_REASONS)[number];
 
-export const SELF_HOST_URL = "https://rakazo.com/docs/self-host";
+export const SELF_HOST_URL = "https://alma.invalid/docs/self-host";
 
 export const BillingStatusSchema = z.object({
   funding: z.enum(["byok", "credits"]).nullable().optional(),
@@ -197,6 +186,8 @@ export const BillingStatusSchema = z.object({
   /** The server accepts a quoted amount and checks it before changing a monthly plan. */
   canChangeMonthlyCredits: z.literal(true).optional(),
   creditPurchasesEnabled: z.boolean().optional(),
+  /** The credit amounts the organization may buy now. Absent from older servers, which offer all. */
+  creditAmounts: z.array(ModelCreditAmountSchema).optional(),
   /** Monthly price of the own-key plan, as subscribed when the organization has it; `null` when free. */
   byokPriceCents: z.number().int().positive().nullable().optional(),
   /** How often `byokPriceCents` bills. Absent from older servers, which bill monthly. */
@@ -205,23 +196,15 @@ export const BillingStatusSchema = z.object({
   byokAnnualPriceCents: z.number().int().positive().nullable().optional(),
   /** The own-key plan's tier: the subscribed one, else Standard. Absent from older servers. */
   byokTier: ByokTierSchema.optional(),
-  /**
-   * Discounted monthly price for a new subscriber's first months. Absent from older servers,
-   * and null when no launch coupon covers the plan.
-   */
-  byokPromo: z
-    .object({
-      priceCents: z.number().int().positive(),
-      months: z.number().int().positive(),
-    })
-    .nullable()
-    .optional(),
   /** The server checks the plan terms the owner confirms before charging for a change. */
   canChangeByokPlan: z.literal(true).optional(),
   /** The provider can start paid billing before the trial ends. */
   canEndTrial: z.literal(true).optional(),
   /** The server checks the chosen renewal terms before keeping a trial. */
   canRenewByokTrial: z.literal(true).optional(),
+  /** The app store whose purchases of the own-key plan this server takes. */
+  storeBilling: z.enum(["google-play"]).optional(),
+  storeManaged: z.literal(true).optional(),
   /** The tiers on offer, in order; absent when the own-key plan is free. */
   byokTiers: z
     .array(
@@ -269,22 +252,6 @@ export const BillingStatusSchema = z.object({
   currentPeriodEndsAt: z.string().nullable(),
   cancelAtPeriodEnd: z.boolean(),
   hasCustomer: z.boolean(),
-  /**
-   * No-card trial countdown. Absent from older servers, and null when this organization
-   * has no trial or the trial flag is off.
-   */
-  almaTrial: z
-    .object({
-      endsAt: z.string(),
-      messagesUsed: z.number().int().nonnegative(),
-      messageCap: z.number().int().positive(),
-      daysLeft: z.number().int().nonnegative(),
-      messagesLeft: z.number().int().nonnegative(),
-    })
-    .nullable()
-    .optional(),
-  /** Renewal and currency sentences on the plan page. Absent from older servers. */
-  planClarity: z.boolean().optional(),
   /** Computer hours left in the current allowance period; absent when computers have no limit. */
   computerHoursLeft: z.number().nonnegative().nullable().optional(),
   /** Hours are counted at the Standard size's rate; larger sizes use them faster. */
@@ -316,6 +283,13 @@ export function modelCreditsUsd(status: BillingStatus | null | undefined): numbe
   return status.funding === "credits" || balance > 0 ? balance : null;
 }
 
+/** The credit amounts to offer, as the server allows them. */
+export function offeredCreditAmounts(
+  status: Pick<BillingStatus, "creditAmounts"> | null | undefined,
+): readonly ModelCreditAmount[] {
+  return status?.creditAmounts ?? MODEL_CREDIT_AMOUNTS;
+}
+
 /** A subscription that stopped for want of a payment: it resumes from the billing portal. */
 export function paymentOverdue(status: BillingStatus): boolean {
   return (
@@ -342,17 +316,25 @@ export function isCancelledTrial(status: BillingStatus): boolean {
   return status.state === "trialing" && status.cancelAtPeriodEnd;
 }
 
+/** Store subscriptions are changed in the store, even when the owner can open its portal. */
+function canChangeOwnKeyPlan(status: BillingStatus): boolean {
+  return (
+    status.canManage &&
+    !status.storeManaged &&
+    status.funding === "byok" &&
+    !status.byokFreeUntil &&
+    !status.monthlyAmountCents
+  );
+}
+
 /**
  * Whether an owner can keep a cancelled own-key trial by picking the plan it continues on. Other
  * cancelled trials are renewed in the billing portal.
  */
 export function byokTrialRenewalOffered(status: BillingStatus): boolean {
   return Boolean(
-    status.canManage &&
+    canChangeOwnKeyPlan(status) &&
       isCancelledTrial(status) &&
-      status.funding === "byok" &&
-      !status.byokFreeUntil &&
-      !status.monthlyAmountCents &&
       status.byokPriceCents &&
       status.byokTiers?.length,
   );
@@ -375,11 +357,8 @@ export function byokYearlySavingsPercent(monthlyCents: number, annualCents: numb
  */
 export function byokYearlySwitchSavings(status: BillingStatus): number | null {
   if (
-    !status.canManage ||
-    status.funding !== "byok" ||
+    !canChangeOwnKeyPlan(status) ||
     status.byokInterval === "year" ||
-    status.byokFreeUntil ||
-    status.monthlyAmountCents ||
     status.cancelAtPeriodEnd ||
     (status.state !== "active" && status.state !== "trialing") ||
     !status.byokPriceCents ||
@@ -396,10 +375,7 @@ export function byokYearlySwitchSavings(status: BillingStatus): number | null {
  */
 export function byokTierChangeOffered(status: BillingStatus): boolean {
   return Boolean(
-    status.canManage &&
-      status.funding === "byok" &&
-      !status.byokFreeUntil &&
-      !status.monthlyAmountCents &&
+    canChangeOwnKeyPlan(status) &&
       !status.cancelAtPeriodEnd &&
       (status.state === "active" || status.state === "trialing") &&
       status.byokPriceCents &&

@@ -14,6 +14,12 @@ import {
 } from "./deep-link.js";
 
 describe("parseDeepLink", () => {
+  it("opens legacy app links with the same validation", () => {
+    expect(parseDeepLink("rakazo://app/bot_1?m=id")).toEqual(
+      parseDeepLink("alma://app/bot_1?m=id"),
+    );
+    expect(parseDeepLink("rakazo://app/extra/path")).toBeNull();
+  });
   it("parses valid alma://app/<botId> links with optional query and hash", () => {
     expect(parseDeepLink("alma://app/c000000000000000000000001")).toEqual({
       botId: "c000000000000000000000001",
@@ -34,10 +40,9 @@ describe("parseDeepLink", () => {
 
   it.each([
     ["empty string", ""],
-    ["other scheme", "https://example.com/app/bot-1"],
-    ["previous scheme", "rakazo://app/bot-1"],
+    ["non-rakazo scheme", "https://example.com/app/bot-1"],
     ["javascript scheme", "javascript:alert(1)"],
-    ["opaque scheme without slashes", "alma:app/bot-1"],
+    ["opaque alma without slashes", "alma:app/bot-1"],
     ["unknown host billing", "alma://billing"],
     ["unknown host sign-in", "alma://sign-in"],
     ["unknown host mcp-oauth", "alma://mcp-oauth?code=123"],
@@ -71,7 +76,7 @@ describe("parseDeepLink", () => {
 });
 
 describe("extractDeepLinkFromArgv", () => {
-  it("picks the last valid deep link and ignores invalid links or flags", () => {
+  it("picks the last valid deep link and ignores invalid rakazo links or flags", () => {
     expect(
       extractDeepLinkFromArgv([
         "/usr/bin/rakazo",
@@ -89,7 +94,7 @@ describe("extractDeepLinkFromArgv", () => {
 
   it("returns null when no valid deep link is present", () => {
     expect(
-      extractDeepLinkFromArgv(["Rakazo.exe", "--headless", "alma://billing", "https://x.test"]),
+      extractDeepLinkFromArgv(["ALMA.exe", "--headless", "alma://billing", "https://x.test"]),
     ).toBeNull();
   });
 });
@@ -98,7 +103,7 @@ describe("parseSsoLink", () => {
   it("reads the attempt, the page to open, the provider's refusal and the one-time code", () => {
     expect(
       parseSsoLink(
-        "rakazo://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fapp&code=code_1",
+        "alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fapp&code=code_1",
       ),
     ).toEqual({
       nonce: "6f1c",
@@ -108,7 +113,7 @@ describe("parseSsoLink", () => {
     });
     expect(
       parseSsoLink(
-        "RAKAZO://SSO?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fsign-in&error=access_denied",
+        "ALMA://SSO?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fsign-in&error=access_denied",
       ),
     ).toEqual({
       nonce: "6f1c",
@@ -119,32 +124,32 @@ describe("parseSsoLink", () => {
     // A code the server would not have issued is dropped, so the page lands without a session.
     expect(
       parseSsoLink(
-        "rakazo://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example&code=has%20spaces",
+        "alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example&code=has%20spaces",
       ),
     ).toMatchObject({ code: null });
   });
 
   it.each([
     ["empty string", ""],
-    ["a bot deep link", "rakazo://app/bot-1"],
-    ["no nonce", "rakazo://sso?returnTo=https%3A%2F%2Frakazo.example"],
-    ["no page to open", "rakazo://sso?nonce=6f1c"],
+    ["a bot deep link", "alma://app/bot-1"],
+    ["no nonce", "alma://sso?returnTo=https%3A%2F%2Frakazo.example"],
+    ["no page to open", "alma://sso?nonce=6f1c"],
     [
       "a nonce with other characters",
-      "rakazo://sso?nonce=6f%2Fc&returnTo=https%3A%2F%2Frakazo.example",
+      "alma://sso?nonce=6f%2Fc&returnTo=https%3A%2F%2Frakazo.example",
     ],
-    ["two slashes", "rakazo://sso//?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
-    ["a path under sso", "rakazo://sso/done?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
-    ["a port", "rakazo://sso:8443?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
-    ["credentials", "rakazo://u:p@sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
-    ["leading whitespace", " rakazo://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
+    ["two slashes", "alma://sso//?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
+    ["a path under sso", "alma://sso/done?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
+    ["a port", "alma://sso:8443?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
+    ["credentials", "alma://u:p@sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
+    ["leading whitespace", " alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"],
   ])("rejects %s", (_label, input) => {
     expect(parseSsoLink(input)).toBeNull();
   });
 
   it("is not a bot deep link", () => {
     expect(
-      parseDeepLink("rakazo://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"),
+      parseDeepLink("alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"),
     ).toBeNull();
   });
 });
@@ -153,11 +158,11 @@ describe("extractSsoLinkFromArgv", () => {
   it("picks the last valid sign-in return and ignores flags and bot links", () => {
     expect(
       extractSsoLinkFromArgv([
-        "Rakazo.exe",
-        "--flag=rakazo://sso?nonce=ignored&returnTo=https%3A%2F%2Frakazo.example",
-        "rakazo://app/bot-1",
-        "rakazo://sso?nonce=first&returnTo=https%3A%2F%2Frakazo.example",
-        "rakazo://sso?nonce=&returnTo=https%3A%2F%2Frakazo.example",
+        "ALMA.exe",
+        "--flag=alma://sso?nonce=ignored&returnTo=https%3A%2F%2Frakazo.example",
+        "alma://app/bot-1",
+        "alma://sso?nonce=first&returnTo=https%3A%2F%2Frakazo.example",
+        "alma://sso?nonce=&returnTo=https%3A%2F%2Frakazo.example",
       ]),
     ).toEqual({
       nonce: "first",
@@ -165,7 +170,7 @@ describe("extractSsoLinkFromArgv", () => {
       error: null,
       code: null,
     });
-    expect(extractSsoLinkFromArgv(["Rakazo.exe", "rakazo://app/bot-1"])).toBeNull();
+    expect(extractSsoLinkFromArgv(["ALMA.exe", "alma://app/bot-1"])).toBeNull();
   });
 });
 
@@ -275,20 +280,20 @@ describe("navigateWindowToDeepLink", () => {
 
 describe("parseMcpOAuthLink", () => {
   it("parses desktop MCP OAuth codes and refusals", () => {
-    expect(parseMcpOAuthLink("rakazo://mcp-oauth?state=desktop-1&code=abc")).toEqual({
+    expect(parseMcpOAuthLink("alma://mcp-oauth?state=desktop-1&code=abc")).toEqual({
       state: "desktop-1",
       code: "abc",
     });
-    expect(parseMcpOAuthLink("rakazo://mcp-oauth/?state=desktop-1&code=abc")).toEqual({
+    expect(parseMcpOAuthLink("alma://mcp-oauth/?state=desktop-1&code=abc")).toEqual({
       state: "desktop-1",
       code: "abc",
     });
-    expect(parseMcpOAuthLink("RAKAZO://MCP-OAUTH?state=desktop-1&error=access_denied")).toEqual({
+    expect(parseMcpOAuthLink("ALMA://MCP-OAUTH?state=desktop-1&error=access_denied")).toEqual({
       state: "desktop-1",
       code: null,
     });
     expect(
-      extractMcpOAuthLinkFromArgv(["Rakazo", "rakazo://mcp-oauth?state=desktop-2&code=xyz"]),
+      extractMcpOAuthLinkFromArgv(["ALMA", "alma://mcp-oauth?state=desktop-2&code=xyz"]),
     ).toEqual({
       state: "desktop-2",
       code: "xyz",
@@ -296,10 +301,10 @@ describe("parseMcpOAuthLink", () => {
   });
 
   it("rejects non-desktop states, duplicate parameters, and malformed links", () => {
-    expect(parseMcpOAuthLink("rakazo://mcp-oauth?state=mobile-1&code=abc")).toBeNull();
-    expect(parseMcpOAuthLink("rakazo://mcp-oauth?state=desktop-1&code=a&code=b")).toBeNull();
-    expect(parseMcpOAuthLink("rakazo://mcp-oauth?state=desktop-1&code=a&error=denied")).toBeNull();
-    expect(parseMcpOAuthLink("rakazo://mcp-oauth?state=desktop-1")).toBeNull();
-    expect(parseMcpOAuthLink("rakazo://mcp-oauth?state=desktop-1&code=abc\n")).toBeNull();
+    expect(parseMcpOAuthLink("alma://mcp-oauth?state=mobile-1&code=abc")).toBeNull();
+    expect(parseMcpOAuthLink("alma://mcp-oauth?state=desktop-1&code=a&code=b")).toBeNull();
+    expect(parseMcpOAuthLink("alma://mcp-oauth?state=desktop-1&code=a&error=denied")).toBeNull();
+    expect(parseMcpOAuthLink("alma://mcp-oauth?state=desktop-1")).toBeNull();
+    expect(parseMcpOAuthLink("alma://mcp-oauth?state=desktop-1&code=abc\n")).toBeNull();
   });
 });

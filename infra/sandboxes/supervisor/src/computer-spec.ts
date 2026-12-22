@@ -2,12 +2,6 @@ import { createHash } from "node:crypto";
 import { isIP } from "node:net";
 import path from "node:path";
 import {
-  COMPUTER_HOME,
-  COMPUTER_HOME_LEGACY,
-  COMPUTER_LOGIN,
-  computerHomeEnvironment,
-} from "@rakazo/core/computer-home";
-import {
   COMPUTER_CACHE_ENV,
   MAX_DESKTOP_DISPLAY,
   screenPorts,
@@ -425,7 +419,7 @@ export function assertComputerMountSources(
  * Host directories mounted into every computer in every Space, from SANDBOX_COMPUTER_MOUNTS:
  * comma-separated `source:target[:option...]` entries with options ro (default), rw and rslave.
  * Both paths are absolute without `..`. A target sits below /mnt, /media or /srv: inside
- * the computer home Docker would create the mount point root-owned in the bot's home, which then
+ * /home/rakazo Docker would create the mount point root-owned in the bot's home, which then
  * fails the home ownership check, and system directories are not the operator's to replace.
  */
 export function resolveComputerMounts(
@@ -507,10 +501,7 @@ export function computerMountsMatch(
   desired: ComputerMount[],
 ) {
   const binds = (info.HostConfig.Mounts ?? []).filter(
-    (mount) =>
-      mount.Type === "bind" &&
-      mount.Target !== COMPUTER_HOME &&
-      mount.Target !== COMPUTER_HOME_LEGACY,
+    (mount) => mount.Type === "bind" && mount.Target !== "/home/rakazo",
   );
   const sources = labeledMountSources(info.Config.Labels);
   return (
@@ -683,7 +674,21 @@ function supportsVolumeSubpaths(apiVersion: string) {
   );
 }
 
-export { computerHomeCurrent, homeVolumeMatches } from "./computer-home-mount.js";
+export function homeVolumeMatches(
+  mounts: Docker.ContainerInspectInfo["HostConfig"]["Mounts"],
+  volume: { name: string; subpath: string },
+) {
+  return (
+    mounts?.some(
+      (mount) =>
+        mount.Target === "/home/rakazo" &&
+        mount.Type === "volume" &&
+        mount.Source === volume.name &&
+        mount.VolumeOptions?.Subpath === volume.subpath &&
+        !mount.ReadOnly,
+    ) ?? false
+  );
+}
 
 export interface ComputerCreateInput {
   name: string;
@@ -722,28 +727,18 @@ export type SandboxInput =
 export function containerCreateOptions(input: ComputerCreateInput) {
   const ports = computerPortBindings(input.publishControlPort);
   const extraMounts = (input.mounts ?? []).map(computerMountSettings);
-  const homeVolume = input.homeVolume;
-  const homeVolumeMount = (target: string): Docker.MountSettings =>
-    ({
-      Type: "volume",
-      Source: homeVolume?.name,
-      Target: target,
-      // Docker makes Labels and DriverConfig optional; dockerode's types do not.
-      VolumeOptions: {
-        NoCopy: true,
-        Subpath: homeVolume?.subpath,
-      },
-    }) as Docker.MountSettings;
   return {
     Image: input.image,
     name: input.name,
-    Hostname: COMPUTER_LOGIN,
     User: input.user ?? COMPUTER_USER,
     Tty: true,
     Env: [
       ...Object.entries(COMPUTER_CACHE_ENV).map(([key, value]) => `${key}=${value}`),
       "DISPLAY=:1",
-      ...computerHomeEnvironment(),
+      "HOME=/home/rakazo",
+      "PATH=/home/rakazo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "NPM_CONFIG_PREFIX=/home/rakazo/.local",
+      "PIP_USER=1",
       ...(input.controlToken ? [`RAKAZO_COMPUTER_CONTROL_TOKEN=${input.controlToken}`] : []),
       // Only the render node setting is for the browser; compute GPUs alone keep it in software.
       ...(input.gpu ? [BROWSER_GPU_ENV] : []),
@@ -758,20 +753,25 @@ export function containerCreateOptions(input: ComputerCreateInput) {
     },
     ExposedPorts: ports.ExposedPorts,
     HostConfig: {
-      ...(homeVolume
+      ...(input.homeVolume
         ? {
             Binds: undefined,
             Mounts: [
-              homeVolumeMount(COMPUTER_HOME),
-              homeVolumeMount(COMPUTER_HOME_LEGACY),
+              {
+                Type: "volume" as const,
+                Source: input.homeVolume.name,
+                Target: "/home/rakazo",
+                // Docker makes Labels and DriverConfig optional; dockerode's types do not.
+                VolumeOptions: {
+                  NoCopy: true,
+                  Subpath: input.homeVolume.subpath,
+                } as Docker.MountSettings["VolumeOptions"],
+              },
               ...extraMounts,
             ],
           }
         : {
-            Binds: [
-              `${input.homePath}:${COMPUTER_HOME}`,
-              `${input.homePath}:${COMPUTER_HOME_LEGACY}`,
-            ],
+            Binds: [`${input.homePath}:/home/rakazo`],
             Mounts: extraMounts.length ? extraMounts : undefined,
           }),
       PortBindings: ports.PortBindings,
@@ -789,7 +789,7 @@ export function containerCreateOptions(input: ComputerCreateInput) {
         ? { DeviceRequests: [{ Count: input.computeGpus, Capabilities: [["gpu"]] }] }
         : {}),
     },
-    WorkingDir: COMPUTER_HOME,
+    WorkingDir: "/home/rakazo",
   };
 }
 

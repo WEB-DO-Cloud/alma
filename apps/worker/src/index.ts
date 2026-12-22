@@ -1,22 +1,9 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import type { JobPublisher, JobQueueOrder, JobWorkerHost } from "@rakazo/adapter-kit";
 import { liveModelCatalogEnabled, unwrapEnvFromKeyManager } from "@rakazo/adapters";
-import {
-  digestPushBody,
-  readDigestConfig,
-  readMobileActionsConfig,
-  readMonthlyReportConfig,
-  readNotifyPolicyConfig,
-  readPhase2aConfig,
-  readReferralPromptConfig,
-  readReferralRewardsConfig,
-  readSendUndoConfig,
-  readUndoDispatchConfig,
-  readVoiceNotesConfig,
-} from "@rakazo/core";
 import { loadRootEnv } from "@rakazo/core/node/load-root-env";
 import { stopOnShutdownSignals } from "@rakazo/core/node/shutdown-signals";
-import { startWorkerHealth } from "./health.js";
+import { startWorkerHealth, watchWorkerMemory } from "./health.js";
 
 loadRootEnv();
 await unwrapEnvFromKeyManager();
@@ -38,7 +25,6 @@ import {
   createLifecycleEmailSender,
   createMediaGenerationProvider,
   createMeetingServices,
-  createMemoryProviderResolver,
   createPaymentWalletProvider,
   createPostgresReconciliationLeadership,
   createPushDelivery,
@@ -48,9 +34,8 @@ import {
   createRunRuntime,
   createRunSandbox,
   createTicketChangeNotifier,
-  drainRuns,
+  drainRunAttempts,
   emailProviderConfigFromEnv,
-  flushNotificationBatches,
   GraphileJobPublisher,
   homeCacheSweeper,
   homeStorageSweeper,
@@ -61,16 +46,15 @@ import {
   PiAgentRuntime,
   PostgresRealtimeFanout,
   RemoteDiskAgentHomeStore,
-  RUN_DRAIN_MS,
   RunJobPublisher,
   RunStarter,
   RunWorkerHost,
   resolvePiSessionRoot,
   resolveSandboxProvider,
   runRuntimeEnvFromProcess,
+  ScriptedAgentRuntime,
+  SpaceMemoryProviderResolver,
   sandboxProviderOptionsFromEnv,
-  selectChatRuntime,
-  sendApprovedEmailDraft,
   shutdownPiTelemetry,
   startServerFoundation,
   UserDevices,
@@ -91,11 +75,8 @@ import {
   createDb,
   databaseCapacityBackoffMs,
   databaseOutage,
-  dispatchDueDrafts,
   parsePositiveInteger,
-  readAlmaFlags,
   runAsSystem,
-  scanDigests,
 } from "@rakazo/db";
 import { bestEffort, SERVICE_NAMES } from "@rakazo/logging";
 import { createRootLogger } from "@rakazo/logging/axiom";
@@ -105,17 +86,6 @@ import { MarkdownMemoryStore } from "@rakazo/memory";
 const logger = await createRootLogger(SERVICE_NAMES.worker);
 
 async function main() {
-  readAlmaFlags();
-  readPhase2aConfig();
-  readNotifyPolicyConfig();
-  readSendUndoConfig();
-  readUndoDispatchConfig();
-  readVoiceNotesConfig();
-  readDigestConfig();
-  readMonthlyReportConfig();
-  readReferralPromptConfig();
-  readReferralRewardsConfig();
-  readMobileActionsConfig();
   const stopStallWatch = watchEventLoopStalls("worker.event_loop_stalled");
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) throw new Error("DATABASE_URL is required");
@@ -133,6 +103,7 @@ async function main() {
   // A larger max competes for Postgres max_connections (53300).
   const created = createDb(databaseUrl, {
     poolMax,
+    idleTimeoutMillis: parsePositiveInteger(process.env.DB_POOL_IDLE_MS, 0),
     applicationName: "rakazo-worker",
     keyProvider: contentKeyProviderFromEnv(),
   });
@@ -146,36 +117,34 @@ async function main() {
     encryptionKey: resolveEncryptionKey(process.env),
     runningExperiments: process.env.EXPERIMENTS,
   });
-  const { prisma, realtime, secrets, analytics, events } = foundation;
+  const { prisma, realtime, secrets, analytics, experiments, events } = foundation;
   // Fail at boot rather than on the first catalog read, which would fail a run.
   liveModelCatalogEnabled(process.env);
   const env = runRuntimeEnvFromProcess(process.env);
   // Read per request by model connections; refuse a bad value at boot like the API does.
   openAiCompatAllowPublicHosts();
   const boardEvents = createBoardEvents(realtime);
-  const runtime = selectChatRuntime(
-    process.env.AGENT_RUNTIME ?? "pi",
-    new PiAgentRuntime({ sessionRoot: resolvePiSessionRoot(env.dataDir) }),
-  );
+  const runtime =
+    process.env.AGENT_RUNTIME === "scripted"
+      ? new ScriptedAgentRuntime()
+      : new PiAgentRuntime({ sessionRoot: resolvePiSessionRoot(env.dataDir) });
   const sandboxProvider = resolveSandboxProvider(process.env);
   const sandboxOptions = sandboxProviderOptionsFromEnv(process.env);
-  const memoryProviders = createMemoryProviderResolver(prisma, secrets);
+  const memoryProviders = new SpaceMemoryProviderResolver(prisma, secrets);
   const home = createAgentHomeStore(env.dataDir, prisma, process.env, {
     saveLimits: env.workspaceSaveLimits,
     pool: pool,
   });
-  void home.removeStaleStaging().catch((error) => logger.error("home staging cleanup", error));
   const artifacts = createArtifactStore(env.dataDir, prisma);
   const shutdown = new AbortController();
   const inMemoryJobs = process.env.WAKEUP_DRIVER === "memory" ? new InMemoryJobQueue() : undefined;
   // A stop lets the runs this worker is executing end their turn before they are handed back.
   // Only where the deployment says a stopping worker is left alone that long: one killed
   // within seconds would leave a run mid-turn waiting for its lease to expire.
-  const runDrain = drainRuns(
-    shutdown.signal,
-    process.env.RUN_DRAIN_ENABLED === "true" ? RUN_DRAIN_MS : 0,
-  );
+  const draining = process.env.RUN_DRAIN_ENABLED === "true";
+  const runDrain = drainRunAttempts(shutdown.signal, draining);
   const runs = new RunStarter(realtime, { signal: shutdown.signal });
+  const stopMemoryWatch = watchWorkerMemory(() => runs.activeRuns, shutdown.signal);
   const jobs: JobPublisher & JobQueueOrder =
     inMemoryJobs ?? new RunJobPublisher(prisma, new GraphileJobPublisher(pool, prisma), runs);
   foundation.useJobs(jobs);
@@ -252,6 +221,7 @@ async function main() {
   const phoneCalls = await configuredPhoneCalls({ prisma, events, jobs, realtime, notifications });
   const { executor, jobHandlers, messagingDelivery, teamChat } = createRunRuntime(env, connectors, {
     analytics,
+    experiments,
     phoneCalls,
     pageRevisionRuntime: new PiAgentRuntime(),
     mediaGeneration,
@@ -295,8 +265,7 @@ async function main() {
     ),
     paymentWallet,
     realtime,
-    stoppingSignal: shutdown.signal,
-    shutdownSignal: runDrain.signal,
+    ...runDrain.signals,
   });
 
   const jobHost: JobWorkerHost =
@@ -310,6 +279,7 @@ async function main() {
 
   const reconciler = createRunReconciler(
     {
+      analytics,
       prisma,
       secretStore: secrets,
       phoneCalls,
@@ -334,55 +304,6 @@ async function main() {
     },
     { messagingDelivery, teamChat },
   );
-  const notifyFlush = setInterval(() => {
-    if (!("deliver" in notifications) || typeof notifications.deliver !== "function") return;
-    const push = notifications as {
-      deliver: Parameters<typeof flushNotificationBatches>[1]["deliver"];
-    };
-    void flushNotificationBatches(prisma, push, (userId) => ({
-      operationId: "notify-flush",
-      traceId: "notify-flush",
-      spaceId: "",
-      userId,
-      botId: "notify",
-      signal: shutdown.signal,
-    }));
-  }, 30 * 60_000);
-  notifyFlush.unref();
-  const undoDispatch = setInterval(() => {
-    void dispatchDueDrafts(prisma, (draft) =>
-      sendApprovedEmailDraft(
-        { prisma, email: email ?? null, domain: process.env.INBOUND_EMAIL_DOMAIN?.trim() },
-        draft,
-      ),
-    );
-  }, 5_000);
-  undoDispatch.unref();
-  const digestScan = setInterval(() => {
-    void scanDigests(prisma).then((pushes) =>
-      Promise.all(
-        pushes.map((push) =>
-          notifications.send(
-            {
-              kind: "completion",
-              title: "ALMA",
-              body: digestPushBody(push.kind, null),
-              botId: "digest",
-              threadId: "digest",
-            },
-            {
-              operationId: "digest",
-              traceId: "digest",
-              spaceId: "",
-              userId: push.userId,
-              signal: shutdown.signal,
-            },
-          ),
-        ),
-      ),
-    );
-  }, 60_000);
-  digestScan.unref();
   let stopHealth: (() => Promise<void>) | undefined;
   let stopping = false;
   let stopped: Promise<void> | undefined;
@@ -390,10 +311,6 @@ async function main() {
     (stopped ??= (async () => {
       stopping = true;
       shutdown.abort();
-      clearInterval(notifyFlush);
-      clearInterval(undoDispatch);
-      clearInterval(digestScan);
-      stopStallWatch();
       try {
         await stopHealth?.();
         await reconciler.stop();
@@ -406,6 +323,8 @@ async function main() {
         // wait is bounded; the process exits right after.
         await Promise.race([bestEffort("close database pool", pool.end()), abortableDelay(10_000)]);
       } finally {
+        stopStallWatch();
+        stopMemoryWatch();
         await analytics?.flush();
         await shutdownPiTelemetry();
         await logger.flush({ timeoutMs: 2_000 });

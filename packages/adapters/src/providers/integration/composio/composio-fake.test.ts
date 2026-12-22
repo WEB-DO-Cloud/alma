@@ -2,7 +2,7 @@ import type { ConnectedAccountStatus } from "@composio/core";
 import type { AdapterContext, ConnectorEvent } from "@rakazo/adapter-kit";
 import { ConnectorAuthUnavailableError } from "@rakazo/adapter-kit";
 import { CONNECTOR_AUTH_UNAVAILABLE } from "@rakazo/contracts";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createConnectorStack } from "../../../integrations/connector-registry.js";
 import { ComposioConnector } from "./composio-connector.js";
 import { FakeComposioClient } from "./composio-fake.js";
@@ -240,129 +240,6 @@ describe("ComposioConnector over the fake Composio client", () => {
     await expect(connect(new ComposioConnector({ client: fake }), "SHOPIFY")).resolves.toMatch(
       /^ca_/,
     );
-  });
-
-  it("keeps a toolkit category and hides apps with no managed sign-in", async () => {
-    const fake = new FakeComposioClient([
-      {
-        slug: "GMAIL",
-        name: "Gmail",
-        logo: "https://example.test/gmail.svg",
-        noAuth: false,
-        category: "Communication",
-      },
-      { slug: "SHOPIFY", name: "Shopify", logo: null, noAuth: false, needsSignInSetup: true },
-      { slug: "LINEAR", name: "Linear", logo: null, noAuth: false },
-    ]);
-    const catalog = await new ComposioConnector({ client: fake }).catalog(context());
-    expect(catalog.map((item) => item.slug).sort()).toEqual(["GMAIL", "LINEAR"]);
-    expect(catalog.find((item) => item.slug === "GMAIL")).toMatchObject({
-      category: "Communication",
-      logo: "https://example.test/gmail.svg",
-    });
-  });
-
-  it("lists every app when a project with no auth configs reports no managed sign-in", async () => {
-    const fake = new FakeComposioClient([
-      { slug: "GMAIL", name: "Gmail", logo: null, noAuth: false, needsSignInSetup: true },
-      { slug: "SLACK", name: "Slack", logo: null, noAuth: false, needsSignInSetup: true },
-      { slug: "SHOPIFY", name: "Shopify", logo: null, noAuth: false, needsSignInSetup: true },
-    ]);
-    const catalog = await new ComposioConnector({ client: fake }).catalog(context());
-    expect(catalog.map((item) => item.slug).sort()).toEqual(["GMAIL", "SHOPIFY", "SLACK"]);
-  });
-
-  it("trusts the session directory when the toolkit list says nothing has managed auth", async () => {
-    const fake = new FakeComposioClient([
-      { slug: "GMAIL", name: "Gmail", logo: null, noAuth: false, needsSignInSetup: true },
-      { slug: "SHOPIFY", name: "Shopify", logo: null, noAuth: false, needsSignInSetup: true },
-    ]);
-    const withSessionSchemes = Object.assign(fake, {
-      getClient: () => ({
-        toolRouter: {
-          session: {
-            toolkits: async () => ({
-              items: [
-                {
-                  slug: "GMAIL",
-                  name: "Gmail",
-                  is_no_auth: false,
-                  composio_managed_auth_schemes: ["OAUTH2"],
-                  meta: { logo: "https://example.test/gmail.svg" },
-                },
-                {
-                  slug: "SHOPIFY",
-                  name: "Shopify",
-                  is_no_auth: false,
-                  composio_managed_auth_schemes: [],
-                  meta: {},
-                },
-              ],
-              next_cursor: null,
-            }),
-          },
-        },
-      }),
-    });
-    const catalog = await new ComposioConnector({ client: withSessionSchemes }).catalog(context());
-    expect(catalog.map((item) => item.slug)).toEqual(["GMAIL"]);
-    expect(catalog[0]).toMatchObject({
-      name: "Gmail",
-      logo: "https://example.test/gmail.svg",
-      connectorId: "composio",
-    });
-  });
-
-  it("creates a managed auth config and retries when connect starts with none", async () => {
-    const { fake, connector } = setup();
-    let attempts = 0;
-    const create = fake.create.bind(fake);
-    fake.create = async (userId, config) => {
-      const session = await create(userId, config);
-      const authorize = session.authorize.bind(session);
-      session.authorize = async (toolkit, options) => {
-        attempts += 1;
-        if (attempts === 1) {
-          throw new Error(
-            '400 {"error":{"message":"Composio does not manage auth for toolkit gmail.","code":4308,"slug":"ToolRouterV2_NoManagedAuth","status":400}}',
-          );
-        }
-        return authorize(toolkit, options);
-      };
-      return session;
-    };
-    const created: Array<{ slug: string; type: string }> = [];
-    fake.authConfigs.create = async (slug, config) => {
-      created.push({ slug, type: config.type });
-      return { id: "ac_gmail" };
-    };
-
-    const result = await connector.begin(
-      { provider: "GMAIL", redirectUrl: "http://example.test/callback" },
-      context(),
-    );
-
-    expect(created).toEqual([{ slug: "GMAIL", type: "use_composio_managed_auth" }]);
-    expect(result.state).toMatch(/^ca_/);
-    expect(attempts).toBe(2);
-  });
-
-  it("does not create an auth config for an app the directory says has no managed sign-in", async () => {
-    const fake = new FakeComposioClient([
-      { slug: "GMAIL", name: "Gmail", logo: null, noAuth: false },
-      { slug: "SHOPIFY", name: "Shopify", logo: null, noAuth: false, needsSignInSetup: true },
-    ]);
-    let created = 0;
-    fake.authConfigs.create = async () => {
-      created += 1;
-      return { id: "ac_shopify" };
-    };
-    const connector = new ComposioConnector({ client: fake });
-    await connector.catalog(context());
-    await expect(connect(connector, "SHOPIFY")).rejects.toBeInstanceOf(
-      ConnectorAuthUnavailableError,
-    );
-    expect(created).toBe(0);
   });
 
   it("lists every app when the sign-in lookup fails", async () => {
@@ -726,5 +603,116 @@ describe("Composio connected-account lifecycle", () => {
     fake.connect("user-2", "gmail", "EXPIRED");
 
     await expect(connector.listReconnectRefs(context())).resolves.toEqual(ids.slice(2));
+  });
+});
+
+describe("declared reads", () => {
+  const batch = {
+    tool: "COMPOSIO_MULTI_EXECUTE_TOOL",
+    args: {},
+    executionId: "execution",
+    route: { connectorId: "composio", toolName: "COMPOSIO_MULTI_EXECUTE_TOOL" },
+  };
+
+  it("frees only the actions the catalog tags as reads, asking it once per action", async () => {
+    const client = new FakeComposioClient();
+    const list = client.getClient().tools.list;
+    let lookups = 0;
+    const { tools, toolkits } = client.getClient();
+    client.getClient = () => ({
+      toolkits,
+      tools: {
+        ...tools,
+        list: (query, options) => {
+          lookups += 1;
+          return list(query, options);
+        },
+      },
+    });
+    const { connector } = createConnectorStack(new ComposioConnector({ client }));
+    const actions = ["gmail_fetch_emails", "GMAIL_SEND_EMAIL", "GMAIL_UNKNOWN", "COMPOSIO_X"];
+
+    await expect(connector.declaredReads(batch, actions, context())).resolves.toEqual(
+      new Set(["gmail_fetch_emails"]),
+    );
+    await connector.declaredReads(batch, actions, context());
+    expect(lookups).toBe(1);
+  });
+
+  it("asks again later for an action a partial answer left out", async () => {
+    const client = new FakeComposioClient();
+    let lookups = 0;
+    const { tools, toolkits } = client.getClient();
+    client.getClient = () => ({
+      toolkits,
+      tools: {
+        ...tools,
+        list: async () => {
+          lookups += 1;
+          return {
+            items: [{ slug: "GMAIL_LIST_LABELS", tags: ["readOnlyHint"] }],
+            next_cursor: "1",
+          };
+        },
+      },
+    });
+    const { connector } = createConnectorStack(new ComposioConnector({ client }));
+    const actions = ["GMAIL_LIST_LABELS", "GMAIL_FETCH_EMAILS"];
+
+    await expect(connector.declaredReads(batch, actions, context())).resolves.toEqual(
+      new Set(["GMAIL_LIST_LABELS"]),
+    );
+    await connector.declaredReads(batch, actions, context());
+    expect(lookups).toBe(2);
+  });
+
+  it("fails the lookup with a redacted message when the catalog cannot be asked", async () => {
+    const client = new FakeComposioClient();
+    const { tools, toolkits } = client.getClient();
+    client.getClient = () => ({
+      toolkits,
+      tools: {
+        ...tools,
+        list: async () => {
+          throw new Error("catalog unavailable");
+        },
+      },
+    });
+    const { connector } = createConnectorStack(new ComposioConnector({ client }));
+
+    await expect(connector.declaredReads(batch, ["GMAIL_FETCH_EMAILS"], context())).rejects.toThrow(
+      "catalog unavailable",
+    );
+  });
+
+  it("stops freeing an action once its verdict expires and is not confirmed again", async () => {
+    vi.useFakeTimers();
+    try {
+      const client = new FakeComposioClient();
+      const list = client.getClient().tools.list;
+      let partial = false;
+      const { tools, toolkits } = client.getClient();
+      client.getClient = () => ({
+        toolkits,
+        tools: {
+          ...tools,
+          list: async (query, options) => {
+            if (partial) return { items: [], next_cursor: "1" };
+            return list(query, options);
+          },
+        },
+      });
+      const { connector } = createConnectorStack(new ComposioConnector({ client }));
+      await expect(
+        connector.declaredReads(batch, ["GMAIL_FETCH_EMAILS"], context()),
+      ).resolves.toEqual(new Set(["GMAIL_FETCH_EMAILS"]));
+      vi.advanceTimersByTime(2 * 60 * 60 * 1000);
+      partial = true;
+      await expect(
+        connector.declaredReads(batch, ["GMAIL_FETCH_EMAILS"], context()),
+      ).resolves.toEqual(new Set());
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

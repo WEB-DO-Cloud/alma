@@ -1,3 +1,4 @@
+import { nativeOrigin } from "../api/native-origin";
 import { t } from "@lingui/core/macro";
 import type { AuthCapabilities } from "@rakazo/contracts";
 import { hostMatchesPasskeyRpId, passkeyOfferDismissedKey, shouldOfferPasskey } from "@rakazo/core";
@@ -79,33 +80,6 @@ export async function passkeysAvailable(
   return (await loadNative()) !== null;
 }
 
-/** Text for a failed native sheet. A missing passkey gets account copy; other failures keep the native message. */
-function nativePasskeyError(error: unknown): Error {
-  const record = (typeof error === "object" && error !== null ? error : {}) as {
-    code?: unknown;
-    name?: unknown;
-    message?: unknown;
-  };
-  const name = typeof record.name === "string" ? record.name : "";
-  const code = record.code == null || record.code === "" ? "" : String(record.code);
-  const message =
-    typeof error === "string"
-      ? error.trim()
-      : typeof record.message === "string"
-        ? record.message.trim()
-        : "";
-  console.warn("passkey failed", { name, code, message });
-  // Credential Manager's NoCredentialException, and the same fact worded as a sentence.
-  if (/no[\s_-]?credentials/i.test(`${name} ${code} ${message}`)) {
-    return new Error(
-      t`No passkey found on this device. Sign in with your password, then add a passkey in your account.`,
-    );
-  }
-  if (message) return new Error(message);
-  const detail = [name, code].filter(Boolean).join(" ");
-  return new Error(detail ? `${t`Could not continue`} (${detail})` : t`Could not continue`);
-}
-
 /**
  * Sign-in uses native passkeys when this binary is associated with the server, and falls back
  * to an auth browser session on other HTTPS servers (such as custom servers) that support it.
@@ -177,8 +151,6 @@ async function exclusive<T>(run: () => Promise<T>, idle: T): Promise<T> {
   }
 }
 
-const MOBILE_SIGN_IN_CALLBACK = "rakazo://sign-in";
-
 async function savePasskeySession(
   flow: ReturnType<typeof captureFlow>,
   token: string,
@@ -200,7 +172,7 @@ async function signInWithBrowserPasskey(
 ): Promise<boolean> {
   const start = await fetchMobileJson<{ url?: string; verifier?: string }>(
     `${flow.apiBase}/api/auth/mobile-passkey/start`,
-    { ...WITHOUT_COOKIE_JAR, method: "POST", headers: { origin: "rakazo://" } },
+    { ...WITHOUT_COOKIE_JAR, method: "POST", headers: { origin: nativeOrigin(flow.apiBase) } },
     {},
   );
   if (
@@ -216,13 +188,14 @@ async function signInWithBrowserPasskey(
   const { openAuthSessionAsync } = await import("expo-web-browser").catch(() => {
     throw new Error(t`Could not continue`);
   });
-  const result = await openAuthSessionAsync(start.body.url, MOBILE_SIGN_IN_CALLBACK, {
+  const callbackURL = nativeOrigin(flow.apiBase) + "sign-in";
+  const result = await openAuthSessionAsync(start.body.url, callbackURL, {
     preferEphemeralSession: true,
   });
   if (result.type !== "success") return false;
   const callback = new URL(result.url);
   if (
-    callback.protocol !== "rakazo:" ||
+    callback.protocol !== new URL(callbackURL).protocol ||
     callback.host !== "sign-in" ||
     (callback.pathname && callback.pathname !== "/")
   ) {
@@ -236,7 +209,7 @@ async function signInWithBrowserPasskey(
     {
       ...WITHOUT_COOKIE_JAR,
       method: "POST",
-      headers: { "content-type": "application/json", origin: "rakazo://" },
+      headers: { "content-type": "application/json", origin: nativeOrigin(flow.apiBase) },
       body: JSON.stringify({ code, verifier: start.body.verifier }),
     },
     {},
@@ -267,7 +240,7 @@ export function signInWithPasskey(
     if (!passkeys) throw new Error(t`Could not continue`);
     const options = await fetchMobileJson<RequestOptions>(
       `${flow.apiBase}/api/auth/passkey/generate-authenticate-options`,
-      { ...WITHOUT_COOKIE_JAR, headers: { origin: "rakazo://" } },
+      { ...WITHOUT_COOKIE_JAR, headers: { origin: nativeOrigin(flow.apiBase) } },
       {} as RequestOptions,
     );
     if (!options.response.ok || options.invalidJson)
@@ -279,7 +252,7 @@ export function signInWithPasskey(
       credential = await passkeys.get(options.body);
     } catch (error) {
       if (cancelled(error)) return false;
-      throw nativePasskeyError(error);
+      throw new Error(t`Could not continue`);
     }
     if (!credential) return false;
     flow.requireCurrent();
@@ -288,7 +261,7 @@ export function signInWithPasskey(
       {
         ...WITHOUT_COOKIE_JAR,
         method: "POST",
-        headers: { "content-type": "application/json", origin: "rakazo://", cookie },
+        headers: { "content-type": "application/json", origin: nativeOrigin(flow.apiBase), cookie },
         body: JSON.stringify({ response: credential }),
       },
       {},
@@ -309,7 +282,7 @@ export function addPasskey(): Promise<boolean> {
     flow.requireCurrent();
     const options = await fetchMobileJson<CreationOptions>(
       `${flow.apiBase}/api/auth/passkey/generate-register-options`,
-      { ...WITHOUT_COOKIE_JAR, headers: { origin: "rakazo://", ...headers } },
+      { ...WITHOUT_COOKIE_JAR, headers: { origin: nativeOrigin(flow.apiBase), ...headers } },
       {} as CreationOptions,
     );
     if (!options.response.ok || options.invalidJson)
@@ -321,7 +294,7 @@ export function addPasskey(): Promise<boolean> {
       credential = await passkeys.create(options.body);
     } catch (error) {
       if (cancelled(error)) return false;
-      throw nativePasskeyError(error);
+      throw new Error(t`Could not continue`);
     }
     if (!credential) return false;
     flow.requireCurrent();
@@ -332,7 +305,7 @@ export function addPasskey(): Promise<boolean> {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: nativeOrigin(flow.apiBase),
           cookie,
           ...headers,
         },
@@ -352,7 +325,7 @@ async function passkeyRequest<T>(path: string, body?: unknown): Promise<T> {
     {
       method: body === undefined ? "GET" : "POST",
       headers: {
-        origin: "rakazo://",
+        origin: nativeOrigin(currentApiBase()),
         ...(body === undefined ? {} : { "content-type": "application/json" }),
         ...(await authHeaders()),
       },
@@ -400,7 +373,7 @@ async function passkeyOfferDue(userId: string): Promise<boolean> {
     session?: { createdAt?: string };
   } | null>(
     `${currentApiBase()}/api/auth/get-session`,
-    { headers: { origin: "rakazo://", ...(await authHeaders()) } },
+    { headers: { origin: nativeOrigin(currentApiBase()), ...(await authHeaders()) } },
     null,
   );
   if (!response.ok || body?.user?.id !== userId || !body.user.createdAt || !body.session?.createdAt)

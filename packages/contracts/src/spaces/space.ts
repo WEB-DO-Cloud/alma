@@ -19,7 +19,6 @@ const SpaceBotSchema = ListedBotSchema.pick({
   color: true,
   avatarSet: true,
   notifyOnFinish: true,
-  kind: true,
   pinned: true,
   sectionId: true,
   unread: true,
@@ -32,6 +31,8 @@ const SpaceBotSchema = ListedBotSchema.pick({
   updatedAt: true,
   conversationMode: true,
   access: true,
+  canEdit: true,
+  canManageAccess: true,
 });
 export type SpaceBot = z.infer<typeof SpaceBotSchema>;
 
@@ -144,8 +145,6 @@ export const SpaceMemoryConfigSchema = z.object({
   settings: z.record(z.string(), z.string()),
   defaultMemoryScope: MemoryScopeSchema,
   updatedAt: z.string(),
-  /** The deployment chose the provider. Settings then omit the URL and key. */
-  managedByServer: z.boolean().optional(),
   connectionVersion: z.string().optional(),
   /** One line naming the connection, written by the provider. Absent from older servers. */
   connectionLabel: z.string().optional(),
@@ -173,6 +172,7 @@ export const SpaceChangeKind = z.enum([
   "preferences",
   "memory",
   "messagePins",
+  "cart",
   "integrations",
   "integrationInventory",
   "vault",
@@ -187,5 +187,6 @@ export const CAPABILITY_READ_PATHS = [
   "agentSkills/list",
   "agentSkills/get",
   "mcp/servers/list",
+  "mcp/servers/spaceAccess",
   "spacePolicy/get",
 ] as const;

@@ -313,27 +313,15 @@ class RakazoNotificationService : Service() {
       liveBuilder.setShortCriticalText(context.getString(R.string.rakazo_live_working))
     }
     val notification = liveBuilder.build()
-    // The ALMA Play build strips the remote-messaging foreground permission and
-    // type; startForeground() would then throw and crash the app. Post a normal
-    // notification instead (Expo push still covers background delivery).
-    val foreground = ForegroundServiceGate.canStart(
-      this,
-      RakazoNotificationService::class.java,
-      ForegroundServiceGate.TYPE_REMOTE_MESSAGING,
-      ForegroundServiceGate.FOREGROUND_SERVICE_REMOTE_MESSAGING,
-    )
-    val promoted = foreground && runCatching {
-      if (Build.VERSION.SDK_INT >= 34) {
-        startForeground(
-          LIVE_NOTIFICATION_ID,
-          notification,
-          ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING,
-        )
-      } else {
-        startForeground(LIVE_NOTIFICATION_ID, notification)
-      }
-    }.isSuccess
-    if (!promoted) manager.notify(LIVE_NOTIFICATION_ID, notification)
+    if (Build.VERSION.SDK_INT >= 34) {
+      startForeground(
+        LIVE_NOTIFICATION_ID,
+        notification,
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING,
+      )
+    } else {
+      startForeground(LIVE_NOTIFICATION_ID, notification)
+    }
   }
 
   private fun liveStatusIcon(run: RunRecord, avatarStyle: String): Icon {
@@ -376,12 +364,12 @@ class RakazoNotificationService : Service() {
 
   private fun openApp(run: RunRecord? = null): PendingIntent {
     val intent = if (run == null) {
-      packageManager.getLaunchIntentForPackage(packageName) ?: Intent(Intent.ACTION_VIEW, Uri.parse("rakazo://"))
+      packageManager.getLaunchIntentForPackage(packageName) ?: Intent(Intent.ACTION_VIEW, Uri.parse("alma://"))
     } else {
       val destination = if (run.groupId != null) {
-        "rakazo://group-thread?groupId=${Uri.encode(run.groupId)}&name=${Uri.encode(run.groupName.orEmpty())}&spaceId=${Uri.encode(run.spaceId)}&threadId=${Uri.encode(run.threadId)}"
+        "alma://group-thread?groupId=${Uri.encode(run.groupId)}&name=${Uri.encode(run.groupName.orEmpty())}&spaceId=${Uri.encode(run.spaceId)}&threadId=${Uri.encode(run.threadId)}"
       } else {
-        "rakazo://thread?botId=${Uri.encode(run.botId)}&name=${Uri.encode(run.botName)}&spaceId=${Uri.encode(run.spaceId)}&threadId=${Uri.encode(run.threadId)}"
+        "alma://thread?botId=${Uri.encode(run.botId)}&name=${Uri.encode(run.botName)}&spaceId=${Uri.encode(run.spaceId)}&threadId=${Uri.encode(run.threadId)}"
       }
       Intent(
         Intent.ACTION_VIEW,
@@ -398,7 +386,6 @@ class RakazoNotificationService : Service() {
 
   private fun stop() {
     stopForeground(STOP_FOREGROUND_REMOVE)
-    manager.cancel(LIVE_NOTIFICATION_ID)
     stopSelf()
   }
 
@@ -1038,7 +1025,7 @@ internal fun rpc(
     connection.instanceFollowRedirects = false
     serverHeaders(headers).forEach { (name, value) -> connection.setRequestProperty(name, value) }
     connection.setRequestProperty("Content-Type", "application/json")
-    connection.setRequestProperty("Origin", "rakazo://")
+    connection.setRequestProperty("Origin", if (endpoint == "https://app.alma.com.do" || endpoint == "https://app.alma.com.do/") "rakazo://" else "alma://")
     connection.setRequestProperty("Authorization", "Bearer $token")
     if (spaceId.isNotBlank()) {
       connection.setRequestProperty("x-rakazo-space-id", spaceId)

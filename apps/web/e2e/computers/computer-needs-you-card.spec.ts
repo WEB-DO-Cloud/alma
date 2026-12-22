@@ -5,7 +5,6 @@ import {
   captureScreenshot,
   completeOnboarding,
   createNamedBot,
-  readRouteJson,
   rpc,
   signup,
 } from "../helpers/helpers";
@@ -68,10 +67,8 @@ async function mockGroupComputerCard(page: Page, groupId: string, botId: string)
       await route.continue();
       return;
     }
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const parsed = fetched.body as {
+    const response = await route.fetch();
+    const parsed = (await response.json()) as {
       json?: { threadId: string; cursor: number; messages?: Array<{ id?: string }> };
     };
     const snap = parsed.json;

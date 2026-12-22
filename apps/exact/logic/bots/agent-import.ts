@@ -76,7 +76,7 @@ type Prepared = {
  */
 type Read = {
   spaceId: string;
-  /** The catalog's name for where it came from, "" for a reply or a Rakazo export. */
+  /** The catalog's name for where it came from, "" for a reply or a ALMA export. */
   origin: string;
   reader: AgentImportReader | null;
   candidates: Candidate[];
@@ -104,13 +104,13 @@ function exportError(code: GrokBotExportErrorCode, origin: string): string {
     case "not_export":
       return origin
         ? `That isn't a ${origin} export. Paste its whole reply.`
-        : "That isn't a bot export from Rakazo.";
+        : "That isn't a bot export from ALMA.";
     case "cut_off":
       return "The reply looks cut off. Ask for the rest, then paste both.";
     case "too_large":
       return "This export is too large to import.";
     case "newer_version":
-      return "This export is newer than Rakazo can read. Update Rakazo and try again.";
+      return "This export is newer than ALMA can read. Update ALMA and try again.";
   }
 }
 
@@ -266,7 +266,7 @@ async function exportFileBots(storage: Storage, path: string, name: string): Pro
   return bots;
 }
 
-/** One chosen Rakazo export as a bot, or, when it cannot come over, a row saying why. */
+/** One chosen ALMA export as a bot, or, when it cannot come over, a row saying why. */
 async function rakazoCandidate(
   storage: Storage,
   path: string,
@@ -621,7 +621,7 @@ function reviewOf(prepared: Prepared, readId: string, spaceId: string): Review {
               needs: plan.model.status === "needs_key" ? plan.model.provider : "",
               offNote:
                 plan.model.status === "unknown"
-                  ? "Not in Rakazo's catalog"
+                  ? "Not in ALMA's catalog"
                   : need({
                       kind: "api_key",
                       provider: plan.model.providerName ?? plan.model.provider,
@@ -751,7 +751,7 @@ export const agentImportSources: Pick<
       home: assistant.home ?? "",
       prompt: assistant.home ? "" : GROK_BOT_EXPORT_PROMPT,
     })),
-    { id: RAKAZO, name: "Rakazo", kind: "export", home: "", prompt: "" },
+    { id: RAKAZO, name: "ALMA", kind: "export", home: "", prompt: "" },
     {
       id: ANOTHER,
       name: "Another assistant",

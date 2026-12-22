@@ -2,9 +2,6 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-[![Discord コミュニティに参加](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?labelColor=black&style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/RWwKa2Sn7h)
-[![App Store で iPhone 版をダウンロード](https://img.shields.io/badge/App%20Store-Download%20for%20iPhone-black?labelColor=black&style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6829162072)
-[![Google Play で Android 版をダウンロード](https://img.shields.io/badge/Google%20Play-Get%20the%20app-black?labelColor=black&style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=do.alma.app)
 
 ![ALMA：本当に自分のものにできる AI チームメイト](./docs/readme-hero.png)
 
@@ -12,12 +9,9 @@ ALMA は、Grok Bot のオープンソースかつセルフホスト可能な代
 
 AI ボットごとに仕事を任せましょう。それぞれがメモリ、ルーティン、アプリ、コンピューターを持ちます。自分のマシンで、好きなモデルを使って動かせます。
 
-[Web](https://app.alma.com.do)、[デスクトップ](https://alma.com.do/download/)、[iPhone](https://apps.apple.com/app/id6829162072)、
-[Android](https://play.google.com/store/apps/details?id=do.alma.app) で利用できます。
 
 Meta Muse、OpenAI Dots、Instinct、OpenClaw、Hermes Agent、Claude Duet の代替ツールでもあります。
 
-詳しくは [alma.com.do](https://alma.com.do) をご覧ください。
 
 このドキュメントは[英語版 README](./README.md) の日本語訳です。リンク先のドキュメントは現在英語のみです。
 
@@ -103,8 +97,8 @@ Web、デスクトップ、iPhone、iPad、Android が同じサーバーにつ�
 Docker Engine、Compose プラグイン、curl、OpenSSL が必要です。リポジトリのクローンや Node のインストールは不要です。
 
 ```bash
-mkdir -p alma && cd alma &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
+mkdir -p alma-clean && cd alma-clean &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -129,9 +123,7 @@ bash install-images.sh
 
 ワンクリックでデプロイするには、次のサービスを使えます。
 
-- [DigitalOcean にデプロイ](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy)（紹介リンク）
-- [Railway にデプロイ](https://railway.com/new/template/rakazo-template)（[セットアップガイド](./infra/railway/README.md)）
-- [Render にデプロイ](https://render.com/deploy?repo=https://github.com/elie222/rakazo)（[セットアップガイド](./infra/render/README.md)）
+- [Render にデプロイ](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma-clean)（[セットアップガイド](./infra/render/README.md)）
 
 バックエンドをサーバーで動かすと、ボットは常に稼働し続けます。VPS でも同じインストーラーを使い、
 デスクトップアプリ、モバイルアプリ、またはブラウザーから接続します。
@@ -148,12 +140,12 @@ bash install-images.sh
 
 ## ローカル開発（ソースから実行）
 
-Node.js 24.x 系の 24.24.0 以降、または Node.js 26.15.0 以降と、
+Node.js 24.x 系の 24.24.0 以降、または Node.js 26.15.1 以降と、
 pnpm 12、Docker が必要です。Node.js 25.x はサポートしていません。
 
 ```bash
-git clone https://github.com/WEB-DO-Cloud/alma.git
-cd alma
+git clone https://github.com/WEB-DO-Cloud/alma-clean.git
+cd alma-clean
 cp .env.example .env
 ```
 
@@ -322,22 +314,15 @@ pnpm test:e2e
 
 ## ALMA と他製品の比較
 
-- [Grok Bot](https://alma.com.do/grok-bot-alternative/)
-- [Muse](https://alma.com.do/muse-alternative/)
-- [Dots](https://alma.com.do/dots-alternative/)
-- [Instinct](https://alma.com.do/instinct-alternative/)
-- [OpenClaw](https://alma.com.do/openclaw-alternative/)
-- [Hermes Agent](https://alma.com.do/hermes-alternative/)
-- [すべての比較](https://alma.com.do/alternatives/)
 
 ## 謝辞
 
-- [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [PromptLayer](https://promptlayer.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [ConnectorMap](https://connectormap.luinbytes.dev/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [CodeRabbit](https://www.coderabbit.ai/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Greptile](https://www.greptile.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Snyk](https://snyk.io/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
+- [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [PromptLayer](https://promptlayer.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [ConnectorMap](https://connectormap.luinbytes.dev/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [CodeRabbit](https://www.coderabbit.ai/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Greptile](https://www.greptile.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Snyk](https://snyk.io/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
 
 ## 技術スタック
 
@@ -359,4 +344,7 @@ pnpm test:e2e
 
 ALMA は [Apache License 2.0](./LICENSE) のもとでライセンスされています。
 
-質問やアイデアは [ALMA Discord コミュニティ](https://discord.gg/RWwKa2Sn7h)でお気軽にどうぞ。
+質問やアイデアは [ALMA Discord コミュニティ](https://github.com/WEB-DO-Cloud/alma-clean/discussions)でお気軽にどうぞ。
+
+
+ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

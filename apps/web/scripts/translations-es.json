@@ -720,6 +720,5 @@
   "Credentials are encrypted and never sent to the model.": "Las credenciales se cifran y nunca se envían al modelo.",
   "Rename section": "Renombrar sección",
   "Could not rename section": "No se pudo renombrar la sección",
-  "{count, plural, one {# message with {peer}} other {# messages with {peer}}}": "{count, plural, one {# mensaje con {peer}} other {# mensajes con {peer}}}",
-  "No passkey found on this device. Sign in with your password, then add a passkey in your account.": "No se encontró una llave de acceso en este dispositivo. Inicia sesión con tu contraseña y luego añade una llave de acceso en tu cuenta."
+  "{count, plural, one {# message with {peer}} other {# messages with {peer}}}": "{count, plural, one {# mensaje con {peer}} other {# mensajes con {peer}}}"
 }

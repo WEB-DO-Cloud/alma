@@ -200,7 +200,6 @@ describe("deleteAccountContent private rows", () => {
     scratchpadItem: model(),
     memberMemoryDocument: model(),
     memorySuggestion: model(),
-    supportLink: { findUnique: vi.fn(async () => null) },
     thread: model(),
     collection: model(),
     taughtSkill: model(),

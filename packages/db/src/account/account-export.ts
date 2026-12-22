@@ -191,7 +191,6 @@ async function* spaceRecords(
       crossSpaceCommunication: bot.crossSpaceCommunication,
       dailyCheckIns: bot.dailyCheckIns,
       fleetManagement: bot.fleetManagement,
-      kind: bot.kind === "support" ? "support" : "standard",
       replyMode: bot.replyMode === "messages" ? "messages" : "chat",
       conversationMode: conversationModeOf(bot),
       createdAt: iso(bot.createdAt),
@@ -503,6 +502,7 @@ async function* spaceRecords(
       timezone: routine.timezone,
       active: routine.active,
       notify: routine.notify,
+      sendToMessagingApp: routine.sendToMessagingApp,
       inChat: routine.inChat,
       messageProvider: routine.messageProvider,
       // An import brings routines in paused, so a condition that cannot be read is left for the

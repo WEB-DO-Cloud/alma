@@ -25,8 +25,14 @@ concurrency:
 
 jobs:
   ios:
+    env:
+      RAKAZO_EXPO_PROJECT_ID: ${{ vars.ALMA_EXPO_PROJECT_ID }}
+      ALMA_COUNTER_REVIEW: ${{ vars.ALMA_IOS_COUNTER_REVIEW }}
+      RAKAZO_EXPO_OWNER: ${{ vars.ALMA_EXPO_OWNER }}
     name: Build iOS and submit it for App Store review
-    if: github.ref == 'refs/heads/main'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: github.ref == 'refs/heads/main' && vars.ALMA_MOBILE_RELEASE_ENABLED == 'true' && vars.ALMA_EXPO_PROJECT_ID != '' && vars.ALMA_EXPO_OWNER == 'damiencals-team' && vars.ALMA_NATIVE_CUTOVER_VERIFIED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -70,16 +76,18 @@ jobs:
           EXISTING_BUILD_ID: ${{ inputs.ios_build_id }}
         run: |
           set -euo pipefail
+          node scripts/check-release-identity.cjs ios production
           if [[ -n "$EXISTING_BUILD_ID" ]]; then
             pnpm exec eas build:view "$EXISTING_BUILD_ID" --json | jq '[.]' > "$RUNNER_TEMP/build.json"
             jq -e \
-              --arg project "$(node -p 'require("./app.json").expo.extra.eas.projectId')" \
+              --arg project "$RAKAZO_EXPO_PROJECT_ID" \
               --arg identifier "$(node -p 'require("./app.json").expo.ios.bundleIdentifier')" \
               '.[0] | .status == "FINISHED" and .platform == "IOS" and .buildProfile == "production" and .app.id == $project and .appIdentifier == $identifier' \
               "$RUNNER_TEMP/build.json" > /dev/null
           else
             pnpm exec eas build --platform ios --profile production --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
           fi
+          node scripts/check-release-identity.cjs ios production "$RUNNER_TEMP/build.json"
           {
             echo "id=$(jq -r '.[0].id' "$RUNNER_TEMP/build.json")"
             echo "version=$(jq -r '.[0].appVersion' "$RUNNER_TEMP/build.json")"
@@ -113,7 +121,9 @@ jobs:
 
   android:
     name: Android APK
-    if: inputs.ios_build_id == ''
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: inputs.ios_build_id == ''
     uses: ./.github/workflows/release-android-apk.yml
     permissions:
       contents: write
@@ -121,6 +131,8 @@ jobs:
 
   google-play:
     name: Google Play
-    if: inputs.ios_build_id == ''
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: inputs.ios_build_id == ''
     uses: ./.github/workflows/release-google-play.yml
     secrets: inherit

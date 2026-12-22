@@ -23,7 +23,6 @@ import { restoredAvatarColor } from "@rakazo/core/illustrated-avatar";
 import {
   createRepos,
   createSpaceForMember,
-  ensureSupportBot,
   InvalidSpaceNameError,
   Prisma,
   parseComputerMode,
@@ -648,6 +647,7 @@ class AccountImporter implements ArchiveSink {
             // Nothing fires on the new install until its owner turns the routine on.
             active: false,
             notify: record.notify,
+            sendToMessagingApp: record.sendToMessagingApp,
             // What a watch read is not the owner's words, so it never runs as a turn in the chat.
             inChat: record.inChat && !record.watch,
             messageProvider: record.messageProvider,
@@ -761,26 +761,6 @@ class AccountImporter implements ArchiveSink {
   private async importBot(record: RecordOf<"bot">) {
     const space = this.current!;
     if (space.taken(record.id)) throw unreadable();
-    if (record.kind === "support") {
-      const link = await ensureSupportBot(this.deps.prisma, {
-        userId: space.actor.userId,
-        spaceId: space.actor.spaceId,
-      });
-      if (!link) throw new Error("Imported support chat has no space");
-      const thread = await this.deps.prisma.thread.findUnique({
-        where: { botId: link.botId },
-        select: { id: true },
-      });
-      if (!thread) throw new Error("Imported support chat is missing its thread");
-      space.ids.set(record.id, link.botId);
-      space.bots.set(record.id, {
-        id: link.botId,
-        threadId: thread.id,
-        homeKey: "",
-        directory: "",
-      });
-      return;
-    }
     const bot = await this.repos.createBot(space.actor, {
       name: record.name,
       description: record.description,
@@ -914,7 +894,6 @@ class AccountImporter implements ArchiveSink {
   private async stageHomeFile(sourceBotId: string, relativePath: string, bytes: Uint8Array) {
     const space = this.current!;
     const bot = space.bots.get(sourceBotId)!;
-    if (!bot.homeKey) return;
     let staging = space.homes.get(bot.homeKey);
     if (!staging) {
       staging = path.join(space.tempDir, `home-${space.homes.size}`);

@@ -27,7 +27,7 @@ import {
 } from "../../models/credits/model-credit-observer.js";
 import type { SavedDeploymentModel } from "../../models/deployment-model.js";
 import {
-  loadAdminDeploymentModelKey,
+  loadAdminDeploymentConnection,
   matchingAdminDeploymentModel,
   resolveDeploymentModel,
 } from "../../models/deployment-model.js";
@@ -83,28 +83,8 @@ import {
 import type { FleetPrepareDeps } from "../../tools/fleet-tools.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
 
-export function runtimeFallbackModel(runtime: AgentRuntime | undefined) {
-  const capabilities = runtime?.describe().capabilities;
-  if (capabilities?.scripted) return { provider: "scripted", id: "scripted" };
-  return capabilities?.managed ?? null;
-}
-
-/**
- * The operator-hosted model a trial or paid plan runs when the member brought no key of their
- * own. It is paid by the plan, so it replaces a deployment model that would otherwise be metered
- * as credits. A model the member chose (their connection, an organization connection, or a credit
- * offering) is left alone.
- */
-export function includedHostedModel(
-  runtime: AgentRuntime | undefined,
-  selected: { credential?: unknown; connectionId?: string | null },
-): { provider: string; id: string } | null {
-  const managed = runtime?.describe().capabilities.managed;
-  if (!managed?.provider || !managed.id) return null;
-  if (selected.credential) return null;
-  if (creditOfferingFromConnectionId(selected.connectionId)) return null;
-  if (selected.connectionId?.startsWith(ORGANIZATION_MODEL_CONNECTION_PREFIX)) return null;
-  return { provider: managed.provider, id: managed.id };
+export function runtimeFallbackModel(runtime: AgentRuntime) {
+  return runtime.describe().capabilities.scripted ? { provider: "scripted", id: "scripted" } : null;
 }
 
 export function isTerminalModelSetupError(error: unknown): boolean {
@@ -206,8 +186,7 @@ export async function modelCreditBillingEnabled(
 }
 
 export async function resolveModelKey(...args: Parameters<typeof resolveModelKeyMaterial>) {
-  const [deps, userId, spaceId, , provider, modelId] = args;
-  const managed = deps.runtime?.describe().capabilities.managed;
+  const [deps, userId, spaceId, , provider] = args;
   const selectedConnection = args[7]?.connectionId;
   if (selectedConnection?.startsWith(ORGANIZATION_MODEL_CONNECTION_PREFIX)) {
     return resolveOrganizationModelKey(
@@ -257,7 +236,6 @@ export async function resolveModelKey(...args: Parameters<typeof resolveModelKey
     (provider === OPENAI_COMPATIBLE_PROVIDER_ID && Boolean(material.baseUrl)) ||
     material.cliConnection === true ||
     (provider === "scripted" && deps.runtime?.describe().capabilities.scripted) ||
-    (managed?.provider === provider && managed.id === modelId) ||
     (!credential && deployment.provider === provider && deployment.hostCredentials);
   // Match Pi's OpenRouter fallback only when no explicit key overrides it.
   const runtimeKey =
@@ -269,10 +247,8 @@ export async function resolveModelKey(...args: Parameters<typeof resolveModelKey
   }
   const apiKey = material.apiKey ?? runtimeKey;
   if (apiKey) args[6]?.([apiKey]);
-  // The operator-managed runtime is paid by the plan, never metered as credits.
-  const managedServes = managed?.provider === provider && managed.id === modelId;
   const callObserver =
-    !credential && billingEnabled && !managedServes
+    !credential && billingEnabled
       ? await hostedModelCreditObserver(deps.prisma, scope, deps.analytics)
       : undefined;
   const fundingOfferingId =
@@ -584,13 +560,15 @@ async function resolveModelKeyMaterial(
   }
   cloudflareProviderEnv({ provider });
   const admin = !operatorFunded && matchingAdminDeploymentModel(adminSettings, provider, modelId);
-  return {
-    apiKey:
-      admin && !(await modelCreditBillingEnabled(deps))
-        ? await loadAdminDeploymentModelKey(deps.secretStore, admin.cipher)
-        : operatorModelKey(deps, provider),
-    redact: [],
-  };
+  if (admin && !(await modelCreditBillingEnabled(deps))) {
+    const connection = await loadAdminDeploymentConnection(deps.secretStore, admin.cipher);
+    return {
+      ...connection,
+      allowPrivateEndpoint: connection.baseUrl ? deps.mcpAllowPrivateEndpoint === true : undefined,
+      redact: [],
+    };
+  }
+  return { apiKey: operatorModelKey(deps, provider), redact: [] };
 }
 
 /**
@@ -830,11 +808,7 @@ export async function resolveRunModel(
   });
   const { credential, thinkingLevel } = selected;
   let { provider, id } = selected;
-  const included = includedHostedModel(deps.runtime, selected);
-  if (included) {
-    provider = included.provider;
-    id = included.id;
-  } else if (!provider || !id) {
+  if (!provider || !id) {
     const runtimeFallback = runtimeFallbackModel(deps.runtime);
     provider ??= runtimeFallback?.provider;
     id ??= runtimeFallback?.id ?? null;

@@ -31,9 +31,6 @@ interface TableSpec {
     | "memorySuggestion"
     | "thread"
     | "botEmailMessage"
-    | "workRecord"
-    | "outboundDraft"
-    | "voiceTranscript"
     | "meetingSession"
     | "phoneCall"
     | "nativeCalendarRequest"
@@ -280,14 +277,14 @@ const TABLES: TableSpec[] = [
   {
     model: "Task",
     delegate: "task",
-    columns: ["prompt", "routineScript"],
+    columns: ["prompt", "routineScript", "codeModeActivity"],
     json: false,
     updatedAt: true,
     scan: (cursor, limit) => Prisma.sql`
-      SELECT id, jsonb_build_array(prompt, "routineScript") AS values, "spaceId", "threadId" AS owner FROM tasks
+      SELECT id, jsonb_build_array(prompt, "routineScript", "codeModeActivity") AS values, "spaceId", "threadId" AS owner FROM tasks
       WHERE id > ${cursor} ORDER BY id LIMIT ${limit}`,
     writePlaintext: (id, row) =>
-      Prisma.sql`UPDATE tasks SET prompt = ${row.prompt as string}, "routineScript" = ${row.routineScript as string | null} WHERE id = ${id}`,
+      Prisma.sql`UPDATE tasks SET prompt = ${row.prompt as string}, "routineScript" = ${row.routineScript as string | null}, "codeModeActivity" = ${row.codeModeActivity as string | null} WHERE id = ${id}`,
   },
   {
     model: "ExternalMessage",
@@ -333,44 +330,6 @@ const TABLES: TableSpec[] = [
       Prisma.sql`UPDATE bot_email_messages SET "fromAddress" = ${row.fromAddress as string},
         "fromName" = ${row.fromName as string}, subject = ${row.subject as string},
         text = ${row.text as string}, "searchTokens" = NULL WHERE id = ${id}`,
-  },
-  {
-    model: "WorkRecord",
-    delegate: "workRecord",
-    columns: ["body"],
-    json: false,
-    updatedAt: true,
-    scan: (cursor, limit) => Prisma.sql`
-      SELECT id, jsonb_build_array(body) AS values, "spaceId", "createdByUserId" AS owner FROM work_records
-      WHERE id > ${cursor} AND body IS NOT NULL ORDER BY id LIMIT ${limit}`,
-    writePlaintext: (id, row) =>
-      Prisma.sql`UPDATE work_records SET body = ${row.body as string} WHERE id = ${id}`,
-  },
-  {
-    model: "OutboundDraft",
-    delegate: "outboundDraft",
-    columns: ["body"],
-    json: false,
-    updatedAt: true,
-    scan: (cursor, limit) => Prisma.sql`
-      SELECT id, jsonb_build_array(body) AS values, "spaceId", "createdByUserId" AS owner FROM outbound_drafts
-      WHERE id > ${cursor} ORDER BY id LIMIT ${limit}`,
-    writePlaintext: (id, row) =>
-      Prisma.sql`UPDATE outbound_drafts SET body = ${row.body as string} WHERE id = ${id}`,
-  },
-  {
-    model: "VoiceTranscript",
-    delegate: "voiceTranscript",
-    columns: ["text", "noteTitle", "noteBody"],
-    json: false,
-    updatedAt: true,
-    scan: (cursor, limit) => Prisma.sql`
-      SELECT id, jsonb_build_array(text, "noteTitle", "noteBody") AS values, "spaceId", "userId" AS owner
-      FROM voice_transcripts WHERE id > ${cursor} ORDER BY id LIMIT ${limit}`,
-    writePlaintext: (id, row) =>
-      Prisma.sql`UPDATE voice_transcripts SET text = ${row.text as string},
-        "noteTitle" = ${row.noteTitle as string | null}, "noteBody" = ${row.noteBody as string | null}
-        WHERE id = ${id}`,
   },
 ];
 
@@ -655,7 +614,7 @@ export async function contentEncryptionStatus(
     UNION ALL
     SELECT 'messaging_outbound', count(*), count(*) FILTER (WHERE body !~ '^rkz1:[^:]+:') FROM messaging_outbound
     UNION ALL
-    SELECT 'tasks', count(*), count(*) FILTER (WHERE prompt NOT LIKE 'rkz1:%' OR "routineScript" NOT LIKE 'rkz1:%') FROM tasks
+    SELECT 'tasks', count(*), count(*) FILTER (WHERE prompt NOT LIKE 'rkz1:%' OR "routineScript" NOT LIKE 'rkz1:%' OR "codeModeActivity" NOT LIKE 'rkz1:%') FROM tasks
     UNION ALL
     SELECT 'external_messages.content', count(*), count(*) FILTER (WHERE content !~ '^rkz1:[^:]+:'
       OR "batchContext" !~ '^rkz1:[^:]+:' OR "engagementReason" !~ '^rkz1:[^:]+:' ) FROM external_messages
@@ -669,17 +628,6 @@ export async function contentEncryptionStatus(
     SELECT 'bot_email_messages', count(*), count(*) FILTER (WHERE NOT (text LIKE 'rkz1:%'
       AND subject LIKE 'rkz1:%' AND "fromAddress" LIKE 'rkz1:%' AND "fromName" LIKE 'rkz1:%'))
       FROM bot_email_messages
-    UNION ALL
-    SELECT 'work_records', count(*) FILTER (WHERE body IS NOT NULL),
-      count(*) FILTER (WHERE body IS NOT NULL AND body NOT LIKE 'rkz1:%') FROM work_records
-    UNION ALL
-    SELECT 'outbound_drafts', count(*),
-      count(*) FILTER (WHERE body NOT LIKE 'rkz1:%') FROM outbound_drafts
-    UNION ALL
-    SELECT 'voice_transcripts', count(*),
-      count(*) FILTER (WHERE text NOT LIKE 'rkz1:%'
-        OR ("noteTitle" IS NOT NULL AND "noteTitle" NOT LIKE 'rkz1:%')
-        OR ("noteBody" IS NOT NULL AND "noteBody" NOT LIKE 'rkz1:%')) FROM voice_transcripts
     UNION ALL
     SELECT 'meeting_sessions',
       count(*) FILTER (WHERE "meetingUrl" IS NOT NULL OR transcript IS NOT NULL OR attendees IS NOT NULL),

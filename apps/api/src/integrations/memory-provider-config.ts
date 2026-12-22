@@ -7,7 +7,6 @@ import {
   accountMemoryProviderWhere,
   assertMemoryProviderSettings,
   classifyMemoryProviderSettings,
-  DEPLOYMENT_MEMORY_SCOPE_SOURCE,
   isUnreadableAccountMemoryProvider,
   keptMemoryProviderSettings,
   loadAccountMemoryProvider,
@@ -27,10 +26,7 @@ import { getLogger } from "@rakazo/logging";
 
 export interface MemoryProviderConfigDeps {
   prisma: PrismaClient;
-  env?: {
-    mcpAllowPrivateEndpoint?: boolean;
-    deploymentMemory?: { defaultScope: "isolated" | "shared" } | null;
-  };
+  env?: { mcpAllowPrivateEndpoint?: boolean };
   secrets: Pick<SecretStore, "put" | "load" | "delete">;
   /** Test seam: override DNS/trust classification without probing. */
   classifySettings?: (
@@ -41,30 +37,6 @@ export interface MemoryProviderConfigDeps {
   prepareConnection?: (
     input: Parameters<typeof prepareMemoryProviderConnection>[0],
   ) => ReturnType<typeof prepareMemoryProviderConnection>;
-}
-
-function deploymentManaged(deps: MemoryProviderConfigDeps): boolean {
-  return Boolean(deps.env?.deploymentMemory);
-}
-
-function refuseManagedProvider(): never {
-  throw new ORPCError("CONFLICT", { message: "Memory is managed by ALMA" });
-}
-
-function managedMemoryView(input: { defaultMemoryScope: string; updatedAt?: Date }): {
-  provider: string;
-  settings: Record<string, string>;
-  defaultMemoryScope: "isolated" | "shared";
-  updatedAt: string;
-  managedByServer: true;
-} {
-  return {
-    provider: "honcho",
-    settings: {},
-    defaultMemoryScope: input.defaultMemoryScope === "shared" ? "shared" : "isolated",
-    updatedAt: (input.updatedAt ?? new Date(0)).toISOString(),
-    managedByServer: true,
-  };
 }
 
 /**
@@ -172,14 +144,6 @@ export async function readMemoryProviderConfig(
   actor: Actor,
   requested: SettingsScope | undefined,
 ) {
-  if (deploymentManaged(deps)) {
-    const deployment = deps.env?.deploymentMemory;
-    const config = await findSpaceMemoryConfig(deps.prisma, actor.spaceId);
-    return managedMemoryView({
-      defaultMemoryScope: config?.defaultMemoryScope ?? deployment?.defaultScope ?? "isolated",
-      updatedAt: config?.updatedAt,
-    });
-  }
   const scope = await memoryConfigCopy(deps, actor, requested, false);
   const saved = await findSaved(deps, actor, scope).catch((error: unknown) => {
     // A record that opens but no longer reads as a connection shows as nothing connected, so
@@ -207,7 +171,6 @@ export async function persistMemoryProviderConfig(
     expectedEmpty?: true;
   },
 ) {
-  if (deploymentManaged(deps)) refuseManagedProvider();
   const scope = await memoryConfigCopy(deps, actor, input.scope, true);
   const expectedAccountSecretId =
     input.expectedEmpty && scope === "account"
@@ -502,45 +465,6 @@ export async function updateMemoryProviderDefaultScope(
     expectedConnection?: string;
   },
 ) {
-  if (deploymentManaged(deps)) {
-    await requireSpaceOwner(deps.prisma, actor);
-    const defaultMemoryScope = input.defaultMemoryScope;
-    const existing = await findSpaceMemoryConfig(deps.prisma, actor.spaceId);
-    if (!existing) {
-      const stored = await deps.secrets.put("{}", {
-        operationId: "memory-provider-config",
-        traceId: "memory-provider-config",
-        spaceId: actor.spaceId,
-        userId: actor.userId,
-        signal: new AbortController().signal,
-      });
-      await deps.prisma.secret.create({
-        data: {
-          id: stored.id,
-          userId: actor.userId,
-          spaceId: actor.spaceId,
-          kind: "memory-provider",
-          ciphertext: stored.ciphertext,
-        },
-      });
-      const created = await deps.prisma.spaceMemoryConfig.create({
-        data: {
-          spaceId: actor.spaceId,
-          userId: actor.userId,
-          provider: "honcho",
-          settings: { source: DEPLOYMENT_MEMORY_SCOPE_SOURCE },
-          secretId: stored.id,
-          defaultMemoryScope,
-        },
-      });
-      return managedMemoryView(created);
-    }
-    const updated = await deps.prisma.spaceMemoryConfig.update({
-      where: { id: existing.id },
-      data: { defaultMemoryScope },
-    });
-    return managedMemoryView(updated);
-  }
   const scope = await memoryConfigCopy(deps, actor, input.scope, true);
   if (scope === "account") {
     const account = await loadAccountMemoryProvider(deps.prisma, deps.secrets, actor.userId);
@@ -658,7 +582,6 @@ export async function disconnectMemoryProvider(
   requested?: SettingsScope,
   expectedConnection?: string,
 ) {
-  if (deploymentManaged(deps)) refuseManagedProvider();
   const scope = await memoryConfigCopy(deps, actor, requested, true);
   if (scope === "account") {
     const account = expectedConnection ? await findSaved(deps, actor, scope) : null;

@@ -17,7 +17,9 @@ concurrency:
 jobs:
   deploy:
     name: Deploy preview
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Keep the count, eviction, and machine creation ordered across PRs.
@@ -90,7 +92,9 @@ jobs:
 
   screenshots:
     needs: deploy
-    if: needs.deploy.outputs.numbers != ''
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: needs.deploy.outputs.numbers != ''
     strategy:
       fail-fast: false
       matrix:
@@ -98,7 +102,7 @@ jobs:
     uses: ./.github/workflows/pr-screenshots.yml
     permissions:
       actions: read
-      contents: read
+      contents: write
       pull-requests: write
     with:
       head_sha: ${{ github.event.workflow_run.head_sha }}

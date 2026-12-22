@@ -1,3 +1,4 @@
+import { nativeOrigin } from "./native-origin";
 import { t } from "@lingui/core/macro";
 import { isPrivateNetworkHost } from "@rakazo/contracts";
 import { cancelResponseBody, readBoundedJsonResponse, withAbort } from "@rakazo/core";
@@ -82,7 +83,11 @@ export async function probeApiBase(
       fetchImpl(`${parsed.url}/rpc/health`, {
         method: "POST",
         ...(Object.keys(headers).length ? { redirect: "error" as const } : {}),
-        headers: { ...headers, "content-type": "application/json", origin: "rakazo://" },
+        headers: {
+          ...headers,
+          "content-type": "application/json",
+          origin: nativeOrigin(parsed.url),
+        },
         body: JSON.stringify({ json: {} }),
         signal: controller.signal,
       }),
@@ -91,7 +96,7 @@ export async function probeApiBase(
     );
     if (!res.ok) {
       cancelResponseBody(res);
-      return { ok: false, error: t`That URL did not look like an ALMA server` };
+      return { ok: false, error: t`That URL did not look like a ALMA server` };
     }
     let body: HealthResponse;
     try {
@@ -105,7 +110,7 @@ export async function probeApiBase(
       body = {};
     }
     if (body.error || body.json?.ok !== true) {
-      return { ok: false, error: t`That URL did not look like an ALMA server` };
+      return { ok: false, error: t`That URL did not look like a ALMA server` };
     }
     return parsed;
   } catch {

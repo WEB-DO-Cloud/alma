@@ -12,7 +12,7 @@ cp logins.example.json logins.json
 node gateway.ts serve
 ```
 
-It listens on `127.0.0.1:8787` (change with `--port` and `--host`). On Linux, an ALMA running in
+It listens on `127.0.0.1:8787` (change with `--port` and `--host`). On Linux, a ALMA running in
 Docker can't reach the host's loopback: listen on the Docker bridge address instead, for example
 `--host 172.17.0.1`.
 
@@ -43,7 +43,7 @@ ask again: the login is still listed, but the gateway refuses the fill and nothi
 
 ## Save new logins
 
-Start it with `node gateway.ts serve --saves` and choose **Refresh items** in Rakazo. Logins a bot
+Start it with `node gateway.ts serve --saves` and choose **Refresh items** in ALMA. Logins a bot
 then creates with `generate_secret` are added to `logins.json`, with a rule that lets that bot use
 them on that site, instead of being saved in the vault. They are kept in plain text like every
 other login here, so try this only with throwaway accounts.

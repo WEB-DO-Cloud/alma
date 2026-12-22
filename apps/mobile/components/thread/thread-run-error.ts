@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { MobileSnapshot } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
+import { allowsWebCheckout } from "../../lib/billing/store-billing";
 import { computerHoursOutCopy, runErrorActionLabel } from "../../lib/cards/run-error-presentation";
 import { openModelSettings } from "../../lib/models/model-settings";
 import { queryClient, rpcQuery, useSave } from "../../lib/query/query";
@@ -16,14 +17,15 @@ export function useThreadRunError(
   run: MobileSnapshot["run"] | undefined,
   thread: {
     botId?: string;
+    sideThreadId?: string;
     groupId?: string;
     userId: string;
     isCurrentTarget: (botId?: string, groupId?: string) => boolean;
-    managedModel?: boolean;
   },
 ) {
-  const { botId, managedModel = false } = thread;
+  const { botId } = thread;
   const router = useRouter();
+  const webCheckout = allowsWebCheckout();
   const [detailsOpen, setDetailsOpen] = useState(false);
   // Hide the old failure while the live retry signal refreshes the thread.
   const [retriedRunId, setRetriedRunId] = useState<string | null>(null);
@@ -49,11 +51,11 @@ export function useThreadRunError(
   const normalizedRunError =
     classified && hoursOut ? { ...classified, summary: hoursOut.summary } : classified;
   const label = needsPlan
-    ? billing?.canManage
+    ? billing?.canManage && webCheckout
       ? (hoursOut?.action ?? null)
       : null
     : normalizedRunError
-      ? runErrorActionLabel(normalizedRunError, { managedModel })
+      ? runErrorActionLabel(normalizedRunError)
       : null;
   const runBotId = run?.botId ?? botId;
   const runErrorAction = label
@@ -72,7 +74,9 @@ export function useThreadRunError(
   const retrySave = useSave({
     save: (input: { botId?: string; groupId?: string; runId: string }, send) =>
       send("threads/retry", {
-        ...(input.groupId ? { groupId: input.groupId } : { botId: input.botId! }),
+        ...(input.groupId
+          ? { groupId: input.groupId }
+          : { botId: input.botId!, sideThreadId: thread.sideThreadId }),
         runId: input.runId,
       }),
     onSaved: (_, input) => setRetriedRunId(input.runId),

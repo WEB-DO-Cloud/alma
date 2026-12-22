@@ -173,7 +173,7 @@ function harness(
     localWebUrl: "http://127.0.0.1:5173",
     imageTag: "v1.0.0",
     serverBundle: { version: "1.0.0", file: "/bundle.tar.xz" },
-    nodeBinary: "/Applications/Rakazo.app/Contents/MacOS/Rakazo",
+    nodeBinary: "/Applications/ALMA.app/Contents/MacOS/ALMA",
     env: { HOME: "/Users/someone", OPENAI_API_KEY: "from-the-shell" },
     uid: 501,
     run,
@@ -229,6 +229,22 @@ describe("choosePort", () => {
 });
 
 describe("NativeStackController", () => {
+  it("waits for the database when quitting during a stop", async () => {
+    const { deps, children } = harness();
+    const stack = new NativeStackController(deps);
+    expect((await stack.start()).phase).toBe("ready");
+
+    const exited = deferred<void>();
+    children[1]!.once("exit", () => exited.resolve());
+    const stopping = stack.stop();
+    await exited.promise;
+    const quitting = stack.stopBeforeQuit();
+    await stopping;
+    expect(quitting).not.toBeNull();
+    await quitting;
+    expect(stack.stopBeforeQuit()).toBeNull();
+  });
+
   it("offers a stop for a native stack reclaimed at a saved alias", async () => {
     const { deps } = harness();
     const stack = new NativeStackController({ ...deps, verifyAlias: async () => true });
@@ -355,7 +371,7 @@ describe("NativeStackController", () => {
       PHONE_CALLS_ENABLED: "true",
       SANDBOX_PROVIDER: "local-vm",
       LOCAL_VM_CLI: CLI,
-      LOCAL_VM_COMPUTER_IMAGE: "ghcr.io/elie222/rakazo/computer:v1.0.0",
+      LOCAL_VM_COMPUTER_IMAGE: "ghcr.io/web-do-cloud/alma/computer:v1.0.0",
       OPENROUTER_API_KEY: "sk-or-test",
       WEB_ORIGIN: "http://127.0.0.1:5173",
       SANDBOX_HOST_URL: "http://127.0.0.1:47000",
@@ -376,7 +392,7 @@ describe("NativeStackController", () => {
       "pull",
       "--progress",
       "plain",
-      "ghcr.io/elie222/rakazo/computer:v1.0.0",
+      "ghcr.io/web-do-cloud/alma/computer:v1.0.0",
     ]);
 
     // Running services keep the menu's off-switch available after a server switch.
@@ -757,7 +773,9 @@ describe("NativeStackController", () => {
     const controller = new NativeStackController(deps);
     const state = await controller.start();
     expect(state.phase).toBe("failed");
-    expect(state.message).toBe("ALMA services did not start. Check the output below, then retry.");
+    expect(state.message).toBe(
+      "ALMA services did not start. Check the output below, then retry.",
+    );
     expect(controller.hasProcesses()).toBe(false);
   });
 
@@ -772,7 +790,9 @@ describe("NativeStackController", () => {
     const controller = new NativeStackController(deps);
     const state = await controller.start();
     expect(state.phase).toBe("failed");
-    expect(state.message).toBe("ALMA services did not start. Check the output below, then retry.");
+    expect(state.message).toBe(
+      "ALMA services did not start. Check the output below, then retry.",
+    );
     expect(state.output).toContain("postgres exited");
     expect(controller.hasProcesses()).toBe(false);
     await expect(controller.stop()).resolves.toMatchObject({ phase: "idle" });
@@ -825,7 +845,9 @@ describe("NativeStackController", () => {
     });
     const state = await new NativeStackController(deps).start();
     expect(state.phase).toBe("failed");
-    expect(state.message).toBe("ALMA services did not start. Check the output below, then retry.");
+    expect(state.message).toBe(
+      "ALMA services did not start. Check the output below, then retry.",
+    );
     expect(state.output).toContain("Postgres did not answer on 127.0.0.1:40000: read ECONNRESET");
     expect(runs.some((call) => call.args[0]?.endsWith("migrate-database.js"))).toBe(false);
   });

@@ -4,34 +4,34 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "host", "value": { "eq": "www.alma.com.do" } }],
-      "destination": "https://alma.com.do/",
+      "has": [{ "type": "host", "value": { "eq": "www.alma.invalid" } }],
+      "destination": "https://alma.invalid/",
       "statusCode": 301
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": { "eq": "www.alma.com.do" } }],
-      "destination": "https://alma.com.do/:path*",
+      "has": [{ "type": "host", "value": { "eq": "www.alma.invalid" } }],
+      "destination": "https://alma.invalid/:path*",
       "statusCode": 301
     },
     {
       "source": "/x",
-      "destination": "https://x.com/rakazobot",
+      "destination": "https://github.com/WEB-DO-Cloud/alma-clean",
       "permanent": false
     },
     {
       "source": "/twitter",
-      "destination": "https://x.com/rakazobot",
+      "destination": "https://github.com/WEB-DO-Cloud/alma-clean",
       "permanent": false
     },
     {
       "source": "/github",
-      "destination": "https://github.com/WEB-DO-Cloud/alma",
+      "destination": "https://github.com/WEB-DO-Cloud/alma-clean",
       "permanent": false
     },
     {
       "source": "/affiliates",
-      "destination": "https://partners.dub.co/inboxzero/rakazo",
+      "destination": "https://github.com/WEB-DO-Cloud/alma-clean",
       "permanent": false
     },
     {
@@ -97,7 +97,7 @@
       "headers": [
         {
           "key": "Link",
-          "value": "<https://alma.com.do/>; rel=\"canonical\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\""
+          "value": "<https://alma.invalid/>; rel=\"canonical\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\""
         }
       ]
     },
@@ -106,7 +106,7 @@
       "headers": [
         {
           "key": "Link",
-          "value": "<https://alma.com.do/:path/>; rel=\"canonical\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\""
+          "value": "<https://alma.invalid/:path/>; rel=\"canonical\", </llms.txt>; rel=\"describedby\"; type=\"text/plain\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\"; type=\"application/ai-catalog+json\""
         }
       ]
     }

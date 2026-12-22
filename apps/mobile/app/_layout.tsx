@@ -25,13 +25,12 @@ import { StatusBar } from "expo-status-bar";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
+  AppState,
   I18nManager,
   LogBox,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
@@ -73,12 +72,14 @@ import {
   loadSessionToken,
   registerSessionDiskCache,
   sessionOnlyInMemory,
+  snapshotSessionToken,
   subscribeSessionGeneration,
 } from "../lib/api/session";
-import { currentAppIcon } from "../lib/appearance/app-icon";
+import { untilSessionReadable } from "../lib/api/session-readable";
 import { loadAppearancePreference, mobileTokens } from "../lib/appearance/appearance";
 import { capTextScaling } from "../lib/appearance/text-scale";
 import { replaceWithSignIn } from "../lib/auth/auth-routing";
+import { AccessGate, AppAccess, useAppAccess } from "../lib/billing/access-gate";
 import { useReferral } from "../lib/billing/referral";
 import { AvatarScreenFocus } from "../lib/bots/avatar-life";
 import { CallKeyboardContext } from "../lib/calls/call-keyboard-context";
@@ -113,6 +114,7 @@ import {
 import { useNotificationResponses } from "../lib/notifications/open-notification";
 import { invalidateWatchChat } from "../lib/notifications/watch-chat";
 import { startWorkActivities } from "../lib/notifications/work-activity";
+import { clearPageWidgets } from "../lib/pages/page-widget";
 import { subscribeAppState } from "../lib/platform/app-foreground";
 import { analyticsAppVersion } from "../lib/platform/app-version";
 import { setMobileMonitoringScreen } from "../lib/platform/monitoring";
@@ -121,7 +123,6 @@ import {
   markMobileStartupMounted,
   trackMobileStartup,
 } from "../lib/platform/startup";
-import { isStartupTimeout, withStartupTimeout } from "../lib/platform/startup-timeout";
 import {
   getCachedRemoteImagesEnabled,
   loadRemoteImagesPreference,
@@ -138,6 +139,7 @@ import { clearSavedReads, keepSavedReads } from "../lib/query/saved-reads";
 import {
   loadTrustedLinkSites,
   trustLinkSite,
+  useOpenLinksWithoutPrompt,
   useTrustedLinkSites,
 } from "../lib/settings/trusted-link-sites";
 import { startUnsentSends } from "../lib/thread/send/unsent-sends";
@@ -148,6 +150,7 @@ capTextScaling();
 configureForegroundNotifications();
 registerSessionDiskCache(clearSavedChats);
 registerSessionDiskCache(() => publishHomeBots(null));
+registerSessionDiskCache(clearPageWidgets);
 registerSessionDiskCache(clearQueries);
 keepSavedReads(queryClient);
 retryUnreachableQueries();
@@ -186,12 +189,15 @@ function SplitFrame({ children }: { children: ReactNode }) {
   useEffect(() => {
     paneSpace.current = pathname === "/" ? null : selectedSpaceId();
   }, [routeKey]);
-  const { split, inboxShown, inboxWidth, foldGap, foldActive, windowWidth } = useSplitView();
+  const { split, inboxShown, inboxWidth, foldGap, foldActive, windowWidth, edgeInset } =
+    useSplitView();
   const tokens = useMobileTokens();
   // iOS presents settings as a sheet over the window; Android pushes them as a page, which
   // takes the whole window rather than sitting beside the chat list.
   const settingsPage = Platform.OS !== "ios" && segments[0] === "(settings)";
-  const canShowInbox = split && !FULL_WINDOW_ROUTES.has(pathname) && !settingsPage;
+  const access = useAppAccess();
+  const canShowInbox =
+    access.state === "allowed" && split && !FULL_WINDOW_ROUTES.has(pathname) && !settingsPage;
   const showsInbox = canShowInbox && inboxShown;
   // Dragging resizes the list natively; the width is kept when the finger lifts.
   const paneWidth = useSharedValue(inboxWidth);
@@ -224,6 +230,7 @@ function SplitFrame({ children }: { children: ReactNode }) {
         dragStart.current,
         event.translationX,
         rtl,
+        edgeInset,
       );
     })
     .onEnd((_event, success) => {
@@ -268,7 +275,9 @@ function SplitFrame({ children }: { children: ReactNode }) {
       ) : null}
       {/* Keeps its place among the children so the navigation stack survives folding. */}
       <View style={{ flex: 1, marginLeft: showsInbox ? foldGap : 0 }}>
-        <InboxBesideContext.Provider value={showsInbox}>{children}</InboxBesideContext.Provider>
+        <AppAccess.Provider value={access}>
+          <InboxBesideContext.Provider value={showsInbox}>{children}</InboxBesideContext.Provider>
+        </AppAccess.Provider>
       </View>
       {canShowInbox && !foldActive ? (
         <GestureDetector gesture={resize}>
@@ -324,6 +333,7 @@ function ChatContentProviders({
   );
   const session = useSyncExternalStore(subscribeSessionGeneration, currentReadySessionGeneration);
   const trustedSites = useTrustedLinkSites();
+  const openAllLinks = useOpenLinksWithoutPrompt();
   const router = useRouter();
   const openPage = useCallback(
     (pageId: string) => router.push({ pathname: "/page", params: { pageId } }),
@@ -341,7 +351,7 @@ function ChatContentProviders({
         open: t`Open`,
         alwaysOpen: (site) => t`Always open ${site}`,
       }}
-      trustedSites={trustedSites}
+      trustedSites={openAllLinks ? "all" : trustedSites}
       trustSite={trustLinkSite}
     >
       <RemoteImagesContext.Provider value={loadRemoteImages}>
@@ -373,8 +383,6 @@ function LayoutContent() {
   const router = useRouter();
   const chatAnimation = split ? "none" : undefined;
   const [ready, setReady] = useState(false);
-  const [startupFailed, setStartupFailed] = useState(false);
-  const [startupAttempt, setStartupAttempt] = useState(0);
   useNavigatorMounted(ready);
   useNotificationResponses(ready);
   useDeviceRuntime();
@@ -419,6 +427,8 @@ function LayoutContent() {
     return startIncomingCalls();
   }, [ready, callSession]);
   const pathname = usePathname();
+  const floatingCall =
+    Platform.OS === "ios" && (pathname === "/thread" || pathname === "/group-thread");
   const screen = analyticsScreen(pathname);
   const monitoringScreen = pathname === "/share" ? "share" : screen;
   useEffect(() => setMobileMonitoringScreen(monitoringScreen), [monitoringScreen]);
@@ -467,20 +477,6 @@ function LayoutContent() {
         .catch(() => undefined);
   }, [appearanceReady, ready]);
 
-  // The splash must hide even when startup reads hang; show the recovery screen instead.
-  useEffect(() => {
-    if (ready) return;
-    const timer = setTimeout(() => setStartupFailed(true), 10_000);
-    return () => clearTimeout(timer);
-  }, [ready, startupAttempt]);
-
-  useEffect(() => {
-    if (!startupFailed) return;
-    void SplashScreen.hideAsync()
-      .then(completeMobileStartup)
-      .catch(() => undefined);
-  }, [startupFailed]);
-
   useEffect(() => {
     if (!ready) return;
     // A session revoked or expired on the server ends here, from whichever screen noticed it.
@@ -509,10 +505,6 @@ function LayoutContent() {
   );
 
   useEffect(() => {
-    void bestEffort("restore the original app icon", currentAppIcon());
-  }, []);
-
-  useEffect(() => {
     markMobileStartupMounted();
     void loadHapticsPreference();
     // Chat-only preferences update subscribers asynchronously and do not need to block the splash.
@@ -525,25 +517,24 @@ function LayoutContent() {
         trackMobileStartup("modelPicker", loadComposerModelPickerPreference()),
       ]),
     );
-    let timedOut = false;
-    // A failed read keeps its old defaults; only a read that never settles shows the retry screen.
-    const guard = <T,>(task: Promise<T>) =>
-      withStartupTimeout(task).catch((error: unknown) => {
-        if (isStartupTimeout(error)) timedOut = true;
-        throw error;
-      });
-    void Promise.all([
-      Promise.all([
-        trackMobileStartup("server", guard(loadApiBase())),
-        trackMobileStartup("appearance", guard(loadAppearancePreference())).finally(() =>
-          setAppearanceReady(true),
-        ),
-        trackMobileStartup("inbox", guard(loadInboxWidth())),
-      ]).catch(() => undefined),
-      trackMobileStartup("language", guard(bootstrapI18n())).catch(() => undefined),
-    ])
+    void untilSessionReadable(
+      async () => (await snapshotSessionToken()).ok,
+      () => AppState.currentState,
+      subscribeAppState,
+    )
+      .then(() =>
+        Promise.all([
+          Promise.all([
+            trackMobileStartup("server", loadApiBase()),
+            trackMobileStartup("appearance", loadAppearancePreference()).finally(() =>
+              setAppearanceReady(true),
+            ),
+            trackMobileStartup("inbox", loadInboxWidth()),
+          ]).catch(() => undefined),
+          trackMobileStartup("language", bootstrapI18n()).catch(() => undefined),
+        ]),
+      )
       .then(() => {
-        if (timedOut) return;
         // The native poller stores the locale its notification copy uses, so the
         // restart waits for the language to load rather than saving the default.
         // Notification restoration must not keep the native splash visible.
@@ -557,8 +548,8 @@ function LayoutContent() {
           })
           .catch(() => undefined);
       })
-      .finally(() => (timedOut ? setStartupFailed(true) : setReady(true)));
-  }, [startupAttempt]);
+      .finally(() => setReady(true));
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: navigationTheme.colors.background }}>
@@ -574,20 +565,22 @@ function LayoutContent() {
                 <CallKeyboardContext.Provider value={call}>
                   <CallKeyboardFrame call={call}>
                     <Stack
-                      screenLayout={({ navigation, options, children }) => (
+                      screenLayout={({ navigation, options, children, route }) => (
                         <AvatarScreenFocus navigation={navigation}>
-                          {/* Sheets and modals cover the window, so the chat list is not beside them. */}
-                          {options.presentation && options.presentation !== "card" ? (
-                            <InboxBesideContext.Provider value={false}>
-                              <CallKeyboardContext.Provider
-                                value={Platform.OS === "ios" ? false : call}
-                              >
-                                {children}
-                              </CallKeyboardContext.Provider>
-                            </InboxBesideContext.Provider>
-                          ) : (
-                            children
-                          )}
+                          <AccessGate route={route.name}>
+                            {/* Sheets and modals cover the window, so the chat list is not beside them. */}
+                            {options.presentation && options.presentation !== "card" ? (
+                              <InboxBesideContext.Provider value={false}>
+                                <CallKeyboardContext.Provider
+                                  value={Platform.OS === "ios" ? false : call}
+                                >
+                                  {children}
+                                </CallKeyboardContext.Provider>
+                              </InboxBesideContext.Provider>
+                            ) : (
+                              children
+                            )}
+                          </AccessGate>
                         </AvatarScreenFocus>
                       )}
                       screenOptions={{
@@ -599,7 +592,10 @@ function LayoutContent() {
                         contentStyle: { backgroundColor: String(native.page) },
                       }}
                     >
-                      <Stack.Screen name="index" options={{ headerShown: false, title: "ALMA" }} />
+                      <Stack.Screen
+                        name="index"
+                        options={{ headerShown: false, title: "ALMA" }}
+                      />
                       <Stack.Screen
                         name="search"
                         options={{
@@ -612,8 +608,6 @@ function LayoutContent() {
                       />
                       <Stack.Screen name="share" options={{ headerShown: false }} />
                       <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-                      {/* The question in the body is the title. An empty header keeps the back button without the route name. */}
-                      <Stack.Screen name="sector" options={{ title: "" }} />
                       <Stack.Screen
                         name="paywall"
                         options={{
@@ -725,7 +719,8 @@ function LayoutContent() {
                       <Stack.Screen
                         name="page"
                         options={{
-                          headerShown: false,
+                          headerShown: Platform.OS === "ios",
+                          title: "",
                           // An iPad shows a page as a sheet over the chat; a phone shows it whole.
                           presentation:
                             Platform.OS === "ios" && Platform.isPad
@@ -833,7 +828,7 @@ function LayoutContent() {
                         backgroundColor: navigationTheme.colors.background,
                       }}
                     >
-                      <CallCard />
+                      {!floatingCall ? <CallCard /> : null}
                       <VoicePlayerBar style={{ marginTop: 8, marginBottom: insets.bottom + 8 }} />
                     </ScrollView>
                   </CallKeyboardFrame>
@@ -846,48 +841,6 @@ function LayoutContent() {
               <IncomingCall />
             </ThemeProvider>
           </ChatContentProviders>
-        ) : startupFailed ? (
-          <View
-            style={{
-              flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
-              padding: 24,
-              backgroundColor: "#002D62",
-            }}
-          >
-            <Text
-              style={{ color: "#FFFFFF", fontSize: 20, fontWeight: "600", textAlign: "center" }}
-            >
-              {t`ALMA could not start`}
-            </Text>
-            <Text
-              style={{
-                color: "#FFFFFF",
-                fontSize: 15,
-                textAlign: "center",
-                marginTop: 8,
-                opacity: 0.8,
-              }}
-            >
-              {t`Check your connection and try again.`}
-            </Text>
-            <Pressable
-              onPress={() => {
-                setStartupFailed(false);
-                setStartupAttempt((attempt) => attempt + 1);
-              }}
-              style={{
-                marginTop: 24,
-                paddingHorizontal: 24,
-                paddingVertical: 12,
-                borderRadius: 8,
-                backgroundColor: "#FFFFFF",
-              }}
-            >
-              <Text style={{ color: "#002D62", fontSize: 16, fontWeight: "600" }}>{t`Retry`}</Text>
-            </Pressable>
-          </View>
         ) : (
           <View style={{ flex: 1, backgroundColor: String(native.page) }} />
         )}

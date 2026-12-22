@@ -111,7 +111,7 @@ function ReleaseFreshnessNotice({
       />{" "}
       <a
         className="underline underline-offset-2"
-        href="https://rakazo.com/docs/self-host-upgrading/"
+        href="https://alma.invalid/docs/self-host-upgrading/"
         target="_blank"
         rel="noreferrer"
       >

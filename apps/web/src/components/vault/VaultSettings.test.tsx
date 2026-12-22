@@ -1407,8 +1407,6 @@ describe("VaultSettings item details", () => {
     await click("vault-item-edit");
     expect(detail()).toBeNull();
     expect((field("Expiry") as HTMLInputElement).value).toBe("08/30");
-    expect(field("Name").getAttribute("autocomplete")).toBe("off");
-    expect(field("When to use").getAttribute("autocomplete")).toBe("off");
     await type(field("Name"), "Travel card");
     await click(buttonIn(editor(), "Save")!);
     expect(vault.put).toHaveBeenCalledWith({

@@ -39,6 +39,7 @@ import {
   McpRemoteEndpointSchema,
   PLUGIN_SUBMISSION_PREVIEW_PATH,
   PLUGIN_SUBMISSIONS_PATH,
+  PluginCategorySchema,
   PluginSubmissionInputSchema,
   PluginSubmissionPreviewInputSchema,
   PluginSubmissionPreviewSchema,
@@ -46,11 +47,13 @@ import {
   pluginSharePath,
 } from "@rakazo/contracts";
 import { ClientError, deadlineSignal, pluginCategory } from "@rakazo/core";
+import { hostSite, isPublicSuffix } from "@rakazo/core/egress";
 import type { PluginSubmission as PluginSubmissionRow, Prisma, PrismaClient } from "@rakazo/db";
 import { readJsonColumn } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { adminRecipients } from "../auth/admins.js";
 import { readBoundedBody } from "../http/http-body.js";
 import { throttleKey, windowCounter } from "../http/window-counter.js";
 import type { RouterDeps } from "../router.js";
@@ -58,7 +61,6 @@ import { assertMcpRemoteEndpoint } from "./mcp-servers.js";
 import { rethrowUnlessPluginSourceFailed } from "./plugin-installs.js";
 import { pluginShareBadges, renderPluginShareImage } from "./plugin-share-image.js";
 
-const PLUGIN_REGISTRY_ID = "Rakazo";
 const PLUGIN_REGISTRY = "ALMA";
 const MAX_BODY_BYTES = 32 * 1024;
 const HOUR_MS = 60 * 60_000;
@@ -126,7 +128,7 @@ function parseSubmissionEndpoint(source: string): string {
  * An approved MCP server has no repository, so it installs as a plugin made from its listing,
  * under a source of its own that pins the listing's content like a commit pins a repository's.
  */
-const LISTED_SERVER_SOURCE = "https://rakazo.com/mcp/";
+const LISTED_SERVER_SOURCE = "https://alma.invalid/mcp/";
 
 function listedServerPlugin(
   row: Pick<PluginSubmissionRow, "name" | "description" | "website">,
@@ -184,12 +186,11 @@ function pluginSlug(name: string): string {
 /** A claimant who reads mail at the website's domain speaks for the app. */
 function emailMatchesWebsite(email: string, website: string): boolean {
   const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
-  const host = websiteHost(website);
+  const hostname = new URL(website).hostname.toLowerCase();
+  if (isPublicSuffix(domain) || isPublicSuffix(hostname) || hostSite(domain) !== hostSite(hostname))
+    return false;
+  const host = hostname.replace(/^www\./, "");
   return domain === host || domain.endsWith(`.${host}`) || host.endsWith(`.${domain}`);
-}
-
-function websiteHost(website: string): string {
-  return new URL(website).hostname.toLowerCase().replace(/^www\./, "");
 }
 
 const escapeHtml = (text: string) =>
@@ -213,6 +214,7 @@ function pluginSubmissionDto(
     id: row.id,
     email: row.email,
     name: row.name,
+    category: row.category ? PluginCategorySchema.parse(row.category) : undefined,
     website: row.website,
     logo: row.logo,
     claim: row.claim,
@@ -280,6 +282,7 @@ function submissionData(body: unknown) {
   try {
     const listing = {
       ...input,
+      category: input.category ?? null,
       website: input.website ?? null,
       logo: input.logo ?? null,
       testing: input.testing || null,
@@ -387,9 +390,9 @@ export function pluginSubmissionRoutes(
   const confirmations = windowCounter(EMAIL_WINDOW_MS);
   const receipts = windowCounter(EMAIL_WINDOW_MS);
   const adminNotices = windowCounter(EMAIL_WINDOW_MS);
-  const notifyAdmins = (row: PluginSubmissionRow) => {
+  const notifyAdmins = async (row: PluginSubmissionRow) => {
     const reviewUrl = new URL("/admin/plugins", deps.env.webOrigin).href;
-    for (const admin of deps.env.adminEmails) {
+    for (const admin of await adminRecipients(deps.prisma, deps.env.adminEmails)) {
       if (adminNotices(admin.trim().toLowerCase()) > ADMIN_NOTICES_PER_EMAIL_PER_DAY) continue;
       sendLater(deps, pluginSubmissionAdminEmail(admin, row, reviewUrl));
     }
@@ -540,7 +543,7 @@ export function pluginSubmissionRoutes(
         sendLater(deps, pluginSubmissionReceivedEmail(email, locale));
       }
     }
-    if (result.plugin && !updated) notifyAdmins(row);
+    if (result.plugin && !updated) await notifyAdmins(row);
     return c.json(
       {
         id: row.id,
@@ -569,7 +572,7 @@ export function pluginSubmissionRoutes(
       where: { id: row.id, status: "unconfirmed", confirmToken: row.confirmToken },
       data: { status: "pending", confirmToken: null, confirmExpiresAt: null },
     });
-    if (confirmed.count > 0) notifyAdmins(row);
+    if (confirmed.count > 0) await notifyAdmins(row);
     return c.redirect(`${integrationPageUrl(row.claim)}claim/?confirmed`, 303);
   });
 
@@ -821,12 +824,12 @@ export async function approvedPluginEntries(
     const name = pluginSlug(row.name);
     return [
       {
-        id: `${PLUGIN_REGISTRY_ID}:${source}`,
+        id: `${PLUGIN_REGISTRY}:${source}`,
         name,
         displayName: row.name,
         description: row.description,
         keywords: [],
-        category: pluginCategory({ name, category: null }),
+        category: row.category ?? pluginCategory({ name, category: null }),
         logo: row.logo,
         homepage: row.website,
         domains: [],
@@ -972,7 +975,7 @@ async function approvedPublicPluginListings(
         description: row.description,
         logo: row.logo,
         website: row.website,
-        category: pluginCategory({ name: slug, category: null }),
+        category: row.category ?? pluginCategory({ name: slug, category: null }),
         hasConnector: row.hasConnector,
         skillCount: row.skillCount,
         actions,

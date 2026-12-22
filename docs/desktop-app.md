@@ -5,13 +5,14 @@ everything on your own computer.
 
 ## Install
 
-Download it from [alma.com.do](https://alma.com.do). The Linux AppImage needs FUSE 2.
+Download it from [alma.invalid](https://alma.invalid). On Windows you can also install with
+`winget install ALMA.ALMA`, and on Linux from the Snap Store (the Linux AppImage needs FUSE 2).
 
 ## Choose a server
 
 The first time it opens, the app asks which server to use:
 
-- **ALMA Cloud**: sign in to your account at app.alma.com.do.
+- **ALMA Cloud**: sign in to your alma.invalid account.
 - **This computer**: run your own ALMA locally in Docker. If Docker isn't installed, the app offers
   the Docker Desktop download (Docker Engine on Linux) and carries on by itself once Docker is
   installed and open; if Docker is installed but stopped, the app opens it. Everything, including
@@ -37,12 +38,13 @@ server. Choosing a server that already has a window brings it to the front.
 The desktop app can give bots access to the computer it runs on, to run commands and work with your
 files.
 
-- With **This computer**, the app asks **Where should bots run?** Choose **Docker** to keep bots in
+- With **This computer**, the app asks **Where should bots run?** Choose **Sandbox** to keep bots in
   their own isolated computers, or **Use this Mac** (**Use this computer** on Windows and Linux) to
   let them work directly on yours. **Computer Access…** in the app menu changes this later, and
   **Revoke Local Computer Access** turns it off.
-- With any HTTPS server, or a loopback server, turn on **Let bots use this computer**
-  in **Settings → Computers** under **Your devices**. Your computer then shows as **Connected** or
+- With **Sandbox**, ALMA Cloud, or another HTTPS or loopback server, turn on **Let bots use this computer**
+  in **Settings → Computers** under **Your devices**. Bots keep their own computers and can also use
+  yours. Your computer then shows as **Connected** or
   **Offline** there. Access belongs to the account that turned it on and ends when that account
   signs out, resets its password or signs out everywhere. Signing back in to the same account
   restores it without asking again.
@@ -105,6 +107,13 @@ settings files up to 4 MiB. It leaves larger files untouched and stops setup.
 On a Mac, dictation uses the Mac's own speech recognition, so it works without a
 [voice provider](./voice-and-calls.md). If you declined the permission prompt, allow ALMA under
 **Speech Recognition** and **Microphone** in System Settings.
+
+## Your Mac's calendar
+
+On a Mac, bots in a private chat can read and add events in the Mac's Calendar app, and read, add
+and complete reminders in its Reminders app. See
+[Use your Mac's calendar](./integrations.md#use-your-macs-calendar). They can also read your texts
+and send one as you; see [Use your Mac's Messages](./integrations.md#use-your-macs-messages).
 
 ## Shortcuts
 

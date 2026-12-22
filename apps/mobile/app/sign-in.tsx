@@ -395,7 +395,7 @@ export default function SignIn() {
                         : presented && mode === "up"
                           ? t`Create your account`
                           : mode === "in"
-                            ? t({ message: "Sign in", context: "sign-in heading" })
+                            ? t`Sign in to ALMA`
                             : mode === "up"
                               ? t`Sign up for ALMA`
                               : t`Reset your password`}
@@ -609,6 +609,8 @@ export default function SignIn() {
                         <TextInput
                           autoCapitalize="none"
                           autoComplete="email"
+                          autoCorrect={false}
+                          spellCheck={false}
                           keyboardType="email-address"
                           placeholder={t`Email`}
                           placeholderTextColor={tokens.mutedForeground}

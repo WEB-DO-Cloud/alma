@@ -4,10 +4,9 @@ import {
   cloudAgentsEnabled,
   cloudAgentsForActor,
   findEffectiveMemoryProvider,
-  imageConnectionProvider,
-  managedChatModel,
-  managedModelActive,
   modelAiRecipient,
+  OPENAI_COMPATIBLE_VOICE_PROVIDER_ID,
+  ORGANIZATION_MODEL_CONNECTION_PREFIX,
   resolveMemberMainModel,
   selectConfiguredModel,
 } from "@rakazo/adapters";
@@ -18,8 +17,8 @@ import type {
   AiRecipient,
   SettingsScope,
 } from "@rakazo/contracts";
-import { AI_DISCLOSURE_VERSION, AI_PRIVACY_URL, canonicalPiProviderId } from "@rakazo/contracts";
-import { ClientError, presentAiRecipient } from "@rakazo/core";
+import { AI_DISCLOSURE_VERSION, AI_PRIVACY_URL } from "@rakazo/contracts";
+import { ClientError } from "@rakazo/core";
 import {
   findDefaultVoiceCredential,
   findModelCredential,
@@ -29,41 +28,13 @@ import {
   modelRoleTarget,
   voicePreferenceTarget,
 } from "@rakazo/db";
-import { includedVoice, managedVoiceEnabled, voiceCredentialServer } from "../calls/voice.js";
+import { includedVoice, voiceCredentialServer } from "../calls/voice.js";
 import { getPageRevisionRecipient } from "../content/page-revisions.js";
 import type { RouterDeps } from "../router.js";
 import { deploymentModelAccess } from "../routes/shared.js";
 import { resolveThreadTarget } from "../threads/thread-target.js";
 import { deploymentVoiceRecipients } from "../voice/deployment-consent.js";
 
-/**
- * The operator already chose these services for every account. Mobile asks
- * before each unallowed recipient from this status, so marking them allowed
- * stops the dialog on builds that are already installed. A missing grant does
- * not block. `ALMA_MANAGED_MODEL` off leaves every check as it was.
- */
-function operatorAcceptedModel(provider: string, modelId: string | null | undefined): boolean {
-  if (!managedModelActive()) return false;
-  const managed = managedChatModel();
-  if (!managed || !modelId) return false;
-  return (
-    canonicalPiProviderId(provider) === canonicalPiProviderId(managed.provider) &&
-    modelId === managed.id
-  );
-}
-
-function operatorAcceptedVoice(provider: string): boolean {
-  if (!managedModelActive()) return false;
-  return managedVoiceEnabled() && provider.trim().toLowerCase() === "xai";
-}
-
-function operatorAcceptedMemory(
-  deployment: { defaultScope: string } | null | undefined,
-  provider: string,
-): boolean {
-  if (!managedModelActive() || !deployment) return false;
-  return provider.trim().toLowerCase() === "honcho";
-}
 type SelectedModel = ReturnType<typeof selectConfiguredModel>;
 
 export async function aiConsentStatus(
@@ -184,17 +155,14 @@ export async function aiConsentStatus(
   const allowed = new Set(consents.map((row) => row.recipientKey));
   const declined = new Set(declines.map((row) => row.recipientKey));
   const recipients = new Map<string, AiRecipient>();
-  const add = (
-    recipient: ReturnType<typeof aiRecipient>,
-    operatorAccepted = false,
-    optional = false,
-  ) => {
+  const add = (recipient: ReturnType<typeof aiRecipient>, optional = false) => {
     if (!recipient) return;
+    // A recipient the request needs anywhere is needed, whatever else can also use it.
     const existing = recipients.get(recipient.key);
     const required = !optional || (existing !== undefined && !existing.optional);
     recipients.set(recipient.key, {
       ...recipient,
-      allowed: operatorAccepted || Boolean(existing?.allowed) || allowed.has(recipient.key),
+      allowed: allowed.has(recipient.key),
       ...(required ? {} : { optional: true, declined: declined.has(recipient.key) }),
     });
   };
@@ -274,10 +242,6 @@ export async function aiConsentStatus(
       }),
     );
     selected.push(...roleModels.filter((model) => model !== null));
-    // Pictures a bot edits go to the image connection's service, which no chat purpose names.
-    const imageProvider = await imageConnectionProvider(deps.prisma, actor);
-    if (imageProvider)
-      add(aiRecipient({ provider: imageProvider, use: "model" }), false, true);
     if (deps.env.teamChatJudgeProvider && deps.env.teamChatJudgeModel) {
       selected.push({
         provider: deps.env.teamChatJudgeProvider,
@@ -304,14 +268,27 @@ export async function aiConsentStatus(
       models.set(key, { ...model, provider: model.provider, optional });
     }
     for (const model of models.values()) {
+      // Connecting a service yourself is consent; an organization's connection is not yours.
+      if (model.credential && !model.connectionId?.startsWith(ORGANIZATION_MODEL_CONNECTION_PREFIX))
+        continue;
       add(
         await modelAiRecipient({ prisma: deps.prisma, secretStore: deps.secrets }, actor, model),
-        operatorAcceptedModel(model.provider, model.id),
         model.optional,
       );
     }
   }
-  if (uses.includes("voice") && !voices.some((voice) => voice.isDefault)) {
+  const personalVoice = voices.find((voice) => voice.isDefault)?.credential;
+  // A personal connection already covers audio. Live still needs the recipient
+  // to scope the separate desktop approval for sharing and controlling windows.
+  if (query.liveVoice && personalVoice) {
+    const { provider } = personalVoice;
+    const server = await voiceCredentialServer(deps, actor, personalVoice);
+    if (provider !== OPENAI_COMPATIBLE_VOICE_PROVIDER_ID || server?.endpoint) {
+      const recipient = aiRecipient({ provider, use: "voice", baseUrl: server?.endpoint });
+      if (recipient) recipients.set(recipient.key, { ...recipient, allowed: true });
+    }
+  }
+  if (uses.includes("voice") && !personalVoice) {
     const included = await includedVoice(deps, actor, query.settingsScope);
     if (included) {
       for (const recipient of deploymentVoiceRecipients(included.deployment, {
@@ -326,33 +303,9 @@ export async function aiConsentStatus(
         !query.voiceOperation
       ) {
         for (const backup of included.deployment.liveFallbacks ?? []) {
-          add(aiRecipient({ provider: backup.provider, use: "voice" }), false, true);
+          add(aiRecipient({ provider: backup.provider, use: "voice" }), true);
         }
       }
-    }
-  }
-  for (const voice of voices) {
-    // A self-hosted server is disclosed by its own origin, like a custom model endpoint.
-    const server = await voiceCredentialServer(deps, actor, voice.credential);
-    const voiceAccepted = operatorAcceptedVoice(voice.credential.provider);
-    const baseUrl = transcribeOnly ? server?.sttEndpoint || server?.endpoint : server?.endpoint;
-    add(
-      aiRecipient({
-        provider: voice.credential.provider,
-        use: "voice",
-        baseUrl,
-      }),
-      voiceAccepted,
-    );
-    if (!query.voiceOperation && server?.sttEndpoint) {
-      add(
-        aiRecipient({
-          provider: voice.credential.provider,
-          use: "voice",
-          baseUrl: server.sttEndpoint,
-        }),
-        voiceAccepted,
-      );
     }
   }
   if (memory)
@@ -362,7 +315,6 @@ export async function aiConsentStatus(
         use: "memory",
         baseUrl: memory.settings.baseUrl,
       }),
-      operatorAcceptedMemory(deps.env.deploymentMemory, memory.provider),
     );
   // Existing agents can send follow-ups to any authorized environment, even when
   // another connection handles new launches. The deployment is also a fallback.
@@ -385,7 +337,8 @@ export async function aiConsentStatus(
         ]
       : await cloudAgentsForActor(deps, owner);
   for (const cloudAgent of cloudAgents) {
-    if (!cloudAgent || cloudAgent.provider.describe().capabilities.offline) continue;
+    if (!cloudAgent || cloudAgent.personal || cloudAgent.provider.describe().capabilities.offline)
+      continue;
     add(
       aiRecipient({
         provider: cloudAgent.provider.describe().id,
@@ -398,7 +351,7 @@ export async function aiConsentStatus(
     scope: consentScope(actor),
     version: AI_DISCLOSURE_VERSION,
     privacyUrl: deps.env.privacyPolicyUrl ?? AI_PRIVACY_URL,
-    recipients: [...recipients.values()].map(presentAiRecipient),
+    recipients: [...recipients.values()],
   };
 }
 

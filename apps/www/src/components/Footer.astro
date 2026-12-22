@@ -25,7 +25,6 @@ import {
 } from "../site";
 import { marketing } from "../marketing-site";
 import Logo from "./Logo.astro";
-import ProductHuntBadge from "./ProductHuntBadge.astro";
 
 type Props = {
   locale?: Locale;
@@ -80,6 +79,7 @@ const [product, resources, alternatives, company, marketplaces]: Array<{ heading
       { href: PLUGIN_SUBMIT_PATH, label: linkLabels.submitPlugin },
       { href: SELF_HOST_GUIDE_PATH, label: localeCopy.selfHost.heading },
       { href: "/enterprise/", label: linkLabels.enterprise },
+      { href: "/services/", label: linkLabels.services },
       { href: CHANGELOG_PATH, label: linkLabels.changelog },
       { href: GITHUB_URL, label: "GitHub", external: true },
     ],
@@ -125,12 +125,12 @@ const [product, resources, alternatives, company, marketplaces]: Array<{ heading
         external: true,
       },
       {
-        href: "https://marketplace.microsoft.com/en-us/product/inbox-zero.rakazo-hosted?tab=Overview",
+        href: "https://github.com/WEB-DO-Cloud/alma-clean",
         label: "Microsoft",
         external: true,
       },
       {
-        href: "https://marketplace.digitalocean.com/apps/rakazo",
+        href: "https://github.com/WEB-DO-Cloud/alma-clean",
         label: "DigitalOcean",
         external: true,
       },
@@ -188,9 +188,8 @@ const columns = [[product, resources], [alternatives], [company, marketplaces]];
         />
       </a>
     </div>
-    <ProductHuntBadge />
     <span class="site-footer__legal">
-      <span>© 2026 <a href={INBOX_ZERO_URL} target="_blank" rel="noopener">ALMA INTELIGENCIA, S.R.L.</a></span>
+      <span>© 2026 <a href={INBOX_ZERO_URL} target="_blank" rel="noopener">Inbox Zero Inc.</a></span>
       <span>Apache-2.0</span>
     </span>
   </div>

@@ -46,7 +46,6 @@ if (dom) {
 if (!process.env.VERIFY_PROVIDERS) {
   process.env.RAKAZO_LIVE_MODEL_CATALOG = "off";
   process.env.AGENT_RUNTIME = "scripted";
-  process.env.ALMA_MANAGED_MODEL = "0";
   process.env.SANDBOX_PROVIDER = "fake";
   process.env.CLOUD_AGENT_PROVIDER = "emulator";
   process.env.MEDIA_GENERATION_PROVIDER = "disabled";
@@ -55,7 +54,6 @@ if (!process.env.VERIFY_PROVIDERS) {
   delete process.env.PAID_SERVICES_API_KEY;
   process.env.CREDENTIAL_PROXY_PROVIDER = "disabled";
   delete process.env.CURSOR_API_KEY;
-  delete process.env.XAI_API_KEY;
   process.env.WAKEUP_DRIVER = "memory";
   delete process.env.COMPOSIO_API_KEY;
   delete process.env.INTEGRATIONS_CATALOG_URL;
@@ -86,9 +84,6 @@ if (!process.env.VERIFY_LOGGING) {
 
 // Tests must never export product analytics to a configured collector.
 process.env.ANALYTICS_PROVIDER = "none";
-
-// Mobile unit tests talk to loopback. A binary with no compile-time URL uses the production API.
-process.env.EXPO_PUBLIC_API_URL = "http://127.0.0.1:3100";
 
 // Postgres suites connect as the runtime login. A protected table reached
 // without runAsTenant/runAsSystem returns nothing there, as in production, so

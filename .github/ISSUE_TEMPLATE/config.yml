@@ -1,11 +1,11 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security vulnerabilities
-    url: https://github.com/WEB-DO-Cloud/alma/blob/main/SECURITY.md
-    about: Report security issues to security@rakazo.com — do not open a public issue.
+    url: https://github.com/WEB-DO-Cloud/alma-clean/blob/main/SECURITY.md
+    about: Report security issues to security@alma.invalid — do not open a public issue.
   - name: User support
-    url: mailto:support@rakazo.com
+    url: mailto:support@alma.invalid
     about: Questions about using ALMA or self-hosting help.
   - name: Maintainer
-    url: mailto:elie@rakazo.com
+    url: mailto:elie@alma.invalid
     about: Reach the maintainer directly.

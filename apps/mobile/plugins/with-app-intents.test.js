@@ -35,12 +35,6 @@ describe("RakazoIntents", () => {
     }
   });
 
-  it("falls back to the production ALMA server", () => {
-    const production = constant("lib/api/server-config.ts", "PRODUCTION_API");
-    expect(production).toBe("https://app.alma.com.do");
-    expect(read("plugins/with-app-intents.js")).toContain(`"${production}"`);
-  });
-
   it("falls back to the app's own default server", () => {
     const local = constant("lib/api/server-config.ts", "LOCAL_API");
     expect(read("plugins/with-app-intents.js")).toContain(`"${local}"`);
@@ -61,8 +55,8 @@ describe("withAppIntents prebuild", () => {
         hasFile: (file) => files.has(file),
         pbxTargetByName: (name) => (name === "RakazoWidgets" ? {} : undefined),
         pbxNativeTargetSection: () => ({
-          "app-target": { name: "Rakazo" },
-          "app-target_comment": "Rakazo",
+          "app-target": { name: "ALMA" },
+          "app-target_comment": "ALMA",
           "widget-target": { name: '"RakazoWidgets"' },
         }),
         pbxXCBuildConfigurationSection: () => ({ widget: { buildSettings: widgetSettings } }),
@@ -91,7 +85,7 @@ describe("withAppIntents prebuild", () => {
             withXcodeProject: (value, mod) => mod(value),
             IOSConfig: {
               XcodeUtils: {
-                getProjectName: () => "Rakazo",
+                getProjectName: () => "ALMA",
                 addBuildSourceFileToGroup: (input) => {
                   // Like the real helper, a file already in its group is skipped.
                   const key = `${input.groupName}/${input.filepath}`;
@@ -112,14 +106,16 @@ describe("withAppIntents prebuild", () => {
     expect(plist.modResults.UIBackgroundModes).toEqual(["audio"]);
     expect(copied).toContainEqual([
       join(mobile, "ios-intents/RakazoIntents.swift"),
-      "/project/ios/Rakazo/RakazoIntents.swift",
+      "/project/ios/ALMA/RakazoIntents.swift",
     ]);
     expect(added.map((input) => input.filepath)).toEqual([
-      "Rakazo/RakazoIntents.swift",
-      "Rakazo/VoiceMessageRecorder.swift",
-      "Rakazo/VoiceMessageActivity.swift",
+      "ALMA/RakazoIntents.swift",
+      "ALMA/VoiceMessageRecorder.swift",
+      "ALMA/VoiceMessageActivity.swift",
       "RakazoWidgets.swift",
       "HomeBots.swift",
+      "PageWidget.swift",
+      "PageWidgetStore.swift",
       "WorkLiveActivity.swift",
       "VoiceMessageActivity.swift",
       "WorkActivityAttributes.swift",

@@ -25,7 +25,7 @@ export const KEPT = {
 const DEFAULT_SERVER: string = import.meta.env.RAKAZO_API_URL ?? "http://127.0.0.1:3100";
 const RPC_TIMEOUT_MS = 8_000;
 // The server trusts this origin for native clients, as the mobile app sends it.
-const NATIVE_ORIGIN = "rakazo://";
+const NATIVE_ORIGIN = "alma://";
 
 export class ApiError extends Error {
   constructor(

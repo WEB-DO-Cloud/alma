@@ -1,22 +1,18 @@
 # ALMA
 
-[![GitHub stars]([![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?labelColor=black&style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/RWwKa2Sn7h)
-[![Download on the App Store](https://img.shields.io/badge/App%20Store-Download%20for%20iPhone-black?labelColor=black&style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6829162072)
-[![Get Android on Google Play](https://img.shields.io/badge/Google%20Play-Get%20the%20app-black?labelColor=black&style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=do.alma.app)
 
 ![ALMA — AI teammates you actually own](./docs/readme-hero.png)
 
 ALMA là AI agent mã nguồn mở cho các trợ lý chạy liên tục, tự lưu trữ trên máy của bạn. ALMA có trên web, ứng dụng desktop Electron và di động. Bạn có thể dùng mô hình và nhà cung cấp máy tính của riêng mình, hoặc chạy toàn bộ hệ thống trên máy cục bộ.
 
-Tài liệu này là bản dịch tiếng Việt của [README tiếng Anh](./README.md). Các tài liệu được liên kết hiện chỉ có tiếng Anh. Xem thêm tại [alma.com.do](https://alma.com.do).
 
 ## Bắt đầu nhanh (published images)
 
 Cần có Docker Engine, Compose plugin, curl và OpenSSL. Không cần clone mã nguồn hay cài Node. Trên Linux, trình cài đặt tự cài Docker khi chạy với quyền root.
 
 ```bash
-mkdir -p alma && cd alma &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
+mkdir -p alma-clean && cd alma-clean &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -61,4 +57,7 @@ bash install-images.sh
 - [Máy tính của trợ lý](./docs/computer.md)
 - [Bộ nhớ](./docs/memory.md)
 
-Câu hỏi và ý tưởng, mời trao đổi tại [cộng đồng Discord của ALMA](https://discord.gg/RWwKa2Sn7h).
+Câu hỏi và ý tưởng, mời trao đổi tại [cộng đồng Discord của ALMA](https://github.com/WEB-DO-Cloud/alma-clean/discussions).
+
+
+ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

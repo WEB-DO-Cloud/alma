@@ -21,6 +21,7 @@ import {
   SandboxUnavailableError,
   SandboxUnresponsiveError,
 } from "@rakazo/adapter-kit";
+import { deadlineSignal } from "@rakazo/core";
 import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import { runAsSystem, runAsTenant, SpacePausedError, spacePaused } from "@rakazo/db";
 import { enrichLogContext, getLogger } from "@rakazo/logging";
@@ -38,6 +39,7 @@ import {
   sleepComputerIfIdle,
 } from "../../computers/computer-idle.js";
 import { performComputerUpdate } from "../../computers/computer-update.js";
+import { checkpointRunComputerWorkspace } from "../../computers/computer-workspace.js";
 import {
   cleanupDevSandbox,
   deleteDevSandboxMachine,
@@ -72,8 +74,12 @@ import type { PhoneCallService } from "../../phone-calls/phone-call-service.js";
 import { compactHistory } from "../../runtime/context/history-compaction.js";
 import { expireRunSecrets } from "../../secrets/run-secrets-expiry.js";
 import { retrySecretCleanup } from "../../secrets/secret-cleanup.js";
-import { forwardSupportMessage } from "../../support-chatwoot.js";
 import { deliverTaskCallback } from "../../tasks/task-callbacks.js";
+import {
+  replySaveTimeout,
+  runningComputerForSave,
+  workspaceSaveTarget,
+} from "../assembly/run-computer.js";
 import type { createRunExecutor } from "../executor/executor.js";
 
 type Tenant = { spaceId: string; userId: string };
@@ -408,8 +414,29 @@ export function createBackgroundJobHandlers(deps: {
         taskId,
       );
     }),
+    "computer.checkpoint": asOwner(computer, async ({ computerId, target }, _execution, tenant) => {
+      const ref = await runningComputerForSave(deps.prisma, computerId);
+      if (!ref || workspaceSaveTarget(computerId, ref) !== target) return;
+      const record = await deps.prisma.computer.findUnique({
+        where: { id: computerId },
+        select: { id: true, homeKey: true, scope: true, spaceId: true },
+      });
+      if (!record) return;
+      await checkpointRunComputerWorkspace(
+        deps,
+        record,
+        ref,
+        {
+          ...tenant,
+          operationId: "computer.checkpoint",
+          traceId: "computer.checkpoint",
+          signal: deadlineSignal(replySaveTimeout(deps.home)),
+        },
+        { resumedSave: true },
+      );
+    }),
     "computer.sleep": asOwner(computer, async (payload) => {
-      await sleepComputerIfIdle(deps, payload.computerId);
+      await sleepComputerIfIdle(deps, payload.computerId, payload.renewHold);
     }),
     "computer.control-expire": asOwner(computer, async ({ computerId, leaseId }) => {
       try {
@@ -519,18 +546,6 @@ export function createBackgroundJobHandlers(deps: {
       await pollMediaVideo(deps, payload);
     }),
     // A receipt belongs to a device's push token, not to a Space.
-    "support.forward": asOwner<{ messageId: string }, { messageId: string }>(
-      async ({ messageId }) => {
-        const message = await deps.prisma.message.findUnique({
-          where: { id: messageId },
-          select: { thread: { select: OWNER } },
-        });
-        return message?.thread ?? null;
-      },
-      async ({ messageId }) => {
-        await forwardSupportMessage({ prisma: deps.prisma, artifacts: deps.artifacts }, messageId);
-      },
-    ),
     "push.receipt": async (payload) => {
       await runAsSystem("check a push receipt", () => deps.notifications?.checkReceipt(payload));
     },

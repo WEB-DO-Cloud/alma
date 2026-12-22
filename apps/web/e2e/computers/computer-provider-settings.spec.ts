@@ -11,29 +11,15 @@ import {
 } from "../helpers/helpers";
 
 async function adminComputers(route: Route) {
-  await editAccount(route, (me) => {
+  const response = await route.fetch();
+  const body = (await response.json()) as { json?: Record<string, unknown> };
+  const me = (body.json?.me ?? body.json) as Record<string, unknown> | undefined;
+  if (me) {
     me.sandboxProvider = "docker";
     me.isAdmin = true;
     me.computerSettingsEnabled = true;
-  });
-}
-
-// A reload can abort the profile request this handler already fetched. Reading that body throws,
-// and failing the test for the request the page gave up on hides the one that replaced it.
-async function editAccount(route: Route, change: (me: Record<string, unknown>) => void) {
-  try {
-    const response = await route.fetch();
-    const body = (await response.json()) as { json?: Record<string, unknown> };
-    const me = (body.json?.me ?? body.json) as Record<string, unknown> | undefined;
-    if (me) change(me);
-    await route.fulfill({ response, json: body });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (!/disposed|aborted|already handled|Target closed|Failed to find context/i.test(message)) {
-      throw error;
-    }
-    await route.abort().catch(() => undefined);
   }
+  await route.fulfill({ response, json: body });
 }
 
 test("an admin selects a computer provider and sees its fields", async ({ page }, testInfo) => {
@@ -74,7 +60,27 @@ test("an admin selects a computer provider and sees its fields", async ({ page }
       },
     }),
   );
+  await page.route(/\/rpc\/cloudAccounts\/list(\?|$)/, (route) =>
+    route.fulfill({
+      json: {
+        json: [
+          {
+            id: "test-cloud",
+            name: "Test cloud",
+            keyPlaceholder: "test_…",
+            connected: false,
+            inUse: false,
+            replaces: [],
+          },
+        ],
+      },
+    }),
+  );
   await page.goto("/admin/defaults");
+  const cloud = page.getByTestId("cloud-accounts");
+  await cloud.getByRole("button", { name: "Connect" }).click();
+  await expect(cloud.getByLabel("API token")).toHaveAttribute("placeholder", "test_…");
+  await captureScreenshot(page, testInfo, "cloud-account-settings");
   const form = page
     .getByTestId("deployment-computer-settings")
     .getByTestId("computer-provider-settings");
@@ -174,12 +180,16 @@ for (const enabled of [undefined, false]) {
     await signup(page, `computer-hidden-${randomUUID()}@rakazo.test`, "password12", "Settings");
     await completeOnboarding(page);
     const disabledComputers = async (route: Route) => {
-      await editAccount(route, (me) => {
+      const response = await route.fetch();
+      const body = (await response.json()) as { json?: Record<string, unknown> };
+      const me = (body.json?.me ?? body.json) as Record<string, unknown> | undefined;
+      if (me) {
         me.sandboxProvider = "none";
         me.isAdmin = true;
         if (enabled === undefined) delete me.computerSettingsEnabled;
         else me.computerSettingsEnabled = enabled;
-      });
+      }
+      await route.fulfill({ response, json: body });
     };
     await page.route("**/rpc/me", disabledComputers);
     await page.route("**/rpc/bootstrap", disabledComputers);

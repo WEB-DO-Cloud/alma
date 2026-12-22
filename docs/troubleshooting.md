@@ -10,7 +10,7 @@ applying the instructions to your setup. Copy this prompt and fill in the placeh
 
 ```text
 Help me troubleshoot ALMA using this guide:
-https://alma.com.do/docs/troubleshooting/
+https://alma.invalid/docs/troubleshooting/
 
 Error code: <code from the relevant section below>
 App version: <version>
@@ -24,7 +24,7 @@ settings needed. Do not disable authentication or URL validation to bypass the e
 ```
 
 Review proposed commands before running them. If the guide does not resolve the error,
-[report a bug](https://github.com/WEB-DO-Cloud/alma/issues) with the error code, version,
+[report a bug](https://github.com/WEB-DO-Cloud/alma-clean/issues) with the error code, version,
 installation method, and steps to reproduce. Remove secrets and personal information first.
 
 ## MCP OAuth redirect mismatch
@@ -39,7 +39,8 @@ allows the callback configured through `WEB_ORIGIN`. This error means those URLs
 it happens before the external service's sign-in flow starts.
 
 1. Copy the origin from the browser address: scheme, hostname, and port, without a path.
-   For example, `https://app.example.com` or `http://127.0.0.1:5173`.
+   On ALMA Cloud, the origin is `https://app.alma.invalid`. If you self-host, use your own
+   server's origin. For local development, it might be `http://127.0.0.1:5173`.
 2. Check the API's effective `WEB_ORIGIN`. If it is the intended public address, open ALMA
    at that address instead. `localhost` and `127.0.0.1` differ for this check, as do
    HTTP and HTTPS or different ports.

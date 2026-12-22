@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { MCP_OAUTH_CLIENT_REQUIRED } from "@rakazo/contracts";
 import { deferred } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
@@ -10,7 +11,6 @@ const calls = vi.hoisted(() => ({
   reconnect: vi.fn(async () => ({ connectionId: "shared-connection", authorizationUrl: null })),
   begin: vi.fn(async () => ({ connectionId: "connection", authorizationUrl: null })),
   complete: vi.fn(async () => ({ status: "connected" })),
-  drivePicker: vi.fn(async () => ({ url: "https://app.example.test/drive-picker.html#ticket" })),
   mark: vi.fn(async () => ({ ok: true })),
   oauthBegin: vi.fn(
     async (): Promise<
@@ -92,6 +92,48 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("lets the user cancel inline client setup without approving the server", async () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  calls.oauthBegin.mockRejectedValueOnce(
+    Object.assign(new Error(), { code: MCP_OAUTH_CLIENT_REQUIRED }),
+  );
+  calls.mcpList.mockResolvedValueOnce([{ id: "server", endpoint: "https://example.test/mcp" }]);
+  calls.approve.mockClear();
+  try {
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <McpApprovalCard
+            botId="bot"
+            threadId="thread"
+            messageId="message"
+            block={{
+              kind: "mcp_approval",
+              name: "Example",
+              serverId: "server",
+              transport: "streamable_http",
+              endpoint: "https://example.test/mcp",
+              needsOAuth: true,
+              status: "pending",
+            }}
+          />
+        </QueryClientProvider>,
+      ),
+    );
+    const button = (label: string) =>
+      Array.from(host.querySelectorAll("button")).find((el) => el.textContent === label);
+    await act(async () => button("Connect")!.click());
+    await vi.waitFor(() => expect(button("Cancel")).toBeDefined());
+    expect(button("Connect")).toBeUndefined();
+    await act(async () => button("Cancel")!.click());
+    expect(button("Connect")).toBeDefined();
+    expect(calls.approve).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
 it("approves the bot after OAuth completes while a COOP popup keeps focus", async () => {
   vi.useFakeTimers();
   const { channels } = popupFlow({ focused: false });
@@ -134,6 +176,35 @@ it("approves the bot after OAuth completes while a COOP popup keeps focus", asyn
       messageId: "message",
     });
     expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    await act(async () => root.unmount());
+  }
+});
+
+it("renders the bundled logo for known MCP server endpoints", async () => {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  try {
+    await act(async () =>
+      root.render(
+        <McpApprovalCard
+          botId="bot"
+          threadId="thread"
+          messageId="message"
+          block={{
+            kind: "mcp_approval",
+            name: "Gmail",
+            serverId: "server",
+            transport: "streamable_http",
+            endpoint: "https://gmailmcp.googleapis.com/mcp/v1",
+            needsOAuth: true,
+            status: "pending",
+          }}
+        />,
+      ),
+    );
+    const img = host.querySelector("img");
+    expect(img?.getAttribute("src")).toMatch(/^data:image\/svg\+xml;base64,/);
   } finally {
     await act(async () => root.unmount());
   }
@@ -756,7 +827,7 @@ it("links OAuth failures in chat to the shared recovery guide without approving 
     );
     await act(async () => host.querySelector("button")?.click());
     expect(host.querySelector('[role="alert"] a')?.getAttribute("href")).toBe(
-      "https://app.alma.com.do/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+      "https://alma.invalid/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
     );
     expect(calls.approve.mock.calls).toHaveLength(approvalsBefore);
     expect(host.querySelector("button")?.disabled).toBe(false);

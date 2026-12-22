@@ -131,6 +131,7 @@ export type HomeCopy = {
       changelog: string;
       submitPlugin: string;
       enterprise: string;
+      services: string;
       alternatives: string;
       marketplaces: string;
       resources: string;
@@ -918,43 +919,13 @@ const PL_ROSTER: RosterBot[] = [
   },
 ];
 
-const TESTIMONIALS: HomeCopy["testimonials"]["items"] = [
-  {
-    quote:
-      "landed here after a first experience with Grok Bot … then found this alternative, and i can confirm that your work rocks. it replaced totally grok bot for me. mobile app is very smooth too",
-    attribution: "@dilog1114",
-  },
-  {
-    quote:
-      "Im a co-founder and cto, loving rakazo, we have it running against private on qwen 3.8 with strong hw/gpus - all private.",
-    attribution: "@bc101101",
-  },
-  {
-    quote:
-      "I use it to find cheap servers and computer parts on ebay and all other marketplaces and send me everything he decided is a good deal.",
-    attribution: "@michaelortnerit",
-  },
-  {
-    quote:
-      "Hermes is good but more complicated setup. ALMA has better multi agent workflow and simpler to setup",
-    attribution: "@notabot_92732",
-  },
-  {
-    quote: "ive been using rakazo for 1 month in claude oauth no problems yet",
-    attribution: "@hey_cabron",
-  },
-  {
-    quote:
-      "I set up the mobile app today with expo, first time using expo but was easy with rakazo walking me through",
-    attribution: "@mithril0x",
-  },
-];
+const TESTIMONIALS: HomeCopy["testimonials"]["items"] = [];
 
 const HOME_COPY: Record<Locale, HomeCopy> = {
   pl: {
     title: "ALMA | Otwarta alternatywa dla Grok Bot",
     description:
-      "ALMA to otwarta alternatywa dla Grok Bot. Boty AI z własną pamięcią wykonują zadania na Twoim komputerze, z wybranym przez Ciebie modelem.",
+      "ALMA to otwarta alternatywa dla Grok Bot. Daj każdemu botowi AI zadanie. Pracuje na własnym komputerze, pamięta, czego się nauczył, i działa na wybranym przez Ciebie modelu.",
     ogImageAlt: "ALMA. Twój zespół AI na Twoim komputerze, z Twoimi kluczami i modelem.",
     availableLanguage: "Polish",
     skipToContent: "Przejdź do treści",
@@ -1098,7 +1069,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     openSource: {
       heading: "Otwarty kod źródłowy",
-      copy: "Licencja Apache-2.0, bezpłatna także do użytku komercyjnego. Uruchom ALMA i dostosuj kod do swoich potrzeb.",
+      copy: "Apache-2.0, bezpłatne także do użytku komercyjnego. Uruchom na własnym komputerze lub serwerze.",
       starOnGithub: "Dodaj gwiazdkę na GitHubie",
       readTheDocs: "Przeczytaj dokumentację",
       cloudTitle: "Chmura",
@@ -1116,6 +1087,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Historia zmian",
         submitPlugin: "Zgłoś wtyczkę",
         enterprise: "Dla firm",
+        services: "Doradztwo",
         alternatives: "Alternatywy",
         marketplaces: "Platformy zakupowe",
         resources: "Zasoby",
@@ -1179,7 +1151,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Self-hosted",
-      copy: "Run Rakazo on your own computer or server, with any model.",
+      copy: "Run ALMA on your own computer or server, with any model.",
     },
     platforms: {
       heading: "Wherever you are",
@@ -1297,6 +1269,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Changelog",
         submitPlugin: "Submit a plugin",
         enterprise: "Enterprise",
+        services: "Consulting",
         alternatives: "Alternatives",
         marketplaces: "Marketplaces",
         resources: "Resources",
@@ -1321,7 +1294,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   de: {
     title: "ALMA | Open-Source-Alternative zu Grok Bot",
     description:
-      "ALMA ist eine Open-Source-Alternative zu Grok Bot für persistente KI-Teamkollegen, die echte Arbeit erledigen. Deine Keys, dein Modell, deine Maschine.",
+      "ALMA ist die Open-Source-Alternative zu Grok Bot. Gib jedem KI-Bot eine Aufgabe. Er arbeitet auf seinem eigenen Computer, merkt sich, was er lernt, und läuft mit dem Modell deiner Wahl.",
     ogImageAlt:
       "ALMA. KI-Teamkollegen, die dir wirklich gehören. Deine Keys, dein Modell, deine Maschine.",
     availableLanguage: "German",
@@ -1362,7 +1335,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Self-hosted",
-      copy: "Betreibe Rakazo auf deinem eigenen Computer oder Server, mit jedem Modell.",
+      copy: "Betreibe ALMA auf deinem eigenen Computer oder Server, mit jedem Modell.",
     },
     platforms: {
       heading: "Überall, wo du bist",
@@ -1484,6 +1457,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Änderungsprotokoll",
         submitPlugin: "Plugin einreichen",
         enterprise: "Enterprise",
+        services: "Beratung",
         alternatives: "Alternativen",
         marketplaces: "Marktplätze",
         resources: "Ressourcen",
@@ -1508,7 +1482,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   ko: {
     title: "ALMA | 오픈소스 Grok Bot 대안",
     description:
-      "ALMA는 실제 업무를 수행하는 지속형 AI 팀원을 위한 오픈소스 Grok Bot 대안입니다. 키, 모델, 머신, 모두 당신 것.",
+      "ALMA는 오픈소스 Grok Bot 대안입니다. AI 봇마다 일을 맡기세요. 봇은 자기 컴퓨터에서 일하고, 배운 것을 기억하며, 원하는 모델로 실행됩니다.",
     ogImageAlt: "ALMA. 진짜로 내 것인 AI 팀원. 키, 모델, 머신, 모두 당신 것.",
     availableLanguage: "Korean",
     skipToContent: "본문으로 건너뛰기",
@@ -1548,7 +1522,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "셀프 호스트",
-      copy: "내 컴퓨터나 서버에서 원하는 모델로 Rakazo를 실행하세요.",
+      copy: "내 컴퓨터나 서버에서 원하는 모델로 ALMA를 실행하세요.",
     },
     platforms: {
       heading: "어디서든",
@@ -1670,6 +1644,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "변경 내역",
         submitPlugin: "플러그인 제출",
         enterprise: "엔터프라이즈",
+        services: "컨설팅",
         alternatives: "대안",
         marketplaces: "마켓플레이스",
         resources: "리소스",
@@ -1694,7 +1669,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   zh: {
     title: "ALMA | 开源 Grok Bot 替代品",
     description:
-      "ALMA 是一个开源 Grok Bot 替代品，用于运行真正干活的持久化 AI 队友。密钥、模型、机器，都归你所有。",
+      "ALMA 是开源的 Grok Bot 替代品。给每个 AI Bot 分配一份工作。它在自己的电脑上干活，记住学到的东西，模型由你选。",
     ogImageAlt: "ALMA：真正属于你的 AI 队友。密钥、模型、机器，都归你所有。",
     availableLanguage: "Chinese",
     skipToContent: "跳到主要内容",
@@ -1734,7 +1709,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "自托管",
-      copy: "在你自己的电脑或服务器上运行 Rakazo，模型随你选。",
+      copy: "在你自己的电脑或服务器上运行 ALMA，模型随你选。",
     },
     platforms: {
       heading: "随时随地",
@@ -1846,6 +1821,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "更新日志",
         submitPlugin: "提交插件",
         enterprise: "企业版",
+        services: "咨询服务",
         alternatives: "替代方案",
         marketplaces: "云市场",
         resources: "资源",
@@ -1870,7 +1846,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   ja: {
     title: "ALMA | オープンソースの Grok Bot 代替ツール",
     description:
-      "ALMA は、実際の仕事をこなす常駐型 AI チームメイトのための、オープンソースの Grok Bot 代替ツールです。キーもモデルもマシンも、すべてあなたのものです。",
+      "ALMA はオープンソースの Grok Bot 代替ツールです。AI ボットごとに仕事を任せましょう。ボットは自分のコンピューターで作業し、学んだことを覚え、好きなモデルで動きます。",
     ogImageAlt:
       "ALMA。本当に自分のものにできる AI チームメイト。キーもモデルもマシンも、すべてあなたのもの。",
     availableLanguage: "Japanese",
@@ -1911,7 +1887,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "セルフホスト",
-      copy: "自分のパソコンやサーバーで、好きなモデルを使って Rakazo を動かせます。",
+      copy: "自分のパソコンやサーバーで、好きなモデルを使って ALMA を動かせます。",
     },
     platforms: {
       heading: "どこにいても",
@@ -2033,6 +2009,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "変更履歴",
         submitPlugin: "プラグインを申請",
         enterprise: "エンタープライズ",
+        services: "コンサルティング",
         alternatives: "代替ツール",
         marketplaces: "マーケットプレイス",
         resources: "リソース",
@@ -2057,7 +2034,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   es: {
     title: "ALMA | Alternativa de código abierto a Grok Bot",
     description:
-      "ALMA es una alternativa de código abierto a Grok Bot para compañeros de IA persistentes que hacen trabajo real. Tus claves, tu modelo, tu máquina.",
+      "ALMA es la alternativa de código abierto a Grok Bot. Dale un trabajo a cada bot de IA. Trabaja en su propio ordenador, recuerda lo que aprende y usa el modelo que elijas.",
     ogImageAlt:
       "ALMA. Compañeros de IA que de verdad son tuyos. Tus claves, tu modelo, tu máquina.",
     availableLanguage: "Spanish",
@@ -2098,7 +2075,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Autoalojado",
-      copy: "Ejecuta Rakazo en tu propio ordenador o servidor, con el modelo que quieras.",
+      copy: "Ejecuta ALMA en tu propio ordenador o servidor, con el modelo que quieras.",
     },
     platforms: {
       heading: "Dondequiera que estés",
@@ -2220,6 +2197,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Novedades",
         submitPlugin: "Enviar un plugin",
         enterprise: "Empresas",
+        services: "Consultoría",
         alternatives: "Alternativas",
         marketplaces: "Marketplaces",
         resources: "Recursos",
@@ -2244,7 +2222,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   fr: {
     title: "ALMA | Alternative open source à Grok Bot",
     description:
-      "ALMA est une alternative open source à Grok Bot pour des coéquipiers IA persistants qui font un vrai travail. Vos clés, votre modèle, votre machine.",
+      "ALMA est l’alternative open source à Grok Bot. Confiez une mission à chaque bot IA. Il travaille sur son propre ordinateur, retient ce qu’il apprend et fonctionne avec le modèle de votre choix.",
     ogImageAlt:
       "ALMA. Des coéquipiers IA qui vous appartiennent vraiment. Vos clés, votre modèle, votre machine.",
     availableLanguage: "French",
@@ -2285,7 +2263,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Auto-hébergé",
-      copy: "Exécutez Rakazo sur votre propre ordinateur ou serveur, avec le modèle de votre choix.",
+      copy: "Exécutez ALMA sur votre propre ordinateur ou serveur, avec le modèle de votre choix.",
     },
     platforms: {
       heading: "Où que vous soyez",
@@ -2407,6 +2385,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Nouveautés",
         submitPlugin: "Proposer un plugin",
         enterprise: "Entreprise",
+        services: "Conseil",
         alternatives: "Alternatives",
         marketplaces: "Places de marché",
         resources: "Ressources",
@@ -2431,7 +2410,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   "pt-br": {
     title: "ALMA | Alternativa de código aberto ao Grok Bot",
     description:
-      "ALMA é uma alternativa de código aberto ao Grok Bot para colegas de IA persistentes que fazem trabalho de verdade. Suas chaves, seu modelo, sua máquina.",
+      "ALMA é a alternativa de código aberto ao Grok Bot. Dê um trabalho a cada bot de IA. Ele trabalha no próprio computador, lembra do que aprende e roda com o modelo que você escolher.",
     ogImageAlt:
       "ALMA. Colegas de IA que são realmente seus. Suas chaves, seu modelo, sua máquina.",
     availableLanguage: "Portuguese",
@@ -2472,7 +2451,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Auto-hospedado",
-      copy: "Rode o Rakazo no seu computador ou servidor, com o modelo que quiser.",
+      copy: "Rode o ALMA no seu computador ou servidor, com o modelo que quiser.",
     },
     platforms: {
       heading: "Onde você estiver",
@@ -2594,6 +2573,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Novidades",
         submitPlugin: "Enviar um plugin",
         enterprise: "Empresas",
+        services: "Consultoria",
         alternatives: "Alternativas",
         marketplaces: "Marketplaces",
         resources: "Recursos",
@@ -2618,7 +2598,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   nl: {
     title: "ALMA | Open source alternatief voor Grok Bot",
     description:
-      "ALMA is een open source alternatief voor Grok Bot voor blijvende AI-teamgenoten die echt werk doen. Jouw keys, jouw model, jouw machine.",
+      "ALMA is het open source alternatief voor Grok Bot. Geef elke AI-bot een taak. Hij werkt op zijn eigen computer, onthoudt wat hij leert en draait op het model dat jij kiest.",
     ogImageAlt:
       "ALMA. AI-teamgenoten die echt van jou zijn. Jouw keys, jouw model, jouw machine.",
     availableLanguage: "Dutch",
@@ -2659,7 +2639,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Zelf gehost",
-      copy: "Draai Rakazo op je eigen computer of server, met elk model.",
+      copy: "Draai ALMA op je eigen computer of server, met elk model.",
     },
     platforms: {
       heading: "Waar je ook bent",
@@ -2781,6 +2761,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Wijzigingslog",
         submitPlugin: "Plugin indienen",
         enterprise: "Enterprise",
+        services: "Consultancy",
         alternatives: "Alternatieven",
         marketplaces: "Marktplaatsen",
         resources: "Bronnen",
@@ -2805,7 +2786,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   ru: {
     title: "ALMA | Альтернатива Grok Bot с открытым исходным кодом",
     description:
-      "ALMA — альтернатива Grok Bot с открытым исходным кодом: постоянные ИИ-коллеги, которые выполняют реальную работу. Ваши ключи, ваша модель, ваш компьютер.",
+      "ALMA: альтернатива Grok Bot с открытым исходным кодом. Дайте каждому ИИ-боту работу. Он работает на своём компьютере, запоминает то, чему научился, и использует выбранную вами модель.",
     ogImageAlt:
       "ALMA. ИИ-коллеги, которые действительно принадлежат вам. Ваши ключи, ваша модель, ваш компьютер.",
     availableLanguage: "Russian",
@@ -2846,7 +2827,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "На своём сервере",
-      copy: "Запускайте Rakazo на своём компьютере или сервере с любой моделью.",
+      copy: "Запускайте ALMA на своём компьютере или сервере с любой моделью.",
     },
     platforms: {
       heading: "Где бы вы ни были",
@@ -2968,6 +2949,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Журнал изменений",
         submitPlugin: "Предложить плагин",
         enterprise: "Для бизнеса",
+        services: "Консалтинг",
         alternatives: "Альтернативы",
         marketplaces: "Маркетплейсы",
         resources: "Ресурсы",
@@ -2992,7 +2974,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   tr: {
     title: "ALMA | Açık kaynaklı Grok Bot alternatifi",
     description:
-      "ALMA, gerçek işler yapan kalıcı yapay zekâ ekip arkadaşları için açık kaynaklı bir Grok Bot alternatifidir. Sizin anahtarlarınız, sizin modeliniz, sizin makineniz.",
+      "ALMA, açık kaynaklı Grok Bot alternatifidir. Her yapay zekâ botuna bir iş verin. Kendi bilgisayarında çalışır, öğrendiklerini hatırlar ve seçtiğiniz modeli kullanır.",
     ogImageAlt:
       "ALMA. Gerçekten size ait yapay zekâ ekip arkadaşları. Sizin anahtarlarınız, sizin modeliniz, sizin makineniz.",
     availableLanguage: "Turkish",
@@ -3034,7 +3016,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "Kendi sunucunuzda",
-      copy: "Rakazo'yu kendi bilgisayarınızda veya sunucunuzda, istediğiniz modelle çalıştırın.",
+      copy: "ALMA'yu kendi bilgisayarınızda veya sunucunuzda, istediğiniz modelle çalıştırın.",
     },
     platforms: {
       heading: "Nerede olursanız olun",
@@ -3156,6 +3138,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "Değişiklik günlüğü",
         submitPlugin: "Eklenti gönder",
         enterprise: "Kurumsal",
+        services: "Danışmanlık",
         alternatives: "Alternatifler",
         marketplaces: "Pazar yerleri",
         resources: "Kaynaklar",
@@ -3180,7 +3163,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   he: {
     title: "ALMA | חלופת קוד פתוח ל-Grok Bot",
     description:
-      "ALMA היא חלופת קוד פתוח ל-Grok Bot לעמיתי AI קבועים שעושים עבודה אמיתית. המפתחות שלך, המודל שלך, המכונה שלך.",
+      "ALMA היא חלופת קוד פתוח ל-Grok Bot. נותנים לכל בוט AI משימה. הוא עובד על מחשב משלו, זוכר מה שלמד ורץ על המודל שבחרת.",
     ogImageAlt: "ALMA. עמיתי AI ששייכים לך באמת. המפתחות שלך, המודל שלך, המכונה שלך.",
     availableLanguage: "Hebrew",
     skipToContent: "דילוג לתוכן",
@@ -3220,7 +3203,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "באירוח עצמי",
-      copy: "מריצים את Rakazo על המחשב או השרת שלך, עם כל מודל.",
+      copy: "מריצים את ALMA על המחשב או השרת שלך, עם כל מודל.",
     },
     platforms: {
       heading: "בכל מקום",
@@ -3339,6 +3322,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "יומן שינויים",
         submitPlugin: "הגשת תוסף",
         enterprise: "ארגונים",
+        services: "ייעוץ",
         alternatives: "חלופות",
         marketplaces: "זירות מסחר",
         resources: "משאבים",
@@ -3363,7 +3347,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   hi: {
     title: "ALMA | Grok Bot का ओपन सोर्स विकल्प",
     description:
-      "ALMA, Grok Bot का ओपन सोर्स विकल्प है, ऐसे स्थायी AI साथियों के लिए जो असली काम करते हैं। आपकी कुंजियाँ, आपका मॉडल, आपकी मशीन।",
+      "ALMA, Grok Bot का ओपन सोर्स विकल्प है। हर AI बॉट को एक काम दें। वह अपने कंप्यूटर पर काम करता है, जो सीखता है उसे याद रखता है, और आपके चुने हुए मॉडल पर चलता है।",
     ogImageAlt: "ALMA. ऐसे AI साथी जो सच में आपके अपने हैं। आपकी कुंजियाँ, आपका मॉडल, आपकी मशीन।",
     availableLanguage: "Hindi",
     skipToContent: "सामग्री पर जाएं",
@@ -3403,7 +3387,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "सेल्फ़-होस्टेड",
-      copy: "Rakazo को अपने कंप्यूटर या सर्वर पर, किसी भी मॉडल के साथ चलाएँ।",
+      copy: "ALMA को अपने कंप्यूटर या सर्वर पर, किसी भी मॉडल के साथ चलाएँ।",
     },
     platforms: {
       heading: "आप जहां भी हों",
@@ -3522,6 +3506,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "चेंजलॉग",
         submitPlugin: "प्लगइन सबमिट करें",
         enterprise: "एंटरप्राइज़",
+        services: "कंसल्टिंग",
         alternatives: "विकल्प",
         marketplaces: "मार्केटप्लेस",
         resources: "संसाधन",
@@ -3546,7 +3531,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
   "zh-tw": {
     title: "ALMA | 開源 Grok Bot 替代方案",
     description:
-      "ALMA 是開源的 Grok Bot 替代方案，讓常駐的 AI 隊友幫你完成實際工作。金鑰、模型、機器，全都屬於你。",
+      "ALMA 是開源的 Grok Bot 替代方案。給每個 AI 機器人一份工作。它在自己的電腦上工作，記住學到的東西，並使用你選擇的模型。",
     ogImageAlt: "ALMA：真正屬於你的 AI 隊友。金鑰、模型、機器，全都屬於你。",
     availableLanguage: "Chinese (Traditional)",
     skipToContent: "跳至主要內容",
@@ -3586,7 +3571,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     },
     selfHost: {
       heading: "自行託管",
-      copy: "在你自己的電腦或伺服器上執行 Rakazo，模型由你選。",
+      copy: "在你自己的電腦或伺服器上執行 ALMA，模型由你選。",
     },
     platforms: {
       heading: "隨時隨地",
@@ -3698,6 +3683,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
         changelog: "更新紀錄",
         submitPlugin: "提交外掛",
         enterprise: "企業版",
+        services: "顧問服務",
         alternatives: "替代方案",
         marketplaces: "雲端市集",
         resources: "資源",

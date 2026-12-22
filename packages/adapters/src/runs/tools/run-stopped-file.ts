@@ -16,7 +16,6 @@ async function loadStoppedComputerForRead(ctx: RunContext, canReadProviderSnapsh
   const stored = computer.stored;
   const remoteDiskHome = deps.home instanceof RemoteDiskAgentHomeStore ? deps.home : undefined;
   if (
-    !stored ||
     computer.lazy.ready ||
     computer.kind !== stored.kind ||
     (!canReadProviderSnapshot && !remoteDiskHome)
@@ -135,9 +134,7 @@ export async function readStoppedRunFile(ctx: RunContext, storedPath: string, ma
     return undefined;
 
   const canReadProviderSnapshot = Boolean(
-    computer.stored &&
-      sandboxKindCapabilities(computer.stored.kind).readStoppedFiles &&
-      deps.sandbox.readStoppedFile,
+    sandboxKindCapabilities(computer.stored.kind).readStoppedFiles && deps.sandbox.readStoppedFile,
   );
   const resolved = await loadStoppedComputerForRead(ctx, canReadProviderSnapshot);
   if (!resolved) return undefined;
@@ -189,9 +186,7 @@ export async function listStoppedRunFiles(
     return undefined;
 
   const canReadProviderSnapshot = Boolean(
-    computer.stored &&
-      sandboxKindCapabilities(computer.stored.kind).readStoppedFiles &&
-      deps.sandbox.listStoppedFiles,
+    sandboxKindCapabilities(computer.stored.kind).readStoppedFiles && deps.sandbox.listStoppedFiles,
   );
   const resolved = await loadStoppedComputerForRead(ctx, canReadProviderSnapshot);
   if (!resolved) return undefined;

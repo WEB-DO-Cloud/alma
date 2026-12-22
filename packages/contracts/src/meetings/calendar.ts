@@ -8,8 +8,8 @@ export const DESKTOP_MEETING_CALENDAR_LAUNCH_PATH = "/api/meetings/calendar/oaut
 export const DESKTOP_MEETING_CALENDAR_DENIED = "rakazo-calendar-denied";
 export const DESKTOP_MEETING_CALENDAR_UNAVAILABLE = "rakazo-calendar-unavailable";
 export const DESKTOP_MEETING_CALENDAR_FAILED = "rakazo-calendar-failed";
-export const MOBILE_MEETING_CALENDAR_CALLBACK_URL = "rakazo://meeting-calendar-oauth";
-export const EXACT_MEETING_CALENDAR_CALLBACK_URL = "rakazo-exact://meeting-calendar-oauth";
+export const MOBILE_MEETING_CALENDAR_CALLBACK_URL = "alma://meeting-calendar-oauth";
+export const EXACT_MEETING_CALENDAR_CALLBACK_URL = "alma-exact-alpha://meeting-calendar-oauth";
 
 export const MeetingCalendarOAuthErrorSchema = z.enum(["denied", "unavailable", "failed"]);
 export type MeetingCalendarOAuthError = z.infer<typeof MeetingCalendarOAuthErrorSchema>;

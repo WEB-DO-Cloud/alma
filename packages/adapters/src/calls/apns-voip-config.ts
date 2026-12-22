@@ -1,7 +1,8 @@
 import type { ApnsVoipConfig } from "./apns-voip.js";
 
 /** The published app's bundle id (apps/mobile/app.json); self-built apps set their own. */
-const DEFAULT_BUNDLE_ID = "com.rakazo.app";
+const DEFAULT_BUNDLE_ID = "do.alma.app";
+const DEFAULT_ADDITIONAL_BUNDLE_IDS = "do.alma.exact.alpha";
 
 export function apnsVoipConfig(
   source: Record<string, string | undefined>,
@@ -23,6 +24,10 @@ export function apnsVoipConfig(
     privateKey: source.APNS_VOIP_PRIVATE_KEY.replace(/\\n/g, "\n"),
     environment: source.APNS_VOIP_ENVIRONMENT === "sandbox" ? "sandbox" : "production",
     bundleId: source.APNS_VOIP_BUNDLE_ID || DEFAULT_BUNDLE_ID,
+    additionalBundleIds: (source.APNS_VOIP_ADDITIONAL_BUNDLE_IDS ?? DEFAULT_ADDITIONAL_BUNDLE_IDS)
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean),
   };
 }
 
@@ -43,5 +48,5 @@ export async function createApnsActivityProvider(config: ApnsVoipConfig | undefi
 export async function createApnsDesktopProvider(config: ApnsVoipConfig | undefined) {
   if (!config) return undefined;
   const { ApnsDesktopProvider } = await import("../providers/notifications/apns/apns-desktop.js");
-  return new ApnsDesktopProvider({ ...config, bundleId: "dev.rakazo.desktop" });
+  return new ApnsDesktopProvider({ ...config, bundleId: "do.alma.desktop" });
 }

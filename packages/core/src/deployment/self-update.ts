@@ -1,6 +1,6 @@
 /** The repository a stock ALMA deployment tracks. */
-export const OFFICIAL_REPO_URL = "https://github.com/WEB-DO-Cloud/alma";
-/** Spellings of the official repository. A stock install tracks only this one. */
+export const OFFICIAL_REPO_URL = "https://github.com/WEB-DO-Cloud/alma-clean";
+// Never treat an upstream clone as an ALMA release source.
 const OFFICIAL_REPO_URLS = [OFFICIAL_REPO_URL];
 export const DEFAULT_UPDATE_REMOTE = "origin";
 
@@ -81,7 +81,7 @@ function normalizeRepoPath(raw: string): string | null {
   return segments.join("/");
 }
 
-/** `host/owner/repo` for every spelling of the same remote, for comparison only. */
+/** `github.com/WEB-DO-Cloud/alma-clean` for every spelling of the same remote, for comparison only. */
 export function repoIdentity(url: string): string | null {
   const normalized = normalizeRepoUrl(url);
   if ("error" in normalized) return null;
@@ -90,7 +90,7 @@ export function repoIdentity(url: string): string | null {
   const host = scp?.groups?.host ?? safeHost(normalized.url);
   const path = scp?.groups?.path ?? safePath(normalized.url);
   if (host === null || path === null) return null;
-  return `${host}/${path.replace(/\.git$/, "")}`.toLowerCase();
+  return `${host}/${path.replace(/\.git$/i, "")}`.toLowerCase();
 }
 
 function safeHost(url: string): string | null {

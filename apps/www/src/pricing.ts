@@ -137,10 +137,11 @@ const TIERS = (Object.keys(BYOK_TIERS) as ByokTier[]).flatMap((tier) => {
 });
 
 /** Compare allowances at the same size without assuming a provider's hourly rate. */
+const USAGE_MULTIPLE_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 function tierComputerCell(tier: (typeof TIERS)[number]): PricingCell {
   const usage = tier.computerAllowanceCents / STANDARD.computerAllowanceCents;
   return {
-    label: usage === 1 ? "Included" : `${usage}× the allowance`,
+    label: usage === 1 ? "Included" : `${USAGE_MULTIPLE_FORMAT.format(usage)}× the allowance`,
     detail: `${dollars(tier.computerAllowanceCents)} in computer time a month. ${COMPUTER_TIME_NOTE}`,
   };
 }
@@ -253,7 +254,7 @@ ${plan.price}${plan.note ? ` (${plan.note})` : ""}
 
 ${plan.features.map((feature) => `- ${feature}`).join("\n")}
 
-[${plan.action.label}](${new URL(plan.action.href, "https://alma.com.do").href})`;
+[${plan.action.label}](${new URL(plan.action.href, "https://alma.invalid").href})`;
 }
 
 export const PRICING_MARKDOWN = `# ALMA pricing

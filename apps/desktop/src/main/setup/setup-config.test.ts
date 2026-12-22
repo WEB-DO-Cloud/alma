@@ -1,17 +1,13 @@
-import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
-  applyPackagedUserData,
   DEFAULT_LOCAL_WEB_URL,
   desktopStackImageTag,
   isLoopbackAliasOfManagedStack,
   isRakazoHealth,
-  localServerSetupAllowed,
   managedLocalOpenUrl,
   maySendDesktopStackToken,
   normalizeServerUrl,
   PROBE_RESPONSE_LIMIT_BYTES,
-  packagedUserDataDir,
   parseSetupInput,
   parseStoredServers,
   parseStoredSetup,
@@ -25,63 +21,7 @@ import {
   serversAfterSwitch,
   servesBundledRenderer,
   sessionPartitionForServerUrl,
-  showLocalServerChoice,
 } from "./setup-config.js";
-
-describe("packaged desktop choices", () => {
-  it("hides This computer in a packaged build and rejects mode new", () => {
-    expect(showLocalServerChoice({ packaged: true })).toBe(false);
-    expect(showLocalServerChoice({ packaged: true, localServerEnv: "" })).toBe(false);
-    expect(localServerSetupAllowed("new", false)).toBe(false);
-    expect(localServerSetupAllowed("existing", false)).toBe(true);
-  });
-
-  it("shows This computer when unpackaged or when the packaged override is set", () => {
-    expect(showLocalServerChoice({ packaged: false })).toBe(true);
-    expect(showLocalServerChoice({ packaged: false, localServerEnv: undefined })).toBe(true);
-    expect(showLocalServerChoice({ packaged: true, localServerEnv: "1" })).toBe(true);
-    expect(localServerSetupAllowed("new", true)).toBe(true);
-  });
-
-  it("points a packaged app at the ALMA directory and leaves an unpackaged path alone", () => {
-    expect(
-      packagedUserDataDir({
-        packaged: true,
-        platform: "darwin",
-        home: "/Users/person",
-      }),
-    ).toBe("/Users/person/Library/Application Support/ALMA");
-    expect(
-      packagedUserDataDir({
-        packaged: true,
-        platform: "win32",
-        home: "C:\\Users\\person",
-        appData: "C:\\Users\\person\\AppData\\Roaming",
-      }),
-    ).toBe(path.join("C:\\Users\\person\\AppData\\Roaming", "ALMA"));
-    expect(
-      packagedUserDataDir({
-        packaged: true,
-        platform: "linux",
-        home: "/home/person",
-        xdgConfigHome: "/home/person/.config",
-      }),
-    ).toBe("/home/person/.config/ALMA");
-    expect(packagedUserDataDir({ packaged: true, platform: "linux", home: "/home/person" })).toBe(
-      "/home/person/.config/ALMA",
-    );
-
-    const setPath = vi.fn();
-    applyPackagedUserData(setPath, { packaged: false, platform: "darwin", home: "/Users/person" });
-    expect(setPath).not.toHaveBeenCalled();
-    applyPackagedUserData(setPath, { packaged: true, platform: "darwin", home: "/Users/person" });
-    expect(setPath).toHaveBeenCalledTimes(1);
-    expect(setPath).toHaveBeenCalledWith(
-      "userData",
-      "/Users/person/Library/Application Support/ALMA",
-    );
-  });
-});
 
 describe("server address normalization", () => {
   it("assumes http locally and https for a bare public host", () => {
@@ -126,7 +66,7 @@ describe("server address normalization", () => {
   });
 
   it.each(["", "   ", "not a url", "ftp://example.com", "file:///etc/passwd", "http://"])(
-    "rejects an address that cannot reach an ALMA server (%s)",
+    "rejects an address that cannot reach a ALMA server (%s)",
     (value) => {
       expect(normalizeServerUrl(value)).toBeNull();
     },
@@ -299,13 +239,9 @@ describe("server request headers", () => {
 describe("startup target", () => {
   const saved = { mode: "existing", serverUrl: "https://rakazo.example.com" } as const;
 
-  it("opens Rakazo Cloud on a first launch", () => {
-    expect(resolveStartupTarget({})).toEqual({
-      kind: "app",
-      url: RAKAZO_CLOUD_URL,
-      source: "cloud",
-    });
-    expect(resolveStartupTarget({ saved: null })).toMatchObject({ source: "cloud" });
+  it("requires setup on first launch without opening a hosted service", () => {
+    expect(resolveStartupTarget({})).toEqual({ kind: "setup" });
+    expect(resolveStartupTarget({ saved: null })).toEqual({ kind: "setup" });
   });
 
   it("opens the saved instance on later launches", () => {

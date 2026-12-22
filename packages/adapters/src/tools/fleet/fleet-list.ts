@@ -1,11 +1,4 @@
 import { canonicalPiProviderId, GROUP_MEMBER_MIN } from "@rakazo/contracts";
-import {
-  ALMA_PUBLIC_PROVIDER_NAME,
-  isAlmaUpstreamProvider,
-  presentModelCopy,
-  presentModelId,
-  resolveModelId,
-} from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { createdByWhere } from "../../bots/child-bots.js";
 import { listPiCatalog, scriptedCatalogEntry } from "../../runtime/pi/models/pi-models.js";
@@ -236,16 +229,8 @@ export function modelLabel(provider: string | null, model: string | null): strin
   if (!provider || !model) return "Default model";
   const catalog = [...listPiCatalog(), scriptedCatalogEntry];
   const catalogProvider = canonicalPiProviderId(provider);
-  const modelId = resolveModelId(provider, model);
-  const entry = catalog.find((item) => item.provider === catalogProvider && item.id === modelId);
-  if (isAlmaUpstreamProvider(catalogProvider)) {
-    return entry
-      ? `${ALMA_PUBLIC_PROVIDER_NAME}: ${presentModelCopy(entry.label)}`
-      : `${presentModelId(catalogProvider, model)} (${ALMA_PUBLIC_PROVIDER_NAME})`;
-  }
+  const entry = catalog.find((item) => item.provider === catalogProvider && item.id === model);
   const providerName =
     catalog.find((item) => item.provider === catalogProvider)?.providerName ?? provider;
-  return entry
-    ? `${presentModelCopy(entry.providerName)}: ${presentModelCopy(entry.label)}`
-    : `${presentModelCopy(model)} (${presentModelCopy(providerName)})`;
+  return entry ? `${entry.providerName}: ${entry.label}` : `${model} (${providerName})`;
 }

@@ -1,7 +1,6 @@
 export const messageMenuSymbols = [
   "reply",
   "copy",
-  "report",
   "copyId",
   "react",
   "quote",
@@ -50,7 +49,6 @@ export function buildMessageContextMenu({
     select: boolean;
     selectMessages?: boolean;
     unread?: boolean;
-    report?: boolean;
     copyId?: boolean;
   };
 }): MessageMenuEntry[] {
@@ -66,7 +64,6 @@ export function buildMessageContextMenu({
     ...(include.unread ? [entry("unread", labels.unread)] : []),
     ...(pin ? [entry(pin.name, pin.text)] : []),
     entry("copy", labels.copy),
-    ...(include.report ? [entry("report", labels.report)] : []),
     ...(include.react
       ? [
           {

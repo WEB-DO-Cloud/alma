@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
-import os, { homedir } from "node:os";
+import os from "node:os";
 import path from "node:path";
 import type { HostScreen } from "@rakazo/adapters/host-screen";
 import { startUserDeviceClient } from "@rakazo/adapters/user-device-client";
@@ -24,31 +24,25 @@ import {
 import { registerBrowserSignIns } from "./auth/browser-sign-ins.js";
 import { chooseLinuxKeyring, deviceTokenCipher } from "./auth/device-token-cipher.js";
 import { associatedPasskeyRpIds } from "./auth/passkeys.js";
-import type { CookieStore } from "./cookie-store.js";
-import { flushCookieStores, installCookieFlush } from "./cookie-store.js";
-import { appWindowTargets, desktop, permissionTarget, pointAskWindow } from "./desktop-state.js";
+import { desktop, deviceServerOrigin, permissionTarget, pointAskWindow } from "./desktop-state.js";
 import { deviceName, remoteComputerRoot } from "./devices/user-device.js";
 import { confirmBrowserEgress, registerUserDeviceIpc } from "./devices/user-device-ipc.js";
 import { createWindowDevices } from "./devices/window-devices.js";
 import { createLocaleHandler, errorDetail, startDesktopLocale, t, withDetail } from "./i18n.js";
 import { handleIpc } from "./ipc/ipc.js";
-import { adoptLegacyDesktopProfile, legacyDesktopUserDataDirs } from "./legacy-profile.js";
+import { registerMacApps } from "./mac-apps/mac-apps-ipc.js";
 import { registerPageApps } from "./page-apps/page-apps-ipc.js";
 import { registerTrayAndPointAsk } from "./point-ask/point-ask.js";
 import { probeDocument, probeServer } from "./setup/probe-server.js";
 import {
-  applyPackagedUserData,
   DEFAULT_LOCAL_WEB_URL,
   desktopStackImageTag,
-  localServerSetupAllowed,
   managedLocalOpenUrl,
   maySendDesktopStackToken,
   normalizeServerUrl,
-  packagedUserDataDir,
   probeFailureMessage,
   readProbeJson,
   serverHeadersFor,
-  showLocalServerChoice,
 } from "./setup/setup-config.js";
 import {
   readSavedSetup,
@@ -142,7 +136,6 @@ import {
   markOnce,
   PROBE_TIMEOUT_MS,
   pendingAppAppearanceSave,
-  remoteServerOrigin,
   resolveSessionForTarget,
   ServerUnavailable,
   sessionLoading,
@@ -186,41 +179,16 @@ const updaterEnvironment = {
   // A `--dir` build has no update feed to read.
   packaged: app.isPackaged && existsSync(path.join(process.resourcesPath, "app-update.yml")),
   version: app.getVersion(),
-  disabled: process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
+  disabled: process.env.ALMA_ENABLE_UPDATES !== "1" || process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
   installedVersion: process.platform === "darwin" ? installedBundleVersion : undefined,
 };
-const _requestingComputerAccess = false;
-const persistedCookieStores = new Set<CookieStore>();
 let hostScreen: HostScreen | undefined;
 markOnce("rk:main:module-evaluated");
 chooseLinuxKeyring();
 if (PERFORMANCE_USER_DATA) {
   app.setPath("userData", PERFORMANCE_USER_DATA);
   app.setPath("sessionData", path.join(PERFORMANCE_USER_DATA, "session"));
-} else {
-  const profile = {
-    packaged: app.isPackaged,
-    platform: process.platform,
-    home: homedir(),
-    appData: process.env.APPDATA,
-    xdgConfigHome: process.env.XDG_CONFIG_HOME,
-  };
-  applyPackagedUserData((name, dir) => app.setPath(name, dir), profile);
-  const userDataDir = packagedUserDataDir(profile);
-  // Before any session opens, or Chromium creates an empty cookie store first.
-  if (userDataDir !== null) {
-    try {
-      adoptLegacyDesktopProfile(userDataDir, legacyDesktopUserDataDirs(profile));
-    } catch (error) {
-      reportDesktopError(error, "desktop.startup");
-    }
-  }
 }
-
-const localServerChoice = showLocalServerChoice({
-  packaged: app.isPackaged,
-  localServerEnv: process.env.ALMA_DESKTOP_LOCAL_SERVER,
-});
 app.once("will-finish-launching", () => markOnce("rk:main:will-finish-launching"));
 app.once("ready", () => markOnce("rk:main:ready"));
 // Includes fresh partitions and popup-created sessions, before they load remote content.
@@ -248,7 +216,7 @@ async function saveHostChoice(computerHost: "docker" | "this-mac") {
 const localComputerChoice = createLocalComputerChoice({
   save: saveHostChoice,
   revoke: () => desktop.hostComputer?.revoke(),
-  settled: () => installApplicationMenu(),
+  settled: syncHostComputerAccess,
 });
 const persistHostChoice = localComputerChoice.persist;
 const revokeLocalComputerAccess = localComputerChoice.revoke;
@@ -375,8 +343,6 @@ async function openAppOnce(targetUrl: string, mode: OpenMode) {
   try {
     const resolved = await resolveSessionForTarget(targetUrl);
     target = resolved;
-    installCookieFlush(resolved.value.cookies);
-    persistedCookieStores.add(resolved.value.cookies);
     // A failed switch must leave telemetry with the window that remains selected.
     if (previous === null) activateDesktopMonitoring(targetUrl, resolved.value);
     const signup = await prepareLocalSignup(
@@ -504,13 +470,10 @@ function syncHostComputerAccess() {
     return;
   }
   const local =
-    desktop.currentSetup?.mode === "new" &&
-    desktop.mainWindow !== null &&
-    !desktop.mainWindow.isDestroyed() &&
-    appWindowTargets.get(desktop.mainWindow) === desktop.localStack.webUrl();
+    desktop.currentSetup?.mode === "new" && permissionTarget()?.url === desktop.localStack.webUrl();
   if (!local && managedWindowOpen()) desktop.hostComputer?.pause();
   else desktop.hostComputer?.activate(local);
-  desktop.userDevices = windowDevices?.select(remoteServerOrigin());
+  desktop.userDevices = windowDevices?.select(deviceServerOrigin());
   installApplicationMenu();
   refreshTray?.();
 }
@@ -636,7 +599,10 @@ const deepLinks = hasSingleInstanceLock
 if (!hasSingleInstanceLock) app.quit();
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return;
-  if (app.isPackaged) app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
+  if (app.isPackaged) {
+    app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
+    app.setAsDefaultProtocolClient("rakazo");
+  }
   installPermissions(session.defaultSession);
   const userDataDir = app.getPath("userData");
   startDesktopLocale(
@@ -675,7 +641,9 @@ app.whenReady().then(async () => {
       const options: Electron.MessageBoxOptions = {
         type: "info",
         title: t("Mac app control"),
-        message: readyForRestart ? t("Restart ALMA to finish setup") : t("Set up Mac app control"),
+        message: readyForRestart
+          ? t("Restart ALMA to finish setup")
+          : t("Set up Mac app control"),
         detail: readyForRestart
           ? undefined
           : t(
@@ -861,12 +829,6 @@ app.whenReady().then(async () => {
     },
     useStack,
   );
-  if (
-    desktop.currentSetup !== null &&
-    !localServerSetupAllowed(desktop.currentSetup.mode, localServerChoice)
-  ) {
-    desktop.currentSetup = null;
-  }
   if (desktop.currentSetup?.mode === "new") await settleLocalStack();
   const target = await savedStartupTarget(userDataDir, {
     envUrl: process.env.RAKAZO_WEB_URL,
@@ -904,7 +866,7 @@ app.whenReady().then(async () => {
     createComputerAccessHandler({
       isSwitching: isSetupSaveInProgress,
       persistHostChoice: () => persistHostChoice("this-mac"),
-      installApplicationMenu,
+      syncHostComputerAccess,
       prepareAccess: prepareComputerAccess,
     }),
   );
@@ -919,7 +881,6 @@ app.whenReady().then(async () => {
   const tray = registerTrayAndPointAsk(reopenAppWindow, screenPermissions);
   refreshTray = tray.refreshMenu;
   if (process.platform === "darwin") {
-    // Installed builds ship the helper as an extra resource; `pnpm build` compiles it for development.
     const helper = app.isPackaged
       ? path.join(process.resourcesPath, "speech", "rakazo-speech")
       : path.join(app.getAppPath(), "build", "speech", "rakazo-speech");
@@ -931,6 +892,7 @@ app.whenReady().then(async () => {
     );
     handleIpc("desktop.speech.stop", (event, session) => speech.stop(event, session));
     handleIpc("desktop.speech.abort", (event, session) => speech.abort(event, session));
+    registerMacApps();
   }
   handleIpc(
     "desktop.clipboard.write",
@@ -1007,7 +969,6 @@ quitWithLastWindow(app, () => BrowserWindow.getAllWindows(), desktop);
 app.on("quit", (_event, exitCode) => {
   if (exitCode === 0) desktop.desktopUpdater?.installOnQuit();
 });
-let cookiesFlushed = false;
 app.on("before-quit", (event) => {
   desktop.quitting = true;
   // A stop from a server switch must settle before the updater can take over the quit.
@@ -1022,13 +983,6 @@ app.on("before-quit", (event) => {
     event.preventDefault();
     for (const window of BrowserWindow.getAllWindows()) window.hide();
     void waiting.then(() => app.quit());
-    return;
-  }
-  // A second quit, after the flush below, is the one that actually exits.
-  if (!cookiesFlushed && persistedCookieStores.size > 0) {
-    cookiesFlushed = true;
-    event.preventDefault();
-    void flushCookieStores(persistedCookieStores).finally(() => app.quit());
     return;
   }
   clearTimeout(desktop.warmWindowTimer);

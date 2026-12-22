@@ -52,7 +52,7 @@ function needsLoopbackListener(url: URL, appOrigins: ReadonlySet<string>): boole
 
 /**
  * The `desktop.mcpBrowser.open` and `desktop.mcpBrowser.cancel` handlers, plus the return
- * handler for `rakazo://mcp-oauth` deep links. Loopback-only providers reuse `openBrowserAuth`
+ * handler for `alma://mcp-oauth` deep links. Loopback-only providers reuse `openBrowserAuth`
  * so both callback styles run in the user's regular browser.
  */
 export function createMcpBrowserAuthHandlers(

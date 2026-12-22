@@ -18,7 +18,6 @@ import { accountPreferencesChangesScope } from "@rakazo/db";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RouterDeps } from "./router.js";
 import { createRouter as createRouterWith } from "./router.js";
-import type { RouterHandler } from "./router-test-support.js";
 import { appHandler, createRouter, handle } from "./router-test-support.js";
 
 describe("account preferences", () => {
@@ -48,6 +47,7 @@ describe("account preferences", () => {
       );
     const prisma = {
       user: {
+        findFirst: async () => null,
         update,
         updateMany,
         findUnique: vi.fn(async () => ({ timezone: user.timezone })),
@@ -145,6 +145,28 @@ describe("account preferences", () => {
       anonymous.analytics.screen({ screen: "chat", surface: "web" }),
     ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
     expect(capture).toHaveBeenCalledTimes(1);
+  });
+
+  it("records voice timings without accepting conversation content", async () => {
+    const { deps, actor } = preferencesDeps("robot");
+    const capture = vi.fn();
+    deps.analytics = { capture, setPersonProperties: vi.fn(), flush: async () => undefined };
+    const client = createRouterClient(createRouter(deps), { context: { actor } as never });
+    const event = {
+      surface: "ios",
+      mode: "fallback",
+      outcome: "playing",
+      elapsedMs: 350,
+      playbackStartMs: 350,
+    } as const;
+    await client.analytics.voiceTiming(event);
+    await expect(
+      client.analytics.voiceTiming({ ...event, text: "private" } as never),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(capture).toHaveBeenCalledExactlyOnceWith(actor.userId, {
+      name: "voice_timing",
+      ...event,
+    });
   });
 
   it("reports model credential store outages as service unavailable", async () => {
@@ -696,21 +718,15 @@ describe("billing", () => {
     billing?: RouterDeps["billing"],
     signupSurvey: { userId: string } | null = null,
     analytics?: RouterDeps["analytics"],
-    experiment?: {
-      assignment: NonNullable<RouterDeps["experiments"]>;
-      surface: string;
-      hadPlan?: boolean;
-    },
   ) {
     const prisma = {
       user: {
+        findFirst: async () => null,
         findUniqueOrThrow: vi.fn().mockResolvedValue({
           email: "user@rakazo.test",
           name: "Test User",
           avatarStyle: "robot",
           signupSurvey,
-          signupSurface: experiment?.surface,
-          billingTrialUsedAt: experiment?.hadPlan ? surveyCreatedAt : null,
           secrets: [],
         }),
       },
@@ -722,7 +738,6 @@ describe("billing", () => {
       prisma,
       billing,
       analytics,
-      experiments: experiment?.assignment,
       env: {
         defaultProvider: "fake",
         defaultModel: "fake-model",
@@ -776,35 +791,6 @@ describe("billing", () => {
     await expect(billingDeps(false, billing, { userId: "user-1" }).me()).resolves.toMatchObject({
       needsSignupSurvey: false,
     });
-  });
-
-  it("only moves the survey for web and desktop signups assigned survey-first", async () => {
-    const billing = { status: vi.fn() } as unknown as RouterDeps["billing"];
-    const assignment = {
-      variant: vi.fn().mockReturnValue("survey-first"),
-      tags: vi.fn(),
-      running: vi.fn(),
-    };
-    for (const surface of ["web", "desktop", "ios"]) {
-      const client = billingDeps(false, billing, null, undefined, { assignment, surface });
-      await expect(client.me()).resolves.toMatchObject({
-        signupSurveyBeforePayment: surface !== "ios",
-      });
-    }
-    expect(assignment.variant).toHaveBeenCalledWith("signup-survey-order", "user-1");
-    await expect(
-      billingDeps(false, billing, null, undefined, {
-        assignment,
-        surface: "web",
-        hadPlan: true,
-      }).me(),
-    ).resolves.toMatchObject({ signupSurveyBeforePayment: false });
-    await expect(
-      billingDeps(false, billing, { userId: "user-1" }, undefined, {
-        assignment,
-        surface: "web",
-      }).me(),
-    ).resolves.toMatchObject({ signupSurveyBeforePayment: false });
   });
 
   it("sends survey choices and email-redacted text to analytics on billing deployments", async () => {
@@ -907,6 +893,7 @@ describe("updater owner gate", () => {
   function updaterDeps() {
     const prisma = {
       user: {
+        findUnique: async () => null,
         findUniqueOrThrow: vi.fn().mockResolvedValue({
           email: "user@rakazo.test",
           name: "Test User",
@@ -1003,7 +990,11 @@ describe("server operation authorization", () => {
   it.each([false, true])(
     "rejects server administration even with legacy owner flag %s",
     async (isDeploymentOwner) => {
-      const prisma = { deploymentSettings: { update: vi.fn() }, $transaction: vi.fn() };
+      const prisma = {
+        user: { findUnique: async () => null },
+        deploymentSettings: { update: vi.fn() },
+        $transaction: vi.fn(),
+      };
       const client = createRouterClient(
         createRouter({
           prisma,
@@ -1491,125 +1482,6 @@ describe("memory documents", () => {
     const foreign = memoryClient(null);
     await expect(foreign.client.memory.remove({ documentId: "doc-2" })).rejects.toBeTruthy();
     expect(foreign.memory.remove).not.toHaveBeenCalled();
-  });
-});
-
-describe("model setup gate", () => {
-  function modelGateDeps(options: { agentRuntime: string }) {
-    const prisma = {
-      user: {
-        findUniqueOrThrow: vi.fn().mockResolvedValue({
-          email: "user@example.test",
-          name: "Test User",
-          avatarStyle: "robot",
-          secrets: [],
-        }),
-      },
-      bot: {
-        findFirst: vi.fn().mockResolvedValue({ id: "bot-1", thread: { id: "thread-1" } }),
-        findMany: vi
-          .fn()
-          .mockResolvedValue([{ modelProvider: null, modelId: null, thinkingLevel: null }]),
-      },
-      userModelPreference: { findFirst: vi.fn().mockResolvedValue(null) },
-      deploymentSettings: { findUnique: vi.fn().mockResolvedValue(null) },
-    } as unknown as PrismaClient;
-    const deps = {
-      prisma,
-      env: {
-        agentRuntime: options.agentRuntime,
-        defaultProvider: "openrouter",
-        defaultModel: "test-model",
-        webOrigin: "http://127.0.0.1:5173",
-        screenProxySecret: "fake-test-secret",
-        sandboxProvider: "fake",
-      },
-      dataDir: "/tmp/alma-router-test",
-    } as unknown as RouterDeps;
-    const actor = {
-      spaceId: "workspace-1",
-      userId: "user-1",
-      email: "user@example.test",
-      isDeploymentOwner: true,
-    } satisfies Actor;
-    return { actor, handler: new RPCHandler(createRouter(deps)) };
-  }
-
-  async function call(handler: RouterHandler, actor: Actor, path: string, body: unknown) {
-    return handle(
-      handler,
-      new Request(`http://127.0.0.1/rpc/${path}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ json: body }),
-      }),
-      { prefix: "/rpc", context: { actor } },
-    );
-  }
-
-  it("does not ask for a user model when the managed model is active", async () => {
-    const previousManaged = process.env.ALMA_MANAGED_MODEL;
-    const previousRuntime = process.env.AGENT_RUNTIME;
-    process.env.ALMA_MANAGED_MODEL = "1";
-    process.env.AGENT_RUNTIME = "pi";
-    try {
-      const { actor, handler } = modelGateDeps({ agentRuntime: "pi" });
-      const me = await call(handler, actor, "me", null);
-      expect(me.status).toBe(200);
-      await expect(me.json()).resolves.toEqual({
-        json: expect.objectContaining({ needsModel: false, managedModel: true }),
-      });
-
-      const send = await call(handler, actor, "threads/send", { botId: "bot-1", text: "hello" });
-      const body = (await send.json()) as { json?: { message?: string } };
-      expect(body.json?.message).not.toBe("Connect a model to start a run.");
-    } finally {
-      if (previousManaged === undefined) delete process.env.ALMA_MANAGED_MODEL;
-      else process.env.ALMA_MANAGED_MODEL = previousManaged;
-      if (previousRuntime === undefined) delete process.env.AGENT_RUNTIME;
-      else process.env.AGENT_RUNTIME = previousRuntime;
-    }
-  });
-
-  it("names the configured ALMA model while the operator runtime is Pi", async () => {
-    const previous = {
-      managed: process.env.ALMA_MANAGED_MODEL,
-      runtime: process.env.AGENT_RUNTIME,
-      modelRuntime: process.env.ALMA_MODEL_RUNTIME,
-      provider: process.env.PI_DEFAULT_PROVIDER,
-      model: process.env.PI_DEFAULT_MODEL,
-      key: process.env.DEEPSEEK_API_KEY,
-    };
-    process.env.ALMA_MANAGED_MODEL = "1";
-    process.env.AGENT_RUNTIME = "pi";
-    process.env.ALMA_MODEL_RUNTIME = "pi";
-    process.env.PI_DEFAULT_PROVIDER = "deepseek";
-    process.env.PI_DEFAULT_MODEL = "deepseek-flash";
-    process.env.DEEPSEEK_API_KEY = "sk-deepseek-fixture";
-    try {
-      const { actor, handler } = modelGateDeps({ agentRuntime: "pi" });
-      const me = await call(handler, actor, "me", null);
-      expect(me.status).toBe(200);
-      const body = (await me.json()) as { json?: Record<string, unknown> };
-      expect(body.json).toMatchObject({
-        managedModel: true,
-        needsModel: false,
-        defaultProvider: "deepseek",
-        defaultModel: "alma-flash",
-      });
-      expect(JSON.stringify(body)).not.toContain("sk-deepseek-fixture");
-    } finally {
-      const restore = (name: string, value: string | undefined) => {
-        if (value === undefined) delete process.env[name];
-        else process.env[name] = value;
-      };
-      restore("ALMA_MANAGED_MODEL", previous.managed);
-      restore("AGENT_RUNTIME", previous.runtime);
-      restore("ALMA_MODEL_RUNTIME", previous.modelRuntime);
-      restore("PI_DEFAULT_PROVIDER", previous.provider);
-      restore("PI_DEFAULT_MODEL", previous.model);
-      restore("DEEPSEEK_API_KEY", previous.key);
-    }
   });
 });
 

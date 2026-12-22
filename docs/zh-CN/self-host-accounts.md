@@ -140,7 +140,7 @@ OIDC_AUTHORIZATION_PARAMS=
 
 Issuer 必须是 HTTPS，并与发现文档中的 issuer 完全一致。ALMA 加载 `<issuer>/.well-known/openid-configuration`，用发现 JWKS 校验 ID token 的 issuer、audience 和 nonce，并使用带 PKCE 的授权码流程。额外 scope 可以用空格或逗号分隔；`openid email profile` 总是会请求。`OIDC_NAME` 是按钮标签，默认为 “SSO”。密钥只在 API 上保留；Compose 会清除 worker 的 OIDC 凭据。能力端点只暴露标签、发现可用性和已启用的登录方式。
 
-`OIDC_DISCOVERY_URL` 覆盖 ALMA 加载的发现文档，用于把按客户端分发的公钥发布在非标准路径的提供商。它必须是 HTTPS，且该文档仍须把 `OIDC_ISSUER` 作为 issuer 上报，因此上面的 ID token 绑定规则不变。
+`OIDC_DISCOVERY_URL` 覆盖 ALMA 加载的发现文档，用于把按客户端分发的公钥发布在非标准路径的提供商。它必须是 HTTPS，且该文档仍须把 `OIDC_ISSUER` 作为 issuer 上报。请仅配置信任的主机，因为它会提供登录端点和签名密钥。发现请求仅跟随同源重定向。如果提供商重定向到其他源，请直接配置最终 URL。
 
 在提供商处注册这个回调 URI（使用公开的 `BETTER_AUTH_URL` origin）：
 
@@ -148,7 +148,7 @@ Issuer 必须是 HTTPS，并与发现文档中的 issuer 完全一致。ALMA 加
 https://app.example.com/api/auth/callback/oidc
 ```
 
-网页、桌面和移动端使用同一个提供商回调 URI。Electron 在共享应用会话的沙箱内嵌弹出窗口中完成 SSO，再返回主窗口。移动端在 API 上完成回调，然后通过 Better Auth 的 Expo 授权代理和原生认证浏览器会话返回 `rakazo://sign-in`（绑定或重新认证时为 `rakazo://account`）。认证服务器信任 `rakazo` 应用 scheme；不要在移动应用中注册客户端密钥。移动端像密码登录一样，把结果会话保存在 SecureStore。原生构建需要 Expo WebBrowser 模块。
+网页、桌面和移动端使用同一个提供商回调 URI。Electron 在共享应用会话的沙箱内嵌弹出窗口中完成 SSO，再返回主窗口。移动端在 API 上完成回调，然后通过 Better Auth 的 Expo 授权代理和原生认证浏览器会话返回 `alma://sign-in`（绑定或重新认证时为 `alma://account`）。认证服务器信任 `rakazo` 应用 scheme；不要在移动应用中注册客户端密钥。移动端像密码登录一样，把结果会话保存在 SecureStore。原生构建需要 Expo WebBrowser 模块。
 
 提供商邮箱在 `email_verified` 为布尔值 `true` 或字符串 `true`（不区分大小写）时算已验证。其他值，包括 `false` 和缺失，都会保持未验证，后续登录也一样；未验证声明不会更改账号邮箱。如果提供商不发送 `email_verified`，而是用自己的声明证明邮箱，请在 `OIDC_EMAIL_VERIFIED_CLAIM` 中填写该声明名；只有在缺少 `email_verified` 时才按同样规则读取它。Microsoft Entra ID 需在 **Token configuration** 中添加可选 ID 令牌声明 `email` 和 `xms_edov`，并设置 `OIDC_EMAIL_VERIFIED_CLAIM=xms_edov`。登录不会仅凭邮箱自动绑定账号，除了认领[目录供应](#目录供应scim)创建的账号。如果邮箱属于另一个账号，请登录该账号并在账号设置中选择 **Link SSO**。绑定要求已认证会话、提供商邮箱已验证且邮箱一致。有邮件投递时，账号只有邮箱验证后才能绑定 SSO。没有邮件时，未验证账号只能从已登录它的浏览器绑定，移动应用不能绑定。之后用 issuer 和提供商 subject 识别绑定关系。更换 issuer 不会复用旧身份。旧 issuer 的绑定仍会保存，但不算当前提供商的绑定，因此 **Link SSO** 会重新可用。请在已登录的现有账号上绑定新身份；已认证会话、已验证邮箱和邮箱一致的检查仍然适用。恢复旧 issuer 后，它的现有绑定可再次使用。
 
@@ -239,14 +239,14 @@ docker compose --env-file .env -f docker-compose.images.yml exec api \
 
 ## 通行密钥
 
-当 `WEB_ORIGIN` 是 HTTPS 域名（或开发环境的 `localhost`）时，通行密钥自动开启；依赖方是该 origin 的主机，因此 `WEB_ORIGIN` 必须保持同一域名，已有通行密钥才能继续使用。SSO-only 部署关闭密码登录时，通行密钥也关闭。网页上，拥有平台认证器的浏览器会提示使用。macOS 桌面应用使用系统通行密钥面板，它只服务发布版本关联的域名（`app.alma.com.do`），因此对其他服务器会隐藏通行密钥。
+当 `WEB_ORIGIN` 是 HTTPS 域名（或开发环境的 `localhost`）时，通行密钥自动开启；依赖方是该 origin 的主机，因此 `WEB_ORIGIN` 必须保持同一域名，已有通行密钥才能继续使用。SSO-only 部署关闭密码登录时，通行密钥也关闭。网页上，拥有平台认证器的浏览器会提示使用。macOS 桌面应用使用系统通行密钥面板，它只服务发布版本关联的域名（`app.alma.invalid`），因此对其他服务器会隐藏通行密钥。
 
-原生应用只有在域名为它背书且应用为该域名构建时，才能使用该域名的通行密钥。iOS 应用的关联域名来自构建时的 `EXPO_PUBLIC_API_URL`。macOS 桌面构建来自 `RAKAZO_PASSKEY_RP_ID`（默认 `app.alma.com.do`）：`pnpm build` 和 `apps/desktop/scripts/passkey-entitlements.ts` 都要设置为同一域名，然后用该脚本输出作为 electron-builder 的 `-c.mac.entitlements`，并用带 Associated Domains 能力的 App ID profile 作为 `-c.mac.provisioningProfile`，与发布流程相同。缺少任一项，macOS 都会忽略关联，应用会隐藏通行密钥。当 Apple CDN 无法访问服务器（私网或 Tailscale 等 VPN）时，任一构建还要设置 `RAKAZO_PASSKEY_DEVELOPER_MODE=1`：开发签名应用会自行获取关联文件，前提是开启关联域名开发者模式（iOS 在 Settings > Developer，macOS 运行 `sudo swcutil developer-mode -e true`，且应用必须位于 `/Applications`）。要让构建使用这个服务器的通行密钥，请设置：
+原生应用只有在域名为它背书且应用为该域名构建时，才能使用该域名的通行密钥。iOS 应用的关联域名来自构建时的 `EXPO_PUBLIC_API_URL`。macOS 桌面构建来自 `RAKAZO_PASSKEY_RP_ID`（默认 `app.alma.invalid`）：`pnpm build` 和 `apps/desktop/scripts/passkey-entitlements.ts` 都要设置为同一域名，然后用该脚本输出作为 electron-builder 的 `-c.mac.entitlements`，并用带 Associated Domains 能力的 App ID profile 作为 `-c.mac.provisioningProfile`，与发布流程相同。缺少任一项，macOS 都会忽略关联，应用会隐藏通行密钥。当 Apple CDN 无法访问服务器（私网或 Tailscale 等 VPN）时，任一构建还要设置 `RAKAZO_PASSKEY_DEVELOPER_MODE=1`：开发签名应用会自行获取关联文件，前提是开启关联域名开发者模式（iOS 在 Settings > Developer，macOS 运行 `sudo swcutil developer-mode -e true`，且应用必须位于 `/Applications`）。要让构建使用这个服务器的通行密钥，请设置：
 
 ```bash
-# iOS 和 macOS 桌面应用（dev.rakazo.desktop）：<Apple Team ID>.<bundle id>，逗号分隔。
+# iOS 和 macOS 桌面应用（do.alma.desktop）：<Apple Team ID>.<bundle id>，逗号分隔。
 # 通过 /.well-known/apple-app-site-association 提供。
-PASSKEY_APPLE_APP_IDS=ABCDE12345.com.rakazo.app,ABCDE12345.dev.rakazo.desktop
+PASSKEY_APPLE_APP_IDS=ABCDE12345.do.alma.app,ABCDE12345.do.alma.desktop
 # Android：应用签名证书的 SHA-256 指纹，逗号分隔。
 # 通过 /.well-known/assetlinks.json 提供，并作为通行密钥 origin 接受。
 PASSKEY_ANDROID_CERT_SHA256=AA:BB:...:FF

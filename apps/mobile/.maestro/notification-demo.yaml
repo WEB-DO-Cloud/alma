@@ -7,7 +7,7 @@ name: Android live working status demonstration
       notifications: allow
 # A cold API 34 emulator can show a launcher ANR over the healthy app.
 - extendedWaitUntil:
-    visible: "Create your account|Pixel Launcher isn't responding"
+    visible: "Sign up for ALMA|Pixel Launcher isn't responding"
     timeout: 60000
 - runFlow:
     when:
@@ -15,7 +15,7 @@ name: Android live working status demonstration
     commands:
       - tapOn: "Close app"
 - extendedWaitUntil:
-    visible: "Create your account"
+    visible: "Sign up for ALMA"
     timeout: 30000
 - tapOn: "Sign in"
 - runFlow: helpers/server.yaml
@@ -24,21 +24,19 @@ name: Android live working status demonstration
 - tapOn: "Password"
 - inputText: ${RAKAZO_SCREENSHOT_PASSWORD}
 - hideKeyboard
-- tapOn:
-    text: "^Sign in$"
-    below: "Password"
+- tapOn: "Sign in"
 - extendedWaitUntil:
     visible: "Researcher"
     timeout: 30000
 
 # Only the public demo is recorded; sign-in uses disposable fixture credentials.
 - startRecording: ${RAKAZO_NOTIFICATION_VIDEO}
-- openLink: "rakazo:///general"
+- openLink: "alma:///general"
 - scrollUntilVisible:
     element: "Live working status"
     direction: DOWN
 - tapOn: "Live working status"
-- openLink: "rakazo:///thread?botId=${RAKAZO_SCREENSHOT_BOT_ID}&name=Researcher"
+- openLink: "alma:///thread?botId=${RAKAZO_SCREENSHOT_BOT_ID}&name=Researcher"
 - extendedWaitUntil:
     visible: "Message Researcher"
     timeout: 10000
@@ -72,7 +70,7 @@ name: Android live working status demonstration
 - extendedWaitUntil:
     notVisible: "Stop"
     timeout: 30000
-- openLink: "rakazo:///general"
+- openLink: "alma:///general"
 - scrollUntilVisible:
     element: "Live working status"
     direction: DOWN

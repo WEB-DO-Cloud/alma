@@ -3,11 +3,7 @@ import type { computerHoursOut } from "@rakazo/contracts";
 import type { normalizeRunError, RunErrorRecovery } from "@rakazo/core";
 
 /** The label of the one action that fixes the failure; transient failures have none. */
-export function runErrorActionLabel(
-  error: { recovery?: RunErrorRecovery; kind?: string },
-  options: { managedModel?: boolean } = {},
-) {
-  if (options.managedModel) return null;
+export function runErrorActionLabel(error: { recovery?: RunErrorRecovery; kind?: string }) {
   if (error.recovery === "model") return t`Change model`;
   if (error.recovery === "connection") return error.kind === "auth" ? t`Replace key` : t`Add model`;
   return null;

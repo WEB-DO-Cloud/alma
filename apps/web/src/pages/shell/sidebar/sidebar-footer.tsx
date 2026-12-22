@@ -5,12 +5,7 @@ import type {
   WorkspaceAppDescriptor,
   WorkspaceAppId,
 } from "@rakazo/contracts";
-import {
-  ANDROID_APP_STORE_URL,
-  CHANGELOG_URL,
-  DESKTOP_DOWNLOADS,
-  IOS_APP_STORE_URL,
-} from "@rakazo/contracts";
+import { ANDROID_APP_STORE_URL, CHANGELOG_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
 import { workspaceAppLabel } from "@rakazo/i18n/workspace-apps";
 import {
   AppMarkStack,
@@ -22,7 +17,6 @@ import {
 } from "@rakazo/ui-web";
 import {
   BookOpen,
-  Briefcase,
   Building2,
   Calendar,
   Check,
@@ -34,10 +28,8 @@ import {
   History,
   LayoutTemplate,
   Link2,
-  ListChecks,
   LogOut,
   Mail,
-  Monitor,
   MessageSquare,
   Plug,
   Plus,
@@ -54,35 +46,7 @@ import {
 import { useLayoutEffect, useRef, useState } from "react";
 import { useSidebarUpdate } from "../../../components/DesktopUpdates";
 import { IconTooltip } from "../../../components/IconTooltip";
-import { desktopBridge } from "../../../lib/platform/desktop";
 import type { Organization } from "../../../lib/spaces/organizations";
-
-type AppDownload = { kind: "desktop" | "mobile"; href: string };
-
-/**
- * Which app the account menu offers. Phones and tablets get their store listing. Desktop browsers
- * get the desktop installer for their system. The desktop app itself offers the mobile app.
- */
-export function appDownloadFor(
-  userAgent: string,
-  maxTouchPoints: number,
-  inDesktopApp: boolean,
-): AppDownload {
-  const android = /Android/i.test(userAgent);
-  // iPadOS reports a Mac user agent, so a touch screen on "Macintosh" means an iPad.
-  const ios =
-    /iPhone|iPad|iPod/i.test(userAgent) || (/Macintosh/i.test(userAgent) && maxTouchPoints > 1);
-  const phone =
-    android || ios || /Mobi|Silk|Kindle|BlackBerry|Opera Mini|IEMobile/i.test(userAgent);
-  if (inDesktopApp || phone) {
-    return { kind: "mobile", href: android ? ANDROID_APP_STORE_URL : IOS_APP_STORE_URL };
-  }
-  if (/Mac OS X|Macintosh/i.test(userAgent))
-    return { kind: "desktop", href: DESKTOP_DOWNLOADS.mac };
-  if (/Windows/i.test(userAgent)) return { kind: "desktop", href: DESKTOP_DOWNLOADS.windows };
-  if (/Linux|X11|CrOS/i.test(userAgent)) return { kind: "desktop", href: DESKTOP_DOWNLOADS.linux };
-  return { kind: "desktop", href: DESKTOP_DOWNLOADS.mac };
-}
 
 type Props = {
   mini?: boolean;
@@ -102,10 +66,7 @@ type Props = {
   onLink?: (link: NavLink) => void;
   onArtifacts: () => void;
   onSharedPages?: () => void;
-  onQueue?: () => void;
   onSettings: () => void;
-  onWork?: () => void;
-  onSetup?: () => void;
   /** How much of the member's allowance is used; the Usage row shows only with one. */
   usage?: string | null;
   onUsage?: () => void;
@@ -135,6 +96,9 @@ export function sidebarMarkCount(availableWidth: number) {
   return Math.max(0, Math.min(3, Math.floor((availableWidth - 22) / 18) + 1));
 }
 
+const UPDATE_RING_RADIUS = 16.5;
+const UPDATE_RING_CIRCUMFERENCE = 2 * Math.PI * UPDATE_RING_RADIUS;
+
 export function SidebarFooter({
   mini = false,
   name,
@@ -153,10 +117,7 @@ export function SidebarFooter({
   onLink,
   onArtifacts,
   onSharedPages,
-  onQueue,
   onSettings,
-  onWork,
-  onSetup,
   usage,
   onUsage,
   onInvite,
@@ -178,11 +139,6 @@ export function SidebarFooter({
 }: Props) {
   const { t } = useLingui();
   const update = useSidebarUpdate();
-  const appDownload = appDownloadFor(
-    navigator.userAgent,
-    navigator.maxTouchPoints ?? 0,
-    Boolean(desktopBridge()),
-  );
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const pillRef = useRef<HTMLButtonElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -289,26 +245,6 @@ export function SidebarFooter({
               <Settings className="text-muted-foreground" strokeWidth={1.75} />
               <Trans>Settings</Trans>
             </Button>
-            {onWork ? (
-              <Button
-                variant="ghost"
-                className="h-9 w-full justify-start gap-2.5 font-normal"
-                onClick={onWork}
-              >
-                <Briefcase className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Your work</Trans>
-              </Button>
-            ) : null}
-            {onSetup ? (
-              <Button
-                variant="ghost"
-                className="h-9 w-full justify-start gap-2.5 font-normal"
-                onClick={onSetup}
-              >
-                <ListChecks className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Setup</Trans>
-              </Button>
-            ) : null}
             <Button
               variant="ghost"
               size="lg"
@@ -338,17 +274,6 @@ export function SidebarFooter({
               <FolderOpen className="text-muted-foreground" strokeWidth={1.75} />
               <Trans>Artifacts</Trans>
             </Button>
-            {onQueue ? (
-              <Button
-                variant="ghost"
-                size="lg"
-                className="w-full justify-start gap-2.5 font-normal"
-                onClick={onQueue}
-              >
-                <ListChecks className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Queue</Trans>
-              </Button>
-            ) : null}
             {onSharedPages ? (
               <Button
                 variant="ghost"
@@ -398,34 +323,17 @@ export function SidebarFooter({
                 {link.label}
               </Button>
             ))}
-            {usage ? null : (
-              <Button
-                variant="ghost"
-                className="h-9 w-full justify-start gap-2.5 font-normal"
-                onClick={onUsage}
-              >
-                <Gauge className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Usage</Trans>
-              </Button>
-            )}
             <div className="my-1 border-t border-border" />
             <a
               className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href={appDownload.href}
+              href={
+                /Android/i.test(navigator.userAgent) ? ANDROID_APP_STORE_URL : IOS_APP_STORE_URL
+              }
               target="_blank"
               rel="noreferrer"
             >
-              {appDownload.kind === "desktop" ? (
-                <>
-                  <Monitor className="text-muted-foreground" strokeWidth={1.75} />
-                  <Trans>Download desktop app</Trans>
-                </>
-              ) : (
-                <>
-                  <Smartphone className="text-muted-foreground" strokeWidth={1.75} />
-                  <Trans>Download mobile app</Trans>
-                </>
-              )}
+              <Smartphone className="text-muted-foreground" strokeWidth={1.75} />
+              <Trans>Get the mobile app</Trans>
             </a>
             {onInvite ? (
               <Button
@@ -440,7 +348,7 @@ export function SidebarFooter({
             ) : null}
             <a
               className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href="https://app.alma.com.do/docs"
+              href="https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host.md"
               target="_blank"
               rel="noreferrer"
             >
@@ -522,20 +430,86 @@ export function SidebarFooter({
           />
         </Button>
       ) : null}
-      {update.available ? (
-        <IconTooltip label={t`Install update`}>
-          <Button
-            size="icon-lg"
-            className="rounded-full"
-            aria-label={t`Install update`}
-            disabled={update.busy}
-            onClick={update.install}
-          >
-            <Download aria-hidden="true" />
-          </Button>
-        </IconTooltip>
-      ) : null}
+      {update.available ? <SidebarUpdateButton update={update} /> : null}
     </div>
+  );
+}
+
+function SidebarUpdateButton({ update }: { update: ReturnType<typeof useSidebarUpdate> }) {
+  const { t } = useLingui();
+  const inProgress = update.downloading || update.installing;
+  const percent = update.percent ?? 0;
+  const label = update.downloading
+    ? t`Downloading update… ${percent}%`
+    : update.installing
+      ? t`Restarting to update…`
+      : t`Install update`;
+  const dashOffset = UPDATE_RING_CIRCUMFERENCE * (1 - percent / 100);
+  return (
+    <IconTooltip label={label}>
+      <Button
+        size="icon-lg"
+        variant={inProgress ? "secondary" : "default"}
+        className={
+          inProgress
+            ? "relative cursor-default rounded-full hover:bg-secondary active:translate-y-0"
+            : "rounded-full"
+        }
+        aria-label={label}
+        aria-busy={inProgress || undefined}
+        aria-disabled={inProgress || undefined}
+        disabled={update.busy}
+        onClick={inProgress ? undefined : update.install}
+      >
+        {inProgress ? (
+          <svg
+            viewBox="0 0 36 36"
+            className={
+              update.downloading
+                ? "pointer-events-none absolute inset-0 size-full -rotate-90"
+                : "pointer-events-none absolute inset-0 size-full motion-safe:animate-spin"
+            }
+            aria-hidden="true"
+          >
+            <circle
+              cx="18"
+              cy="18"
+              r={UPDATE_RING_RADIUS}
+              fill="none"
+              stroke="currentColor"
+              strokeOpacity="0.15"
+              strokeWidth="2.5"
+            />
+            {update.downloading ? (
+              <circle
+                cx="18"
+                cy="18"
+                r={UPDATE_RING_RADIUS}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap={percent > 0 ? "round" : "butt"}
+                strokeDasharray={UPDATE_RING_CIRCUMFERENCE}
+                strokeDashoffset={dashOffset}
+                className="transition-[stroke-dashoffset] duration-300 ease-out"
+              />
+            ) : (
+              <circle
+                cx="18"
+                cy="18"
+                r={UPDATE_RING_RADIUS}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeDasharray="34 70"
+              />
+            )}
+          </svg>
+        ) : null}
+        <Download aria-hidden="true" />
+      </Button>
+    </IconTooltip>
   );
 }
 

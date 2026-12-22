@@ -2,13 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import type { DeploymentModelSettings } from "@rakazo/contracts";
-import {
-  captureScreenshot,
-  chooseOption,
-  completeOnboarding,
-  openUserSettings,
-  signup,
-} from "../helpers/helpers";
+import { captureScreenshot, chooseOption, completeOnboarding, signup } from "../helpers/helpers";
 
 async function asAdmin(route: Route) {
   const response = await route.fetch();
@@ -31,7 +25,7 @@ const settings: DeploymentModelSettings = {
         { id: "example-large", label: "Example Large" },
       ],
     },
-    { id: "other-provider", name: "Other Provider", models: [{ id: "other", label: "Other" }] },
+    { id: "openai-compatible", name: "OpenAI-compatible", customEndpoint: true, models: [] },
   ],
 };
 
@@ -40,8 +34,7 @@ test.afterEach(async ({ page }) => {
   await page.unrouteAll({ behavior: "wait" });
 });
 
-// ALMA does not show Models in settings.
-test.skip("an admin sets the model for everyone without a model of their own", async ({
+test("an admin sets the model for everyone without a model of their own", async ({
   page,
 }, testInfo) => {
   await signup(page, `deployment-model-${randomUUID()}@rakazo.test`, "password12", "Admin");
@@ -75,12 +68,10 @@ test.skip("an admin sets the model for everyone without a model of their own", a
   // The key never comes back: the field only says one is saved.
   await expect(block.getByLabel("API key")).toHaveValue("");
   await expect(block.getByLabel("API key")).toHaveAttribute("placeholder", "Saved");
-});
 
-test.skip("members who are not admins never see it", async ({ page }) => {
-  await signup(page, `deployment-model-member-${randomUUID()}@rakazo.test`, "password12", "Member");
-  await completeOnboarding(page);
-  await openUserSettings(page, "models");
-  await expect(page.getByTestId("model-role-main")).toBeVisible();
-  await expect(page.getByTestId("deployment-model-settings")).toHaveCount(0);
+  await chooseOption(block.getByLabel("Provider"), "OpenAI-compatible");
+  await block.getByLabel("Server URL").fill("https://gateway.example.com/v1");
+  await block.getByLabel("Model ID").fill("example-model");
+  await expect(block.getByLabel("API key")).toHaveAttribute("placeholder", "Optional");
+  await captureScreenshot(page, testInfo, "deployment-model-custom-endpoint");
 });

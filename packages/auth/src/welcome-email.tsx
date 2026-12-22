@@ -8,9 +8,9 @@ import { emailCopy } from "./email-copy/deployment-copy.js";
 const APPS: Readonly<Record<string, string>> = {
   iPhone: IOS_APP_STORE_URL,
   Android: ANDROID_APP_STORE_URL,
-  Mac: "https://app.alma.com.do/api/download?platform=mac",
-  Windows: "https://app.alma.com.do/api/download?platform=windows",
-  Linux: "https://app.alma.com.do/api/download?platform=linux",
+  Mac: "https://alma.invalid/api/download?platform=mac",
+  Windows: "https://alma.invalid/api/download?platform=windows",
+  Linux: "https://alma.invalid/api/download?platform=linux",
 };
 
 const stepStyle = { margin: "20px 0 4px" };
@@ -49,23 +49,6 @@ export function welcomeEmail(
         })}
       </Text>
       <Text style={stepStyle}>
-        <strong>2. {say("Join the community")}</strong>
-      </Text>
-      <Text style={{ marginTop: 0 }}>
-        {withNodes(
-          say(
-            "See what others are building, get help fast, and tell us what to build next on {discord}.",
-          ),
-          {
-            discord: (
-              <Link href="https://discord.gg/RWwKa2Sn7h" style={linkStyle}>
-                Discord
-              </Link>
-            ),
-          },
-        )}
-      </Text>
-      <Text style={stepStyle}>
         <strong>2. {copy("communityTitle")}</strong>
       </Text>
       <Text style={{ marginTop: 0 }}>
@@ -83,7 +66,7 @@ export function welcomeEmail(
       <Text style={{ marginTop: 0 }}>
         {withNodes(copy("star"), {
           star: (
-            <Link href="https://github.com/WEB-DO-Cloud/alma" style={linkStyle}>
+            <Link href="https://github.com/WEB-DO-Cloud/alma-clean" style={linkStyle}>
               {copy("starLink")}
             </Link>
           ),
@@ -93,6 +76,6 @@ export function welcomeEmail(
       <Text>{copy("signature")}</Text>
     </>,
     unsubscribeUrl,
-    { src: "https://alma.com.do/email/welcome.jpg", alt: "ALMA" },
+    { src: "https://alma.invalid/email/welcome.jpg", alt: "ALMA" },
   );
 }

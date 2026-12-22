@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 
-import { flush } from "@rakazo/core/test-async";
+import { deferred, flush } from "@rakazo/core/test-async";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
-const api = vi.hoisted(() => ({ me: vi.fn(), status: vi.fn() }));
+const api = vi.hoisted(() => ({ me: vi.fn(), status: vi.fn(), refresh: vi.fn() }));
 const space = vi.hoisted(() => ({ selected: null as string | null, reads: [] as unknown[] }));
 vi.mock("../../lib/query/rpc", () => ({
   rpc: { me: api.me, billing: { status: api.status } },
@@ -13,6 +13,7 @@ vi.mock("../../lib/query/rpc", () => ({
     spaceId,
     me: api.me,
     billing: {
+      refresh: api.refresh,
       status: (...args: unknown[]) => {
         space.reads.push(spaceId);
         return api.status(...args);
@@ -24,8 +25,16 @@ vi.mock("../../lib/query/rpc", () => ({
 }));
 vi.mock("../../lib/bootstrap", () => ({ peekInitialBootstrap: () => undefined }));
 vi.mock("../../pages/auth/Paywall", () => ({
-  PaywallPage: ({ client }: { client?: { spaceId?: string | null } }) => (
-    <div>{client?.spaceId ? `paywall ${client.spaceId}` : "paywall"}</div>
+  PaywallPage: ({
+    client,
+    onDesktopCheckout,
+  }: {
+    client?: { spaceId?: string | null };
+    onDesktopCheckout: () => void;
+  }) => (
+    <button type="button" onClick={onDesktopCheckout}>
+      {client?.spaceId ? `paywall ${client.spaceId}` : "paywall"}
+    </button>
   ),
 }));
 
@@ -69,8 +78,6 @@ afterEach(() => {
   space.selected = null;
   space.reads.length = 0;
   vi.clearAllMocks();
-  api.status.mockReset();
-  api.me.mockReset();
   vi.unstubAllGlobals();
 });
 
@@ -90,59 +97,6 @@ it("skips the billing request for users billing does not apply to", async () => 
   act(() => root.unmount());
 });
 
-it("updates the trial countdown when the open chat asks billing to refresh", async () => {
-  api.me.mockResolvedValue({ billingEnabled: true });
-  api.status
-    .mockResolvedValueOnce({ access: true, almaTrial: { messagesLeft: 50, daysLeft: 14 } })
-    .mockResolvedValueOnce({ access: true, almaTrial: { messagesLeft: 49, daysLeft: 14 } });
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () =>
-      Response.json({
-        billing: true,
-        passwordAuth: true,
-        sso: null,
-        passwordReset: false,
-        resetUrl: null,
-      }),
-    ),
-  );
-  vi.resetModules();
-  const { SubscriptionGate, useBilling } = await import("./SubscriptionGate");
-  const { MemoryRouter } = await import("react-router-dom");
-  function Count() {
-    const billing = useBilling();
-    return (
-      <button type="button" onClick={() => void billing.refresh()}>
-        {billing.status?.almaTrial?.messagesLeft}
-      </button>
-    );
-  }
-  const container = document.createElement("div");
-  const root = createRoot(container);
-  await act(async () => {
-    root.render(
-      <MemoryRouter>
-        <SubscriptionGate fallback={<div>loading</div>}>
-          <Count />
-        </SubscriptionGate>
-      </MemoryRouter>,
-    );
-  });
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-  expect(container.textContent).toBe("50");
-
-  await act(async () => {
-    container.querySelector("button")?.click();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-  expect(container.textContent).toBe("49");
-  expect(api.status).toHaveBeenCalledTimes(2);
-  act(() => root.unmount());
-});
-
 it("shows the paywall without access and opens once a recheck finds access", async () => {
   api.me.mockResolvedValue({ billingEnabled: true });
   api.status.mockResolvedValue({ access: false });
@@ -155,6 +109,47 @@ it("shows the paywall without access and opens once a recheck finds access", asy
     await flush();
   });
   expect(container.textContent).toBe("app");
+  act(() => root.unmount());
+});
+
+it("syncs the desktop checkout once when focus and visibility return before the webhook", async () => {
+  api.me.mockResolvedValue({ billingEnabled: true });
+  api.status.mockResolvedValue({ access: false });
+  const synced = deferred<{ access: boolean }>();
+  api.refresh.mockReturnValueOnce(synced.promise);
+  const { container, root } = await renderGate(true);
+  await act(async () => {
+    container.querySelector("button")!.click();
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("focus"));
+    synced.resolve({ access: true });
+    await flush();
+  });
+  expect(api.refresh).toHaveBeenCalledTimes(1);
+  expect(container.textContent).toBe("app");
+  act(() => root.unmount());
+});
+
+it("keeps checking the provider after an early return until checkout grants access", async () => {
+  api.me.mockResolvedValue({ billingEnabled: true });
+  api.status.mockResolvedValue({ access: false });
+  api.refresh.mockResolvedValueOnce({ access: false }).mockResolvedValueOnce({ access: true });
+  const { container, root } = await renderGate(true);
+  const focus = () =>
+    act(async () => {
+      window.dispatchEvent(new Event("focus"));
+      await flush();
+    });
+  container.querySelector("button")!.click();
+  await focus();
+  expect(container.textContent).toBe("paywall");
+  await focus();
+  expect(container.textContent).toBe("app");
+
+  // Once access is confirmed, ordinary status reads can pick up a later expiry.
+  await focus();
+  expect(api.refresh).toHaveBeenCalledTimes(2);
+  expect(container.textContent).toBe("paywall");
   act(() => root.unmount());
 });
 

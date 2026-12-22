@@ -51,6 +51,44 @@ const runningTextEdit = {
 };
 
 describe("Cua host screen", () => {
+  it("checks the granted snapshot before filling and never falls back to replacing text", async () => {
+    const { screen, calls } = driver(runningTextEdit);
+    const fill = vi.fn(async () => false);
+    const live = { ...scope, pid: 41, live: true, liveGrant: "grant", fill };
+    const { snapshot } = await screen.observe(live, textEdit.bundle_id);
+    const action = { kind: "fill" as const, label: "Supplier", value: "Birch" };
+    await screen.act({ ...live, snapshot: "stale" }, textEdit.bundle_id, [action]);
+    expect(fill).not.toHaveBeenCalled();
+    const result = await screen.act({ ...live, snapshot }, textEdit.bundle_id, [action]);
+    expect(fill).toHaveBeenCalledWith(41, 8, "Supplier", "Birch", expect.any(AbortSignal));
+    expect(result.completed).toBe(0);
+    expect(calls.some(([name]) => name === "set_value" || name === "type_text")).toBe(false);
+    await screen.close();
+  });
+
+  it("keeps Notes actions out of the Raycast launcher when the floating editor disappears", async () => {
+    const app = "com.raycast.macos";
+    const live = {
+      ...scope,
+      live: true,
+      pid: 41,
+      application: async () => ({ appId: app, name: "Raycast" }),
+    };
+    const notes = { window_id: 9, pid: 41, layer: 8, is_on_screen: true, title: "Notes" };
+    const { screen, calls } = driver({
+      ...runningTextEdit,
+      list_windows: () => ({
+        structuredContent: { windows: [{ ...notes, window_id: 8, title: "Main Window" }, notes] },
+      }),
+    });
+    const { snapshot } = await screen.observe(live, app);
+    expect(calls.at(-1)?.[1].window_id).toBe(9);
+    notes.is_on_screen = false;
+    const result = await screen.act({ ...live, snapshot }, app, [{ kind: "click", element: 1 }]);
+    expect(result.completed).toBe(0);
+    expect(calls.some(([name]) => name === "click")).toBe(false);
+    await screen.close();
+  });
   it("only reads the selected process when app names collide and never relaunches it", async () => {
     const other = { ...textEdit, pid: 52, bundle_id: "other.TextEdit" };
     const { screen, calls } = driver({
@@ -240,8 +278,8 @@ describe("Cua host screen", () => {
 
   it("refuses a permission the OS has not granted without starting the driver", async () => {
     const { screen, connect, permissions } = driver(runningTextEdit);
-    permissions.mockRejectedValueOnce(new HostScreenError("allow Rakazo"));
-    await expect(screen.observe(scope, "TextEdit")).rejects.toThrow("allow Rakazo");
+    permissions.mockRejectedValueOnce(new HostScreenError("allow ALMA"));
+    await expect(screen.observe(scope, "TextEdit")).rejects.toThrow("allow ALMA");
     expect(connect).not.toHaveBeenCalled();
   });
 
@@ -253,7 +291,7 @@ describe("Cua host screen", () => {
           apps: [
             textEdit,
             { name: "Terminal", pid: 50, running: true },
-            { name: "Rakazo", pid: 99, running: true },
+            { name: "ALMA", pid: 99, running: true },
           ],
         },
       }),
@@ -265,7 +303,9 @@ describe("Cua host screen", () => {
       'No app is named exactly "Text". Installed apps with similar names: TextEdit.',
     );
     await expect(screen.observe(scope, "T")).rejects.toThrow("TextEdit, Terminal");
-    await expect(screen.observe(scope, "Rakazo")).rejects.toThrow("ALMA can't use its own window.");
+    await expect(screen.observe(scope, "ALMA")).rejects.toThrow(
+      "ALMA can't use its own window.",
+    );
     await expect(screen.observe(scope, "com.apple.textedit")).resolves.toMatchObject({
       app: "TextEdit",
     });

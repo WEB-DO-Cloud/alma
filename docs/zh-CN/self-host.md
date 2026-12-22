@@ -5,6 +5,14 @@
 在自己掌控的机器上运行 API、后台任务、网页应用、数据库和机器人计算机。
 ALMA 需要持续运行的后端服务，不是静态网站；`apps/www` 中的官网可以单独托管。
 
+## 托管平台
+
+选择一种一键部署方式。
+
+- [部署到 DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy)（推荐链接），创建预装 ALMA 的 Droplet。
+- [部署到 Railway](https://railway.com/new/template/rakazo-template)（[设置指南（英文）](../../infra/railway/README.md)）
+- [部署到 Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma-clean)（[设置指南（英文）](../../infra/render/README.md)）
+
 ## 准备条件
 
 - 一台 2 vCPU、4 GB 内存的服务器。ALMA 本身约占 1 GB；每台运行中的机器人计算机最多可用 2 GB（`RAKAZO_COMPUTER_MEMORY`），因此有多个繁忙机器人时请增加内存，或使用远程计算机提供商。
@@ -17,8 +25,8 @@ ALMA 需要持续运行的后端服务，不是静态网站；`apps/www` 中的�
 在空目录中运行：
 
 ```bash
-mkdir -p rakazo && cd rakazo &&
-curl -fsSLO https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/install-images.sh &&
+mkdir -p alma-clean && cd alma-clean &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -77,7 +85,7 @@ app.example.com {
 能从 URL 部署 Compose 文件的服务器面板（Hostinger 的 Docker Manager、Coolify、Dokploy 等）不需要 shell、安装器或 `.env`。粘贴：
 
 ```text
-https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/docker-compose.standalone.yml
+https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/docker-compose.standalone.yml
 ```
 
 它就是镜像版 Compose 文件，只多一项：首次启动时，一次性的 `secrets` 服务会把安装器会生成的所有密钥（见[密钥清单](./self-host-secrets.md)）生成到 `secrets` 卷中。之后的启动会复用它们，绝不替换。每个服务只拿到自己用到的密钥副本。你在面板中设为环境变量的值总是优先于生成值，因此要么在首次启动前设置，要么不设置：修改数据库密码或 `ENCRYPTION_KEY` 会破坏已有安装。
@@ -95,10 +103,6 @@ https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/docker-compo
 
 安装脚本、Compose 文件或镜像无法下载时，见[受限网络与镜像下载](./self-host-restricted-network.md)。
 下载镜像设置不会自动解决模型和远程计算机提供商的网络访问问题。
-
-## 托管平台
-
-如果不想自己管理服务器，可以[部署到 Railway](https://railway.com/new/template/rakazo-template)（[设置指南（英文）](../../infra/railway/README.md)）或[部署到 Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma)（[设置指南（英文）](../../infra/render/README.md)）。
 
 ## 任意 VPS：粘贴 user data
 
@@ -122,7 +126,7 @@ sudo bash /opt/rakazo/setup-server.sh --close-signup
 
 ## 从源码运行
 
-需要 Node.js 24.x（至少 24.24.0）或 26.15.0 及以上版本、pnpm 12 和 Docker；不支持 Node.js 25.x。
+需要 Node.js 24.x（至少 24.24.0）或 26.15.1 及以上版本、pnpm 12 和 Docker；不支持 Node.js 25.x。
 从仓库根目录开始：
 
 ```bash
@@ -234,7 +238,7 @@ node dist/cli/admin.js billing refund person@example.test EXAMPLE-0001 --confirm
 
 ## 报告问题
 
-镜像版可以生成诊断报告，附到[自托管问题](https://github.com/WEB-DO-Cloud/alma/issues/new?template=self-host.yml)中：
+镜像版可以生成诊断报告，附到[自托管问题](https://github.com/WEB-DO-Cloud/alma-clean/issues/new?template=self-host.yml)中：
 
 ```bash
 docker compose -f docker-compose.images.yml exec api node dist/cli/diagnostics.js

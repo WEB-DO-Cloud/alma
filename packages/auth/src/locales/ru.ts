@@ -65,7 +65,4 @@ export const RU_MESSAGES: Record<string, string> = {
     "{inviter} приглашает вас присоединиться к {space} в ALMA.",
   "Join {space}": "Присоединиться к {space}",
   "This invitation expires in 7 days.": "Приглашение действует 7 дней.",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

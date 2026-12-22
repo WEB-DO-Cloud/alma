@@ -62,7 +62,6 @@ if (command === "exec") {
     }));
     process.exit(0);
   }
-  if (script.includes("mkdir -p -- '/home/alma'")) process.exit(0);
   if (script.includes("mkdir -p -- '/home/rakazo'")) process.exit(0);
   if (script.includes("/dev/tcp/127.0.0.1/6080") || script.includes("rakazo-write")) process.exit(0);
   if (script.includes("sleep")) setInterval(() => {}, 1000);

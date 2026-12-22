@@ -11,7 +11,7 @@ import {
 } from "./mcp-app.js";
 
 describe("MCP app domains", () => {
-  it("keeps public https origins and drops what could reach the person's network or Rakazo", () => {
+  it("keeps public https origins and drops what could reach the person's network or ALMA", () => {
     expect(
       mcpAppDomains(
         [
@@ -162,7 +162,7 @@ describe("MCP app host", () => {
         id: 1,
         result: {
           protocolVersion: "2026-01-26",
-          hostInfo: { name: "rakazo", version: "1.0.0" },
+          hostInfo: { name: "alma", version: "1.0.0" },
           hostCapabilities: {
             openLinks: {},
             message: { text: {} },

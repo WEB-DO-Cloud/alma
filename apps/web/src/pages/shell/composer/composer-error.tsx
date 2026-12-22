@@ -22,7 +22,6 @@ export function ComposerError({
   onDismissError,
   onRetryRun,
   textareaRef,
-  managedModel = false,
 }: {
   sendError: string | null;
   /** A recoverable image/model mismatch: a warning with its two ways forward. */
@@ -37,8 +36,6 @@ export function ComposerError({
   onDismissError: () => void;
   onRetryRun?: () => void;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
-  /** ALMA runs one operator-managed model: no model or key recovery to offer. */
-  managedModel?: boolean;
 }) {
   const { t } = useLingui();
   const billing = useBilling().status;
@@ -125,11 +122,7 @@ export function ComposerError({
     ? normalizeRunError(runError, translateRunError, i18n.locale || "en")
     : null;
   // The one action that fixes the failure; a transient one already says to try again.
-  const recoveryKind = sendError ? undefined : normalizedRunError?.recovery;
-  const recovery =
-    managedModel && (recoveryKind === "model" || recoveryKind === "connection")
-      ? undefined
-      : recoveryKind;
+  const recovery = sendError ? undefined : normalizedRunError?.recovery;
   const hoursOut = recovery === "plan" && billing ? computerHoursOut(billing) : null;
   const hoursOutSummary =
     hoursOut === "trial"

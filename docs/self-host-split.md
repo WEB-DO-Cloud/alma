@@ -11,7 +11,7 @@ inside the cluster, see [Kubernetes / k3s installation](./self-host-kubernetes.m
 
 ## What you run
 
-One image, `ghcr.io/elie222/rakazo/app`, holds all the code
+One image, `ghcr.io/web-do-cloud/alma-clean/app`, holds all the code
 ([published images and tags](./self-host-upgrading.md#published-images-and-tags)). Each part starts
 it with a different command.
 
@@ -43,14 +43,14 @@ stop the page loading. See
 
 ## What you provide
 
-| You provide   | It must                                                                                                                                  | Read more                                                                               |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| You provide   | It must                                                                                                                                    | Read more                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
 | PostgreSQL    | be version 16 or newer, accept direct connections (no transaction-mode pooler such as PgBouncer) and hold a database of its own for ALMA | [database](#database), [connections](./self-host-configuration.md#database-connections) |
-| File storage  | be an S3-compatible bucket or an Azure Blob container, set from the first start, so `DATA_DIR` is only scratch space                     | [bot homes in object storage](./self-host-storage.md#bot-homes-in-object-storage)       |
-| Secrets       | reach each process as environment variables, from whatever store you use                                                                 | [secrets](#secrets)                                                                     |
-| Bot computers | come from a provider that needs no Docker socket on your hosts, such as E2B                                                              | [computer providers](./self-host-sandbox-providers.md)                                  |
-| A model key   | be set for the api and worker                                                                                                            | [models](./self-host-models.md)                                                         |
-| HTTPS edge    | end TLS and forward to web as described above                                                                                            | [production deployment](./self-host-production.md)                                      |
+| File storage  | be an S3-compatible bucket or an Azure Blob container, set from the first start, so `DATA_DIR` is only scratch space                       | [bot homes in object storage](./self-host-storage.md#bot-homes-in-object-storage)       |
+| Secrets       | reach each process as environment variables, from whatever store you use                                                                   | [secrets](#secrets)                                                                     |
+| Bot computers | come from a provider that needs no Docker socket on your hosts, such as E2B                                                                | [computer providers](./self-host-sandbox-providers.md)                                  |
+| A model key   | be set for the api and worker                                                                                                              | [models](./self-host-models.md)                                                         |
+| HTTPS edge    | end TLS and forward to web as described above                                                                                              | [production deployment](./self-host-production.md)                                      |
 
 Every process needs to reach PostgreSQL. The api and worker also need the file storage and, for
 computers, the provider's address.
@@ -164,8 +164,9 @@ a command probe cannot run the worker check: alert on worker restarts and read i
 
 Platforms stop a process with SIGTERM and then kill it after a grace period. The api hands its runs
 back at once. With `RUN_DRAIN_ENABLED=true` (the production default) the worker lets running turns
-finish for up to five minutes and running jobs for up to 45 minutes, so give it the longest grace
-period the platform accepts. The k3s example uses 3000 seconds. A job that is cut off is retried,
+finish for up to five minutes. A run finishing a workspace backup and its reply can take up to
+30 minutes. Running jobs have up to 45 minutes. All three deadlines start at shutdown.
+Give the worker the longest grace period the platform accepts. The k3s example uses 3000 seconds. A job that is cut off is retried,
 because delivery is at least once (see [run execution](./run-execution.md)).
 
 ## Limits

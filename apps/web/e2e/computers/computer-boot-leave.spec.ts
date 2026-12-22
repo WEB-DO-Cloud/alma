@@ -5,7 +5,6 @@ import {
   captureScreenshot,
   completeOnboarding,
   openBotPanel,
-  readRouteJson,
   rpc,
   signup,
 } from "../helpers/helpers";
@@ -35,11 +34,19 @@ test("a retrying computer can be closed and keeps booting without a stale error 
   await routeScreen(page);
   let staleError = true;
   await page.route("**/rpc/threads/get", async (route) => {
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const body = fetched.body as { json?: { computer?: { state?: string } } };
-    if (staleError && body.json?.computer) body.json.computer.state = "error";
+    const response = await route.fetch();
+    const body = (await response.json()) as { json?: { computer?: { state?: string } } };
+    if (staleError && body.json?.computer) {
+      Object.assign(body.json.computer, {
+        state: "error",
+        backupLimit: {
+          unit: "bytes",
+          selected: 14 * 1024 ** 3,
+          maximum: 12 * 1024 ** 3,
+          groups: [{ kind: "archives", files: 1, bytes: 3 * 1024 ** 3 }],
+        },
+      });
+    }
     await route.fulfill({ response, json: body });
   });
   const held: Route[] = [];
@@ -50,9 +57,21 @@ test("a retrying computer can be closed and keeps booting without a stale error 
   await openBotPanel(page);
   const preview = page.getByTestId("computer-preview");
   await expect(preview).toContainText("Computer failed to boot");
+  const warning = page.getByRole("button", { name: /Backup skipped/ });
+  await expect(warning).toContainText("Move at least 2 GB");
+  await captureScreenshot(page, testInfo, "computer-backup-limit");
+  await warning.click();
+  await expect(page.getByText(/Start with old archives/)).toBeVisible();
+  expect(held).toHaveLength(0);
+  await warning.click();
   await expect(page.getByText("error", { exact: true })).toHaveCount(0);
-  await preview.getByRole("button", { name: "Restart computer" }).click();
+  await preview.getByRole("button", { name: "Restart computer", exact: true }).click();
   await expect(preview).toContainText("Booting live desktop…");
+  await preview.getByRole("button", { name: "Force restart computer", exact: true }).click();
+  const restartConfirm = page.getByRole("alertdialog");
+  await expect(restartConfirm).toContainText("Force restart computer?");
+  await restartConfirm.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(restartConfirm).toHaveCount(0);
   await preview.hover();
   await preview.getByTestId("computer-preview-open").click();
   await expect.poll(() => held.length).toBe(1);
@@ -101,15 +120,53 @@ test("the preview shows progress while a running computer's screen connects", as
     if (!holdScreen) return route.fallback();
     heldScreens.push(route);
   });
+  let restartRequests = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/rpc/computer/restart") restartRequests += 1;
+  });
   await rpc(page, "computer/boot", { botId: activeBotId(page) });
   await openBotPanel(page);
   const preview = page.getByTestId("computer-preview");
   await expect.poll(() => heldScreens.length).toBeGreaterThan(0);
   await expect(preview.getByText("Connecting to the screen…")).toBeVisible();
   await captureScreenshot(page, testInfo, "computer-connecting-screen");
+
+  const restartConfirm = page.getByRole("alertdialog");
+  await preview.getByRole("button", { name: "Computer actions", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Force restart computer", exact: true }).click();
+  await expect(restartConfirm).toContainText("Force restart computer?");
+  await restartConfirm.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(restartConfirm).toHaveCount(0);
+  await expect(page.getByTestId("computer-chrome")).toHaveCount(0);
+  await expect(preview.getByText("Connecting to the screen…")).toBeVisible();
+  expect(restartRequests).toBe(0);
+
   holdScreen = false;
-  await Promise.all(heldScreens.map((route) => route.fallback()));
+  await Promise.all(heldScreens.map((route) => route.fulfill({ json: { json: { url: null } } })));
+  await expect(preview.getByRole("alert")).toContainText("Screen not connected");
+  await captureScreenshot(page, testInfo, "computer-disconnected");
+  await preview.getByRole("button", { name: "Computer actions" }).click();
+  await expect(page.getByRole("menuitem", { name: "Force restart computer" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Restore last save" })).toBeVisible();
+  await captureScreenshot(page, testInfo, "computer-recovery-menu");
+  await page.keyboard.press("Escape");
+  await preview.getByRole("button", { name: "Reconnect" }).click();
   await expect(preview.locator("iframe")).toHaveAttribute("src", screenUrl);
+
+  await preview.hover();
+  await preview.getByTestId("computer-preview-open").click();
+  const chrome = page.getByTestId("computer-chrome");
+  await expect(chrome).toBeVisible();
+  const screen = page.locator('iframe[title="Bot screen"]');
+  await expect(screen).toHaveAttribute("src", screenUrl);
+  await chrome.getByRole("button", { name: "Computer actions", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Force restart computer", exact: true }).click();
+  await expect(restartConfirm).toContainText("Force restart computer?");
+  await restartConfirm.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(restartConfirm).toHaveCount(0);
+  await expect(chrome).toBeVisible();
+  await expect(screen).toHaveAttribute("src", screenUrl);
+  expect(restartRequests).toBe(0);
 });
 
 test("opening a computer refreshes a stale booting snapshot", async ({ page }, testInfo) => {
@@ -119,10 +176,8 @@ test("opening a computer refreshes a stale booting snapshot", async ({ page }, t
   await routeScreen(page);
   let stale = true;
   await page.route("**/rpc/threads/get", async (route) => {
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const body = fetched.body as { json?: { computer?: { state?: string } } };
+    const response = await route.fetch();
+    const body = (await response.json()) as { json?: { computer?: { state?: string } } };
     if (stale && body.json?.computer) body.json.computer.state = "booting";
     await route.fulfill({ response, json: body });
   });
@@ -152,10 +207,8 @@ test("opening a computer the server reports as booting does not start a second b
   await completeOnboarding(page);
   // Another tab or the phone started this computer; the server reports it booting.
   await page.route("**/rpc/threads/get", async (route) => {
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const body = fetched.body as { json?: { computer?: { state?: string } } };
+    const response = await route.fetch();
+    const body = (await response.json()) as { json?: { computer?: { state?: string } } };
     if (body.json?.computer) body.json.computer.state = "booting";
     await route.fulfill({ response, json: body });
   });

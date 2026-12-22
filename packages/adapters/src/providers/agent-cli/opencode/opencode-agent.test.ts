@@ -15,10 +15,11 @@ afterEach(() => {
 });
 
 describe("openCodeAgent", () => {
-  it("starts OpenCode with only the tool server allowed and Rakazo's instructions as its prompt", async () => {
+  it("starts OpenCode with only the tool server allowed and ALMA's instructions as its prompt", async () => {
     files = mkdtempSync(join(tmpdir(), "rakazo-opencode-test-"));
 
     const launch = await openCodeAgent.launch({
+      cwd: files,
       files,
       instructions: "You are Pip.",
       toolServer: "rakazo",

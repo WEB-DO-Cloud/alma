@@ -108,7 +108,7 @@ describe("parseKey", () => {
 });
 
 describe("userAgent", () => {
-  it("names Rakazo and the commit it was built from", () => {
+  it("names ALMA and the commit it was built from", () => {
     expect(userAgent("5f66c817a1b2c3d4e5f6")).toBe("rakazo/5f66c817a1b2");
     expect(userAgent("unknown")).toBe("rakazo");
     expect(userAgent("")).toBe("rakazo");
@@ -155,7 +155,7 @@ describe("ExeSdkClient", () => {
     const created = await client.create(
       {
         name: "rakazo-box",
-        image: "ghcr.io/elie222/rakazo/computer:v1",
+        image: "ghcr.io/web-do-cloud/alma-clean/computer:v1",
         comment: "rakazo computer for bot bot-a",
         cpus: 4,
       },
@@ -167,7 +167,7 @@ describe("ExeSdkClient", () => {
     expect(argv).toEqual(
       expect.arrayContaining([
         "--name=rakazo-box",
-        "--image=ghcr.io/elie222/rakazo/computer:v1",
+        "--image=ghcr.io/web-do-cloud/alma-clean/computer:v1",
         "--sandbox",
         "--no-email",
         "--comment=rakazo computer for bot bot-a",

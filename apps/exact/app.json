@@ -8,7 +8,7 @@
         "src": "assets/splash.png",
         "width": 200
       },
-      "urlSchemes": ["rakazo-exact"]
+      "urlSchemes": ["alma-exact-alpha"]
     },
     "macos": {
       "minimumOS": "14.0",
@@ -18,7 +18,7 @@
         "minWidth": 760,
         "minHeight": 520
       },
-      "urlSchemes": ["rakazo-exact"]
+      "urlSchemes": ["alma-exact-alpha"]
     }
   },
   "deploy": {
@@ -32,7 +32,7 @@
   "name": "ALMA Exact",
   "data": ["op-ignore", "lpignore", "bwignore", "form-type"],
   "short_name": "ALMA Exact",
-  "id": "com.rakazo.exact",
+  "id": "do.alma.exact.alpha",
   "start_url": "/",
   "display": "standalone",
   "share_target": {
@@ -89,7 +89,7 @@
     "background_color": "#141414"
   },
   "app": {
-    "id": "com.rakazo.exact",
+    "id": "do.alma.exact.alpha",
     "name": "ALMA Exact"
   },
   "env": ["RAKAZO_API_URL"]

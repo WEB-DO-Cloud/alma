@@ -1,9 +1,9 @@
 # Self-hosting ALMA
 
 Run the API, worker, web app, database and bot computers on a machine you control.
-Other self-hosted AI agents are compared on the [self-hosted AI agent](https://alma.com.do/self-hosted-ai-agent/#other-agents) page.
+Other self-hosted AI agents are compared on the [self-hosted AI agent](https://alma.invalid/self-hosted-ai-agent/#other-agents) page.
 
-The signed-in product is a long-running API, a Graphile Worker, Postgres, and a computer provider (Docker supervisor, E2B, Daytona, CreateOS, or Boat). It is not a static site. The marketing site in `apps/www` can be hosted separately.
+The signed-in product is a long-running API, a Graphile Worker, Postgres, and a computer provider (Docker supervisor, DigitalOcean, E2B, Daytona, CreateOS, Boat, or [another provider](./self-host-sandbox-providers.md)). It is not a static site. The marketing site in `apps/www` can be hosted separately.
 
 English | [简体中文](./zh-CN/self-host.md)
 
@@ -11,10 +11,14 @@ Already running ALMA? [Find setup instructions for optional features](#configure
 
 ## Hosting platforms
 
-Choose a one-click deployment option.
+The quickest way to run ALMA is a DigitalOcean Droplet with ALMA preinstalled. It comes with HTTPS and a private sign-up link for the first account.
+
+[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy)
+
+The button is a referral link. Other one-click options:
 
 - [Deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](../infra/railway/README.md))
-- [Deploy on Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma) ([setup guide](../infra/render/README.md))
+- [Deploy on Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma-clean) ([setup guide](../infra/render/README.md))
 
 ## What you need
 
@@ -29,12 +33,12 @@ Choose a one-click deployment option.
 
 ## Published images (no checkout)
 
-Pull Postgres and `ghcr.io/web-do-cloud/alma/app` into any empty folder. No clone or image build.
+Pull Postgres and `ghcr.io/web-do-cloud/alma-clean/app` into any empty folder. No clone or image build.
 Requires Docker Engine 26+ (API 1.45+ for bot home volume subpaths), the Compose plugin, curl, and OpenSSL.
 
 ```bash
-mkdir -p rakazo && cd rakazo &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
+mkdir -p alma-clean && cd alma-clean &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -45,11 +49,11 @@ the installer secret list, non-reuse rules, and recovery, see
 optional providers before startup, run `bash install-images.sh --prepare-only`, edit `.env`, then
 run `bash install-images.sh`. Flags may be combined in either order: `--prepare-only`, `--local`.
 The installer downloads the Compose files from the release the images run: the pinned release
-when `RAKAZO_IMAGE_TAG` is one such as `v0.8.0`, or the newest stable release for `latest`. Other
-tags, such as `edge`, use `main`.
+when `RAKAZO_IMAGE_TAG` is one such as `v0.8.0`, the same commit for a `sha-<full-commit>` tag, or
+the newest stable release for `latest`. Other tags, such as `edge`, use `main`.
 
 `SANDBOX_PROVIDER` defaults to `docker`. The images Compose file runs a sandbox supervisor
-(from the app image, on the internal network only) and pulls `ghcr.io/web-do-cloud/alma/computer`.
+(from the app image, on the internal network only) and pulls `ghcr.io/web-do-cloud/alma-clean/computer`.
 Signup and local Docker computers work without an E2B account. Optional remote providers: set
 `SANDBOX_PROVIDER` to `e2b`, `novita`, `daytona`, `createos`, `boat`, or `digitalocean` and add the matching API key. The published-images
 Compose stack requires `SANDBOX_SUPERVISOR_TOKEN` for every provider; leave it empty and `compose up` fails closed.
@@ -64,7 +68,7 @@ The example defaults to `latest`, which follows stable releases only. Every publ
 falls back to a main build. Automatic updates are disabled by default; opt in to
 [scheduled stable updates](./self-host-upgrading.md#scheduled-stable-updates) if desired.
 
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Signup never grants server-administration permissions. Put TLS in front of `:5173` for a public host and set the three public origins to
+Open [http://127.0.0.1:5173](http://127.0.0.1:5173). Signup never grants server-administration permissions. Open **Settings → General** for [server admin setup](./self-host-accounts.md#server-admin-setup). Put TLS in front of `:5173` for a public host and set the three public origins to
 that HTTPS URL.
 
 Images Compose binds web to loopback (`127.0.0.1:5173`). Terminate TLS on the host and proxy
@@ -94,7 +98,7 @@ Server panels that deploy a Compose file from a URL (Hostinger's Docker Manager,
 and similar) need no shell, installer or `.env`. Paste:
 
 ```text
-https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/docker-compose.standalone.yml
+https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/docker-compose.standalone.yml
 ```
 
 It is the images Compose file with one addition: on first start, a one-shot `secrets` service
@@ -162,7 +166,7 @@ The script is safe to rerun, and the login message repeats the next step.
 3. Build the computer image: `pnpm sandbox:build` (Compose also builds it via the `computer` service).
 4. `docker compose --env-file .env -f infra/compose/docker-compose.yml up --build -d`. The services
    then come back after a crash or reboot; follow them with `logs -f` in place of `up --build -d`.
-5. Open the web origin (`http://127.0.0.1:5173` by default). Signup never grants server-administration permissions.
+5. Open the web origin (`http://127.0.0.1:5173` by default). Signup never grants server-administration permissions. Open **Settings → General** for [server admin setup](./self-host-accounts.md#server-admin-setup).
 
 On Windows, if an older clone with `core.autocrlf=true` leaves the computer pane hung on boot (`bash\r` in sandbox logs): from a clean worktree, set `git config core.autocrlf false`, run `git add --renormalize . && git checkout -- .`, then rebuild with `pnpm sandbox:build`.
 
@@ -194,6 +198,57 @@ On headless Linux hosts running the API and worker directly, install Fontconfig 
 For source development in WSL, keep the checkout and `data` directory in the Linux filesystem (for example, `~/rakazo`), and run `pnpm dev` as your normal user. The host-run supervisor matches bot container UID/GID to that user. If Docker Desktop container IPs are unreachable, set `SANDBOX_CONTROL_VIA_LOOPBACK=true` in `.env`; this publishes the token-protected control service on a random loopback port. Leave this unset for the Compose-hosted supervisor.
 
 Compose bot homes mount only their own subdirectory of the application volume using Docker volume semantics. Docker's internal volume paths are never used as host bind mounts.
+
+## Everything on DigitalOcean
+
+One DigitalOcean API token can run bot computers, app integrations and models, with no other
+vendor. A [server admin](./self-host-accounts.md#server-admin-setup) pastes it once in
+**Admin → Server defaults → DigitalOcean → Connect**. ALMA checks the token and saves it as:
+
+- the computer provider: bot computers run as
+  [DigitalOcean sandboxes](./self-host-sandbox-providers.md#digitalocean-computers);
+- the default model for everyone, on
+  [DigitalOcean serverless inference](./self-host-models.md#digitalocean-models) (Kimi K2.6, or
+  the DigitalOcean model already chosen);
+- the [Action Gateway](./self-host-integrations.md#apps-and-connectors) provider for apps.
+
+If another computer provider or default model was chosen before, ALMA asks before replacing it.
+**Disconnect** puts all three back to the server's own defaults. The row shows when the server
+can choose computers in Admin (`COMPUTER_SETTINGS_ENABLED=true`, which the DigitalOcean
+Marketplace image sets) and the default model is not set by model credits.
+
+The token needs access to Harness Runtime, Action Gateway and serverless inference. Without the
+admin step, the same setup works from `.env`:
+
+```bash
+DIGITALOCEAN_TOKEN=dop_v1_...
+SANDBOX_PROVIDER=digitalocean
+PI_DEFAULT_PROVIDER=digitalocean
+```
+
+The token alone turns on Action Gateway and lets people connect DigitalOcean models; computers and
+the deployment model switch to DigitalOcean only through the two settings above, so an existing
+`SANDBOX_PROVIDER` or `PI_DEFAULT_PROVIDER` is never overridden. Set
+`DIGITALOCEAN_ACTION_GATEWAY_TOKEN` only to use a different token for apps.
+
+### What it costs
+
+ALMA is free; DigitalOcean bills your team. An example for one person running their own server,
+at December 2026 prices:
+
+|                                | Light use               | Daily use                 |
+| ------------------------------ | ----------------------- | ------------------------- |
+| Droplet (Basic, 2 vCPUs, 4 GB) | $24                     | $24                       |
+| Bot computer (Medium sandbox)  | 10 hours, under $1.30   | 40 hours, about $5        |
+| Model (Kimi K2.6)              | 5 tasks a day, about $8 | 20 tasks a day, about $33 |
+| **Total a month**              | **about $33**           | **about $62**             |
+
+A task here is about 50,000 input and 2,000 output tokens. Cached input costs a fifth as much, so
+long conversations often cost less. Most tasks never open the computer, and ALMA pauses it when
+idle. Sandboxes bill per second, at most $0.126 an hour; a running computer that is waiting pays
+only for memory, about $0.04 an hour, and a paused one only for storage. Action Gateway costs $0.10
+per 1,000 app actions. Check [DigitalOcean's pricing](https://www.digitalocean.com/pricing) for
+current rates.
 
 ## Configure and operate
 
@@ -313,7 +368,7 @@ node dist/cli/admin.js billing refund person@example.test EXAMPLE-0001 --confirm
 
 ## Reporting a problem
 
-Attach a diagnostics report to a [self-host issue](https://github.com/WEB-DO-Cloud/alma/issues/new?template=self-host.yml):
+Attach a diagnostics report to a [self-host issue](https://github.com/WEB-DO-Cloud/alma-clean/issues/new?template=self-host.yml):
 
 ```bash
 docker compose -f docker-compose.images.yml exec api node dist/cli/diagnostics.js

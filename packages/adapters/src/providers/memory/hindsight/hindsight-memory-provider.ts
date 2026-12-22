@@ -159,7 +159,7 @@ export function parseRecallBanks(value: string | undefined): string[] {
   if (banks.some((bank) => bank === "." || bank === "..")) {
     throw new Error("recallBanks may not include . or ..");
   }
-  // Rakazo's own banks are recalled automatically; another Space's must never be named.
+  // ALMA's own banks are recalled automatically; another Space's must never be named.
   if (banks.some((bank) => RESERVED_BANK.test(bank))) {
     throw new Error("Bank names starting with rakazo- are reserved.");
   }
@@ -547,7 +547,7 @@ export class HindsightMemoryProvider implements SemanticMemoryProvider {
     const item = {
       content,
       context:
-        "A fact an ALMA AI assistant chose to remember about the people it works for and their work",
+        "A fact a ALMA AI assistant chose to remember about the people it works for and their work",
       timestamp: new Date().toISOString(),
     };
     // The same fact saved again by the same operation, as a retried tool call does, reuses its id,

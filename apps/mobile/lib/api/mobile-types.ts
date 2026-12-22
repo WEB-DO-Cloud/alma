@@ -17,7 +17,6 @@ export type MobileBot = Pick<
   Bot,
   | "id"
   | "name"
-  | "kind"
   | "preview"
   | "color"
   | "avatarSet"
@@ -41,6 +40,9 @@ export type MobileBot = Pick<
   | "crossSpaceCommunication"
   | "dailyCheckIns"
   | "meetingsEnabled"
+  | "meetingVoiceAvailable"
+  | "speakInInternalMeetings"
+  | "speakInExternalMeetings"
 > &
   Partial<
     Pick<
@@ -58,6 +60,7 @@ export type MobileBot = Pick<
 export type MobileBotSection = BotSection;
 export type MobileMe = Pick<
   Me,
+  | "serverAdminSetup"
   | "userId"
   | "name"
   | "email"
@@ -68,20 +71,15 @@ export type MobileMe = Pick<
   | "hostCredentialProvider"
   | "hostCredentialSource"
   | "needsModel"
+  | "starterCredits"
   | "isDeploymentOwner"
   | "needsSignupSurvey"
-  | "onboardingV2"
-  | "needsSectorChoice"
-  | "almaUse"
-  | "almaSector"
-  | "almaProfileSource"
   | "billingEnabled"
   | "paymentWalletProvider"
   | "labs"
   | "labsAvailable"
   | "botAvatarSet"
   | "chatPreferences"
-  | "managedModel"
   | "accountCreatedAt"
   | "dismissedChangelogIds"
 >;

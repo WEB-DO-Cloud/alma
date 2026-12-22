@@ -7,6 +7,7 @@ import {
   signupSurveyTeamSizeLabel,
   signupWalkthroughSteps,
 } from "@rakazo/contracts";
+import { bestEffort } from "@rakazo/logging/best-effort";
 import {
   Button,
   Field,
@@ -17,15 +18,11 @@ import {
   Textarea,
   ToggleGroup,
   ToggleGroupItem,
-  toast,
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useSignOut } from "../../lib/auth/sign-out";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
-import { AccountMenu } from "./AccountMenu";
-import { almaSectorOptions, saveAlmaSignupSurvey } from "./alma-survey-sector";
 
 type Use = NonNullable<SignupSurveyAnswers["use"]>;
 type TeamSize = NonNullable<SignupSurveyAnswers["teamSize"]>;
@@ -44,18 +41,16 @@ export function SignupSurvey({ onDone }: { onDone: () => void }) {
 }
 
 function ClassicSignupSurvey({ onDone }: { onDone: () => void }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const fieldId = useId();
   const [reason, setReason] = useState("");
   const [use, setUse] = useState<Use | null>(null);
   const [teamSize, setTeamSize] = useState<TeamSize | null>(null);
-  const [sector, setSector] = useState<string | null>(null);
   const [source, setSource] = useState("");
-  const sectorOptions = almaSectorOptions(i18n.locale);
 
   const queries = useSpaceQueries();
   const survey = useSave<SignupSurveyAnswers>({
-    save: (answers, rpc) => saveAlmaSignupSurvey(rpc, answers, sector),
+    save: (answers, rpc) => bestEffort("save signup survey", rpc.onboarding.signupSurvey(answers)),
     stale: [queries.me.queryKey(), queries.bootstrap.queryKey({ input: {} })],
     onSaved: () => onDone(),
   });
@@ -113,19 +108,6 @@ function ClassicSignupSurvey({ onDone }: { onDone: () => void }) {
             onValueChange={setTeamSize}
             className="mt-2"
           />
-          <FieldLabel
-            htmlFor={`${fieldId}-sector`}
-            className="mt-6 block text-body font-medium text-foreground"
-          >
-            <Trans>What sector are you in?</Trans>
-          </FieldLabel>
-          <OptionSelect
-            id={`${fieldId}-sector`}
-            value={sector}
-            options={sectorOptions}
-            onValueChange={setSector}
-            className="mt-2"
-          />
         </>
       ) : null}
       <label
@@ -164,19 +146,17 @@ function ClassicSignupSurvey({ onDone }: { onDone: () => void }) {
 }
 
 function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
   const fieldId = useId();
   const [searchParams, setSearchParams] = useSearchParams();
   const [use, setUse] = useState<Use | null>(null);
   const [teamSize, setTeamSize] = useState<TeamSize | null>(null);
-  const [sector, setSector] = useState<string | null>(null);
   const [source, setSource] = useState("");
   const [reason, setReason] = useState("");
-  const sectorOptions = almaSectorOptions(i18n.locale);
 
   const queries = useSpaceQueries();
   const survey = useSave<SignupSurveyAnswers>({
-    save: (answers, rpc) => saveAlmaSignupSurvey(rpc, answers, sector),
+    save: (answers, rpc) => bestEffort("save signup survey", rpc.onboarding.signupSurvey(answers)),
     stale: [queries.me.queryKey(), queries.bootstrap.queryKey({ input: {} })],
     onSaved: () => onDone(),
   });
@@ -219,13 +199,11 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
     if (currentStep === "use") {
       setUse(null);
       setTeamSize(null);
-      setSector(null);
       goTo("source");
       return;
     }
     if (currentStep === "team-size") {
       setTeamSize(null);
-      setSector(null);
       goTo("source");
       return;
     }
@@ -371,20 +349,6 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
               next();
             }}
           >
-            {signupSurveyAsksTeamSize(use ?? undefined) ? (
-              <Field className="mb-6">
-                <FieldLabel htmlFor={`${fieldId}-sector`} className="text-heading1 font-semibold">
-                  <Trans>What sector are you in?</Trans>
-                </FieldLabel>
-                <OptionSelect
-                  id={`${fieldId}-sector`}
-                  value={sector}
-                  options={sectorOptions}
-                  onValueChange={setSector}
-                  className="mt-5"
-                />
-              </Field>
-            ) : null}
             <Field>
               <FieldLabel htmlFor={`${fieldId}-source`} className="text-heading1 font-semibold">
                 <Trans>How did you hear about us?</Trans>
@@ -448,18 +412,6 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
             <Trans>Skip</Trans>
           </button>
         )}
-      </div>
-    </div>
-  );
-}
-
-export function PrePaymentSignupSurvey({ onDone }: { onDone: () => void }) {
-  const { signingOut, logOut } = useSignOut("/sign-in", toast.error);
-  return (
-    <div className="min-h-full bg-background px-6 py-12" data-rakazo-surface="onboarding">
-      <AccountMenu signingOut={signingOut} onLogOut={() => void logOut()} />
-      <div className="mx-auto w-full max-w-[560px]">
-        <SignupSurvey onDone={onDone} />
       </div>
     </div>
   );

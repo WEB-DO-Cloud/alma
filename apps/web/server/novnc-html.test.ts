@@ -461,6 +461,14 @@ describe("noVNC frame state report", () => {
     };
   }
 
+  it("coalesces input without sending keys or pointer positions to either client", () => {
+    const p = page({ nativeApp: true });
+    p.windowListeners.keydown?.({ key: "x" });
+    p.windowListeners.pointerdown?.({ x: 20, y: 10 });
+    expect(p.posted.slice(1)).toEqual([{ rakazoScreen: "input" }]);
+    expect(p.nativePosted.slice(1)).toEqual([JSON.stringify({ rakazoScreen: "input" })]);
+  });
+
   it("posts loading at once, then follows noVNC's connection classes", () => {
     const p = page();
     expect(p.posted).toEqual([{ rakazoScreen: "loading" }]);
@@ -546,7 +554,7 @@ describe("noVNC frame state report", () => {
     expect(p.posted.at(-1)).toEqual({ rakazoScreen: "failed" });
   });
 
-  it("treats an ALMA embed page that built its viewer as connecting", () => {
+  it("treats a ALMA embed page that built its viewer as connecting", () => {
     const p = page({ canvas: true });
     p.mutate();
     expect(p.posted).toEqual([{ rakazoScreen: "loading" }, { rakazoScreen: "connecting" }]);

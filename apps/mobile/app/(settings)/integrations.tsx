@@ -1,13 +1,14 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { CapabilityInstall, ConnectionCatalogItem } from "@rakazo/contracts";
-import { catalogItemLabel, EMAIL_IMAP_CONNECTOR_ID, SUBMIT_PLUGIN_URL } from "@rakazo/contracts";
+import { SUBMIT_PLUGIN_URL } from "@rakazo/contracts";
 import {
   addedMcpEndpoints,
   browsablePlugins,
   browseMcpPresets,
   buildFeaturedConnectorTiles,
   CONNECTION_CATALOG_PAGE_SIZE,
+  canShareWithOrganization,
   catalogItemAccounts,
   catalogItemKey,
   catalogWithOrganizationConnections,
@@ -27,8 +28,6 @@ import { useFocusEffect, useIsFocused, useLocalSearchParams, useRouter } from "e
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BotTemplateIcon } from "../../components/bots/bot-template-icon";
-import { EmailImapForm } from "../../components/email-imap-form";
 import { AddCustomForm, AddCustomMenu } from "../../components/integrations/add-custom-integration";
 import {
   ConnectedApps,
@@ -48,6 +47,8 @@ import { useConnectionActions } from "../../components/integrations/use-connecti
 import { useCustomSourceForm } from "../../components/integrations/use-custom-source-form";
 import { NativeActionButton } from "../../components/native/native-action-button";
 import { NativeMenuPicker } from "../../components/native/native-menu-picker";
+import { SpaceAvailabilityPicker } from "../../components/settings/space-availability";
+import { EmptyState } from "../../components/ui/empty-state";
 import { LoadFailure } from "../../components/ui/load-failure";
 import { selectedSpaceId } from "../../lib/api/api";
 import { useLiveStream } from "../../lib/api/roster-signals";
@@ -74,7 +75,7 @@ export default function Integrations() {
   // A merged brand's plugin page sends people back here to manage the app's accounts.
   const { app: appToOpen } = useLocalSearchParams<{ app?: string }>();
   const styles = useThemedStyles(createIntegrationsStyles);
-  const { i18n, t } = useLingui();
+  const { t } = useLingui();
   useLiveStream(useIsFocused());
   const { width } = useWindowDimensions();
   const catalogColumns = width >= 480 ? 2 : 1;
@@ -83,7 +84,6 @@ export default function Integrations() {
   const [category, setCategory] = useState("");
   const [pluginCount, setPluginCount] = useState(PLUGIN_PAGE_SIZE);
   const [oauthServerId, setOauthServerId] = useState<string | null>(null);
-  const [emailForm, setEmailForm] = useState(false);
   const [lastBotId, setLastBotId] = useState("");
   const [labelDrafts, setLabelDrafts] = useState<Record<string, string>>({});
   const [openApp, setOpenApp] = useState<{
@@ -109,9 +109,10 @@ export default function Integrations() {
       return listRead.queryFn(context);
     },
   };
-  const organizationName = connectionSharingOrganization(
-    activeOrganization(useOrganizations().data),
-  );
+  const organization = activeOrganization(useOrganizations().data);
+  const organizationName = connectionSharingOrganization(organization);
+  const accessRead = rpcQuery("mcp/servers/spaceAccess");
+  const access = useScreenQuery(accessRead, { enabled: canShareWithOrganization(organization) });
   const serversRead = rpcQuery("mcp/servers/list");
   const installsRead = rpcQuery("capabilities/list");
   const presetsRead = rpcQuery("capabilities/sourcePresets");
@@ -176,7 +177,7 @@ export default function Integrations() {
   }
 
   const {
-    connect: connectAccount,
+    connect,
     revokeAccount,
     renameAccount,
     uninstall,
@@ -199,14 +200,6 @@ export default function Integrations() {
     closeDetail,
     captureFocus,
   });
-  function connect(item: ConnectionCatalogItem, target?: Parameters<typeof connectAccount>[1]) {
-    if (item.connectorId === EMAIL_IMAP_CONNECTOR_ID) {
-      closeDetail();
-      setEmailForm(true);
-      return;
-    }
-    return connectAccount(item, target);
-  }
   const {
     addOptions,
     adding,
@@ -434,7 +427,7 @@ export default function Integrations() {
   // The add form has nothing to search, so the bar leaves while it is open.
   useHeaderSearch({
     placeholder: t`Search apps`,
-    shown: !adding && !emailForm,
+    shown: !adding,
     onChange: (value) => {
       if (value === query) return;
       closeDetail();
@@ -463,15 +456,7 @@ export default function Integrations() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
-        {emailForm ? (
-          <EmailImapForm
-            onClose={() => setEmailForm(false)}
-            onSaved={() => {
-              setEmailForm(false);
-              void refresh();
-            }}
-          />
-        ) : adding ? (
+        {adding ? (
           <AddCustomForm
             {...formProps}
             adding={adding}
@@ -504,7 +489,7 @@ export default function Integrations() {
             {!detailItem && !filtering ? (
               <ConnectedApps
                 connectedCatalog={connectedCatalog.map((item) =>
-                  renderCatalogTile(item, catalogItemLabel(item, i18n.locale), false),
+                  renderCatalogTile(item, item.name, false),
                 )}
                 connectorPlugins={connectorPlugins}
                 mcpServers={mcpServers}
@@ -519,6 +504,22 @@ export default function Integrations() {
                 onRetry={retry}
               />
             ) : null}
+            {!detailItem && !filtering && serversQuery.data
+              ? access.data?.servers
+                  .filter((item) => !serverIds.has(item.id))
+                  .map((item) => (
+                    <View key={item.id} style={styles.catalogStack}>
+                      <Text style={styles.sectionTitle}>{item.name}</Text>
+                      <SpaceAvailabilityPicker
+                        kind="mcpServer"
+                        id={item.id}
+                        availability={item.availability}
+                        options={access.data?.spaces}
+                        stale={[serversRead.queryKey, accessRead.queryKey]}
+                      />
+                    </View>
+                  ))
+              : null}
             {!detailItem && savedServerMatches.length ? (
               <View testID="connected-apps" style={styles.catalogStack}>
                 {savedServerMatches.map((server) => (
@@ -657,14 +658,12 @@ export default function Integrations() {
                           );
                         })
                       : null}
-                    {renderedApps.map((item) =>
-                      renderCatalogTile(item, catalogItemLabel(item, i18n.locale)),
-                    )}
+                    {renderedApps.map((item) => renderCatalogTile(item, item.name))}
                   </View>
                 ) : null}
 
                 {noMatch && category ? (
-                  <Text style={styles.secondary}>{t`No apps match your search.`}</Text>
+                  <EmptyState message={t`No apps match your search.`} />
                 ) : null}
                 {catalogsReady && directReady ? (
                   <IntegrationCatalogSearch
@@ -708,17 +707,13 @@ export default function Integrations() {
                   installedSources={installedSources}
                   columns={catalogColumns}
                   onOpenPlugin={openPlugin}
-                  renderAppTile={(item) =>
-                    renderCatalogTile(item, catalogItemLabel(item, i18n.locale))
-                  }
+                  renderAppTile={(item) => renderCatalogTile(item, item.name)}
                 />
-                {pluginsState !== "loading" && SUBMIT_PLUGIN_URL ? (
+                {pluginsState !== "loading" ? (
                   <NativeActionButton
                     fill={false}
                     label={t`Submit a plugin`}
-                    onPress={() => {
-                      if (SUBMIT_PLUGIN_URL) void openExternalUrl(SUBMIT_PLUGIN_URL);
-                    }}
+                    onPress={() => void openExternalUrl(SUBMIT_PLUGIN_URL)}
                     prominence="quiet"
                     size="compact"
                     variant="text"

@@ -220,10 +220,10 @@ test("imports an OpenClaw folder and another assistant's document as new bots", 
   const model = homePreview.getByTestId("agent-import-model");
   await expandRow(homePreview, "agent-import-model");
   const modelBox = model.getByRole("checkbox", {
-    name: "ALMA V4.1 Flash",
+    name: "deepseek/deepseek-flash",
   });
   await expect(modelBox).toBeDisabled();
-  await expect(model.getByText("API key for ALMA", { exact: true })).toBeVisible();
+  await expect(model.getByText("API key for DeepSeek", { exact: true })).toBeVisible();
   const keys = homePreview.getByTestId("agent-import-keys");
   const optIn = keys.getByRole("checkbox", { name: "Include API keys" });
   await expect(optIn).not.toBeChecked();
@@ -253,7 +253,7 @@ test("imports an OpenClaw folder and another assistant's document as new bots", 
   }
   await expect(optIn).toBeChecked();
   await expect(keys.getByRole("heading", { name: "API keys" })).toBeVisible();
-  await expect(keys.getByRole("checkbox", { name: "ALMA" })).toBeChecked();
+  await expect(keys.getByRole("checkbox", { name: "DeepSeek" })).toBeChecked();
   await expect(modelBox).toBeEnabled();
   await expect(modelBox).toBeChecked();
   await expect(homePreview).not.toContainText("placeholder-");
@@ -426,7 +426,7 @@ test("an import and its MCP server stay in their tab's Space when another tab sw
 
   // The imported server's approval card and the MCP overlay act in this tab's Space too.
   const card = page.getByTestId("mcp-approval-card");
-  await card.getByRole("button", { name: "Approve", exact: true }).click();
+  await card.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(card.getByText("Connected")).toBeVisible();
   await page.getByRole("button", { name: "Connect apps", exact: true }).click();
   await openIntegrationsAdd(page, "Manage MCP servers");

@@ -68,13 +68,6 @@ describe("resolveDeploymentModel", () => {
       configured: true,
       hostCredentials: false,
     });
-    expect(
-      resolveDeploymentModel({
-        DEEPSEEK_API_KEY: "sk-deepseek-fixture",
-        PI_DEFAULT_PROVIDER: "deepseek",
-        PI_DEFAULT_MODEL: " deepseek-v4-pro ",
-      }).model,
-    ).toBe("deepseek-v4-pro");
     // A provider with no key configured yields no key — never another vendor's.
     expect(
       resolveDeploymentModel({ OPENROUTER_API_KEY: "or-key", PI_DEFAULT_PROVIDER: "anthropic" }),
@@ -214,7 +207,7 @@ describe("an admin's default for everyone", () => {
     expect(matchingAdminDeploymentModel(saved, "anthropic", "claude-opus-5")).toBeNull();
   });
 
-  it("offers only providers that connect with a key alone", () => {
+  it("offers key-based providers and a custom endpoint without placeholder models", () => {
     expect(listPiCatalog()).toContainEqual(
       expect.objectContaining({ provider: "local", id: "example-local-model" }),
     );
@@ -222,7 +215,10 @@ describe("an admin's default for everyone", () => {
     const ids = providers.map((provider) => provider.id);
     expect(ids).toContain("anthropic");
     expect(ids).not.toContain("local");
-    expect(ids).not.toContain("openai-compatible");
+    expect(providers.find((entry) => entry.id === "openai-compatible")).toMatchObject({
+      customEndpoint: true,
+      models: [],
+    });
     expect(ids).not.toContain("openai-codex");
     expect(ids).not.toContain("google-vertex");
     expect(providers.find((provider) => provider.id === "anthropic")?.models).toContainEqual(

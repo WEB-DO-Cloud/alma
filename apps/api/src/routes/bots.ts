@@ -12,20 +12,18 @@ import {
   LoginAlreadySavedError,
   listVaultItems,
   listVaultItemUses,
-  loadSupportChatwootConfig,
-  managedModelActive,
   newVaultItemName,
   normalizeSecretDestination,
   pageUrlOrigin,
   refreshProviderLogins,
   relabelVaultItem,
   releaseCalendarAutoJoin,
+  resumeQuotaWait,
   revealBotSecret,
   SpaceVaultNotInUseError,
   stopCancelledGroupRuns,
   storeBotSecret,
   storeBotWebhookKey,
-  supportBotActive,
   switchBotComputer,
   VaultFullError,
   VaultItemRefusedError,
@@ -52,7 +50,7 @@ import {
   vaultImportLogin,
   vaultImportOrigin,
 } from "@rakazo/contracts";
-import { ClientError, displayName, resolveModelId } from "@rakazo/core";
+import { ClientError, displayName } from "@rakazo/core";
 import type { Prisma } from "@rakazo/db";
 import {
   assertCanChangeBot,
@@ -60,7 +58,6 @@ import {
   commitBotUpdate,
   conversationModeOf,
   deploymentModelChangesScope,
-  ensureSupportBot,
   distributeBot,
   getBotAccess,
   IsolationError,
@@ -93,11 +90,6 @@ import {
 } from "../email/bot-email-address.js";
 import type { RouterDeps } from "../router.js";
 import { restoreBotAndRoutines, resumeRoutinesAfterRestore } from "../routines/routine-resume.js";
-import {
-  rejectSupportBotLock,
-  SupportBotLockedError,
-  supportBotMutationLocked,
-} from "../support-chatwoot-lock.js";
 import { changedBotSettings } from "../telemetry/bot-setting-analytics.js";
 import { purgeClearedThreadMemory } from "../threads/thread-memory.js";
 import { loadMessagePage } from "../threads/thread-message-pages.js";
@@ -324,29 +316,43 @@ export function botsRoutes(ctx: RouterContext) {
         // Older apps always send Original, which would pin every new bot to it.
         const { avatarSet: _ignored, ...request } = input;
         const bot = await repos.createBot(context.actor, request);
+        deps.analytics?.capture(context.actor.userId, { name: "bot_created", origin: "custom" });
         await enqueueBotIntroRun(deps, context.actor, bot).catch((error) => {
           getLogger().error("bot intro run enqueue", error);
         });
-        if (supportBotActive(loadSupportChatwootConfig(), context.actor.userId)) {
-          await ensureSupportBot(deps.prisma, {
-            userId: context.actor.userId,
-            spaceId: context.actor.spaceId,
-          }).catch((error) => {
-            getLogger().error("support bot ensure", error);
-          });
-        }
         return bot;
       }),
       importPreview: authed.bots.importPreview.handler(async ({ context, input }) =>
         previewAgentImport(agentImportServices as AgentImportServices, context.actor, input),
       ),
       // An imported bot starts inert: no intro run, paused routines, unapproved servers.
-      importCreate: authed.bots.importCreate.handler(async ({ context, input }) =>
-        createImportedBot(agentImportServices, context.actor, input, context.signal),
-      ),
-      importMany: authed.bots.importMany.handler(async ({ context, input }) =>
-        createImportedBots(agentImportServices, context.actor, input, context.signal),
-      ),
+      importCreate: authed.bots.importCreate.handler(async ({ context, input }) => {
+        const result = await createImportedBot(
+          agentImportServices,
+          context.actor,
+          input,
+          context.signal,
+        );
+        deps.analytics?.capture(context.actor.userId, { name: "bot_created", origin: "import" });
+        return result;
+      }),
+      importMany: authed.bots.importMany.handler(async ({ context, input }) => {
+        const result = await createImportedBots(
+          agentImportServices,
+          context.actor,
+          input,
+          context.signal,
+        );
+        for (const item of result) {
+          if ("bot" in item) {
+            deps.analytics?.capture(context.actor.userId, {
+              name: "bot_created",
+              origin: "import",
+            });
+          }
+        }
+        return result;
+      }),
       importGroups: authed.bots.importGroups.handler(async ({ context, input }) =>
         createImportedGroups(
           agentImportServices as AgentImportServices,
@@ -395,6 +401,7 @@ export function botsRoutes(ctx: RouterContext) {
             })),
           });
         }
+        deps.analytics?.capture(context.actor.userId, { name: "bot_created", origin: "duplicate" });
         return duplicate;
       }),
       reorder: authed.bots.reorder.handler(async ({ context, input }) => {
@@ -403,9 +410,6 @@ export function botsRoutes(ctx: RouterContext) {
       }),
       update: authed.bots.update.handler(async ({ context, input }) => {
         const existing = await repos.getBot(context.actor, input.botId);
-        if (supportBotMutationLocked(existing, { name: input.name, pinned: input.pinned })) {
-          rejectSupportBotLock();
-        }
         const modeChange =
           input.conversationMode !== undefined &&
           input.conversationMode !== conversationModeOf(existing);
@@ -430,33 +434,13 @@ export function botsRoutes(ctx: RouterContext) {
           });
           if (!section) throw new IsolationError();
         }
-        const ignoreModel = managedModelActive();
-        let modelPatch: Awaited<ReturnType<typeof validateBotModelUpdate>>["modelPatch"];
-        let thinkingLevel: Awaited<ReturnType<typeof validateBotModelUpdate>>["thinkingLevel"];
-        if (ignoreModel) {
-          modelPatch =
-            input.modelProvider !== undefined
-              ? {
-                  modelProvider: input.modelProvider,
-                  modelId:
-                    input.modelId === undefined
-                      ? existing.modelId
-                      : input.modelId
-                        ? resolveModelId(input.modelProvider, input.modelId)
-                        : null,
-                  modelCredentialId: existing.modelCredentialId ?? null,
-                }
-              : undefined;
-          thinkingLevel = input.thinkingLevel;
-        } else {
-          ({ modelPatch, thinkingLevel } = await validateBotModelUpdate(
-            deps.prisma,
-            botModelValidation(context.actor),
-            context.actor,
-            existing,
-            input,
-          ));
-        }
+        const { modelPatch, thinkingLevel } = await validateBotModelUpdate(
+          deps.prisma,
+          botModelValidation(context.actor),
+          context.actor,
+          existing,
+          input,
+        );
         if (!existing.thread) throw new IsolationError();
         const owner =
           input.avatarSet || input.followDefaultAvatarSet
@@ -491,6 +475,8 @@ export function botsRoutes(ctx: RouterContext) {
             botProfileLabelsChanged({ ...input, avatarSet }) ||
             input.expectedSettings !== undefined ||
             input.dailyCheckIns !== undefined ||
+            input.speakInInternalMeetings !== undefined ||
+            input.speakInExternalMeetings !== undefined ||
             input.replyMode !== undefined ||
             modeChange,
           expectedInstructions: input.expectedInstructions,
@@ -517,6 +503,8 @@ export function botsRoutes(ctx: RouterContext) {
             sectionId: input.sectionId,
             voiceId: input.voiceId,
             autoSpeak: input.autoSpeak,
+            speakInInternalMeetings: input.speakInInternalMeetings,
+            speakInExternalMeetings: input.speakInExternalMeetings,
             ...modelPatch,
             thinkingLevel,
             ...(input.teamChatAmbientEnabled !== undefined
@@ -551,6 +539,7 @@ export function botsRoutes(ctx: RouterContext) {
           throw error;
         });
         if (!updated) throw new ClientError("CONFLICT", "Avatar changed. Open the editor again.");
+        if (modelPatch) await resumeQuotaWait(deps, context.actor, input.botId);
         for (const setting of changedBotSettings(existing, input)) {
           deps.analytics?.capture(context.actor.userId, { name: "bot_setting_changed", setting });
         }
@@ -610,7 +599,6 @@ export function botsRoutes(ctx: RouterContext) {
       }),
       archive: authed.bots.archive.handler(async ({ context, input }) => {
         const bot = await repos.getBot(context.actor, input.botId, { includeArchived: true });
-        if (supportBotMutationLocked(bot, { archive: true })) rejectSupportBotLock();
         await assertCanChangeBot(deps.prisma, context.actor, bot, { manageAccess: true });
         await archiveBot(
           {
@@ -628,6 +616,7 @@ export function botsRoutes(ctx: RouterContext) {
           { actor: context.actor },
         );
         await templateListingChanged(await anySharedAsTemplate(deps.prisma, [bot.id]));
+        deps.analytics?.capture(context.actor.userId, { name: "bot_archived" });
         return { ok: true as const };
       }),
       restore: authed.bots.restore.handler(async ({ context, input }) => {
@@ -640,16 +629,12 @@ export function botsRoutes(ctx: RouterContext) {
       remove: authed.bots.remove.handler(async ({ context, input }) => {
         // Read first: the bot's requests are deleted with it.
         const shared = await anySharedAsTemplate(deps.prisma, [input.botId]);
-        try {
-          const result = await removeBot(context.actor, input.botId, {
-            deleteMemories: input.deleteMemories,
-          });
-          await templateListingChanged(shared);
-          return { ok: true as const, ...result };
-        } catch (error) {
-          if (error instanceof SupportBotLockedError) rejectSupportBotLock();
-          throw error;
-        }
+        const result = await removeBot(context.actor, input.botId, {
+          deleteMemories: input.deleteMemories,
+        });
+        await templateListingChanged(shared);
+        deps.analytics?.capture(context.actor.userId, { name: "bot_deleted" });
+        return { ok: true as const, ...result };
       }),
       removePreview: authed.bots.removePreview.handler(async ({ context, input }) => {
         const bot = await loadBotForRemoval(deps.prisma, repos, context.actor, input.botId);

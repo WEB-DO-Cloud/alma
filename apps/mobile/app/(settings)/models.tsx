@@ -101,10 +101,6 @@ export default function Models() {
   const connectionRequestRef = useRef<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  useEffect(() => {
-    if (typeof router.replace === "function") router.replace("/account");
-  }, [router]);
-
   useEffect(
     () => () => {
       if (pickerRequestRef.current) closeModelPicker(pickerRequestRef.current);
@@ -364,7 +360,11 @@ export default function Models() {
 
   const failure = error ?? loadError;
   const shownError = error ?? (me ? loadError : null);
-  const firstConnection = isFirstModelConnection(target.scope, me?.needsModel, credentials.length);
+  const firstConnection = isFirstModelConnection(
+    target.scope,
+    me?.needsModel || me?.starterCredits,
+    credentials.length,
+  );
   const {
     mainSeesImages,
     roles: moreModelRoles,
@@ -426,7 +426,10 @@ export default function Models() {
         ) : null}
         {me ? (
           <>
-            {firstConnection && !hasOrganizationModels && popularFirstOptions.length > 0 ? (
+            {firstConnection &&
+            !me.classicModelPicker &&
+            !hasOrganizationModels &&
+            popularFirstOptions.length > 0 ? (
               <>
                 <SettingsGroup label={t`Connect a model`}>
                   {popularFirstOptions.map((option) => (
@@ -519,6 +522,7 @@ export default function Models() {
                   <SettingsRow
                     accessibilityRole="button"
                     accessibilityState={{ expanded: moreModelsOpen }}
+                    chevron={moreModelsOpen ? "down" : "right"}
                     title={t`More models`}
                     detail={moreModelSummary}
                     onPress={() => setMoreModelsOpen((open) => !open)}

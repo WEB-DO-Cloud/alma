@@ -1,6 +1,4 @@
 import type { ConnectionCatalogItem } from "@rakazo/contracts";
-import { EMAIL_IMAP_CONNECTOR_ID, emailImapCatalogName } from "@rakazo/contracts";
-import { catalogItemMatchesQuery, mailTargetsForQuery } from "../alma/mail-connector-aliases.js";
 
 export const FEATURED_CONNECTOR_IDS = [
   "gmail",
@@ -101,50 +99,8 @@ export function filterConnectionCatalogItems(
     (item) =>
       item.name.toLowerCase().includes(needle) ||
       item.slug.toLowerCase().includes(needle) ||
-      item.connectorId.toLowerCase().includes(needle) ||
-      item.category?.toLowerCase().includes(needle) ||
-      catalogItemMatchesQuery(item, needle) ||
-      emailImapQuery(item, needle),
+      item.connectorId.toLowerCase().includes(needle),
   );
-}
-
-/** "correo" and "email" find the mailbox row whichever language the stored name uses. */
-function emailImapQuery(item: ConnectionCatalogItem, needle: string): boolean {
-  if (item.connectorId !== EMAIL_IMAP_CONNECTOR_ID) return false;
-  if (mailTargetsForQuery(needle)) return true;
-  return [emailImapCatalogName("en"), emailImapCatalogName("es")].some((name) =>
-    name.toLowerCase().includes(needle),
-  );
-}
-
-/** Category names the directory sent, in alphabetical order. Empty when none did. */
-export function catalogCategoryNames(catalog: readonly { category?: string | null }[]): string[] {
-  const names = new Set<string>();
-  for (const item of catalog) {
-    const category = item.category?.trim();
-    if (category) names.add(category);
-  }
-  return [...names].sort((a, b) => a.localeCompare(b));
-}
-
-/** Apps in one directory category, featured included, narrowed by the search box. */
-export function catalogItemsInCategory<T extends ConnectionCatalogItem>(
-  catalog: readonly T[],
-  category: string,
-  query: string,
-): T[] {
-  const needle = query.trim().toLowerCase();
-  return catalog.filter((item) => {
-    if (item.category !== category) return false;
-    if (!needle) return true;
-    return (
-      item.name.toLowerCase().includes(needle) ||
-      item.slug.toLowerCase().includes(needle) ||
-      item.connectorId.toLowerCase().includes(needle) ||
-      catalogItemMatchesQuery(item, needle) ||
-      emailImapQuery(item, needle)
-    );
-  });
 }
 
 /** Loading or unavailable catalogs cannot establish that there are no matching apps. */

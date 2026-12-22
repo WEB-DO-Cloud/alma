@@ -118,10 +118,7 @@ describe("updater HTTP surface", () => {
     const response = await app.request("/apply", {
       method: "POST",
       headers: authorized,
-      body: JSON.stringify({
-        repoUrl: "https://github.com/WEB-DO-Cloud/alma",
-        branch: "--exec=id",
-      }),
+      body: JSON.stringify({ repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean", branch: "--exec=id" }),
     });
     expect(response.status).toBe(400);
   });
@@ -143,7 +140,7 @@ describe("updater HTTP surface", () => {
     fixture.config.autoUpdateIntervalMs = 6 * 3_600_000;
     fixture.config.updateServices = ["api", "worker", "web", "supervisor", "computer"];
     let runningCommit = currentCommit;
-    let computerRef = "ghcr.io/web-do-cloud/alma/computer:latest";
+    let computerRef = "ghcr.io/web-do-cloud/alma-clean/computer:latest";
     const calls: Array<{ command: string; args: string[] }> = [];
     const run: UpdaterCommandRunner = async (command, args) => {
       calls.push({ command, args });
@@ -166,7 +163,7 @@ describe("updater HTTP surface", () => {
         );
       if (args.includes("up")) {
         runningCommit = targetCommit;
-        computerRef = `ghcr.io/web-do-cloud/alma/computer:sha-${targetCommit}`;
+        computerRef = `ghcr.io/web-do-cloud/alma-clean/computer:sha-${targetCommit}`;
       }
       return ok();
     };
@@ -291,7 +288,7 @@ describe("updater HTTP surface", () => {
     const subject = createUpdaterApp(fixture.config, { run });
     await expect(applyStableUpdate(subject)).rejects.toThrow(/avoid downgrading/);
     const response = await request(subject, "/apply", {
-      repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+      repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
       branch: "main",
     });
     expect(response.status).toBe(200);
@@ -317,7 +314,7 @@ describe("updater HTTP surface", () => {
     });
     await expect(applyStableUpdate(subject)).rejects.toThrow(/official stable release image/);
     const applied = await request(subject, "/apply", {
-      repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+      repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
       branch: "main",
     });
     await expect(applied.json()).resolves.toMatchObject({ ok: true });
@@ -434,7 +431,7 @@ describe("updater HTTP surface", () => {
           RAKAZO_UPDATER_TOKEN: token,
         }),
       );
-      const input = { repoUrl: "https://github.com/WEB-DO-Cloud/alma", branch: "main" };
+      const input = { repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean", branch: "main" };
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const response = await request(subject, "/plan", input);
         expect(response.status).toBe(400);
@@ -463,7 +460,7 @@ describe("updater orchestration", () => {
       return ok();
     };
     const subject = createUpdaterApp(fixture.config, { run });
-    const input = { repoUrl: "https://github.com/WEB-DO-Cloud/alma", branch: "main" };
+    const input = { repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean", branch: "main" };
     const first = request(subject, "/apply", input);
     await atRemote.promise;
     const second = await request(subject, "/apply", input);
@@ -550,12 +547,13 @@ describe("updater orchestration", () => {
       calls.push({ command, args, env: options.env });
       if (command === "git") return ok(`${targetCommit}\trefs/tags/v1.1.0\n`);
       if (args.includes("pull")) return ok("pulled");
+      if (!args.includes("up")) return ok();
       upCalls += 1;
       return upCalls === 1 ? failed("api did not become healthy") : ok("restored");
     };
     const subject = createUpdaterApp(fixture.config, { run });
     const response = await request(subject, "/apply", {
-      repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+      repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
       branch: "main",
     });
     const record = (await response.json()) as ServerUpdateRun;
@@ -580,6 +578,40 @@ describe("updater orchestration", () => {
       lastRun: { ok: false, fromTag: "v1.0.0", toTag: `sha-${targetCommit}` },
     });
   });
+
+  it.each([
+    {
+      listed: ok("20260101000000_init,20260201000000_drop_column"),
+      expected: "20260101000000_init,20260201000000_drop_column",
+    },
+    { listed: failed("No such image: ghcr.io/web-do-cloud/alma-clean/app:v1.0.0"), expected: undefined },
+  ])(
+    "passes the running release's migrations to the migration run: $expected",
+    async ({ listed, expected }) => {
+      const fixture = await deployment();
+      const listings: string[][] = [];
+      const composeEnv: Array<Record<string, string> | undefined> = [];
+      const run: UpdaterCommandRunner = async (command, args, options) => {
+        if (command === "git") return ok(`${targetCommit}\trefs/tags/v1.1.0\n`);
+        if (args[0] === "run") {
+          listings.push(args);
+          return listed;
+        }
+        if (args.includes("up")) composeEnv.push(options.env);
+        return ok();
+      };
+      const response = await request(createUpdaterApp(fixture.config, { run }), "/apply", {
+        repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
+        branch: "main",
+      });
+      expect(((await response.json()) as ServerUpdateRun).ok).toBe(true);
+      expect(listings).toEqual([
+        expect.arrayContaining(["--pull", "never", "ghcr.io/web-do-cloud/alma-clean/app:v1.0.0"]),
+      ]);
+      expect(composeEnv).toHaveLength(1);
+      expect(composeEnv[0]?.RAKAZO_DEPLOYED_MIGRATIONS).toBe(expected);
+    },
+  );
 
   it("resets a fork checkout when recreate fails after the fast-forward", async () => {
     const fixture = await deployment("RAKAZO_IMAGE_TAG=local\n");
@@ -678,7 +710,7 @@ describe("updater orchestration", () => {
     const run: UpdaterCommandRunner = async (command) =>
       command === "git" ? ok(`${targetCommit}\trefs/tags/v1.1.0\n`) : ok();
     const response = await request(createUpdaterApp(fixture.config, { run }), "/apply", {
-      repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+      repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
       branch: "main",
     });
     expect(response.status).toBe(200);
@@ -702,7 +734,7 @@ describe("updater orchestration", () => {
       return ok();
     };
     const response = await request(createUpdaterApp(fixture.config, { run }), "/apply", {
-      repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+      repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
       branch: "main",
     });
     await expect(response.json()).resolves.toMatchObject({ ok: true });
@@ -720,7 +752,7 @@ describe("updater orchestration", () => {
     const run: UpdaterCommandRunner = async (command) =>
       command === "git" ? ok(`${targetCommit}\trefs/tags/v1.1.0\n`) : ok();
     const response = await request(createUpdaterApp(fixture.config, { run }), "/apply", {
-      repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+      repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
       branch: "main",
     });
     expect(response.status).toBe(200);
@@ -754,7 +786,7 @@ describe("updater orchestration", () => {
 
   it.each([
     [
-      `failed to resolve reference "ghcr.io/elie222/rakazo/computer:sha-${targetCommit}": not found`,
+      `failed to resolve reference "ghcr.io/web-do-cloud/alma-clean/computer:sha-${targetCommit}": not found`,
       true,
     ],
     ["manifest unknown", true],
@@ -770,7 +802,7 @@ describe("updater orchestration", () => {
       };
       const app = createUpdaterApp(fixture.config, { run });
       const response = await request(app, "/apply?async=1", {
-        repoUrl: "https://github.com/elie222/rakazo",
+        repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
         branch: "main",
         channel: "main",
       });
@@ -792,7 +824,7 @@ describe("updater orchestration", () => {
       const fixture = await deployment("RAKAZO_IMAGE_TAG=latest\n");
       const run: UpdaterCommandRunner = async () => ok(output);
       const response = await request(createUpdaterApp(fixture.config, { run }), "/apply", {
-        repoUrl: "https://github.com/elie222/rakazo",
+        repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
         branch: "main",
         channel: "main",
       });
@@ -809,7 +841,7 @@ describe("updater orchestration", () => {
     const run: UpdaterCommandRunner = async (command, args) => {
       if (command === "git" && args.includes("--heads"))
         return ok(`${"3".repeat(40)}\trefs/heads/main\n`);
-      if (command === "docker" && args.includes("ghcr.io/elie222/rakazo/app:edge")) {
+      if (command === "docker" && args.includes("ghcr.io/web-do-cloud/alma-clean/app:edge")) {
         return ok(`${targetCommit}\n${targetCommit}\n`);
       }
       return ok();
@@ -817,7 +849,7 @@ describe("updater orchestration", () => {
     const app = createUpdaterApp(fixture.config, { run });
 
     const plan = await request(app, "/plan", {
-      repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+      repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
       branch: "main",
       channel: "main",
     });
@@ -830,7 +862,7 @@ describe("updater orchestration", () => {
     });
 
     const applied = await request(app, "/apply?async=1", {
-      repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+      repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
       branch: "main",
       channel: "main",
     });

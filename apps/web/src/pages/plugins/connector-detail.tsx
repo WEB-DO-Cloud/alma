@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { ConnectionCatalogItem } from "@rakazo/contracts";
-import { CONNECTION_LABEL_MAX_LENGTH, catalogItemLabel } from "@rakazo/contracts";
+import { CONNECTION_LABEL_MAX_LENGTH } from "@rakazo/contracts";
 import type { ConnectionOwnerChoice } from "@rakazo/core";
 import { catalogItemAccounts, catalogItemKey } from "@rakazo/core";
 import { Button, FormActions, Input, Spinner } from "@rakazo/ui-web";
@@ -26,8 +26,7 @@ export function ConnectorDetail({
   onBack: () => void;
   onOpenChatApp?: () => void;
 }) {
-  const { i18n, t } = useLingui();
-  const name = catalogItemLabel(item, i18n.locale);
+  const { t } = useLingui();
   const {
     connections,
     pending,
@@ -93,10 +92,10 @@ export function ConnectorDetail({
             />
           ) : (
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent text-body font-semibold text-foreground">
-              {Array.from(name)[0]}
+              {Array.from(item.name)[0]}
             </div>
           )}
-          <div className="truncate text-heading3 font-medium text-foreground">{name}</div>
+          <div className="truncate text-heading3 font-medium text-foreground">{item.name}</div>
         </div>
         {!shared && !adding ? (
           <Button

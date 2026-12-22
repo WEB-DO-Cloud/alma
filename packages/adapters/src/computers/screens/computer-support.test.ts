@@ -15,7 +15,7 @@ describe("workspaceCwd", () => {
   const root = "/home/user/rakazo-home";
 
   it("maps empty, '.', '/', the root and home aliases to the root", () => {
-    for (const cwd of [undefined, "", ".", "/", root, "/home/alma", "/home/rakazo", "/home/user"]) {
+    for (const cwd of [undefined, "", ".", "/", root, "/home/rakazo", "/home/user"]) {
       expect(workspaceCwd(root, cwd, ["/home/user"])).toBe(root);
     }
   });
@@ -23,10 +23,6 @@ describe("workspaceCwd", () => {
   it("keeps paths inside the root, a home alias or the bot-visible home", () => {
     expect(workspaceCwd(root, `${root}/notes/a`, ["/home/user"])).toBe(`${root}/notes/a`);
     expect(workspaceCwd(root, "/home/rakazo/notes", ["/home/user"])).toBe(`${root}/notes`);
-    expect(workspaceCwd(root, "/home/alma/notes", ["/home/user"])).toBe(`${root}/notes`);
-    expect(workspaceCwd("/home/alma", "/home/rakazo/bots/bot-1/flyer")).toBe(
-      "/home/alma/bots/bot-1/flyer",
-    );
     expect(workspaceCwd(root, "/home/user/notes", ["/home/user"])).toBe(`${root}/notes`);
     expect(workspaceCwd(root, "notes/a")).toBe(`${root}/notes/a`);
     expect(workspaceCwd(root, "/etc")).toBe(`${root}/etc`);
@@ -94,15 +90,29 @@ describe("Team Computer bot folders", () => {
     expect(requested("~/src")).toBe("src");
   });
 
-  it("tells the bot how its shell reaches the same shared folder as the file tools", () => {
+  it("gives the bot one shared-folder path that its shell and file tools both resolve", () => {
     const shellDefaultCwd = resolveBotWorkspaceCwd("team", "bot-1", undefined) ?? "";
-    const sharedForFileTools = resolveBotWorkspacePath("team", "bot-1", "shared/report.xlsx");
-    const instruction = teamWorkspaceInstruction("bot-1");
-    const shellPath = instruction.match(/(\.\.\/)+shared\//)?.[0];
+    const shellPath = teamWorkspaceInstruction("bot-1").match(/(\.\.\/)+shared\//)?.[0];
     expect(shellPath).toBeDefined();
-    expect(path.posix.join(shellDefaultCwd, `${shellPath}report.xlsx`)).toBe(sharedForFileTools);
-    expect(instruction).toContain("shell cwd of shared");
-    expect(resolveBotWorkspaceCwd("team", "bot-1", "shared")).toBe("shared");
+    const taught = `${shellPath}report.xlsx`;
+    expect(path.posix.join(shellDefaultCwd, taught)).toBe("shared/report.xlsx");
+    expect(resolveBotWorkspacePath("team", "bot-1", taught)).toBe("shared/report.xlsx");
+  });
+
+  it("climbs from the bot's home for '..', as the shell does, but never above the Team root", () => {
+    expect(resolveBotWorkspacePath("team", "bot-1", "../../shared/brief.md")).toBe(
+      "shared/brief.md",
+    );
+    expect(resolveBotWorkspacePath("team", "bot-1", "..\\..\\shared")).toBe("shared");
+    expect(resolveBotWorkspacePath("team", "bot-1", "../bot-2/result.md")).toBe(
+      "bots/bot-2/result.md",
+    );
+    expect(resolveBotWorkspaceCwd("team", "bot-1", "../../shared/signals")).toBe("shared/signals");
+    for (const outside of ["../../..", "../../../etc", "notes/../../../../x", "/../etc"]) {
+      expect(() => resolveBotWorkspacePath("team", "bot-1", outside)).toThrow(
+        "Path escapes the computer workspace",
+      );
+    }
   });
 
   it("preserves Windows absolute working directories even when the backend runs on Linux", () => {
@@ -135,17 +145,6 @@ describe("Team Computer bot folders", () => {
 
   it("keeps root paths for a listing requested under ~", () => {
     expect(displayBotWorkspacePath("team", "bot-1", "~/bots", "bots/bot-1")).toBe("bots/bot-1");
-  });
-
-  it("treats a leading /home/alma as the workspace root", () => {
-    expect(resolveBotWorkspacePath("team", "bot-1", "/home/alma")).toBe("");
-    expect(resolveBotWorkspacePath("team", "bot-1", "/home/alma/notes/x.md")).toBe("notes/x.md");
-    expect(resolveBotWorkspacePath("team", "bot-1", "/home/almatest/file.txt")).toBe(
-      "home/almatest/file.txt",
-    );
-    expect(resolveBotWorkspacePath("dedicated", "bot-1", "/home/alma/notes/x.md")).toBe(
-      "/notes/x.md",
-    );
   });
 
   it("treats a leading /home/rakazo as the workspace root", () => {
@@ -190,6 +189,12 @@ describe("Team Computer bot folders", () => {
     expect(
       displayBotWorkspacePath("team", "bot-1", "bots/bot-1", "bots/bot-1/notes/result.txt"),
     ).toBe("bots/bot-1/notes/result.txt");
+    expect(displayBotWorkspacePath("team", "bot-1", "../../shared", "shared/brief.md")).toBe(
+      "shared/brief.md",
+    );
+    expect(displayBotWorkspacePath("team", "bot-1", "../bot-1/notes", "bots/bot-1/notes/a")).toBe(
+      "notes/a",
+    );
   });
 
   it("leaves Private Computer paths unchanged", () => {

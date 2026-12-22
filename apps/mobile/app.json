@@ -4,7 +4,7 @@
     "slug": "alma",
     "owner": "damiencals-team",
     "scheme": ["alma", "rakazo"],
-    "version": "1.0.28",
+    "version": "1.0.33",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -13,30 +13,10 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#002D62",
+          "backgroundColor": "#FCFCFC",
           "dark": {
-            "image": "./assets/splash-icon.png",
-            "backgroundColor": "#002D62"
-          },
-          "ios": {
-            "image": "./assets/splash-icon.png",
-            "imageWidth": 240,
-            "backgroundColor": "#002D62",
-            "dark": {
-              "image": "./assets/splash-icon.png",
-              "backgroundColor": "#002D62"
-            }
-          },
-          "android": {
-            "image": "./assets/splash-icon-android.png",
-            "imageWidth": 192,
-            "backgroundColor": "#002D62",
-            "dark": {
-              "image": "./assets/splash-icon-android.png",
-              "backgroundColor": "#002D62"
-            }
+            "backgroundColor": "#141414"
           }
         }
       ],
@@ -93,7 +73,6 @@
         {
           "ios": {
             "enabled": true,
-            "extensionBundleIdentifier": "do.alma.app.expo-sharing-extension",
             "appGroupId": "group.do.alma.app",
             "activationRule": {
               "supportsText": true,
@@ -127,12 +106,12 @@
       "./plugins/with-ios-text-cache",
       "./plugins/with-worklets-headers",
       "./plugins/with-lan-cleartext",
-      "./plugins/with-strip-foreground-services",
       "./plugins/with-android-no-gwp-asan",
+      "./plugins/with-alma-namespace",
       "./plugins/with-agent-notifications",
       "./plugins/with-app-intents",
-      "./plugins/with-credential-versions",
       "./plugins/with-alternate-app-icons",
+      "./plugins/with-apple-watch",
       "expo-apple-authentication"
     ],
     "locales": {
@@ -159,34 +138,40 @@
     },
     "ios": {
       "bundleIdentifier": "do.alma.app",
-      "buildNumber": "67",
+      "buildNumber": "1",
       "supportsTablet": true,
       "icon": "./assets/icon.png",
       "config": {
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSCameraUsageDescription": "ALMA uses the camera so you can attach a photo to a message.",
-        "NSPhotoLibraryUsageDescription": "ALMA uses your photo library so you can attach an image to a message.",
-        "NSMicrophoneUsageDescription": "ALMA uses the microphone for dictation and voice calls.",
-        "NSLocalNetworkUsageDescription": "ALMA connects to your firm's server on the local network.",
-        "CFBundleDisplayName": "ALMA",
+        "NSCameraUsageDescription": "ALMA uses the camera so you can attach photos to a bot message.",
+        "NSPhotoLibraryUsageDescription": "ALMA uses your photo library so you can attach images to a bot message.",
+        "NSLocalNetworkUsageDescription": "ALMA connects to a self-hosted ALMA server on your local network.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
-        "UIBackgroundModes": ["voip", "audio", "remote-notification"],
-        "NSUserActivityTypes": ["INSendMessageIntent"]
+        "UIBackgroundModes": [
+          "voip",
+          "audio",
+          "remote-notification"
+        ],
+        "NSUserActivityTypes": [
+          "INSendMessageIntent"
+        ]
       },
       "entitlements": {
+        "com.apple.security.application-groups": ["group.do.alma.app"],
         "com.apple.developer.usernotifications.time-sensitive": true,
-        "com.apple.developer.usernotifications.communication": true,
-        "com.apple.security.application-groups": ["group.do.alma.app"]
+        "com.apple.developer.usernotifications.communication": true
       }
     },
     "android": {
-      "blockedPermissions": ["android.permission.READ_MEDIA_VISUAL_USER_SELECTED"],
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ],
       "package": "do.alma.app",
-      "versionCode": 15,
+      "versionCode": 10,
       "softwareKeyboardLayoutMode": "resize",
       "icon": "./assets/icon.png",
       "adaptiveIcon": {
@@ -207,17 +192,39 @@
             "ios": {
               "appExtensions": [
                 {
+                  "targetName": "RakazoWatch",
+                  "bundleIdentifier": "do.alma.app.watchkitapp",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.do.alma.app"
+                    ]
+                  }
+                },
+                {
+                  "targetName": "RakazoWatchComplications",
+                  "bundleIdentifier": "do.alma.app.watchkitapp.complications",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.do.alma.app"
+                    ]
+                  }
+                },
+                {
                   "targetName": "RakazoWidgets",
                   "bundleIdentifier": "do.alma.app.widgets",
                   "entitlements": {
-                    "com.apple.security.application-groups": ["group.do.alma.app"]
+                    "com.apple.security.application-groups": [
+                      "group.do.alma.app"
+                    ]
                   }
                 },
                 {
                   "targetName": "expo-sharing-extension",
                   "bundleIdentifier": "do.alma.app.expo-sharing-extension",
                   "entitlements": {
-                    "com.apple.security.application-groups": ["group.do.alma.app"]
+                    "com.apple.security.application-groups": [
+                      "group.do.alma.app"
+                    ]
                   }
                 },
                 {
@@ -235,9 +242,6 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    },
-    "updates": {
-      "enabled": false
     }
   }
 }

@@ -14,7 +14,7 @@ Under **Advanced**:
 - **Send with Enter**: on by default on desktop, off on touch devices.
 - **Stream replies**: show replies as they're written.
 - **Show tool activity and thinking**: list the tools a bot used under its reply and show collapsed live thinking while it works. Off by default.
-- **Load web images automatically**: show images from outside sites in chat.
+- **Load web images automatically**: show images from outside sites in chat. On by default on each device.
 
 When you open an outside link from a chat, ALMA asks first. Choose **Always open** for a site you
 trust; those sites are listed under **Trusted sites**, where you can remove them.
@@ -60,15 +60,15 @@ In **Settings → General**:
 
 - **Export data** downloads a zip of your account: every space's chats, files and bot workspaces,
   including your private per-member chats and memory in shared spaces.
-- **Import data** loads an export, for example to move between app.alma.com.do and your own server
+- **Import data** loads an export, for example to move between alma.invalid and your own server
   (private per-member chats are restored for bots you created).
 - **Import an agent** brings in an OpenClaw, Hermes, ChatGPT, Grok Bot or ALMA `.zip` export. See
   [Import an agent](./import-an-agent.md).
 - **Delete account** emails you a code, then permanently deletes your account and data.
 
-## Billing on app.alma.com.do
+## Billing on alma.invalid
 
-app.alma.com.do is free to try; the sidebar shows when your free period ends. To keep going, choose a
+alma.invalid is free to try; the sidebar shows when your free period ends. To keep going, choose a
 plan:
 
 - **Use my subscription or API key**: connect a supported [model subscription](./model-subscriptions.md)
@@ -78,7 +78,7 @@ plan:
 
 Both plans come in monthly or yearly, and include monthly hours on your bots' computers.
 **Settings → Billing** shows your plan, when it renews and the computer hours left. Choose
-**Manage** to change it. See [pricing](https://alma.com.do/pricing) for current plans.
+**Manage** to change it. See [pricing](https://alma.invalid/pricing) for current plans.
 
 Cloud computers start at Standard size. On plans that offer larger sizes, choose **Computer size**
 in **Settings → Computers** to size all your bots' computers, in every Space. A Space's own settings

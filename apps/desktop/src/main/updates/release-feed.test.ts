@@ -26,7 +26,7 @@ it("requires every selected platform and rejects feeds naming absent assets", ()
     for (const name of [
       "App.dmg",
       "App.zip",
-      "rakazo-server-darwin-arm64-1.2.3.tar.xz",
+      "alma-server-darwin-arm64-1.2.3.tar.xz",
       "server-bundle.json",
     ])
       writeFileSync(path.join(root, "release-artifacts", name), "fixture");

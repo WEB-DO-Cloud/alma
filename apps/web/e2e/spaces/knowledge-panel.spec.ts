@@ -8,7 +8,6 @@ import {
   createNamedBot,
   openBotSettings,
   openUserSettings,
-  readRouteJson,
   rpc,
   signup,
 } from "../helpers/helpers";
@@ -242,10 +241,8 @@ test("memory and skills are readable and editable in the app", async ({ page }, 
   await page.route(
     "**/rpc/agentSkills/get",
     async (route) => {
-      const fetched = await readRouteJson(route);
-      if (!fetched) return;
-      const response = fetched.response;
-      const body = fetched.body;
+      const response = await route.fetch();
+      const body = await response.json();
       await route.fulfill({
         response,
         json: { ...body, json: { ...body.json, readOnly: true, source: "plugin" } },

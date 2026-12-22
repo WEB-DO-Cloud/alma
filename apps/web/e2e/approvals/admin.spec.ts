@@ -25,7 +25,7 @@ test("server admins can open the admin tools from one page", async ({ page }, te
   await expect(page.getByText("This server is 21 days behind v0.18.0.")).toBeVisible();
   await expect(page.getByRole("link", { name: "How to upgrade" })).toHaveAttribute(
     "href",
-    "https://rakazo.com/docs/self-host-upgrading/",
+    "https://alma.invalid/docs/self-host-upgrading/",
   );
   const freeAccess = page.getByRole("link", { name: "Free access" });
   const pluginSubmissions = page.getByRole("link", { name: "Plugin submissions" });
@@ -149,7 +149,7 @@ test("an admin can trigger a server update when the updater sidecar is enabled",
                 fromTag: "sha-1111111111111111111111111111111111111111",
                 toTag: "sha-2222222222222222222222222222222222222222",
                 strategy: "pull",
-                repoUrl: "https://github.com/elie222/rakazo",
+                repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
                 branch: "main",
                 restart: "recreated",
                 restartAdvice: scheduledFailure ? "" : "Updated.",

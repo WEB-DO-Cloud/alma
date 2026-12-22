@@ -12,89 +12,6 @@ const base = {
 };
 
 describe("loadEnv", () => {
-  it("keeps the phase 1 trial and onboarding flags off", () => {
-    expect(loadEnv(base)).toMatchObject({
-      almaTrialEnabled: false,
-      almaTrialDays: 14,
-      almaTrialMessageCap: 50,
-      almaOnboardingV2: false,
-      phase2aEnabled: false,
-      phase2aDispatchDelaySeconds: 30,
-      notifyPolicyEnabled: false,
-      sendUndoEnabled: false,
-      undoDispatchEnabled: false,
-      voiceNotesEnabled: false,
-      digestEnabled: false,
-      monthlyReportEnabled: false,
-      referralPromptEnabled: false,
-      mobileActionsEnabled: false,
-      googleByoOauth: false,
-      composioIntegrations: false,
-      emailImapConnector: false,
-      googleScopeMode: "limited",
-      googlePicker: null,
-    });
-    expect(loadEnv({ ...base, ALMA_REFERRAL_REWARDS: "true" }).referralPromptEnabled).toBe(false);
-    expect(loadEnv({ ...base, ALMA_GOOGLE_BYO_OAUTH: "yes" }).googleByoOauth).toBe(false);
-    expect(loadEnv({ ...base, ALMA_GOOGLE_BYO_OAUTH: "true" }).googleByoOauth).toBe(true);
-    expect(loadEnv({ ...base, ALMA_COMPOSIO_INTEGRATIONS: "yes" }).composioIntegrations).toBe(
-      false,
-    );
-    expect(loadEnv({ ...base, ALMA_COMPOSIO_INTEGRATIONS: "true" }).composioIntegrations).toBe(
-      true,
-    );
-    expect(loadEnv({ ...base, ALMA_EMAIL_IMAP_CONNECTOR: "yes" }).emailImapConnector).toBe(false);
-    expect(loadEnv({ ...base, ALMA_EMAIL_IMAP_CONNECTOR: "true" }).emailImapConnector).toBe(true);
-    expect(
-      loadEnv({
-        ...base,
-        ALMA_GOOGLE_OAUTH_CLIENT_ID: "100-abc.apps.googleusercontent.com",
-      }).googleOAuthClientId,
-    ).toBe("100-abc.apps.googleusercontent.com");
-    expect(
-      loadEnv({ ...base, ALMA_GOOGLE_OAUTH_CLIENT_ID: "not-a-client" }).googleOAuthClientId,
-    ).toBeUndefined();
-    expect(loadEnv({ ...base, ALMA_GOOGLE_SCOPE_MODE: "restricted" }).googleScopeMode).toBe(
-      "restricted",
-    );
-    expect(loadEnv({ ...base, ALMA_GOOGLE_SCOPE_MODE: "yes" }).googleScopeMode).toBe("limited");
-    expect(
-      loadEnv({
-        ...base,
-        ALMA_GOOGLE_PICKER_API_KEY: "AIzaSyExampleKeyExampleKey1234",
-        ALMA_GOOGLE_PICKER_APP_ID: "123456789012",
-      }).googlePicker,
-    ).toEqual({ apiKey: "AIzaSyExampleKeyExampleKey1234", appId: "123456789012" });
-    expect(() => loadEnv({ ...base, ALMA_GOOGLE_PICKER_APP_ID: "123456789012" })).toThrow(
-      "ALMA_GOOGLE_PICKER_API_KEY",
-    );
-    expect(
-      loadEnv({ ...base, ALMA_TRIAL_ENABLED: "true", ALMA_ONBOARDING_V2: "true" }),
-    ).toMatchObject({
-      almaTrialEnabled: true,
-      almaOnboardingV2: true,
-    });
-    expect(() => loadEnv({ ...base, ALMA_TRIAL_ENABLED: "true", ALMA_TRIAL_DAYS: "99" })).toThrow(
-      "ALMA_TRIAL_DAYS",
-    );
-    expect(loadEnv({ ...base, ALMA_PHASE2A: "yes" }).phase2aEnabled).toBe(false);
-    expect(loadEnv({ ...base, ALMA_PHASE2A: "true" })).toMatchObject({
-      phase2aEnabled: true,
-      phase2aDispatchDelaySeconds: 30,
-    });
-    expect(() =>
-      loadEnv({ ...base, ALMA_PHASE2A: "true", ALMA_PHASE2A_DISPATCH_DELAY_SECONDS: "301" }),
-    ).toThrow("ALMA_PHASE2A_DISPATCH_DELAY_SECONDS");
-  });
-
-  it("reads an optional launch coupon and ignores a blank one", () => {
-    expect(loadEnv(base).stripePromoCouponId).toBeUndefined();
-    expect(
-      loadEnv({ ...base, STRIPE_PROMO_COUPON_ID: "  coupon_launch  " }).stripePromoCouponId,
-    ).toBe("coupon_launch");
-    expect(loadEnv({ ...base, STRIPE_PROMO_COUPON_ID: " " }).stripePromoCouponId).toBeUndefined();
-  });
-
   it("allows first-account setup when signups are disabled with 0", () => {
     expect(
       loadEnv({ ...base, RAKAZO_FIRST_ACCOUNT_SETUP: "true", SIGNUPS_ENABLED: "0" })
@@ -506,42 +423,6 @@ describe("loadEnv", () => {
     expect(loadEnv(base).emailApiKey).toBeUndefined();
   });
 
-  it("leaves MCP OAuth presets empty until the variable is set", () => {
-    expect(loadEnv(base).mcpOAuthPresets).toEqual([]);
-    const secret = "preset-client-secret";
-    expect(
-      loadEnv({
-        ...base,
-        MCP_OAUTH_PRESET_CLIENTS: JSON.stringify({
-          "*.googleapis.com": {
-            clientId: "google-client",
-            clientSecret: secret,
-            extraAuthorizationParams: { access_type: "offline", prompt: "consent" },
-          },
-        }),
-      }).mcpOAuthPresets,
-    ).toEqual([
-      {
-        pattern: "*.googleapis.com",
-        clientId: "google-client",
-        clientSecret: secret,
-        extraAuthorizationParams: { access_type: "offline", prompt: "consent" },
-      },
-    ]);
-    expect(() =>
-      loadEnv({
-        ...base,
-        MCP_OAUTH_PRESET_CLIENTS: `{"*.googleapis.com":{"clientSecret":"${secret}"}}`,
-      }),
-    ).toThrow(/needs a clientId/);
-    expect(() =>
-      loadEnv({
-        ...base,
-        MCP_OAUTH_PRESET_CLIENTS: `{"*.googleapis.com":{"clientSecret":"${secret}"}}`,
-      }),
-    ).not.toThrow(secret);
-  });
-
   it("defaults the remote MCP private-endpoint escape to off", () => {
     expect(loadEnv(base).mcpAllowPrivateEndpoint).toBe(false);
     expect(loadEnv({ ...base, MCP_ALLOW_PRIVATE_ENDPOINT: "true" }).mcpAllowPrivateEndpoint).toBe(
@@ -636,8 +517,8 @@ describe("OIDC environment", () => {
       loadEnv({ ...base, ...oidc, OIDC_AUTHORIZATION_PARAMS: "prompt=select_account&prompt=none" }),
     ).toThrow("OIDC_AUTHORIZATION_PARAMS sets prompt twice");
   });
-  it("reads a discovery document outside the issuer's standard path", () => {
-    const discoveryUrl = "https://identity.example.test/client/.well-known/openid-configuration";
+  it("accepts an explicitly configured discovery host", () => {
+    const discoveryUrl = "https://metadata.example.test/client/.well-known/openid-configuration";
     expect(loadEnv({ ...base, ...oidc, OIDC_DISCOVERY_URL: discoveryUrl }).oidc?.discoveryUrl).toBe(
       discoveryUrl,
     );
@@ -767,6 +648,37 @@ describe("social sign-in environment", () => {
         }),
       ],
     });
+  });
+
+  it("allows Google alone without passwords and refuses to disable the last provider", () => {
+    const google = {
+      ...base,
+      AUTH_PASSWORD_ENABLED: "false",
+      GOOGLE_CLIENT_ID: "c",
+      GOOGLE_CLIENT_SECRET: "s",
+    };
+    expect(loadEnv(google)).toMatchObject({
+      passwordAuth: false,
+      social: { providers: [{ id: "google" }] },
+    });
+    expect(() => loadEnv({ ...google, AUTH_SOCIAL_ENABLED: "false" })).toThrow(/requires OIDC/);
+  });
+
+  it("requires an explicit opt-in to add social providers to SSO-only servers", () => {
+    const server = {
+      ...base,
+      ...apple,
+      GOOGLE_CLIENT_ID: "c",
+      GOOGLE_CLIENT_SECRET: "s",
+      OIDC_ISSUER: "https://identity.example.test",
+      OIDC_CLIENT_ID: "client",
+      OIDC_CLIENT_SECRET: "secret",
+      AUTH_PASSWORD_ENABLED: "false",
+    };
+    expect(loadEnv(server).social).toBeUndefined();
+    expect(
+      loadEnv({ ...server, AUTH_SOCIAL_ENABLED: "true" }).social?.providers.map((p) => p.id),
+    ).toEqual(["google", "apple"]);
   });
 
   it("reads the Apple private key from a file", () => {
@@ -920,7 +832,7 @@ describe("RAKAZO_EXTRA_AUTH_ORIGINS", () => {
   it("drops invalid entries", () => {
     expect(
       parseExtraAuthOrigins(
-        "http://example.com,ftp://host,rakazo://,not a url,https://host/path,https://u:p@host,*",
+        "http://example.com,ftp://host,alma://,not a url,https://host/path,https://u:p@host,*",
       ),
     ).toEqual([]);
   });

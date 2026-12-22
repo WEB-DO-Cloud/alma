@@ -78,7 +78,7 @@ export function publicApiOpenApi(requestsPerMinute: number = API_KEY_RATE_LIMIT.
       version: "1",
       description: `Hand work to your bots from scripts and other agents. An API key acts as you: it can use the bots you can use. Each key may make ${requestsPerMinute} ${requestsPerMinute === 1 ? "request" : "requests"} a minute.`,
     },
-    externalDocs: { url: "https://rakazo.com/docs/bot-api/" },
+    externalDocs: { url: "https://alma.invalid/docs/bot-api/" },
     servers: [{ url: "/api/v1" }],
     security: [{ bearerAuth: [] }],
     paths: PUBLIC_API_PATHS,
@@ -93,6 +93,23 @@ const PUBLIC_API_PATHS = {
       responses: {
         "200": { description: "The bots", content: json("ModelList") },
         ...errors("OpenAiError"),
+      },
+    },
+  },
+  "/bot-avatars/{spaceId}/{botId}": {
+    get: {
+      summary: "Fetch the current thumbnail of a listed bot",
+      parameters: ["spaceId", "botId"].map((name) => ({
+        name,
+        in: "path",
+        required: true,
+        schema: { type: "string" },
+      })),
+      responses: {
+        "200": { description: "The bot's avatar", content: { "image/png": {}, "image/jpeg": {} } },
+        "401": errors("OpenAiError")["401"],
+        "404": { description: "Bot or image unavailable" },
+        "429": errors("OpenAiError")["429"],
       },
     },
   },
@@ -204,6 +221,11 @@ const PUBLIC_API_COMPONENTS = {
               object: { const: "model" },
               owned_by: { type: "string", description: "The bot's Space" },
               name: { type: "string" },
+              avatar: {
+                type: "string",
+                format: "uri-reference",
+                description: "Origin-relative image path. Fetch with the same API key.",
+              },
             },
             required: ["id", "object", "name"],
           },

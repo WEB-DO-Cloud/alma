@@ -6,7 +6,6 @@ import {
   completeOnboarding,
   createNamedBot,
   isAttachmentUpload,
-  readRouteJson,
   rpc,
   signup,
   uploadedAttachmentText,
@@ -100,11 +99,9 @@ test("an unchanged routine retry after a lost response reuses the run", {
   const runIds: string[] = [];
   await page.route("**/rpc/threads/sendWithRoutines", async (route) => {
     nonces.push(route.request().postDataJSON().json.clientNonce);
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
+    const response = await route.fetch();
     expect(response.ok()).toBe(true);
-    runIds.push(...fetched.body.json.routineRunIds);
+    runIds.push(...(await response.json()).json.routineRunIds);
     if (nonces.length === 1) await route.abort("internetdisconnected");
     else await route.fulfill({ response });
   });

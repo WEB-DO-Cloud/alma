@@ -1,3 +1,4 @@
+import { nativeOrigin } from "../api/native-origin";
 import { t } from "@lingui/core/macro";
 import { AI_CONSENT_REQUIRED } from "@rakazo/contracts";
 import {
@@ -178,7 +179,7 @@ export async function transcribeClip(
     `${apiBase}/api/voice/transcribe`,
     {
       method: "POST",
-      headers: { "content-type": "application/json", origin: "rakazo://", ...headers },
+      headers: { "content-type": "application/json", origin: nativeOrigin(apiBase), ...headers },
       body: JSON.stringify({
         audioBase64: clip.base64,
         mimeType: clip.mimeType,

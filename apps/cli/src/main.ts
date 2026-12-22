@@ -7,7 +7,7 @@ import { loadConfig, saveConfig } from "./config.js";
 import { printChat, terminalText } from "./output.js";
 import { waitFor } from "./wait.js";
 
-const USAGE = `Usage: rakazo <command>
+const USAGE = `Usage: alma <command>
 
   login [--url <server>] [--key <api key>]   Save the server and API key
   bots                                       List the bots you can use
@@ -83,7 +83,7 @@ export async function main(argv: string[]): Promise<number> {
   }
 
   const config = await loadConfig();
-  if (!config) throw new Error("Run `rakazo login` or set RAKAZO_URL and RAKAZO_API_KEY");
+  if (!config) throw new Error("Run `alma login` or set RAKAZO_URL and RAKAZO_API_KEY");
   const client = createClient(config);
   const [sub, first, ...words] = rest;
 
@@ -99,7 +99,7 @@ export async function main(argv: string[]): Promise<number> {
   }
   if (command === "chat") {
     const [bot, ...message] = rest;
-    if (!bot || message.length === 0) throw new Error("Usage: rakazo chat <bot> <message>");
+    if (!bot || message.length === 0) throw new Error("Usage: alma chat <bot> <message>");
     await printChat(client.chat(bot, message.join(" ")), values.json, (text) => stdout.write(text));
     return 0;
   }
@@ -147,7 +147,7 @@ main(process.argv.slice(2)).then(
       error instanceof ApiError
         ? `${terminalText(error.message)} (${terminalText(String(error.status))})`
         : terminalText(error instanceof Error ? error.message : String(error));
-    process.stderr.write(`rakazo: ${message}\n`);
+    process.stderr.write(`alma: ${message}\n`);
     process.exitCode = 1;
   },
 );

@@ -47,15 +47,18 @@ export const boatComputer: ComputerProviderDefinition = {
     browsers: linuxComputerBrowsers,
     terminal: true,
     inPlaceUpdate: true,
+    forceRestart: true,
     nativeShell: false,
     runsOnUserMachine: false,
     screen: { width: 1920, height: 1080 },
     serverHomeMount: "never",
+    streamedWorkspaceArchive: true,
     serverOwnsStoredTeamHome: true,
     storedHomeIsBackup: false,
     readStoppedFiles: true,
     sizedUsage: true,
     browserVmMemory: true,
+    systemdOnResume: true,
     remoteDiskMount: "in-guest",
     devSandboxes: true,
   },
@@ -76,7 +79,7 @@ export const boatComputer: ComputerProviderDefinition = {
       authorizeUrl: "https://boat.dev/api/boat/oauth2/authorize",
       tokenUrl: "https://boat.dev/api/boat/oauth2/token",
       revokeUrl: "https://boat.dev/api/boat/oauth2/revoke",
-      // Deleting is limited to sandboxes Rakazo created; nothing else in the account is touched.
+      // Deleting is limited to sandboxes ALMA created; nothing else in the account is touched.
       scopes: [
         "sandbox.read",
         "sandbox.create",

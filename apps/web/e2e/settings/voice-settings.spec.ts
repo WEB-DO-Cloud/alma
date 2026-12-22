@@ -9,8 +9,7 @@ import {
   signup,
 } from "../helpers/helpers";
 
-// ALMA does not show Voice in settings.
-test.skip("Voice offers subscription sign-in and reveals the API-key field on request", async ({
+test("Voice offers subscription sign-in and reveals the API-key field on request", async ({
   page,
 }, testInfo) => {
   await signup(page, `voice-sign-in-${Date.now()}@rakazo.test`, "password12", "Voice Preview");
@@ -28,7 +27,7 @@ test.skip("Voice offers subscription sign-in and reveals the API-key field on re
   await expect(key).toBeFocused();
 });
 
-test.skip("a self-hosted voice connection offers a separate transcription server", async ({
+test("a self-hosted voice connection offers a separate transcription server", async ({
   page,
 }, testInfo) => {
   // The screenshot never submits the form or contacts a speech server.
@@ -49,7 +48,7 @@ test.skip("a self-hosted voice connection offers a separate transcription server
   await captureScreenshot(page, testInfo, "voice-self-hosted-transcription-server");
 });
 
-test.skip("automatic call language is opt-in and persists on this device", async ({
+test("automatic call language is opt-in and persists on this device", async ({
   page,
 }, testInfo) => {
   await signup(page, `voice-language-${Date.now()}@rakazo.test`, "password12", "Voice Preview");

@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Bot, Group, ThreadSnapshot } from "@rakazo/contracts";
-import { isSupportBot, MEETING_CALENDAR_RETURN_PARAM } from "@rakazo/contracts";
+import { MEETING_CALENDAR_RETURN_PARAM } from "@rakazo/contracts";
 import { meetingDestination, shownBotThreadId } from "@rakazo/core";
 import { BotAvatar, Button, GroupAvatar } from "@rakazo/ui-web";
 import { Gift, Menu, Video } from "lucide-react";
@@ -14,6 +14,7 @@ import { desktopBridge, windowChromeKind } from "../../../lib/platform/desktop";
 import { usePreloadRecoveryState } from "../../../lib/platform/preload-recovery";
 import { AvatarDownloadMenu } from "../bots/avatar-download-menu";
 import { InviteDialog } from "../organization-dialogs";
+import { ChatCartButton } from "./chat-cart";
 import { MessagePinsMenu } from "./message-pins";
 
 const MeetingsDialog = lazyOverlay(() =>
@@ -29,7 +30,6 @@ export function ChatHeader({
   panelOpen,
   onOpenNavigation,
   onTogglePanel,
-  onFeedback,
 }: {
   inGroup: boolean;
   active: Bot | undefined;
@@ -38,15 +38,8 @@ export function ChatHeader({
   panelOpen: boolean;
   onOpenNavigation: () => void;
   onTogglePanel: () => void;
-  onFeedback?: () => void;
 }) {
   const { t } = useLingui();
-  const support = !inGroup && isSupportBot(active);
-  const title = inGroup
-    ? (activeGroup?.name ?? activeSnapshot?.groupName ?? t`Group`)
-    : support
-      ? t`Support`
-      : active?.name;
   const referral = useBilling().status?.referral;
   const [inviteOpen, setInviteOpen] = useState(false);
   const macChrome = windowChromeKind(desktopBridge()) === "darwin";
@@ -67,7 +60,6 @@ export function ChatHeader({
         >
           <Menu strokeWidth={1.75} className="size-4" />
         </Button>
-        <MessagePinsMenu />
       </div>
       {/* With no bot or group the chip has nothing to open, so it is left out. */}
       {inGroup || active ? (
@@ -75,8 +67,8 @@ export function ChatHeader({
           variant="floating"
           size="lg"
           data-testid="bot-settings-trigger"
-          aria-expanded={support ? undefined : panelOpen}
-          onClick={support ? undefined : onTogglePanel}
+          aria-expanded={panelOpen}
+          onClick={onTogglePanel}
           className="app-no-drag min-w-0 gap-2 ps-1.5 pe-3.5"
         >
           {inGroup ? (
@@ -90,7 +82,6 @@ export function ChatHeader({
                 avatarSet={active.avatarSet}
                 color={active.color}
                 identity={active.id}
-                kind={active.kind}
                 size={26}
                 status={active.status}
               />
@@ -98,7 +89,9 @@ export function ChatHeader({
           ) : null}
           <span className="min-w-0">
             <span className="block truncate text-body-lg font-medium text-foreground" dir="auto">
-              {title}
+              {inGroup
+                ? (activeGroup?.name ?? activeSnapshot?.groupName ?? t`Group`)
+                : active?.name}
             </span>
           </span>
         </Button>
@@ -106,17 +99,9 @@ export function ChatHeader({
         <div />
       )}
       <div className="flex items-center justify-self-end gap-2">
-        {onFeedback && !support ? (
-          <Button
-            variant="floating"
-            data-testid="feedback-button"
-            className="app-no-drag"
-            onClick={onFeedback}
-          >
-            {t`Feedback`}
-          </Button>
-        ) : null}
-        {!inGroup && active && !support ? (
+        <MessagePinsMenu />
+        <ChatCartButton />
+        {!inGroup && active ? (
           <MeetingsControl
             key={active.id}
             bot={meetingDestination(
@@ -125,7 +110,7 @@ export function ChatHeader({
             )}
           />
         ) : null}
-        {referral && !inGroup && active && !support ? (
+        {referral && !inGroup && active ? (
           <IconTooltip label={t`Invite a friend`}>
             <Button
               variant="floating"

@@ -1,8 +1,9 @@
 import { i18n } from "@lingui/core";
-import { plural } from "@lingui/core/macro";
-import type { BillingStatus } from "@rakazo/contracts";
+import { msg, plural } from "@lingui/core/macro";
+import type { BillingStatus, UsageBreakdown } from "@rakazo/contracts";
 import { planUsageMultiple } from "@rakazo/contracts";
 import { billingDate, formatMinorAmount, futureTimeUntilParts } from "@rakazo/core";
+import { usageModelKey } from "@rakazo/core/usage-model-labels";
 
 /**
  * Prices and billing dates both apps show, kept here so they read the same on each. Static
@@ -10,16 +11,20 @@ import { billingDate, formatMinorAmount, futureTimeUntilParts } from "@rakazo/co
  * existing translations still apply.
  */
 
-type Price = NonNullable<BillingStatus["price"]>;
-
-/** Spanish (DR) renders USD as US$59, which the `{price} / mes` catalog then shows as US$59 / mes. */
-function moneyLocale(locale: string): string {
-  return locale === "es" ? "es-DO" : locale;
+export function customUsageNote(
+  models: UsageBreakdown["modelOptions"],
+  names: ReadonlyMap<string, string>,
+) {
+  return models.some((row) => (names.get(usageModelKey(row)) ?? row.model) !== row.model)
+    ? i18n._(msg`Custom models use current names. Usage is grouped by model ID across servers.`)
+    : undefined;
 }
+
+type Price = NonNullable<BillingStatus["price"]>;
 
 /** "$12" from an amount in minor units, without cents when it is whole. */
 export function formatBillingAmount(minorUnits: number, currency: string, locale: string): string {
-  return formatMinorAmount(minorUnits, currency, moneyLocale(locale), { wholeWithoutCents: true });
+  return formatMinorAmount(minorUnits, currency, locale, { wholeWithoutCents: true });
 }
 
 /** "$12 / month" from a provider price in minor units. */

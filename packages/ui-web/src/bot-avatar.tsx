@@ -25,7 +25,6 @@ import {
   SHIPPED_BOT_AVATAR_VIEWBOX,
   shippedBotAvatarShapePath,
 } from "@rakazo/core";
-import { CircleHelp } from "lucide-react";
 import type { ComponentProps, CSSProperties } from "react";
 import { lazy, memo, Suspense, useLayoutEffect, useMemo, useState } from "react";
 import { useBotAvatarActivity } from "./bot-avatar-activity.js";
@@ -91,7 +90,6 @@ export interface BotAvatarProps {
   size?: number;
   status?: string;
   identity?: string;
-  kind?: "standard" | "support";
   className?: string;
 }
 
@@ -102,7 +100,6 @@ export const BotAvatar = memo(function BotAvatar({
   size = 36,
   status,
   identity = "",
-  kind,
   className,
 }: BotAvatarProps) {
   const isWorking = isRunWorking(status);
@@ -121,10 +118,6 @@ export const BotAvatar = memo(function BotAvatar({
   const portrait = isIllustratedSet(avatarSet) && parseBotAvatarValue(color).kind === "color";
   const moving = portrait && size >= 32;
   const { ref, visible, reducedMotion } = useAvatarMotionVisibility<HTMLDivElement>(moving);
-  if (kind === "support") {
-    return <SupportQuestionAvatar size={size} className={className} />;
-  }
-
   if (portrait || (imageUrl && imageUrl !== failedImage)) {
     return (
       <div
@@ -221,20 +214,7 @@ export const BotAvatar = memo(function BotAvatar({
   );
 });
 
-function SupportQuestionAvatar({ size, className }: { size: number; className?: string }) {
-  return (
-    <CircleHelp
-      aria-hidden="true"
-      data-bot-avatar="support"
-      strokeWidth={1.5}
-      size={size}
-      className={cn("shrink-0 text-foreground", className)}
-      style={{ width: size, height: size, flex: "none" }}
-    />
-  );
-}
-
-/** Only live Rakazo consumers subscribe to public activity updates. */
+/** Only live ALMA consumers subscribe to public activity updates. */
 function LiveLogoAvatar({
   status,
   ...props

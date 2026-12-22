@@ -579,6 +579,5 @@
   "Credentials are encrypted and never sent to the model.": "Zugangsdaten werden verschlüsselt und dem Modell nie gesendet.",
   "Rename section": "Abschnitt umbenennen",
   "Could not rename section": "Abschnitt konnte nicht umbenannt werden",
-  "{count, plural, one {# message with {peer}} other {# messages with {peer}}}": "{count, plural, one {# Nachricht mit {peer}} other {# Nachrichten mit {peer}}}",
-  "No passkey found on this device. Sign in with your password, then add a passkey in your account.": "Kein Passkey auf diesem Gerät gefunden. Melde dich mit deinem Passwort an und füge danach einen Passkey in deinem Konto hinzu."
+  "{count, plural, one {# message with {peer}} other {# messages with {peer}}}": "{count, plural, one {# Nachricht mit {peer}} other {# Nachrichten mit {peer}}}"
 }

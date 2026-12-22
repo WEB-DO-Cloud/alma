@@ -67,7 +67,4 @@ export const PT_BR_MESSAGES: Record<string, string> = {
     "{inviter} convidou você para participar de {space} no ALMA.",
   "Join {space}": "Participar de {space}",
   "This invitation expires in 7 days.": "Este convite expira em 7 dias.",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

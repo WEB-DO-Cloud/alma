@@ -44,6 +44,10 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lo
   --filter="@rakazo/api..." --filter="@rakazo/worker..." \
   --filter="@rakazo/web..." --filter="@rakazo/sandbox-supervisor..."
 
+# Production peers pull in TypeScript 7. Keep its declarations, but leave the Go-based
+# compiler and its embedded standard library out of the runtime on both architectures.
+RUN find node_modules -path '*/@typescript/typescript-linux-*/lib/tsc' -type f -delete
+
 FROM manifests AS build
 # Only what the image runs (api, worker, web, supervisor) and the root build tools, with
 # native binaries for this image's platform alone. Mobile, desktop and the marketing site
@@ -59,9 +63,8 @@ RUN pnpm --filter @rakazo/db generate
 RUN pnpm --filter @rakazo/api --filter @rakazo/worker build
 RUN RAKAZO_ALLOW_DEV_SECRETS=1 pnpm --filter @rakazo/web build
 # Build and test tooling stays here; the runtime takes its dependencies from the deps stage.
-# docs stays: the API lists it at /docs. Desktop, mobile, the marketing site and examples do not run here.
 RUN find . -name node_modules -type d -prune -exec rm -rf {} + \
-  && rm -rf apps/desktop apps/mobile apps/www examples
+  && rm -rf apps/desktop apps/mobile apps/www docs examples
 
 FROM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
 COPY infra/sandboxes/computer/apt-security.sh /tmp/apt-security.sh
@@ -83,17 +86,8 @@ WORKDIR /app
 # --link keeps each layer independent of the ones below, so an unchanged one is reused as is.
 COPY --link --from=deps /app /app
 COPY --link --from=build /app /app
+COPY --from=denoland/deno:bin-2.9.9@sha256:74bca2de49326b26819757c96ba4f88a1dc38e4e63e02793a34891a5f5e704b9 /deno /usr/local/bin/deno
 RUN install -d -m 750 -o node -g node /data /app/apps/web/node_modules/.vite-temp /app/apps/web/asset-archive /run/ingress
-# The API runs as node. A root-owned 755 /tmp makes Grok scratch (and other
-# runtime temp files) fail when ALMA_GROK_SCRATCH is unset.
-RUN chmod 1777 /tmp
-# Optional. The default image does not download grok. Device login is
-# `docker compose exec api grok login --device-auth` with GROK_HOME on /data.
-ARG INSTALL_GROK_CLI=0
-RUN if [ "$INSTALL_GROK_CLI" = "1" ]; then \
-      curl -fsSL https://x.ai/cli/install.sh | bash; \
-      if [ -x /root/.local/bin/grok ]; then install -m 755 /root/.local/bin/grok /usr/local/bin/grok; fi; \
-    fi
 # Last root step, so a cached earlier layer cannot be the filesystem that ships.
 RUN /tmp/apt-security.sh --check && rm -f /tmp/apt-security.sh
 ARG GIT_SHA

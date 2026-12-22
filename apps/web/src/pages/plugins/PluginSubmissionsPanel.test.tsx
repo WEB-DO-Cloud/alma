@@ -186,13 +186,13 @@ it("shows the page a claim is for", async () => {
     );
   });
   await vi.waitFor(() => {
-    if (!container.querySelector('a[href="https://alma.com.do/integrations/notes/"]'))
+    if (!container.querySelector('a[href="https://alma.invalid/integrations/notes/"]'))
       throw new Error("Loading");
   });
   const row = container.querySelector('[data-testid="plugin-submission"]');
   const links = [...(row?.querySelectorAll("a") ?? [])].map((link) => link.getAttribute("href"));
   expect(links).toEqual([
-    "https://alma.com.do/integrations/notes/",
+    "https://alma.invalid/integrations/notes/",
     submission.website,
     "mailto:owner@notes.example.test",
   ]);

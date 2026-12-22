@@ -7,20 +7,20 @@
   "description": "Hand work to your ALMA bots from a terminal or script.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/elie222/rakazo.git",
+    "url": "git+https://github.com/WEB-DO-Cloud/alma-clean.git",
     "directory": "apps/cli"
   },
   "engines": {
-    "node": ">=24"
+    "node": "^24.24.0 || >=26.15.1"
   },
   "publishConfig": {
     "access": "public"
   },
   "bin": {
-    "rakazo": "./dist/rakazo.js"
+    "alma": "./dist/alma.js"
   },
   "scripts": {
-    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node24 --banner:js='#!/usr/bin/env node' --outfile=dist/rakazo.js && node scripts/package-bundle.mjs",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node24 --banner:js='#!/usr/bin/env node' --outfile=dist/alma.js && node scripts/package-bundle.mjs",
     "check": "tsrs --noEmit -p tsconfig.json",
     "test": "vitest run --root ../.. apps/cli/src"
   },

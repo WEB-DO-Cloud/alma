@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -65,12 +65,12 @@ it("embeds one watch app with the correct sources, icon, and companion identity"
     expect(embed[0].files).toHaveLength(1);
     const sources = target.buildPhases.find(({ comment }) => comment === "Sources");
     expect(regenerated.hash.project.objects.PBXSourcesBuildPhase[sources.value].files).toHaveLength(
-      5,
+      13,
     );
 
-    // The signed phone app does not embed the watch. The plugin still derives the watch
-    // identity from the phone's bundle id, which is what a later signing profile would use.
-    const watchBundle = `${config.expo.ios.bundleIdentifier}.watchkitapp`;
+    const watchSigning = config.expo.extra.eas.build.experimental.ios.appExtensions.find(
+      ({ targetName }) => targetName === "RakazoWatch",
+    );
     const settings = Object.values(regenerated.pbxXCBuildConfigurationSection()).filter(
       (entry) => entry.buildSettings?.PRODUCT_NAME?.replaceAll('"', "") === "RakazoWatch",
     );
@@ -79,11 +79,10 @@ it("embeds one watch app with the correct sources, icon, and companion identity"
       expect(buildSettings.INFOPLIST_KEY_WKCompanionAppBundleIdentifier).toBe(
         config.expo.ios.bundleIdentifier,
       );
-      expect(buildSettings.PRODUCT_BUNDLE_IDENTIFIER.replaceAll('"', "")).toBe(watchBundle);
+      expect(buildSettings.PRODUCT_BUNDLE_IDENTIFIER.replaceAll('"', "")).toBe(
+        watchSigning.bundleIdentifier,
+      );
     }
-    expect(
-      readFileSync(join(directory, "RakazoWatch", "RakazoWatch.entitlements"), "utf8"),
-    ).toContain(`group.${config.expo.ios.bundleIdentifier}`);
 
     const bundleIdentifier = "com.example.rakazo-custom";
     addWatchTarget(regenerated, directory, NAME, {
@@ -137,11 +136,23 @@ it("embeds the complications in the watch app with their sources and shared App 
     expect(
       regenerated.hash.project.objects.PBXSourcesBuildPhase[complicationSources.value].files,
     ).toHaveLength(2);
-    const appGroup = `group.${config.expo.ios.bundleIdentifier}`;
-    for (const target of ["RakazoWatch", "RakazoWatchComplications"]) {
-      expect(readFileSync(join(directory, target, `${target}.entitlements`), "utf8")).toContain(
-        appGroup,
-      );
+    // Without its images the complication that opens the app has no icon.
+    const resources = complicationsTarget.buildPhases.find(
+      ({ comment }) => comment === "Resources",
+    );
+    expect(
+      regenerated.hash.project.objects.PBXResourcesBuildPhase[resources.value].files,
+    ).toHaveLength(1);
+    const watchSigning = config.expo.extra.eas.build.experimental.ios.appExtensions.find(
+      ({ targetName }) => targetName === "RakazoWatch",
+    );
+    const complicationSigning = config.expo.extra.eas.build.experimental.ios.appExtensions.find(
+      ({ targetName }) => targetName === "RakazoWatchComplications",
+    );
+    for (const signing of [watchSigning, complicationSigning]) {
+      expect(signing.entitlements["com.apple.security.application-groups"]).toEqual([
+        `group.${config.expo.ios.bundleIdentifier}`,
+      ]);
     }
     const complicationSettings = Object.values(regenerated.pbxXCBuildConfigurationSection()).filter(
       (entry) =>
@@ -150,7 +161,7 @@ it("embeds the complications in the watch app with their sources and shared App 
     expect(complicationSettings).toHaveLength(2);
     for (const { buildSettings } of complicationSettings) {
       expect(buildSettings.PRODUCT_BUNDLE_IDENTIFIER.replaceAll('"', "")).toBe(
-        `${config.expo.ios.bundleIdentifier}.watchkitapp.complications`,
+        complicationSigning.bundleIdentifier,
       );
     }
   } finally {

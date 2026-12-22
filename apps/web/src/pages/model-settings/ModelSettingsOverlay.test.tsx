@@ -44,6 +44,7 @@ const autoReview = vi.hoisted(() => ({ get: vi.fn() }));
 
 vi.mock("../../lib/query/rpc", () => {
   const rpc = {
+    analytics: { starterCreditRecovery: vi.fn(async () => ({ attempt: null })) },
     models,
     autoReview,
     usage: { limits: vi.fn(async () => []) },
@@ -571,12 +572,15 @@ it("resets a customized model to its defaults", async () => {
 it("lets a model the catalog cannot describe read images and think", async () => {
   vi.mocked(rpc.me).mockResolvedValue(account("openai-compatible", "model-a"));
   models.list.mockResolvedValue([compatibleEntry]);
-  models.credentials.mockResolvedValue([compatibleCredential]);
+  models.credentials.mockResolvedValue([
+    { ...compatibleCredential, modelLabels: { "model-a": "Local Vision" } },
+  ]);
   models.saveModelSettings.mockResolvedValue({ ok: true });
 
   const view = await renderSettings();
   try {
     await rowMenu("Manage model");
+    expect(view.container.textContent).toContain("Local Vision");
     expect(labeled(view.container, "Maximum output tokens")?.placeholder).toBe("4096");
     expect(labeled(view.container, "Maximum images per request")).toBeNull();
     await click(labeled(view.container, "Supports images"));
@@ -828,7 +832,8 @@ it("clears a refused key's message once a new key is typed", async () => {
   models.connect.mockRejectedValueOnce(new Error("Incorrect API key provided"));
   vi.mocked(rpc.me).mockResolvedValue({
     ...account("deepseek", "deepseek-chat"),
-    needsModel: true,
+    needsModel: false,
+    starterCredits: true,
   });
   const view = await renderSettings();
   try {
@@ -836,8 +841,10 @@ it("clears a refused key's message once a new key is typed", async () => {
     await typeInto(keyField(view.container), "sk-fixture-wrong");
     await click(buttons(view.container, "Connect API key")[0]);
     expect(view.container.textContent).toContain("Incorrect API key provided");
+    expect(buttons(view.container, "Try with ALMA credits")).toHaveLength(1);
     await typeInto(keyField(view.container), "sk-fixture-right");
     expect(view.container.textContent).not.toContain("Incorrect API key provided");
+    expect(view.container.textContent).not.toContain("Try with ALMA credits");
   } finally {
     await view.unmount();
   }
@@ -2173,7 +2180,7 @@ it("probes, verifies, and connects a personal local CLI provider without asking 
       providerName: "Gemini (Antigravity CLI)",
       id: "antigravity-cli",
       label: "Gemini (Antigravity CLI)",
-      billing: "Uses your local Antigravity CLI sign-in and Google plan. Rakazo does not pay.",
+      billing: "Uses your local Antigravity CLI sign-in and Google plan. ALMA does not pay.",
       auth: "cli",
       authHint: "Gemini plan (local CLI)",
       subscription: true,
@@ -2250,7 +2257,7 @@ it("ModelSettingsOverlay opens directly on an initial local CLI provider", async
       providerName: "Gemini (Antigravity CLI)",
       id: "antigravity-cli",
       label: "Gemini (Antigravity CLI)",
-      billing: "Uses your local Antigravity CLI sign-in and Google plan. Rakazo does not pay.",
+      billing: "Uses your local Antigravity CLI sign-in and Google plan. ALMA does not pay.",
       auth: "cli",
       authHint: "Gemini plan (local CLI)",
       subscription: true,

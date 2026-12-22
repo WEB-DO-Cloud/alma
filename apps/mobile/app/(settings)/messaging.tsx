@@ -513,14 +513,6 @@ export default function MessagingSettings() {
   const failure = error ?? loadError;
   const shownError = error ?? (status ? loadError : null);
 
-  if (status && !status.enabled) {
-    return (
-      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.content}>
-        <Text style={styles.empty}>{t`No chat apps are connected on this server`}</Text>
-      </ScrollView>
-    );
-  }
-
   return (
     <ScrollView
       style={sideInsets}
@@ -703,6 +695,16 @@ export default function MessagingSettings() {
             detail={t`Connect your own free Linq account in the web or desktop app.`}
           />
         ) : null}
+        {status?.setupApps?.length ? (
+          <SettingsRow
+            title={status.setupApps.join(", ")}
+            detail={
+              status.canManageDeployment
+                ? t`Set up server chat apps in the web or desktop app.`
+                : t`Ask your server operator to enable these apps.`
+            }
+          />
+        ) : null}
         {otherIdentities.map((identity) => identityRow(identity))}
       </SettingsGroup>
       <SettingsGroup label={t`Conversations`}>
@@ -812,6 +814,5 @@ function createStyles() {
     disabled: { opacity: 0.45 },
     menuButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
     error: { color: mobileTokens().destructive, padding: 12 },
-    empty: { color: native.secondaryLabel, padding: 12 },
   });
 }

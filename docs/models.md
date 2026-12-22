@@ -28,7 +28,7 @@ Have a ChatGPT, Claude, OpenCode, or other plan? See [Model subscriptions](./mod
 for connection options, separate API billing, and provider restrictions.
 
 > [!NOTE]
-> On app.alma.com.do you can skip this and choose **Use ALMA credits**, which includes monthly model
+> On alma.invalid you can skip this and choose **Use ALMA credits**, which includes monthly model
 > credits. See [Account and billing](./account.md).
 
 ## Main model and fallbacks

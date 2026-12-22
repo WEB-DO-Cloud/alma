@@ -66,7 +66,4 @@ export const ID_MESSAGES: Record<string, string> = {
     "{inviter} mengundang Anda untuk bergabung dengan {space} di ALMA.",
   "Join {space}": "Gabung ke {space}",
   "This invitation expires in 7 days.": "Undangan ini kedaluwarsa dalam 7 hari.",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

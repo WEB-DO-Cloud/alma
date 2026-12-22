@@ -1,5 +1,5 @@
-appId: com.rakazo.app
-name: Rakazo organizations
+appId: do.alma.app
+name: ALMA organizations
 tags:
   - screenshots
 ---
@@ -33,7 +33,7 @@ tags:
     visible: "Researcher"
     timeout: 30000
 
-- openLink: "rakazo:///account"
+- openLink: "alma:///account"
 - scrollUntilVisible:
     element: "Organization"
     direction: DOWN
@@ -94,7 +94,7 @@ tags:
     timeout: 15000
 
 # Deleting Work leaves the fixture with its one organization again.
-- openLink: "rakazo:///account"
+- openLink: "alma:///account"
 - extendedWaitUntil:
     visible: "Organization"
     timeout: 10000

@@ -61,12 +61,10 @@ export const TR_MESSAGES: Record<string, string> = {
   "Join {organization}": "{organization} kuruluşuna katıl",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Bu davetin süresi 7 gün içinde dolar. Kabul etmek için bu e-posta adresiyle oturum açın.",
-  "{inviter} invited you to {space} on ALMA": "{inviter} sizi ALMA'da {space} alanına davet etti",
+  "{inviter} invited you to {space} on ALMA":
+    "{inviter} sizi ALMA'da {space} alanına davet etti",
   "{inviter} invited you to join {space} on ALMA.":
     "{inviter} sizi ALMA'da {space} alanına katılmaya davet etti.",
   "Join {space}": "{space} alanına katıl",
   "This invitation expires in 7 days.": "Bu davetin süresi 7 gün içinde dolar.",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

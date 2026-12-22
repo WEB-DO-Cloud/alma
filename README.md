@@ -1,10 +1,7 @@
 # ALMA
 
-[English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md) | [Tiếng Việt](./README.vi-VN.md)
+[English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?labelColor=black&style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/RWwKa2Sn7h)
-[![Download on the App Store](https://img.shields.io/badge/App%20Store-Download%20for%20iPhone-black?labelColor=black&style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6829162072)
-[![Get Android on Google Play](https://img.shields.io/badge/Google%20Play-Get%20the%20app-black?labelColor=black&style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=do.alma.app)
 
 ![ALMA — AI teammates you actually own](./docs/readme-hero.png)
 
@@ -13,13 +10,10 @@ ALMA is an open source, self-hosted alternative to Grok Bot.
 Give each AI bot a job. Each one has its own memory, routines, apps, and computer. Run it on your
 own machine, with the model you choose.
 
-Use it on the [web](https://app.alma.com.do), [desktop](https://alma.com.do/download/), [iPhone](https://apps.apple.com/app/id6829162072), and
-[Android](https://play.google.com/store/apps/details?id=do.alma.app).
 
 It is also an alternative to Meta Muse, OpenAI Dots, Instinct, OpenClaw, Hermes Agent, and Claude
 Duet.
 
-Learn more at [alma.com.do](https://alma.com.do).
 
 ## Features
 
@@ -98,67 +92,18 @@ Web, desktop, iPhone, iPad, and Android, all talking to the same server.
 </tr>
 </table>
 
-## Quick start (published images)
+## Getting started
 
-You need Docker Engine, the Compose plugin, curl, and OpenSSL. No clone or Node install. On Linux,
-the installer installs Docker for you when run as root.
-
-```bash
-mkdir -p alma && cd alma &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
-bash install-images.sh
-```
-
-The installer downloads the Compose files, creates `.env` with random secrets, and starts ALMA.
-It preserves an existing `.env` when rerun.
-
-Open [http://127.0.0.1:5173](http://127.0.0.1:5173), create an account, and connect a model.
-Local Docker computers are on by default. Optional remote providers: `e2b`, `novita`, `daytona`, `createos`, `boat`, `boxd`, `instabox`, `digitalocean`, or `railway`
-with the matching API key.
-
-New installs default to `latest` (stable releases, `linux/amd64` + `linux/arm64`). A stable
-release must exist; setup does not fall back to main builds. Details and tags:
-[self-hosting guide](./docs/self-host.md#published-images-no-checkout).
-
-On restricted networks, override the installer download base (`RAKAZO_DOWNLOAD_BASE`), skip
-existing Compose files (`--local` / `RAKAZO_DOWNLOAD_SKIP_EXISTING`), or mirror the bootstrap
-script URL — see
-[Restricted networks / mirror downloads](./docs/self-host.md#restricted-networks--mirror-downloads).
-
-For an agent-assisted install, use [SETUP_PROMPT.md](./SETUP_PROMPT.md).
-
-## Run on a server
-
-Choose a one-click deployment option.
-
-- [Deploy on DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy) (referral link)
-- [Deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](./infra/railway/README.md))
-- [Deploy on Render](https://render.com/deploy?repo=https://github.com/elie222/rakazo) ([setup guide](./infra/render/README.md))
-
-Bots stay on when the backend runs on a server. Use the same installer on a VPS with 2 vCPUs and
-4 GB of RAM, then connect from the desktop app, the mobile app, or a browser.
-
-```bash
-bash install-images.sh --prepare-only
-# edit .env: SANDBOX_PROVIDER=boat (or e2b / daytona / createos) with its API key, RAKAZO_HOST=your.domain
-bash install-images.sh
-```
-
-Put HTTPS in front of port 5173; [docs/self-host-production.md](./docs/self-host-production.md#public-single-vm-deployment)
-covers the Caddy setup and host hardening. In the desktop app choose **Existing instance** and enter
-the `https://` address.
-
-Or [deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](./infra/railway/README.md))
-or [deploy to Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma) ([setup guide](./infra/render/README.md)).
+Build from source below. Hosted services, marketplace listings and prebuilt releases have not been verified for this fork. See [ALMA setup](docs/alma-brand.md).
 
 ## Local development (source checkout)
 
-You need Node.js 24.24.0 or newer in the 24.x line, or Node.js 26.15.0 or newer; pnpm 12;
+You need Node.js 24.24.0 or newer in the 24.x line, or Node.js 26.15.1 or newer; pnpm 12;
 and Docker. Node.js 25.x is not supported.
 
 ```bash
-git clone https://github.com/WEB-DO-Cloud/alma.git
-cd alma
+git clone https://github.com/WEB-DO-Cloud/alma-clean.git
+cd alma-clean
 cp .env.example .env
 ```
 
@@ -265,7 +210,7 @@ Workspace exports reject files above 64 MiB without truncating them. Set `RAILWA
 
 The Electron and Expo apps are clients of the same ALMA API used by the web app.
 
-The Rust-based ALMA client built with [Exact](https://github.com/expo/exact) is in **alpha** for macOS,
+ALMA Exact, a client built with [Exact](https://github.com/expo/exact), is in **alpha** for macOS,
 iOS and web.
 See [macOS alpha packaging](./apps/exact/README.md#build-a-macos-alpha-download) or
 [run the Exact client from source](./apps/exact/README.md#run-the-macos-alpha).
@@ -293,11 +238,6 @@ app verifies ALMA's health endpoint before saving, and later launches go straigh
 instance. The Docker stack keeps running after the app quits; the Docker-free server stops with the app.
 **Quit and Stop Bots** in the application menu stops the managed stack and quits; switching to
 another server also stops it.
-
-On Linux x64, [download the AppImage](https://rakazo.com/download/). It can connect to Rakazo Cloud,
-connect to an existing Rakazo server, or run a server on this computer. If you already use Snap,
-Rakazo is also available in the [Snap Store](https://snapcraft.io/rakazo) for connecting to Rakazo
-Cloud or an existing server.
 
 The AppImage needs FUSE 2 (`libfuse.so.2`). Distributions
 that only include FUSE 3, such as Fedora Silverblue or Ubuntu 24.04, show
@@ -384,34 +324,16 @@ Chinese guides cover [self-hosting](./docs/zh-CN/self-host.md), [models](./docs/
 - [Performance testing](./docs/performance.md)
 - [Bots that manage bots](./docs/fleet-management.md)
 
-## How ALMA compares
-
-- [Grok Bot](https://alma.com.do/grok-bot-alternative/)
-- [Claude Duet](https://alma.com.do/claude-duet-alternative/)
-- [Muse](https://alma.com.do/muse-alternative/)
-- [Dots](https://alma.com.do/dots-alternative/)
-- [Instinct](https://alma.com.do/instinct-alternative/)
-- [OpenClaw](https://alma.com.do/openclaw-alternative/)
-- [Hermes Agent](https://alma.com.do/hermes-alternative/)
-- [All comparisons](https://alma.com.do/alternatives/)
-- [Grok Bot](https://alma.com.do/grok-bot-alternative/)
-- [Muse](https://alma.com.do/muse-alternative/)
-- [Dots](https://alma.com.do/dots-alternative/)
-- [Instinct](https://alma.com.do/instinct-alternative/)
-- [OpenClaw](https://alma.com.do/openclaw-alternative/)
-- [Hermes Agent](https://alma.com.do/hermes-alternative/)
-- [All comparisons](https://alma.com.do/alternatives/)
-
 ## Thanks
 
-- [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [ConnectorMap](https://connectormap.luinbytes.dev/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [CodeRabbit](https://www.coderabbit.ai/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Greptile](https://www.greptile.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Snyk](https://snyk.io/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Incredibuild](https://www.incredibuild.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [OpenSourceAlternatives.to](https://www.opensourcealternatives.to/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Enclave](https://enclave.ai/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
+- [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [ConnectorMap](https://connectormap.luinbytes.dev/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [CodeRabbit](https://www.coderabbit.ai/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Greptile](https://www.greptile.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Snyk](https://snyk.io/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Incredibuild](https://www.incredibuild.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [OpenSourceAlternatives.to](https://www.opensourcealternatives.to/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Enclave](https://enclave.ai/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
 
 ## Stack
 
@@ -432,6 +354,9 @@ Contributions are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md) befo
 request. For security vulnerabilities, follow [SECURITY.md](./SECURITY.md) instead of filing a public
 issue.
 
-ALMA AI is licensed under the [Apache License 2.0](./LICENSE).
+ALMA is licensed under the [Apache License 2.0](./LICENSE).
 
-Questions and ideas are welcome in the [ALMA Discord community](https://discord.gg/RWwKa2Sn7h).
+Questions and ideas are welcome in the [ALMA discussions](https://github.com/WEB-DO-Cloud/alma-clean/discussions).
+
+
+ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

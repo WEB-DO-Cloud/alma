@@ -43,7 +43,7 @@ test "an agent document is reviewed and becomes a bot, which opens" on web, maco
   tap "agent-import-item-s1"
   expect text "agent-import-count-skills" == "1"
   tap "agent-import-skipped-toggle"
-  expect text "agent-import-skipped-0" == "BOOTSTRAP.mdNot used by Rakazo"
+  expect text "agent-import-skipped-0" == "BOOTSTRAP.mdNot used by ALMA"
   answer fetch "https://rakazo.test/rpc/bots/importCreate" with 400 {"json": {"code": "BAD_REQUEST", "message": "Too long", "data": {"reason": "instructions_too_long"}}}
   tap "agent-import-create"
   clock data
@@ -152,7 +152,7 @@ test "The import review identifies a skill the parser skipped" on web, macos
   tap "agent-import-skipped-toggle"
   expect text "agent-import-skipped-0" == "Skills/Archive searchNot a valid skill"
 
-test "A Rakazo bot export reviews the paused routine and the content it leaves behind" on web, macos
+test "A ALMA bot export reviews the paused routine and the content it leaves behind" on web, macos
   answer fetch "https://rakazo.test/rpc/bots/importPreview" with 200 {"json":{"source":"rakazo","suggestedName":"Archive helper","instructions":[{"id":"i1","title":"Instructions","content":"Summarize the sample archive.","role":"working","stock":false}],"memory":[],"skills":[],"model":null,"mcpServers":[],"routines":[{"id":"ru1","title":"Weekly archive","content":"Summarize the week's archive.","status":{"kind":"needs_setup","needs":[{"kind":"turn_on"}]},"warnings":[]}],"apiKeys":[],"leftovers":[{"id":"lf1","title":"Calendar recap","content":"Set up a new calendar trigger.","containsKey":false}],"skipped":[{"path":"files","reason":"not_copied"},{"path":"history","reason":"not_copied"}]}}
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"

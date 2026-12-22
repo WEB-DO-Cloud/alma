@@ -4,11 +4,6 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
-    inputs:
-      desktop_publish:
-        description: Publish the GitHub Release
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -21,6 +16,9 @@ concurrency:
 
 jobs:
   validate:
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: vars.ALMA_DESKTOP_RELEASE_ENABLED == 'true'
     name: Validate stable release
     runs-on: ubuntu-24.04
     outputs:
@@ -43,11 +41,6 @@ jobs:
         run: |
           set -euo pipefail
           version="$(node scripts/release/desktop-release.mjs check-tag "$RELEASE_REF_TYPE" "$RELEASE_TAG")"
-          app_id="$(node -p "require('./apps/desktop/package.json').build.appId")"
-          if [[ "$app_id" != "do.alma.desktop" ]]; then
-            echo "Desktop appId must stay do.alma.desktop." >&2
-            exit 1
-          fi
 
           tag_sha="$(git rev-parse "${RELEASE_TAG}^{commit}")"
           if [[ "$tag_sha" != "$GITHUB_SHA" ]]; then
@@ -86,6 +79,8 @@ jobs:
           echo "include=$include" >> "$GITHUB_OUTPUT"
 
   build:
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
     name: Build ${{ matrix.artifact }} artifacts
     needs: validate
     runs-on: ${{ matrix.os }}
@@ -114,8 +109,6 @@ jobs:
         run: pnpm db:generate
         env:
           DATABASE_URL: postgres://rakazo:rakazo@127.0.0.1:5433/rakazo
-      - name: Apply the mobile version to the desktop app
-        run: node scripts/app-version.mjs sync
       - name: Build renderer and Electron main process
         run: pnpm --filter @rakazo/web build && pnpm --filter @rakazo/desktop build
         env:
@@ -256,9 +249,6 @@ jobs:
           rm -f "$entitlements"
           xcrun stapler validate "$app"
           spctl --assess --type execute --verbose=2 "$app"
-          grep -Fqx "provider: github" "$app/Contents/Resources/app-update.yml"
-          grep -Fqx "owner: WEB-DO-Cloud" "$app/Contents/Resources/app-update.yml"
-          grep -Fqx "repo: alma" "$app/Contents/Resources/app-update.yml"
           node apps/desktop/scripts/release-feed.mjs --verify "$app/Contents/Resources/app-update.yml"
 
       - name: Verify and retain the server bundle the app names
@@ -268,7 +258,7 @@ jobs:
           RELEASE_VERSION: ${{ needs.validate.outputs.version }}
         run: |
           set -euo pipefail
-          bundle="$RUNNER_TEMP/server-bundle/rakazo-server-darwin-arm64-$RELEASE_VERSION.tar.xz"
+          bundle="$RUNNER_TEMP/server-bundle/alma-server-darwin-arm64-$RELEASE_VERSION.tar.xz"
           cmp "$RUNNER_TEMP/server-bundle/server-bundle.json" \
             "apps/desktop/out/mac-universal/ALMA.app/Contents/Resources/server-bundle.json"
           node -e '
@@ -293,14 +283,37 @@ jobs:
           lipo "$native/@oxc-parser/binding-darwin-arm64/parser.darwin-arm64.node" -verify_arch arm64
           # Dictation's system recognizer captures audio itself, so it needs the microphone entitlement too.
           speech="$app/Contents/Resources/speech/rakazo-speech"
-          lipo "$speech" -verify_arch x86_64 arm64
-          lipo "$app/Contents/Resources/point/rakazo-point" -verify_arch x86_64 arm64
+          lipo "$speech" -verify_arch x86_64
+          lipo "$speech" -verify_arch arm64
+          lipo "$app/Contents/Resources/point/rakazo-point" -verify_arch x86_64
+          lipo "$app/Contents/Resources/point/rakazo-point" -verify_arch arm64
           entitlements="$(mktemp)"
           codesign -d --entitlements :- "$speech" > "$entitlements" 2>/dev/null
           test "$(/usr/libexec/PlistBuddy -c "Print :com.apple.security.device.audio-input" "$entitlements")" = true
           rm -f "$entitlements"
           "$speech" xx < /dev/null | grep -Fq '"language-not-supported"'
-          ELECTRON_RUN_AS_NODE=1 "$app/Contents/MacOS/Rakazo" -e '
+          # The Mac apps helper reads Calendar and Contacts, which each need their entitlement.
+          mac_apps="$app/Contents/Resources/mac-apps/rakazo-mac-apps"
+          lipo "$mac_apps" -verify_arch x86_64
+          lipo "$mac_apps" -verify_arch arm64
+          entitlements="$(mktemp)"
+          codesign -d --entitlements :- "$mac_apps" > "$entitlements" 2>/dev/null
+          test "$(/usr/libexec/PlistBuddy -c "Print :com.apple.security.personal-information.calendars" "$entitlements")" = true
+          test "$(/usr/libexec/PlistBuddy -c "Print :com.apple.security.personal-information.addressbook" "$entitlements")" = true
+          test "$(/usr/libexec/PlistBuddy -c "Print :com.apple.security.personal-information.location" "$entitlements")" = true
+          rm -f "$entitlements"
+          "$mac_apps" calendar unknown < /dev/null | grep -Fq '"unsupported"'
+          "$mac_apps" reminders unknown < /dev/null | grep -Fq '"unsupported"'
+          "$mac_apps" location unknown < /dev/null | grep -Fq '"unsupported"'
+          "$mac_apps" contacts unknown < /dev/null | grep -Fq '"unsupported"'
+          # Notes and Mail are scripted through Apple events, which the hardened runtime refuses without this.
+          entitlements="$(mktemp)"
+          codesign -d --entitlements :- "$app" > "$entitlements" 2>/dev/null
+          test "$(/usr/libexec/PlistBuddy -c "Print :com.apple.security.automation.apple-events" "$entitlements")" = true
+          rm -f "$entitlements"
+          /usr/libexec/PlistBuddy -c "Print :NSAppleEventsUsageDescription" "$app/Contents/Info.plist" > /dev/null
+          "$mac_apps" messages unknown < /dev/null | grep -Fq '"unsupported"'
+          ELECTRON_RUN_AS_NODE=1 "$app/Contents/MacOS/ALMA" -e '
             const { createRequire } = require("node:module");
             const appRequire = createRequire(`${process.argv[1]}/Contents/Resources/app.asar/package.json`);
             const koffi = appRequire("koffi");
@@ -466,17 +479,17 @@ jobs:
             apps/desktop/out/*.exe
             apps/desktop/out/latest*.yml
             apps/desktop/out/*.zip
-            apps/desktop/out/rakazo-server-*.tar.xz
+            apps/desktop/out/alma-server-*.tar.xz
             apps/desktop/out/server-bundle.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
 
   publish:
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
     name: Attest and publish complete release
     needs: [validate, build]
-    # The build always runs. The GitHub Release is created only when someone opts in.
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.desktop_publish) || vars.DESKTOP_PUBLISH == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -514,7 +527,7 @@ jobs:
           while IFS= read -r platform; do
             case "$platform" in
               macos)
-                test -s "release-artifacts/rakazo-server-darwin-arm64-$RELEASE_VERSION.tar.xz"
+                test -s "release-artifacts/alma-server-darwin-arm64-$RELEASE_VERSION.tar.xz"
                 test -s release-artifacts/server-bundle.json
                 test -f release-artifacts/latest-mac.yml
                 compgen -G 'release-artifacts/*.dmg' >/dev/null
@@ -599,9 +612,13 @@ jobs:
           fi
 
   winget:
+    env:
+      ALMA_WINGET_ID: ${{ vars.ALMA_WINGET_ID }}
     name: Submit the Windows installer to winget
     needs: [validate, publish]
-    if: contains(needs.validate.outputs.platforms, '"windows"')
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: vars.ALMA_STORES_VERIFIED == 'true' && github.event_name == 'workflow_dispatch' # Operator approval required.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions: {}
@@ -625,14 +642,16 @@ jobs:
           echo "b03b020eec98acfb0b53e284a6e21815b884be33de6785b97e7a120f0e748966  $archive" | sha256sum -c -
           tar -xzf "$archive" -C "$RUNNER_TEMP" komac
           release="https://github.com/${GITHUB_REPOSITORY}/releases"
-          "$RUNNER_TEMP/komac" update Rakazo.Rakazo --version "$RELEASE_VERSION" \
-            --urls "$release/download/$RELEASE_TAG/Rakazo-Setup-$RELEASE_VERSION.exe" \
+          "$RUNNER_TEMP/komac" update "${ALMA_WINGET_ID:?}" --version "$RELEASE_VERSION" \
+            --urls "$release/download/$RELEASE_TAG/ALMA-Setup-$RELEASE_VERSION.exe" \
             --release-notes-url "$release/tag/$RELEASE_TAG" --submit
 
   snap:
     name: Release the snap to the Snap Store
     needs: [validate, publish]
-    if: contains(needs.validate.outputs.platforms, '"linux"')
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: vars.ALMA_STORES_VERIFIED == 'true' && github.event_name == 'workflow_dispatch' # Operator approval required.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

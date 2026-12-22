@@ -1,6 +1,6 @@
 # Model subscriptions
 
-Can you use the AI plan you already pay for? It depends on the plan: some support an ALMA
+Can you use the AI plan you already pay for? It depends on the plan: some support a ALMA
 connection, while others cover only the provider's own apps. Subscription allowances and API
 billing are often separate.
 

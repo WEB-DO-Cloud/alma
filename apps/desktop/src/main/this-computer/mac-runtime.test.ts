@@ -488,7 +488,7 @@ describe("resolveContainerRuntime", () => {
 
 describe("readServerBundle", () => {
   const descriptor = {
-    url: "https://github.com/elie222/rakazo/releases/download/v1.0.0/rakazo-server-darwin-arm64-1.0.0.tar.xz",
+    url: "https://github.com/WEB-DO-Cloud/alma/releases/download/v1.0.0/alma-server-darwin-arm64-1.0.0.tar.xz",
     sha256: "a".repeat(64),
     size: 100,
     version: "1.0.0",
@@ -535,7 +535,7 @@ describe("fetchServerBundle", () => {
     version: "1.0.0",
     download: pinnedFor(
       new Uint8Array(),
-      "https://github.com/o/r/releases/download/v1.0.0/rakazo-server-darwin-arm64-1.0.0.tar.xz",
+      "https://github.com/o/r/releases/download/v1.0.0/alma-server-darwin-arm64-1.0.0.tar.xz",
     ),
   };
   const descriptor = (version: string) =>

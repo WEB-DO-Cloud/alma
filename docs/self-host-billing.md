@@ -50,8 +50,6 @@ key for that provider is saved. Switching back to BYOK restores that connection.
 to other providers continue to use their own keys and never debit ALMA credits. Hosted calls reserve an upper cost estimate atomically before starting, then settle
 to reported or catalog-priced usage. Unknown usage retains its reservation for reconciliation.
 
-`STRIPE_PROMO_COUPON_ID` is optional. When it is set, a new monthly checkout applies that coupon and the pricing screen shows the offer to someone who can still start a trial. Yearly checkout still accepts a promotion code instead. Leave it unset to keep the previous checkout.
-
 `STRIPE_PRICE_ID` is optional and only needed to display the legacy seat price. Existing live seat
 subscriptions retain their access and billing portal. Upgrades charge the prorated difference
 immediately and add the amount collected to the credit balance; a failed payment leaves the plan
@@ -134,7 +132,7 @@ repairs. Investigate `Model credit hold requires review` logs using the shared c
 missing provider evidence into a zero-cost settlement.
 
 OpenRouter inference requests include the normal ALMA user ID in `user`, `HTTP-Referer`
-(`https://alma.com.do`), and `X-OpenRouter-Title` (`ALMA`). These values are sent only to OpenRouter's
+(`https://alma.invalid`), and `X-OpenRouter-Title` (`ALMA`). These values are sent only to OpenRouter's
 HTTPS inference endpoints, never to compatible custom hosts. Recovery uses the existing configured
 deployment credential; no Redis or external accounting service is required.
 
@@ -159,3 +157,45 @@ from `stripe listen` and test API credentials; keep them in an ignored environme
 ## Support chat
 
 `CRISP_WEBSITE_ID` on the API shows a [Crisp](https://crisp.chat) support chat on the paywall.
+
+## Member usage and budgets
+
+In organization settings, open **Members** on web, desktop or mobile. Owners and admins see
+the current UTC calendar month for each current member. The report counts customer-funded
+usage records in the organization's existing Spaces. It separates provider-reported and fixed
+tariff costs from estimates, flags calls without prices and shows only known token totals.
+Personal connections can contribute to these costs. Operator expenses are excluded.
+
+**Credits** shows settled charges to this organization's wallet. **Held** shows outstanding
+reservations. These can overlap with reported model costs, so don't add the figures together.
+A guest's calls paid from their own wallet do not use the host's credits.
+
+Choose **Edit budget** to set a recurring USD limit. Zero blocks new credit reservations.
+Clear the field and choose **Remove budget** to restore unlimited access. Owners can edit all
+budgets. Admins can edit anyone except themselves and the owner. The limit belongs to the
+membership and is removed if the membership is deleted.
+
+The server checks each attributed hosted model or paid service reservation against settled
+charges and holds from the same UTC month, including activity before the limit was set.
+Settlement replaces the hold in the original reservation month. A final cost above the hold
+can put a member over budget. Lowering a limit leaves existing work in place. Personal keys,
+subscriptions, computer time, separate media charges and purchases outside the credit wallet
+are outside this limit. Reopen Members to refresh usage.
+
+## Android subscriptions
+
+To offer the Standard own-key plan alongside web billing, upload an Android build with
+Play Billing support. In Play Console, create the subscription `own_key` with auto-renewing
+base plans `monthly` and `yearly`. Add a seven-day new-customer offer named `trial` to each.
+The app displays the recurring price returned by Play.
+
+Enable the Android Publisher API and grant a dedicated service account access to view
+financial data and manage subscriptions for this app. Configure Play to publish subscription
+and voided purchase notifications to a Pub/Sub topic. Create an authenticated push subscription
+using that account, with the endpoint and audience both set to
+`https://app.example.com/api/v1/billing/store/webhook` on your own domain. Keep the Pub/Sub envelope.
+
+Set `STORE_BILLING_CONFIG` on the API to the service account JSON with two additional fields,
+`packageName` (the Android application ID) and `pushAudience` (the exact audience above).
+Store it as a secret. Omit it to leave store billing disabled. Use an internal track and a
+Play license tester to verify activation, renewal and cancellation before rollout.

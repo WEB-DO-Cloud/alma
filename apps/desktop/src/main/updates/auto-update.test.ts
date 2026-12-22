@@ -210,24 +210,15 @@ describe("reduceUpdateState", () => {
     expect(state).toMatchObject({ phase: "idle", availableVersion: null, checkedAt: NOW });
   });
 
-  it("stays quiet on an automatic check when the feed is empty", () => {
+  it("goes quiet on a missing feed instead of nagging every launch", () => {
     const state = apply([
       { type: "check-start" },
       { type: "failed", error: new Error("HttpError: 404 Not Found"), userInitiated: false },
     ]);
     expect(state.phase).toBe("unsupported");
-    expect(state.message).toBeNull();
+    expect(state.message).toContain("No desktop releases");
     expect(reduceUpdateState(state, { type: "check-start" }, NOW)).toBe(state);
     expect(shouldCheck(state, 10_000_000, 0)).toBe(false);
-  });
-
-  it("explains an empty feed when the person checks for updates", () => {
-    const state = apply([
-      { type: "check-start" },
-      { type: "failed", error: new Error("HttpError: 404 Not Found"), userInitiated: true },
-    ]);
-    expect(state.phase).toBe("unsupported");
-    expect(state.message).toContain("No desktop releases");
   });
 
   it("keeps a verified download when the updater emits a late failure", () => {
@@ -665,7 +656,7 @@ describe("DesktopUpdateController", () => {
       message: "The update could not be completed. Try again later.",
     });
     vi.mocked(fake.updater.quitAndInstall).mockImplementation(() => undefined);
-    expect(await controller.install()).toMatchObject({ phase: "ready", message: null });
+    expect(await controller.install()).toMatchObject({ phase: "installing", message: null });
     expect(fake.updater.quitAndInstall).toHaveBeenCalledTimes(3);
     expect(fake.updater.downloadUpdate).toHaveBeenCalledTimes(1);
   });
@@ -691,7 +682,7 @@ describe("DesktopUpdateController", () => {
     await controller.check(false);
     await vi.waitFor(() => expect(controller.state().phase).toBe("ready"));
 
-    expect(await controller.install()).toMatchObject({ phase: "ready", message: null });
+    expect(await controller.install()).toMatchObject({ phase: "installing", message: null });
     expect(fake.updater.quitAndInstall).toHaveBeenCalledTimes(1);
 
     fake.emit("error", new Error("installer failed after returning"));
@@ -702,7 +693,7 @@ describe("DesktopUpdateController", () => {
     });
     expect(onInstallFailure).toHaveBeenCalledTimes(1);
 
-    expect(await controller.install()).toMatchObject({ phase: "ready", message: null });
+    expect(await controller.install()).toMatchObject({ phase: "installing", message: null });
     expect(fake.updater.quitAndInstall).toHaveBeenCalledTimes(2);
     expect(fake.updater.downloadUpdate).toHaveBeenCalledTimes(1);
   });
@@ -725,7 +716,7 @@ describe("DesktopUpdateController", () => {
 
     fake.emit("error", new Error("socket hang up"));
     expect(controller.state()).toEqual(ready);
-    expect(await controller.install()).toMatchObject({ phase: "ready", message: null });
+    expect(await controller.install()).toMatchObject({ phase: "installing", message: null });
     expect(fake.updater.quitAndInstall).toHaveBeenCalledTimes(1);
   });
 
@@ -744,7 +735,7 @@ describe("DesktopUpdateController", () => {
     const controller = new DesktopUpdateController(packaged, async () => fake.updater, clock);
 
     await controller.check(false);
-    expect(controller.state()).toMatchObject({ phase: "unsupported", message: null });
+    expect(controller.state().phase).toBe("unsupported");
 
     await controller.check(true);
     expect(fake.updater.checkForUpdates).toHaveBeenCalledTimes(2);
@@ -752,7 +743,7 @@ describe("DesktopUpdateController", () => {
   });
 
   describe("with a download verifier", () => {
-    const downloaded = { version: "0.2.0", downloadedFile: "/cache/Rakazo-0.2.0.AppImage" };
+    const downloaded = { version: "0.2.0", downloadedFile: "/cache/ALMA-0.2.0.AppImage" };
 
     function verifiedUpdater() {
       let fake: ReturnType<typeof fakeUpdater>;

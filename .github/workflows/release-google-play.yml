@@ -23,8 +23,14 @@ concurrency:
 
 jobs:
   release:
+    env:
+      RAKAZO_EXPO_PROJECT_ID: ${{ vars.ALMA_EXPO_PROJECT_ID }}
+      ALMA_COUNTER_REVIEW: ${{ vars.ALMA_ANDROID_COUNTER_REVIEW }}
+      RAKAZO_EXPO_OWNER: ${{ vars.ALMA_EXPO_OWNER }}
     name: Build Android and submit to Google Play
-    if: github.ref == 'refs/heads/main'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: github.ref == 'refs/heads/main' && vars.ALMA_MOBILE_RELEASE_ENABLED == 'true' && vars.ALMA_EXPO_PROJECT_ID != '' && vars.ALMA_EXPO_OWNER == 'damiencals-team' && vars.ALMA_NATIVE_CUTOVER_VERIFIED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -66,14 +72,16 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
+          node scripts/check-release-identity.cjs android production
           pnpm exec eas build --platform android --profile production --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+          node scripts/check-release-identity.cjs android production "$RUNNER_TEMP/build.json"
           id="$(jq -er '.[0].id' "$RUNNER_TEMP/build.json")"
           url="$(jq -er '.[0].artifacts.applicationArchiveUrl // .[0].artifacts.buildUrl' "$RUNNER_TEMP/build.json")"
           [[ "$url" == https://* ]]
-          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/rakazo.aab" "$url"
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/alma.aab" "$url"
           echo "id=$id" >> "$GITHUB_OUTPUT"
       - name: Check bundle optimization
-        run: python3 .github/scripts/check-android-bundle.py "$RUNNER_TEMP/rakazo.aab"
+        run: python3 .github/scripts/check-android-bundle.py "$RUNNER_TEMP/alma.aab"
       # EAS holds the upload key and the Google service account. Nothing private is written to Git.
       - name: Submit to Google Play
         working-directory: apps/mobile

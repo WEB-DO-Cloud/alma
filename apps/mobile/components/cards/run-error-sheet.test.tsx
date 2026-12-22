@@ -288,11 +288,17 @@ it("offers provider recovery once the chat reaches its live end", () => {
   expect(liveEndRunError(null, null)).toBeNull();
 });
 
-it("says the last loaded messages stay on screen when a refresh fails", () => {
+it("shows the fetch failure with saved-messages context and retry when a refresh fails", () => {
   const node = mount(
-    createElement(ThreadFetchErrorNotice, { error: "Network request failed", showingSaved: true }),
+    createElement(ThreadFetchErrorNotice, {
+      error: "Could not reach the server",
+      showingSaved: true,
+      retry: { onPress: vi.fn(), busy: false },
+    }),
   );
-  expect(node.textContent).toBe("Couldn't refresh. Showing the last loaded messages.");
+  expect(node.textContent).toContain("Could not reach the server");
+  expect(node.textContent).toContain("Showing the last loaded messages.");
+  expect(node.textContent).toContain("Try again");
   expect(
     mount(createElement(ThreadFetchErrorNotice, { error: null, showingSaved: true })).textContent,
   ).toBe("");
@@ -306,16 +312,4 @@ it("draws the error notice as a filled card without an outline", () => {
   expect(style.backgroundColor).toBe("native-fill");
   expect(style).not.toHaveProperty("borderWidth");
   expect(style).not.toHaveProperty("borderColor");
-});
-
-describe("managed model recovery", () => {
-  it.each([
-    "Connect your own API key in Models or choose ALMA credits in Billing.",
-    "401: Unauthorized",
-    '404: {"message":"Model unavailable"}',
-  ])("offers no model or key action for %s when ALMA manages the model", (details) => {
-    const error = normalizeRunError(details);
-    expect(runErrorActionLabel(error)).not.toBeNull();
-    expect(runErrorActionLabel(error, { managedModel: true })).toBeNull();
-  });
 });

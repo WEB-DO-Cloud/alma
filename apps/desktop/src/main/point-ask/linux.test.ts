@@ -268,7 +268,7 @@ describe("placing point windows on Hyprland", () => {
     const pattern = new RegExp(HYPRLAND_RULE.match(/title = "([^"]+)"/)![1]!);
     for (const title of ["ALMA Point 1.2", "ALMA Point and Ask 3"])
       expect(pattern.test(title)).toBe(true);
-    for (const title of ["Rakazo", "ALMA Point and Ask", "ALMA Point 1 - Firefox"])
+    for (const title of ["ALMA", "ALMA Point and Ask", "ALMA Point 1 - Firefox"])
       expect(pattern.test(title)).toBe(false);
     expect(HYPRLAND_RULE).toMatch(/no_blur = true, no_dim = true/);
     expect(SWAY_RULE).toContain(pattern.source);

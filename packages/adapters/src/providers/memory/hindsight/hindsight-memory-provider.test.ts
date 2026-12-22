@@ -258,7 +258,7 @@ describe("Hindsight saves", () => {
         {
           content: "Prefers tea.",
           context:
-            "A fact an ALMA AI assistant chose to remember about the people it works for and their work",
+            "A fact a ALMA AI assistant chose to remember about the people it works for and their work",
           timestamp: expect.any(String),
         },
       ],

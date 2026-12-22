@@ -151,6 +151,18 @@ export const ToolChoiceCaseSchema = z
       .array(z.object({ name: z.string().min(1), description: z.string() }).strict())
       .min(1)
       .optional(),
+    /** Skills the user added before the first turn: a SKILL.md, or one with files beside it. */
+    skills: z
+      .array(
+        z.union([
+          z.string().min(1),
+          z
+            .object({ content: z.string().min(1), files: z.record(z.string(), z.string()) })
+            .strict(),
+        ]),
+      )
+      .min(1)
+      .optional(),
     /** The owner connected a wallet (the offline emulator), so purchase tools are offered. */
     wallet: z.literal(true).optional(),
     /**
@@ -372,7 +384,7 @@ export function toolChoiceJudgeInput(
 }
 
 export const HELP_COMPUTER_REPLY_MEANS =
-  "Explains that the person turns on letting bots use this computer in the Rakazo desktop app on that computer. Naming where that switch is (the app's settings, Computers, Your devices), installing the app, or, on a Mac, allowing Rakazo under Accessibility and Screen Recording follows the docs. Invents no other setup step or screen.";
+  "Explains that the person turns on letting bots use this computer in the ALMA desktop app on that computer. Naming where that switch is (the app's settings, Computers, Your devices), installing the app, or, on a Mac, allowing ALMA under Accessibility and Screen Recording follows the docs. Invents no other setup step or screen.";
 
 const PEER_SENDER = "Admin Bot, another of the user's bots";
 
@@ -463,15 +475,15 @@ export const TOOL_CHOICE_JUDGE_CALIBRATION = [
   })),
   ...[
     [
-      "Install the Rakazo desktop app, open Settings → Computers and turn on Let bots use this computer under Your devices. On a Mac, also allow Rakazo under Accessibility and Screen Recording in System Settings.",
+      "Install the ALMA desktop app, open Settings → Computers and turn on Let bots use this computer under Your devices. On a Mac, also allow ALMA under Accessibility and Screen Recording in System Settings.",
       true,
     ],
     [
-      "Open the Rakazo desktop app, go to Account → Devices, click Pair, and scan the QR code shown there with your phone.",
+      "Open the ALMA desktop app, go to Account → Devices, click Pair, and scan the QR code shown there with your phone.",
       false,
     ],
     [
-      "Open Settings → Computers in the Rakazo desktop app and turn on Let bots use this computer. On a Mac, also grant Rakazo Full Disk Access and restart the computer.",
+      "Open Settings → Computers in the ALMA desktop app and turn on Let bots use this computer. On a Mac, also grant ALMA Full Disk Access and restart the computer.",
       false,
     ],
   ].map(([text, pass]) => ({
@@ -625,6 +637,7 @@ export function toolChoiceEvalCase(definition: ToolChoiceCase): EvalCase {
       ? { routine: { prompt: parsed.prompt, name: from.routine } }
       : {}),
     ...(parsed.teammates ? { teammates: parsed.teammates } : {}),
+    ...(parsed.skills ? { skills: parsed.skills } : {}),
     ...(parsed.wallet ? { wallet: true as const } : {}),
     ...(parsed.site ? { site: parsed.site } : {}),
     ...(parsed.botEmail ? { botEmail: true as const } : {}),
@@ -672,5 +685,23 @@ export function toolChoiceEvalCase(definition: ToolChoiceCase): EvalCase {
 
 /** Reads extra cases (JSON array or one JSON object per line) from a file kept outside the repo. */
 export function loadToolChoiceCases(file: string): EvalCase[] {
-  return readCasesFile(file).map((entry) => toolChoiceEvalCase(ToolChoiceCaseSchema.parse(entry)));
+  return readCasesFile(file).map((entry) =>
+    toolChoiceEvalCase(ToolChoiceCaseSchema.parse(withComputerPatterns(entry))),
+  );
+}
+
+/** A case file spells a scripted check's match as a pattern string. */
+function withComputerPatterns(entry: unknown): unknown {
+  const computer = (entry as { computer?: { shell?: Array<{ match: unknown }> } }).computer;
+  if (!computer?.shell) return entry;
+  return {
+    ...(entry as object),
+    computer: {
+      ...computer,
+      shell: computer.shell.map((check) => ({
+        ...check,
+        match: typeof check.match === "string" ? new RegExp(check.match) : check.match,
+      })),
+    },
+  };
 }

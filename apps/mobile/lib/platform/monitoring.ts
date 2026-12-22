@@ -9,7 +9,6 @@ import {
   sanitizeMonitoringEvent,
 } from "@rakazo/logging/monitoring";
 import type * as NativeSentry from "@sentry/react-native";
-import { mobileReportingEnabled } from "../sentry-policy";
 import type { NativeApplication, StartupErrorStorage } from "./startup-error";
 import {
   clearStartupError,
@@ -158,8 +157,7 @@ export function configureMobileMonitoring(
       if (configRequest === request) configRequest = undefined;
     }
     if (current !== generation) return;
-    const dsn = config.dsn;
-    if (!dsn || !mobileReportingEnabled(dsn)) {
+    if (!config.dsn) {
       configured = true;
       errors.install(undefined);
       pendingStartupError = undefined;
@@ -175,7 +173,7 @@ export function configureMobileMonitoring(
       if (current !== generation) return;
       const userId = isMonitoringUserId(config.userId) ? config.userId : undefined;
       Sentry.init({
-        dsn: nativeMonitoringDsn(base, dsn, "mobile"),
+        dsn: nativeMonitoringDsn(base, config.dsn, "mobile"),
         environment: config.environment ?? undefined,
         // Keep the native binary release for symbolication, distinct from the server release.
         sendDefaultPii: false,

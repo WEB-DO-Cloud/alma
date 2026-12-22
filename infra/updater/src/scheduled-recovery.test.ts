@@ -11,8 +11,8 @@ import { resolveUpdaterConfig } from "./updater-logic.js";
 
 const older = "1".repeat(40);
 const newer = "2".repeat(40);
-const appImage = "ghcr.io/web-do-cloud/alma/app";
-const computerImage = "ghcr.io/web-do-cloud/alma/computer";
+const appImage = "ghcr.io/web-do-cloud/alma-clean/app";
+const computerImage = "ghcr.io/web-do-cloud/alma-clean/computer";
 const cachePrefix = `cached-${createHash("sha256").update("cache-test").digest("hex").slice(0, 16)}-`;
 const cachedOlder = `${cachePrefix}${"1".repeat(64)}`;
 const cachedNewer = `${cachePrefix}${"2".repeat(64)}`;
@@ -186,6 +186,10 @@ async function fixture(env: string, commit: string, computers = false) {
         state.computer = `${computerImage}:${options.env.RAKAZO_COMPUTER_IMAGE_TAG}`;
       return ok();
     }
+    if (args[0] === "run") {
+      const migrations = { [older[0] ?? ""]: "0001_init", [newer[0] ?? ""]: "0001_init,0002_drop" };
+      return ok(migrations[args.at(-3)?.at(-1) ?? ""] ?? "");
+    }
     throw new Error(`Unexpected Docker command: ${args.join(" ")}`);
   };
   return {
@@ -315,7 +319,10 @@ describe("scheduled release state and recovery", () => {
     expect(result.ok).toBe(false);
     expect(result.restart).toBe("manual");
     expect(result.restartAdvice).toContain("not retried as recovery");
-    expect(subject.calls.filter(({ args }) => args.includes("up"))).toHaveLength(1);
+    const up = subject.calls.filter(({ args }) => args.includes("up"));
+    expect(up).toHaveLength(1);
+    // The older worker still runs, so the newer release's deferred drop must wait.
+    expect(up[0]?.env.RAKAZO_DEPLOYED_MIGRATIONS).toBe("0001_init");
     expect(result.steps.some((step) => step.id === "recover")).toBe(false);
     expect(await subject.env()).toContain(`RAKAZO_IMAGE_TAG_PREVIOUS=sha-${older}`);
   });
@@ -498,7 +505,7 @@ describe("scheduled release state and recovery", () => {
     const response = await subject.app.request("/apply", {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ repoUrl: "https://github.com/WEB-DO-Cloud/alma", branch: "main" }),
+      body: JSON.stringify({ repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean", branch: "main" }),
     });
     expect(response.status).toBe(400);
     expect(await response.text()).toContain("Could not verify the supervisor's computer image");
@@ -737,7 +744,7 @@ describe("scheduled release state and recovery", () => {
     const result = await subject.app.request("/apply", {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ repoUrl: "https://github.com/WEB-DO-Cloud/alma", branch: "main" }),
+      body: JSON.stringify({ repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean", branch: "main" }),
     });
     await expect(result.json()).resolves.toMatchObject({ ok: false, restart: "not-required" });
     expect(
@@ -763,7 +770,7 @@ describe("scheduled release state and recovery", () => {
     const applied = await subject.app.request("/apply", {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ repoUrl: "https://github.com/WEB-DO-Cloud/alma", branch: "main" }),
+      body: JSON.stringify({ repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean", branch: "main" }),
     });
     await expect(applied.json()).resolves.toMatchObject({ ok: true });
     expect(await subject.env()).toContain(`RAKAZO_COMPUTER_IMAGE_TAG_PREVIOUS=${cachedOlder}\n`);

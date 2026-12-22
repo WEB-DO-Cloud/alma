@@ -1,10 +1,12 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import type { CapabilityInstall, ConnectionCatalogItem, McpServer } from "@rakazo/contracts";
-import { catalogItemLabel, mcpServerNeedsSignIn } from "@rakazo/contracts";
+import { mcpServerNeedsSignIn } from "@rakazo/contracts";
 import { catalogItemAccounts, catalogItemKey, mcpPresetSite } from "@rakazo/core";
 import { Button } from "@rakazo/ui-web";
 import { ChevronRight, Trash2 } from "lucide-react";
 import { useId } from "react";
+import { ErrorNotice } from "../../components/ErrorNotice";
+import { AgentAccessControl } from "../../components/integrations/agent-access";
 import type { PluginSelection } from "../../components/integrations/plugin-marketplace";
 import {
   PluginLogo,
@@ -16,6 +18,7 @@ import {
   AvailabilityControl,
   AvailabilityLabel,
 } from "../../components/integrations/space-availability";
+import { useMcpAccess } from "../integrations/use-mcp-access";
 import type { TileContext } from "./parts";
 import { ConnectionStatus, ConnectorIcon, ViewTitle } from "./parts";
 import type { PluginConnections } from "./use-plugin-connections";
@@ -53,7 +56,6 @@ export function ManageView({
   onOpenPlugin: (selection: PluginSelection) => void;
   onBack: () => void;
 }) {
-  const { i18n } = useLingui();
   const { mcpError, mcpQuery, sources, pending, refresh } = state;
   const appPlugins = connectorInstalls;
   const hasApps = appCount > 0 || Boolean(mcpError);
@@ -63,7 +65,7 @@ export function ManageView({
 
       {hasApps ? (
         <section data-testid="connected-apps">
-          {onOpenMcp && standaloneServers.length ? (
+          {onOpenMcp && state.mcpServers.length > 0 ? (
             <div className="mb-2 flex justify-end">
               <Button variant="link" size="xs" onClick={onOpenMcp}>
                 <Trans>Manage MCP servers</Trans>
@@ -111,17 +113,30 @@ export function ManageView({
                     logo={server.logo}
                     site={mcpPresetSite(server.endpoint) ?? server.endpoint}
                   />
-                  <span className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1">
                     <span className="block truncate text-body-lg font-medium">{server.name}</span>
                     <ConnectionStatus server={server} />
-                  </span>
+                    {!server.organization && server.manageable !== false ? (
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
+                        {!server.accountOfId ? (
+                          <AvailabilityControl
+                            kind="mcpServer"
+                            id={server.id}
+                            availability={server.availability}
+                            onChanged={refresh}
+                          />
+                        ) : null}
+                        <ServerAgents server={server} />
+                      </div>
+                    ) : null}
+                  </div>
                   {server.organization ? (
                     <span className="shrink-0 text-body-sm text-muted-foreground">
                       <Trans>Organization</Trans>
                     </span>
-                  ) : (
+                  ) : server.manageable === false ? (
                     <AvailabilityLabel availability={server.availability} />
-                  )}
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -130,6 +145,14 @@ export function ManageView({
                 <ToolSourceRow
                   key={source.id}
                   source={source}
+                  servers={
+                    state.mcpServers?.filter(
+                      (server) =>
+                        server.installId === source.id &&
+                        !server.organization &&
+                        server.manageable !== false,
+                    ) ?? []
+                  }
                   confirming={confirmingSource === source.id}
                   removing={pending === source.id}
                   onRemove={onRemoveSource}
@@ -144,13 +167,38 @@ export function ManageView({
   );
 }
 
+function ServerAgents({ server }: { server: McpServer }) {
+  const { bots, accessOf, assignmentsReady, agentsSave, setServerAgents, accessError, loadFailed } =
+    useMcpAccess();
+  if (loadFailed)
+    return (
+      <span role="alert">
+        <Trans>Could not load bot access</Trans>
+      </span>
+    );
+  return (
+    <>
+      <AgentAccessControl
+        withOneBot
+        bots={bots}
+        access={accessOf(server)}
+        disabled={!assignmentsReady || agentsSave.pending}
+        onChange={(next) => setServerAgents(server, next)}
+      />
+      {accessError ? <ErrorNotice error={accessError} /> : null}
+    </>
+  );
+}
+
 function ToolSourceRow({
+  servers,
   source,
   confirming,
   removing,
   onRemove,
   refresh,
 }: {
+  servers: McpServer[];
   source: CapabilityInstall;
   confirming: boolean;
   removing: boolean;
@@ -165,7 +213,7 @@ function ToolSourceRow({
       className="flex min-w-0 items-center gap-3 rounded-xl px-2.5 py-2"
     >
       <ConnectorIcon name={source.name} />
-      <span className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1">
         <span id={nameId} className="block truncate text-body-lg font-medium">
           {source.name}
         </span>
@@ -173,15 +221,21 @@ function ToolSourceRow({
           {source.kind === "api" ? "OpenAPI" : source.kind === "graphql" ? "GraphQL" : "MCP"}{" "}
           {source.source}
         </span>
-        <span className="mt-1 block">
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
           <AvailabilityControl
             kind="install"
             id={source.id}
             availability={source.availability}
             onChanged={refresh}
           />
-        </span>
-      </span>
+          {servers.map((server) => (
+            <div key={server.id}>
+              {servers.length > 1 ? server.name : null}
+              <ServerAgents server={server} />
+            </div>
+          ))}
+        </div>
+      </div>
       <Button
         type="button"
         variant={confirming ? "destructive" : "secondary"}
@@ -242,8 +296,7 @@ function InstalledPluginRow({
 }
 
 function ConnectedAppRow({ item, context }: { item: ConnectionCatalogItem; context: TileContext }) {
-  const { t, i18n } = useLingui();
-  const label = catalogItemLabel(item, i18n.locale);
+  const { t } = useLingui();
   const { connections, onOpenApp } = context;
   const key = catalogItemKey(item);
   const shared = catalogItemAccounts(connections.connections, item).some((row) => row.organization);
@@ -254,7 +307,7 @@ function ConnectedAppRow({ item, context }: { item: ConnectionCatalogItem; conte
         <ConnectorIcon name={item.name} logo={item.logo} />
         <span className="min-w-0 flex-1 text-start">
           <span className="block truncate text-body-lg font-medium text-foreground">
-            {label}
+            {item.name}
           </span>
           {shared ? (
             <span className="block text-body-sm text-muted-foreground">
@@ -275,7 +328,7 @@ function ConnectedAppRow({ item, context }: { item: ConnectionCatalogItem; conte
               variant="destructive-ghost"
               size="icon-sm"
               className="shrink-0 pointer-fine:pointer-events-none pointer-fine:opacity-0 pointer-fine:group-focus-within/app:pointer-events-auto pointer-fine:group-focus-within/app:opacity-100 pointer-fine:group-hover/app:pointer-events-auto pointer-fine:group-hover/app:opacity-100"
-              aria-label={t`Remove ${label}`}
+              aria-label={t`Remove ${item.name}`}
               disabled={Boolean(connections.pending)}
               onClick={() => void connections.uninstall(item)}
             >

@@ -61,14 +61,6 @@ vi.mock("@rakazo/chat-ui/web", () => ({
     return { icon: null, unusable: () => undefined };
   },
 }));
-vi.mock("@lingui/react/macro", () => ({
-  useLingui: () => ({
-    i18n: { locale: "en" },
-    t: (parts: TemplateStringsArray, ...values: unknown[]) => String.raw({ raw: parts }, ...values),
-  }),
-  Trans: ({ children }: { children: ReactNode }) => children,
-  Plural: ({ value, other }: { value: number; other: string }) => other.replace("#", `${value}`),
-}));
 vi.mock("@rakazo/ui-web", () => {
   const Container = ({ children, summary }: { children?: ReactNode; summary?: ReactNode }) => (
     <div>
@@ -276,7 +268,7 @@ describe("plugin detail", () => {
     await click("Sign in");
     const alert = container.querySelector('[role="alert"]');
     expect(alert?.querySelector("a")?.getAttribute("href")).toBe(
-      "https://app.alma.com.do/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+      "https://alma.invalid/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
     );
     api.connect.mockRejectedValue(new Error("Could not sign in"));
     await click("Sign in");
@@ -323,42 +315,6 @@ describe("plugin detail", () => {
     );
   });
 
-  it("keeps managed Connect enabled when the plugin preview fails", async () => {
-    api.preview.mockRejectedValue(new Error("preview down"));
-    const onConnect = vi.fn();
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    await act(async () =>
-      root.render(
-        <QueryClientProvider client={queryClient}>
-          <PluginDetail
-            selection={{ source, installedSource: source, name: "Gmail" }}
-            installs={[]}
-            servers={[]}
-            assigned={new Set()}
-            managed={{
-              name: "Gmail",
-              logo: null,
-              connected: false,
-              connecting: false,
-              onConnect,
-              onManage: vi.fn(),
-            }}
-            onBack={onBack}
-            onChanged={onChanged}
-          />
-        </QueryClientProvider>,
-      ),
-    );
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(container.textContent).toContain("preview down");
-    expect((button("Connect") as HTMLButtonElement).disabled).toBe(false);
-    await click("Connect");
-    expect(onConnect).toHaveBeenCalled();
-    expect(api.install).not.toHaveBeenCalled();
-  });
-
   it("connects the managed app of the same brand instead of the plugin's connector", async () => {
     const onConnect = vi.fn();
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -388,36 +344,6 @@ describe("plugin detail", () => {
     expect(onConnect).toHaveBeenCalled();
     expect(api.install).not.toHaveBeenCalled();
     expect(container.textContent).not.toContain("https://notes.example.test/mcp");
-  });
-
-  it("hides the catalog connection once the plugin connector is installed", async () => {
-    const onConnect = vi.fn();
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    await act(async () =>
-      root.render(
-        <QueryClientProvider client={queryClient}>
-          <PluginDetail
-            selection={{ source, installedSource: source, name: "Gmail" }}
-            installs={[{ ...install, config: { ...preview, parts: ["connector"] } }]}
-            servers={[server]}
-            assigned={new Set()}
-            managed={{
-              name: "Gmail",
-              logo: null,
-              connected: false,
-              connecting: false,
-              onConnect,
-              onManage: vi.fn(),
-            }}
-            onBack={onBack}
-            onChanged={onChanged}
-          />
-        </QueryClientProvider>,
-      ),
-    );
-    expect(container.textContent).toContain("https://notes.example.test/mcp");
-    expect(onConnect).not.toHaveBeenCalled();
-    expect(() => button("Connect")).toThrow();
   });
 
   it("opens an installed plugin skill's saved instructions", async () => {

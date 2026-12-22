@@ -9,7 +9,7 @@ import type {
   ThinkingLevel,
 } from "@rakazo/contracts";
 import { BOT_NAME_MAX_LENGTH, isBuiltinToolName, resolveBotAvatarSet } from "@rakazo/contracts";
-import { botModelKey, botModelState, catalogModelLabel, composerDraftKey } from "@rakazo/core";
+import { botModelKey, botModelState, composerDraftKey } from "@rakazo/core";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
 import {
   Button,
@@ -25,6 +25,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, MoreHorizontal, Plus, X } from 
 import type { ComponentProps, ReactNode } from "react";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { BotEmailAddressField } from "../../../components/BotEmailAddressField";
+import { ComputerAwake } from "../../../components/computers/ComputerAwake";
 import { ComputerHomeVersions } from "../../../components/computers/ComputerHomeVersions";
 import { ErrorBoundary, lazyOverlay, SectionLoadFailed } from "../../../components/ErrorBoundary";
 import { PagesList } from "../../../components/pages/PagesList";
@@ -51,6 +52,7 @@ import {
 } from "./bot-settings-sections";
 import { BrowserRoutingSetting } from "./browser-routing-setting";
 import { InstructionSettings } from "./instruction-settings";
+import { MeetingSpeechSettings } from "./meeting-speech-settings";
 import { MemorySuggestionsSection } from "./memory-suggestions-section";
 
 const ScratchpadSection = lazyComponent(() =>
@@ -182,7 +184,6 @@ export function BotSettings({
     readAloud: bot.autoSpeak || Boolean(bot.voiceId),
     dailyCheckIns: bot.dailyCheckIns === false,
     crossSpaceCommunication: bot.crossSpaceCommunication === false,
-    fleetManagement: !bot.fleetManagement,
     tools: (bot.disabledBuiltinTools ?? []).length > 0,
     replyMode: bot.replyMode === "messages",
   };
@@ -193,7 +194,6 @@ export function BotSettings({
     dailyCheckIns: changedBefore.dailyCheckIns || changedNow.dailyCheckIns,
     crossSpaceCommunication:
       changedBefore.crossSpaceCommunication || changedNow.crossSpaceCommunication,
-    fleetManagement: changedBefore.fleetManagement || changedNow.fleetManagement,
     tools: changedBefore.tools || changedNow.tools,
     replyMode: changedBefore.replyMode || changedNow.replyMode,
   };
@@ -319,10 +319,6 @@ export function BotSettings({
     me,
     modelKey,
   });
-  const managedModel = me?.managedModel === true;
-  const managedLabel = managedModel
-    ? catalogModelLabel(catalog, me?.defaultProvider, me?.defaultModel)
-    : null;
   const lockedModel = useMemberLimits().model;
   const lockedModelLabel = lockedModel
     ? (catalog
@@ -596,7 +592,7 @@ export function BotSettings({
       {view === "pages" ? <PagesList botId={bot.id} /> : null}
       {/* Stays mounted so drafts and the open sections survive a visit to a whole list. */}
       <div hidden={view !== "settings"}>
-        <PanelHeader align="end">
+        <PanelHeader actionsOnly>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={<Button variant="floating" size="icon-lg" aria-label={t`More actions`} />}
@@ -742,38 +738,27 @@ export function BotSettings({
           {/* Stays mounted so an instructions or description draft survives folding it away. */}
           <div id={`${ids}-settings`} hidden={!settingsOpen} className="space-y-6 pt-2">
             <SettingsCard>
-              {managedModel ? (
-                <div ref={modelRef}>
-                  <p className="text-label font-medium text-muted-foreground">
-                    <Trans>Model</Trans>
-                  </p>
-                  <p id={`${ids}-model`} className="text-body text-foreground">
-                    {managedLabel}
-                  </p>
-                </div>
-              ) : (
-                <ModelRow
-                  ids={ids}
-                  containerRef={modelRef}
-                  locked={lockedModelLabel}
-                  choices={modelChoices}
-                  connectProviders={connectableCliProviders}
-                  onConnectProvider={onConnectProvider}
-                  value={shownKey}
-                  onModelChange={(key) => {
-                    const picked = pickedModelKey(key);
-                    if (picked === undefined) return;
-                    setModelKey(picked);
-                    setThinkingLevel("");
-                  }}
-                  thinkingOptions={thinkingOptions}
-                  thinkingLevel={(thinkingLevel || defaultThinkingLevel) as ThinkingLevel}
-                  onThinkingLevelChange={(level) =>
-                    setThinkingLevel(savedThinkingLevel(level as ThinkingLevel) ?? "")
-                  }
-                  disabled={saving || !canEdit}
-                />
-              )}
+              <ModelRow
+                ids={ids}
+                containerRef={modelRef}
+                locked={lockedModelLabel}
+                choices={modelChoices}
+                connectProviders={connectableCliProviders}
+                onConnectProvider={onConnectProvider}
+                value={shownKey}
+                onModelChange={(key) => {
+                  const picked = pickedModelKey(key);
+                  if (picked === undefined) return;
+                  setModelKey(picked);
+                  setThinkingLevel("");
+                }}
+                thinkingOptions={thinkingOptions}
+                thinkingLevel={(thinkingLevel || defaultThinkingLevel) as ThinkingLevel}
+                onThinkingLevelChange={(level) =>
+                  setThinkingLevel(savedThinkingLevel(level as ThinkingLevel) ?? "")
+                }
+                disabled={saving || !canEdit}
+              />
               <SwitchRow
                 id={`${ids}-notify-finish`}
                 label={<Trans>Notifications</Trans>}
@@ -792,6 +777,7 @@ export function BotSettings({
                 onChange={(checked) => setComputerMode(checked ? "dedicated" : "team")}
               />
               {/* Read only once the settings are open: listing versions reads object storage. */}
+              {settingsOpen && canEdit ? <ComputerAwake botId={bot.id} /> : null}
               {settingsOpen ? <ComputerHomeVersions botId={bot.id} /> : null}
               {settingsOpen ? <BrowserRoutingSetting key={bot.id} botId={bot.id} /> : null}
               {changed.readAloud ? (
@@ -836,18 +822,16 @@ export function BotSettings({
                   }}
                 />
               ) : null}
-              {changed.fleetManagement ? (
-                <SwitchRow
-                  id={`${ids}-fleet-management`}
-                  label={<Trans>Manage other bots</Trans>}
-                  checked={fleetManagement}
-                  disabled={saving || !canEdit}
-                  onChange={(checked) => {
-                    setFleetManagement(checked);
-                    void enqueueSave({ fleetManagement: checked });
-                  }}
-                />
-              ) : null}
+              <SwitchRow
+                id={`${ids}-fleet-management`}
+                label={<Trans>Manage other bots</Trans>}
+                checked={fleetManagement}
+                disabled={saving || !canEdit}
+                onChange={(checked) => {
+                  setFleetManagement(checked);
+                  void enqueueSave({ fleetManagement: checked });
+                }}
+              />
               {changed.replyMode || briefUpdatesLab ? (
                 <SwitchRow
                   id={`${ids}-brief-updates`}
@@ -874,6 +858,7 @@ export function BotSettings({
                 />
               ) : null}
             </SettingsCard>
+            {settingsOpen ? <MeetingSpeechSettings botId={bot.id} canEdit={canEdit} /> : null}
             {canManageAccess && settingsOpen ? (
               <BotAccessSection
                 botId={bot.id}

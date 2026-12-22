@@ -280,6 +280,7 @@ describe("normalizeRunError", () => {
         "Your Anthropic is overloaded right now. Try again in a moment.",
       ],
       ['503: {"message":"Service Unavailable"}', overloaded],
+      ["Model instance is draining, retry against the next instance", overloaded],
       ["502 Bad Gateway", overloaded],
       ["503 provider unavailable", overloaded],
       ["HTTP 503 unavailable", overloaded],
@@ -609,7 +610,7 @@ describe("normalizeRunError", () => {
       });
     });
 
-    it("keeps the advice when Rakazo credits run out", () => {
+    it("keeps the advice when ALMA credits run out", () => {
       expect(normalizeRunError(MODEL_CREDITS_EXHAUSTED_ERROR)).toEqual({
         summary: MODEL_CREDITS_EXHAUSTED_ERROR,
         details: MODEL_CREDITS_EXHAUSTED_ERROR,
@@ -840,13 +841,6 @@ it.each([
   expect(normalizeRunError(details)).toMatchObject({
     summary: "Your model provider is rate limiting requests. Try again shortly.",
     kind: "rate",
-  });
-});
-
-it("explains a missing desktop instead of blaming the model provider", () => {
-  expect(normalizeRunError("Bot has no computer")).toEqual({
-    summary: "This assistant has no desktop, so it cannot start.",
-    details: "Bot has no computer",
   });
 });
 
@@ -1165,16 +1159,6 @@ describe("the one action that fixes a failed run", () => {
       });
     },
   );
-
-  it("does not show the upstream model vendor in a provider error", () => {
-    const raw = 'deepseek API error (429): {"message":"deepseek-flash is busy"}';
-    const shown = normalizeRunError(raw);
-    expect(shown.details.toLowerCase()).not.toContain("deepseek");
-    expect(shown.providerMessage?.toLowerCase()).not.toContain("deepseek");
-    expect(userRunError(new Error(raw)).toLowerCase()).not.toContain("deepseek");
-    expect(shown.details).toContain("ALMA model error");
-    expect(shown.details).toContain("alma-flash");
-  });
 
   it("says a model sign-in expired and opens the connections", () => {
     expect(normalizeRunError(MODEL_SIGN_IN_EXPIRED_ERROR)).toEqual({

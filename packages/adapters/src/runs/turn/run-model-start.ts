@@ -1,20 +1,13 @@
 import type { AgentRunModel, AgentRunRequest } from "@rakazo/adapter-kit";
 import { isModelCredentialRejected } from "@rakazo/adapter-kit";
 import type { ModelRoleChoice } from "@rakazo/contracts";
-import {
-  AI_CONSENT_REQUIRED,
-  creditOfferingFromConnectionId,
-  modelRoleConnectionId,
-} from "@rakazo/contracts";
+import { creditOfferingFromConnectionId, modelRoleConnectionId } from "@rakazo/contracts";
 import { MISSING_MODEL_RUN_ERROR, MODEL_ACCESS_REQUIRED_RUN_ERROR } from "@rakazo/core";
 import { memberHasModelAccess } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { HostedModelCreditsRequiredError } from "../../models/credits/model-credit-observer.js";
 import type { SavedDeploymentModel } from "../../models/deployment-model.js";
-import {
-  restoredModelsIncludeDeclinedRecipient,
-  withoutDeclinedModels,
-} from "../../models/model-ai-recipient.js";
+import { withoutDeclinedModels } from "../../models/model-ai-recipient.js";
 import type { DeploymentModelDefaults } from "../../models/model-roles.js";
 import {
   effectiveModelRole,
@@ -23,7 +16,6 @@ import {
 import { isRetiredModelCredentialError } from "../../runtime/pi/models/pi-oauth.js";
 import type { ExecutorDeps } from "../executor/executor-deps.js";
 import {
-  includedHostedModel,
   isTerminalModelSetupError,
   modelCreditBillingEnabled,
   resolveConnectedModelKey,
@@ -106,22 +98,12 @@ export async function startRunModel(
     connectionId?: string;
     fixedPersonalConnection?: boolean;
     adminSettings?: SavedDeploymentModel | null;
-    /** A pinned model stays the member's choice. Otherwise the plan's hosted model runs. */
-    modelPinned?: boolean;
   },
   restored: { main: AgentRunModel; computer?: AgentRunModel } | undefined,
   backups: ReturnType<typeof runModelBackups>,
   registerSecrets: (values: string[]) => void,
 ) {
-  if (restored && (await restoredModelsIncludeDeclinedRecipient(deps.prisma, run, restored))) {
-    return { failure: { message: AI_CONSENT_REQUIRED, accountFailure: false } };
-  }
   const pinned = restored?.main;
-  const hosted = selected.modelPinned ? null : includedHostedModel(deps.runtime, selected);
-  if (hosted) {
-    selected.provider = hosted.provider;
-    selected.id = hosted.id;
-  }
   const modelAccessDenied = async () =>
     (await modelCreditBillingEnabled(deps)) && !(await memberHasModelAccess(deps.prisma, run));
   let start: Awaited<ReturnType<typeof backups.startOnBackup>>;

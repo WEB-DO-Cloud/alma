@@ -65,7 +65,4 @@ export const KO_MESSAGES: Record<string, string> = {
     "{inviter}님이 ALMA의 {space}에 참여하도록 초대했습니다.",
   "Join {space}": "{space} 참여하기",
   "This invitation expires in 7 days.": "이 초대는 7일 후에 만료됩니다.",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

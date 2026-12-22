@@ -1,17 +1,479 @@
 # Changelog
 
-Notable product changes in Rakazo. See GitHub Releases for tagged builds.
+Notable product changes in ALMA. See GitHub Releases for tagged builds.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.39.0] - 2026-12-21
+
+### Security
+
+- Run secrets are removed from prompts, responses, tool arguments and tool results before content tracing sends them to a tracing collector.
+- Voice provider key checks stop if the provider redirects the request, so the API key is not sent to another host.
+- **Self-host:** Servers set to SSO only (`AUTH_PASSWORD_ENABLED=false`) with OIDC configured now turn off Google and Apple sign-in, even when their credentials are set. Before, people could still sign in without the identity provider.
+- **Self-host:** OIDC discovery no longer follows redirects to a different origin. A separate HTTPS discovery host can still be configured explicitly.
+- **Self-host:** A custom `WHATSAPP_API_URL` must use HTTPS. Leaving it blank still uses the default endpoint.
+- **Self-host:** The app image no longer includes an unused native TypeScript compiler that carried an outdated Go standard library flagged by vulnerability scanners.
+- Listing development sandboxes no longer shows template names and descriptions from other connections in the Space when no provider connection resolves.
+- **Mobile:** The inbox and chats stay locked until the billing check for the current session and Space passes. A failed check shows "Could not load billing" with "Try again".
+
+### Added
+
+- Pin an open Page to the chat, the sidebar, or both.
+- **Web/Desktop:** Click a helper's compact row in chat to open its assignment and response in a read-only side panel.
+- Send `/compact` on its own to compact the chat in place when the agent CLI in use supports it.
+- Saved routines can finish quietly, with no message, when every check passes and there is nothing to report. Later chat history shows a short marker for a saved script's run instead of its full code.
+- Set up an MCP server's OAuth client directly from the chat card. **Your apps** shows which MCP account needs OAuth setup, sign-in or attention.
+- Custom model servers show readable model names in connection settings, role selectors, chat and Usage, with search by name or ID.
+- Server admins can set an OpenAI-compatible server as the default model with **Server URL** and **Model ID**.
+- The computer panel shows when a workspace backup was skipped and which limit blocked it.
+- `GET /api/v1/models` returns an `avatar` path for each bot, which can be fetched with the same API key.
+- **Self-host:** Google or Apple sign-in can be offered with passwords disabled and no OIDC provider. Set `AUTH_SOCIAL_ENABLED=true` to offer them alongside OIDC.
+- **Self-host:** New `DB_POOL_IDLE_MS` closes idle Postgres connections in the API and worker. Leaving it unset keeps the current behavior.
+- **Self-host:** Incremental workspace backups, off by default. A small edit re-uploads only the changed parts instead of the whole backup.
+
+### Changed
+
+- Open work shows only task titles. Expand a title to read its notes. When you check off a task, the bot is told on your next message.
+- Calendar, reminder and routine results show local times with the UTC offset.
+- **Desktop:** On a local desktop server, **Let bots use this computer** pairs the computer while bots stay in their Private or Team sandboxes. Direct execution moves to **Where should bots run?**.
+- Scheduled file and command watches that find no change let the computer sleep soon after the check ends, and slow watch commands are no longer cut off by the sleep timer.
+- After a second failed workspace restore, the computer stops starting automatically and keeps the saved workspace until you choose **Recover**.
+- Voice chat checks your access before answering questions about what it can do, and says when a delegated request fails because of model billing.
+- New NVIDIA selections recommend Nemotron Lightning, and speech and safety models no longer appear in chat model discovery.
+- Workspace backups move less data and upload in parallel, and split into smaller archives when the computer is short on temporary space.
+- Follow-up turns reuse more of the earlier conversation, so continuing a chat is faster and cheaper.
+- **iOS:** Visual polish across Settings, Models, Billing, Activity and New routine, and the bot-to-bot conversation header uses native glass on iOS 26 and later.
+
+### Fixed
+
+- Files a bot wrote before a model error, or while the server was shutting down, are saved in the computer's workspace backup. An interrupted save is handed to the next worker instead of being lost.
+- A failed backup archive with no error details no longer replaces the last good backup.
+- A computer that lost its provider reference no longer wakes to a blank desktop. It shows the recovery error and keeps the original disk.
+- A computer whose last backup was skipped, or whose recovery timed out, keeps its current disk instead of falling back to an older backup.
+- When the Code Mode runtime or its files are missing, bots use direct tools instead of choosing a script that cannot run.
+- Restoring a workspace works on filesystems without atomic directory exchange even when the destination already has files.
+- When two people wake the same team computer at once, the second request waits for it instead of reporting a busy computer.
+- A computer no longer shows as running, or as running with unsaved changes, after another worker has taken it over.
+- A watched path that no longer fits the bot's workspace pauses the watch before it starts a computer, and a watch edited while the computer starts no longer runs its old check. Incomplete command output no longer reports a false change.
+- Follow-up messages keep the earlier tool exchange after approvals, card answers, progress updates, MCP connection cards and messages sent to other bots.
+- Chats with hidden work steps after the last visible reply no longer keep coming back to Unread.
+- MCP tools whose results use the JSON spelling of their declared enum values no longer fail output-schema validation.
+- Remote MCP servers that use carriage-return-only event streams or mixed-case stream types now connect.
+- First requests to some new models no longer fail on the reasoning field or on provider input limits.
+- `MODEL_STREAM_TIMEOUT_MS` also limits the wait for response headers on Gemini and Vertex AI.
+- Gemini Live no longer speaks before the caller does.
+- Work waits for the database to recover instead of failing when a connection-limit error arrives grouped with other errors.
+- A Boat computer is no longer created twice when its create response comes back incomplete.
+- A long command in a development sandbox no longer loses its machine at the idle deadline, and saving a template no longer races cleanup.
+- Text cut to a length limit no longer ends in half a character.
+- A slow save no longer overwrites newer input in connected account renames, the chat app editor, changelog dismissals, and on mobile the Space overrides and voice choice.
+- A chart is no longer replaced by another chart of the same data when a column name contains a separator.
+- Composio account tools keep working if the app directory goes offline during a run.
+- If the chat model picker fails to load, the draft stays usable.
+- Idle Linux bot computers can sleep after a clipboard copy.
+- Page print links with a trailing slash or different capitalization open the print view.
+- **Web:** Scripts recover after the server briefly returns the app page instead of the script file.
+- **Desktop:** On Linux, phone access prefers a wired Ethernet address over a USB one.
+- **Mobile:** Mostly-Arabic replies that start with an English word read right to left, chat tables leave more room for text and prices, and dark-mode checkboxes, thread cards, Vault tabs and delete buttons display correctly.
+- **iOS:** Audio returns to the default mode when moving from voice chat to mixed playback.
+- **Self-host:** After a failed delivery, audit forwarding waits the full retry delay before trying again.
+
+### Self-host upgrade notes
+
+- If `AUTH_PASSWORD_ENABLED=false` and OIDC is configured, Google and Apple sign-in now turn off at startup. Set `AUTH_SOCIAL_ENABLED=true` to keep them.
+- A `WHATSAPP_API_URL` that uses `http://` is now rejected.
+- Leave `HOME_STORAGE_INCREMENTAL` unset until every server has upgraded. Turning it off later keeps existing backups readable.
+- A deploy may wait up to 30 minutes for a draining worker to finish a large final workspace save.
+
+## [0.38.0] - 2026-12-20
+
+### Added
+
+- Ask a side question with `/btw` in a bot chat without changing the main conversation. A "Side chat" link under the original message reopens it, in the side panel on web and desktop or in the chat screen on mobile.
+- Reply to a running background helper with the Reply action on its message. Your instruction goes to that helper only and stays visible in the conversation.
+- Attach an audio or video clip to a private chat message and ask about what you hear or see. Supported models get the original media, not a transcript.
+- Select text on a Page and choose **Cite** to quote it, with an optional note. Collect several passages and send them with one instruction.
+- Video requests can ask for a length in whole seconds. Without one, clips default to four seconds, and ALMA checks that the selected model supports the length.
+- Owners and admins can limit an organization's shared MCP server to the Spaces they choose. Existing servers stay available in every Space until an admin changes this.
+- Bots can find and run skills that come with scripts, such as last30days. The first time a bot uses one on a computer, ALMA copies its files into `./.skills/<name>/` there.
+- **Desktop:** The update circle in the sidebar footer shows download and restart progress, and the update notice and Settings show when the app is restarting to install.
+
+### Changed
+
+- Chat links open without asking by default. To get the confirmation back, turn off **Open links without asking** in Settings → General.
+- Product photos and Markdown images in chat load automatically unless you already turned them off. Turn off **Load web images automatically** in Settings to stop them.
+- Chat tables are plain and roomy: text wraps, every row shows, and row numbers, paging and the toolbar are gone. Copy and expand appear on hover, and Download CSV is in the expanded view. **Mobile:** this needs the new app build.
+- Plain-text diagrams in chat keep their alignment and no longer wrap on narrow screens.
+- Pages scroll behind the floating title and buttons with the same soft fade as chat, and product cards on Pages adjust to narrow windows.
+- Bot computers have Python 3.13 and `uv`: the desktop computer image moves from 3.11, E2B computers get it from the new template, and other remote computers without Python 3.12 or newer install it during setup.
+- New installs of the last30days skill get v5.1.0. Earlier installs stay on their version until reinstalled. After five runs over at least two days, v5.1.0 asks once whether to star its GitHub repository; set `LAST30DAYS_NO_STAR_PROMPT=1` to turn that off.
+- When a tool returns an error without crashing, the bot sees a failed call, so it no longer reports unfinished work as done.
+- Computer backups skip the upload when the workspace matches a backup already saved that day, and restores check free disk space while they unpack.
+- Restoring a saved workspace to a Boat computer is faster and works on filesystems that cannot swap folders in one step, as long as the destination is empty.
+- When an MCP server rejects tool discovery or a connection test, the error shows the HTTP status.
+
+### Fixed
+
+- Signing in to an MCP server with OAuth works again after switching between desktop and web, or between desktop callback ports. An abandoned or failed sign-in no longer touches working credentials.
+- Connecting an MCP server saves it to the Space where you started, even if you switch Spaces during sign-in.
+- Gemini Live uses recent chat history when you continue a chat or resume a call.
+- A queued voice reply plays as soon as the caller stops speaking.
+- Approval prompts for connected app actions no longer show an account hash in the action name.
+- After reviewing one bot from a multi-bot import, you go back to the picker to handle the rest.
+- A bot you just left no longer posts a setup card after you move to a group.
+- A late-finishing avatar upload no longer replaces a newer pick or closes the picker.
+- The restore confirmation dialog is disabled if the computer becomes busy while it is open.
+- Edits to one page are no longer lost if you switch to another page and edit it while the first is saving, and a slow background read no longer replaces a live page's newer data.
+- Pages keep literal double asterisks inside words, and switch back to dark colors after printing.
+- Calendar event and collection forms lock while saving, so edits typed after you submit are no longer lost.
+- Recurring CalDAV meetings stay in their own time zone.
+- A tool result no longer goes missing when an earlier malformed tool call used the same ID, and parallel tool replies stay within their size limit.
+- An upload's file is kept when the connection drops just after it saves.
+- If two Spaces add the same skill at the same moment, it stays in both.
+- An older billing sync can no longer apply an outdated dispute and remove valid credits, and partner sales recorded during a refund are withdrawn correctly.
+- Media jobs that finish while the balance is being read are counted once.
+- Billing shows "<0.1" computer hours when less than six minutes remain, instead of zero.
+- Model prices listed as blank or impossibly large are left out, so a paid model no longer looks free.
+- A new referral code is no longer erased when an earlier billing request finishes after it.
+- Pasted recipients whose display names contain escaped quotes and a comma no longer split into an extra recipient.
+- Incoming mail stays in the conversation addressed to it, even when many replies in a CC'd thread match first.
+- Marking a message unread updates Activity right away.
+- Memory search handles rare Han characters, and emoji no longer break at resumed quotes or transcript page splits.
+- Audit log exports stop at local midnight on days when a clock change skips midnight.
+- When the app catalog cannot load, app search says its results are incomplete instead of reporting no matches.
+- Matching routine runs are merged even when they span several pages of the queue.
+- Saving a credential or refreshing a sign-in no longer briefly holds up other requests on the server.
+- **Web:** Themes and assets still load when the browser's cache storage fails.
+- **Desktop:** Quitting while the app is already shutting down no longer leaves the local database running.
+- **Desktop:** When two windows change the app icon at the same time, the newer choice stays.
+- **Windows:** Shortcuts for pages whose titles start with a reserved device name, such as `CON`, get a usable file name.
+- **Mobile:** A late-finishing send no longer erases a newer draft in the mail reply field.
+- **Mobile:** A document exactly at the upload limit is no longer rejected when the phone does not report its size.
+- **Mobile:** Settings changed while the app is starting are no longer undone when saved settings load.
+- **Mobile:** Switching accounts or servers while notifications are being set up no longer registers push to the wrong session.
+- **Self-host:** Routines scheduled more than about 24 days ahead no longer run almost immediately with the in-memory job queue.
+- **Self-host:** The Space transfer command refuses a bundle with anything after its end record, and refuses preview flags on the command that deletes the source Space.
+
+### Self-host upgrade notes
+
+- If you run bot computers on E2B, rebuild the computer template to get Python 3.13 and `uv`: `E2B_API_KEY=<your key> pnpm sandbox:e2b-template`. Existing computers keep the old template until they are replaced.
+
+## [0.37.0] - 2026-12-19
+
+### Added
+
+- **Self-host:** Connect DigitalOcean once from **Admin → Server defaults** with one token. ALMA uses it for bot computers, the default model for everyone (Kimi K2.6) and the Action Gateway for apps. **Disconnect** puts all three back to the server's defaults. See [models](docs/self-host-models.md).
+- When a model hits a usage limit during a direct chat, pick another model to continue the same reply or wait for the reported reset, without starting over.
+- **Desktop:** Opt into hands-free Live to compare named tabs or rows, switch to a named app and fill an empty field in one spoken request. A batch that presses a button still asks for approval.
+- **Android:** The ChatGPT sign-in page opens as a sheet, so the ALMA sign-in code stays visible above it.
+- Mistral 5 Nano and Mistral 5 Flash are available in model pickers.
+- **Self-host:** Try Code Mode with selected bots by setting `CODE_MODE_BOT_IDS`. The Compose and Railway app images now include Deno at `/usr/local/bin/deno` for `CODE_MODE_DENO`. See [Code Mode](docs/code-mode.md).
+- **Self-host:** Optional compressed computer backups with `HOME_STORAGE_COMPRESSION=zstd`. See [storage](docs/self-host-storage.md).
+- **Self-host:** Optional byte budget for tool text replayed from earlier turns, `RAKAZO_REPLAYED_TOOL_TEXT_BUDGET_BYTES`, for gateways that limit request size.
+
+### Changed
+
+- **Self-host:** The account created through the first-account setup link is a server admin, so it can open Admin right away.
+- Bots are offered page browser tools only when their own computer can run them.
+- Large Boat computers restore from verified compressed parts, and repeated restore failures pause new starts.
+- Chat activity shows the bot and its current step without a ticking timer.
+- Pinned chats in the web and desktop sidebar are centered and fill the sidebar width.
+- **Mobile:** Sign-in buttons share one style across Google, Apple, email and passkey.
+- **Mobile:** Markdown tables fill the message width and wrap long cells before scrolling sideways.
+
+### Fixed
+
+- Bots running on an agent CLI no longer reply to a mid-run message again and again.
+- **Web:** Voice calls stay in the Space where they started when another tab switches Spaces.
+- Stopping a bot can no longer be overtaken by an earlier message when a server's clock lags behind the database.
+- Memory edits no longer delete a neighboring fact when a quote wraps across lines, and saving the same multiline fact on a later day no longer adds a duplicate.
+- Pending sends stay visible until their chat catches up, and a late receipt no longer shows a waiting run twice.
+- Deleting a chat removes its saved drafts.
+- Realtime updates keep flowing when one listener fails, and reconnects respect the server's requested delay.
+- Routine schedules with extra cron fields keep them when opened.
+- Git diff previews keep full file names for mode changes, renames and copies.
+- The weekly files filter no longer includes files from later weeks.
+- Teaching recordings keep characters such as 𠮷 as typed text.
+- Live speech keeps punctuation when the recognizer repeats a word.
+- Page links after a code block resolve again when text uses carriage returns.
+- Search results no longer show empty links such as `https://`.
+- Prompt cache hints survive tool replay, so follow-up turns rebuild less history.
+- Context limits written with separators, such as 8,192, are no longer misread in model errors.
+- Computers stop retrying background saves of an oversized workspace for 30 minutes, and Boat computers no longer wait twice on the same snapshot.
+- Readiness probes report a store outage that begins during the check.
+- Calendar dates in years before 100 keep their year.
+- A failed dispatch no longer lets a third handler start the same run.
+
+## [0.36.0] - 2026-12-19
+
+### Security
+
+- Local artifact reads, writes and removals check the space and file ID before touching disk.
+
+### Added
+
+- **Desktop:** Start Live from a desktop shortcut without opening a bot chat, speak or type across apps and answer actions by voice. Live can compare several named items, switch apps more than once in a request and, on Mac, type a dictated value into a named empty field.
+- Share a bot reply as a private [Page](docs/pages.md) from its More menu (long press on mobile), then use the existing Page sharing controls.
+- Hotel and shopping recommendations appear as cards. Tap one to open the listing or continue a hotel booking in chat.
+- Keep a cloud computer awake for 1, 4, 8 or 24 hours from bot settings, past the provider's auto-stop deadline.
+- Force restart a frozen bot computer, or restore its last save, from the **Computer actions** menu beside its screen.
+- New [routines](docs/routines.md) also send their final reply to the owner's linked messaging app. Existing routines keep their behavior until the owner turns delivery on.
+- Run a saved routine from the play button on its list row.
+- Choose separately whether a bot may speak in internal and external [meetings](docs/meetings.md). Both start off, including for existing bots. Recording and transcription continue either way.
+- Callers can answer approval requests inside the web and desktop call window.
+- Adding the bot's mention to an existing Slack message asks it to answer in that thread.
+- Bots can send email with formatted tables, lists and links. Plain text readers still get the original text.
+- When the browser reaches a new site, the bot sees the names of saved logins it may use there.
+- Question cards can show formatted details such as bold labels and bullet lists.
+- **Web and desktop:** Select several artifacts and delete them with one confirmation.
+- **Self-host:** One `DIGITALOCEAN_TOKEN` can power bot computers, app integrations and models. See [DigitalOcean computers](docs/self-host-sandbox-providers.md#digitalocean-computers).
+
+### Changed
+
+- Connect Apps offers one way to add an MCP server and lets you choose which spaces and bots can use it. The chat card shows the server name and address with **Connect** and **Not now**.
+- Chats show elapsed time and the last step while a reply is pending.
+- Pages render charts with the same renderer as chat.
+- Turning local computer access off and back on keeps the apps and commands already approved in that space.
+- In team chats such as Slack, each request is answered from the conversation as it stood when the request arrived, so later messages are left to their own runs.
+- Reading a bot reply on another device skips the phone alert for that reply.
+- Research source preferences are saved to the bot's instructions instead of proposing website blocks.
+- A live call uses recent messages in the current chat to understand follow-up questions.
+- Answered question cards stay readable instead of fading.
+- The **Manage other bots** switch is shown whether it is on or off.
+- **Mobile:** The chat list shows "Yesterday" and the year on older dates, and unread chats in Activity show a bold name and blue dot.
+- **Android:** Subscriptions are offered through Google Play regardless of install source.
+
+### Fixed
+
+- After a failed first model connection, the failure reason is kept and people with starter credits can keep chatting.
+- A spoken answer to a bot's question is passed on in full.
+- Scheduled routines can explain a missing connection in a regular reply.
+- A routine's custom time of day appears in order in the time picker.
+- **Windows:** Point and Ask picks and highlights correctly in browsers, Electron and WebView2 apps and over click-through overlays.
+- **Mobile:** Messages waiting for a connection show as saved instead of failed, and large text files preview without loading the whole file.
+- **Mobile:** Each paragraph of a mixed-direction message aligns by its own first letter.
+- **Self-host:** DigitalOcean computers start, show their screen, pause and resume on new accounts. Accounts that cannot get a standard size fall back to 2 vCPU / 4 GB.
+- **Self-host:** The worker heartbeat uses the system temporary directory.
+
+### Self-host upgrade notes
+
+- Installs that set `DIGITALOCEAN_TOKEN` for computers now also use it for app integrations. If the token lacks Action Gateway scopes, add them or its apps will not list.
+
+## [0.35.0] - 2026-12-18
+
+### Added
+
+- Product cards offer **Buy** for available items with a store link, which fills an editable draft. Ordered items can show **View order**. Sending and payment approval stay separate steps.
+- Collect products from several stores in a shared cart for the chat. Checkout puts the items into an editable draft and does not place an order or charge anyone.
+- **iOS:** Add a Bots widget to the Lock Screen and tap it to open that bot's chat.
+
+### Fixed
+
+- Bots can keep reading long `secret_request` responses and other tool-specific results when they run tools found through tool search.
+- A chat offers the sign-in card for an assigned MCP server even when the expired sign-in was detected earlier outside that chat.
+- **Mobile:** Choosing **Reply** on a message focuses the composer.
+
+## [0.34.0] - 2026-12-18
+
+### Security
+
+- Source installs and the CLI require Node.js 26.15.1 or later on the 26.x line to address a memory safety issue when parsing JSON. Official Docker images use Node.js 24.
+- Markdown links that browsers resolve to another site now receive external link checks even when they look like relative paths.
+- **Web and desktop:** Computer screens reject malformed addresses and loopback URLs on a different port, including implicit default ports.
+- Screen proxy headers, background job logs and email template lookups ignore reserved or inherited object properties.
+- Slack installation webhooks reject malformed signatures without interrupting verification.
+- Updated Hono to 4.13.27 for routing and request validation fixes.
+
+### Added
+
+- **Web and mobile:** See [live captions](docs/voice-and-calls.md) as people speak during a call.
+- Organization admins can [invite up to 50 people at once](docs/self-host-accounts.md), search members and invitations, filter activity and export matching events as JSON Lines.
+- Organization owners and admins can [review monthly usage and set recurring credit budgets](docs/self-host-billing.md#member-usage-and-budgets) for each member using a shared wallet.
+- **Web and desktop:** Download images from the chat preview and collapse a whole Space in the sidebar.
+- **Android:** Google Play builds can offer monthly and yearly Standard subscriptions for people using their own model keys.
+- **Exact on iPhone:** Answer or decline calls from the system call screen while the app is in the background.
+- **Self-host:** [Kubernetes computers](docs/self-host-sandbox-providers.md) warn before reaching the configured `KUBERNETES_SANDBOX_EPHEMERAL_STORAGE_LIMIT`.
+
+### Changed
+
+- Tools that a trusted provider marks as read-only can run without an approval prompt. Write approvals and protections after reading external content still apply.
+- Opening a request in **Needs attention** takes you to its message. Reading it clears the reminder without answering or dismissing the request.
+- Shorter bot instructions use fewer input tokens on each model call.
+- **Mobile:** Find **Invite a friend** at the top of the one-to-one chat menu.
+- **iOS:** Page actions now use the system navigation bar.
+- **Self-host:** The `:edge` image updates every two hours when main changes and advances on newer stable releases.
+
+### Removed
+
+- Bots can no longer publish or subscribe to bot events. [Routines](docs/routines.md) triggered only by bot events are paused. Add another trigger before reactivating them. Other triggers, direct messages and handoffs keep working.
+
+### Fixed
+
+- Bots can continue reading long `secret_request` responses without skipping text when conversation space runs low.
+- Starting a new model sign-in cancels the previous attempt so it cannot overwrite the new login.
+- Imported agent instructions keep headings inside fenced code examples out of memory.
+- Failed snooze changes no longer block later changes to the same chat.
+- Activity previews and mobile notifications show messages from other bots without Markdown formatting marks.
+- Changing a connection no longer lets an earlier refresh restore stale voice or Composio tool lists.
+- Dictation releases the microphone handlers after an error. Interrupted voice consent requests now report cancellation correctly.
+- **Web:** Reloading offline after an update can use the previous cached app.
+- **Desktop:** Returning from checkout refreshes your subscription even when the browser is signed out.
+- **Mobile:** Login requests refresh after conflicting submissions.
+- **iOS:** Tap or pull the handle below the chat title to open the call transcript.
+- **Self-host:** The updater keeps deferred database changes on hold while an older API or worker still needs the original schema, including during retries.
+- **Self-host:** Kubernetes computers tolerate brief API outages, explain startup timeouts and wait for the previous computer to finish saving before reusing its mounted home.
+- **Self-host:** Novita and Instabox retry failed initialization. Canceling one DigitalOcean lookup no longer interrupts other requests. Failed exe.dev proxy authorization no longer leaves a screen or terminal session open.
+- **Self-host:** Stripe billing accepts spaces in signature headers and respects retry dates. Task streams return HTTP 429 when the connection limit is reached.
+
+### Self-host upgrade notes
+
+- If running Node.js 26 from source, upgrade to 26.15.1 or later before installing. Upgrade all servers before relying on member budgets.
+- The bot event migration preserves saved subscriptions and pauses event-only routines. Downgrading does not automatically resume them.
+- Custom Kubernetes computer images need a numeric, non-root user under the restricted Pod Security standard. The published image already uses UID 1000.
+- The [Kubernetes example](docs/self-host-kubernetes.md) now groups manifests by phase. Keep your existing PostgreSQL image digest or follow the guide to reindex and refresh the collation version when switching images.
+- For [Exact iPhone calls](docs/self-host-clients.md), check that the APNs key covers each app. `APNS_VOIP_ADDITIONAL_BUNDLE_IDS` defaults to `do.alma.exact.alpha`. Set it to an empty value to disable additional bundles.
+
+## [0.33.0] - 2026-12-17
+
+### Security
+
+- Integration page claims check the email domain and website together so unrelated tenants on a shared hosting service cannot claim each other’s pages.
+- Concurrent API key requests can no longer exceed the account limit.
+- Updated the MySQL driver, Microsoft Teams SDK and cookie parser to fix SQL injection, signature verification and cookie handling vulnerabilities.
+
+### Added
+
+- One bot can report an event that starts [routines](docs/routines.md) on several bots in the same Space.
+- Select **Cite** to quote several passages in a chat, add an answer to each and send them together.
+- Type `/` again to attach several skills to one message. Remove each skill individually before sending.
+- Bots can read long responses from `secret_request` in parts or save the full redacted response to a file on their computer.
+- **Self-host:** Docker computers include `ping` and `ip` for network diagnostics.
+- Keep talking while your bot works on several tasks during a [live call](docs/voice-and-calls.md). Hear results between turns, stop individual tasks and reconnect within 30 seconds if the network drops.
+- Answer a live call to hear why your bot called.
+- Choose **GPT Live** under **Call model** or keep the default **GPT Realtime**. **GPT Live (ChatGPT)** uses your ChatGPT plan through an unofficial connection that requires outbound UDP.
+- Choose Gemini Live 1 or Gemini Live Duplex 1 for Google voice calls. Duplex can listen while speaking.
+- **Apple Watch:** Start or resume a bot call from your watch or watch face.
+- **iOS:** Show metrics or lists from a private Page in a [Home Screen widget](docs/mobile-app.md). Tap the widget to open the Page.
+- Choose a marketplace category when submitting a plugin.
+- **Self-host:** Enable calls on [compatible Realtime WebSocket servers](docs/deployment-voice.md) with `connection.realtimeModel`.
+- **Self-host:** Find instructions for granting and revoking [server admin access](docs/self-host-accounts.md) in **Settings → General**.
+- **Self-host:** Set `BLOCK_DISPOSABLE_EMAILS=true` and restart the API to [block new signups from known disposable email domains](docs/self-host-accounts.md). Existing accounts keep access.
+- **Self-host:** [Rehearse a Space transfer](docs/self-host-space-transfer.md) with local artifacts, Page images and bot homes before setting up object storage.
+
+### Changed
+
+- **iOS:** Pull down the floating call bar or tap the avatar to read the transcript. Collapse it to keep typing. Replies get quieter when you speak over them.
+- **Mobile:** Retrying an unsent message shows progress and lets you know if the retry fails.
+- Eligible trials using your own API key receive starter credits during setup. The Standard plan now includes 150 hours on a standard computer each month.
+- Computers woken for background work go back to sleep after one idle minute.
+- **Desktop:** The Point and Ask promotion is hidden from the sidebar. Existing shortcuts still work.
+- Live calls start faster, use the last two chat messages for context and ask for clarification when speech is unclear.
+- Bots can remember recurring requirements from individual tasks and search more saved notes. [Optional embeddings](docs/self-host-models.md#optional-memory-embeddings) support searches across languages and send readable notes, including private member notes, to the configured service.
+- Services you connect yourself no longer ask separately for data sharing permission. Disconnect a service to stop sharing. Organization, hosted and Space memory services still ask.
+- Approval cards identify the service requesting permission and show cleaner email previews.
+- **Mobile:** Switch between signed-in accounts with one tap on the Account screen.
+- **Android:** The Google Play build shows your plan and usage without offering purchases. Sideloaded APKs retain checkout.
+
+### Fixed
+
+- Bots can read long routine instructions in full, including text previously cut from the middle.
+- **Web and desktop:** Scroll forward to newer messages after opening a search result, pin or quoted reply.
+- **Desktop:** Clicking the sign-in provider again keeps the current browser sign-in open.
+- **Safari and iOS browsers:** Typing in the composer stays responsive in chats with many mentions.
+- Live call timers advance between messages, and mobile records the full duration at hang-up.
+- Code Mode stops before a script can act on incomplete tool results and reports saved scripts that throw an error as failed.
+- Cancelling one MCP connection request leaves other bots connecting to the same server undisturbed.
+- A late startup response can no longer shut down a computer that has already recovered. The numeric keypad types digits when you control its screen.
+- Paused routines show the latest failed test after an edit.
+- **Self-host:** The disposable email filter accepts major email providers and private forwarding services.
+- Meta Ads asks for an App ID before sign-in when needed. MCP sign-in respects services that do not support token refresh.
+- Code Mode resumes approved actions without repeating earlier writes. Clearing a chat retires its saved routine, and queued timers run once after approval.
+- Choosing monthly AI credits during onboarding opens checkout directly. People with usable credits can continue without buying more.
+- Gemini and Vertex usage reports distinguish zero cache reads from missing data.
+- **Web and desktop:** Send or stop messages in other chats during an upload. Stalled uploads time out.
+- **Web and desktop:** Dragging a bot to the edge of the sidebar scrolls to off-screen sections.
+- **Mobile:** Live calls recover more reliably after microphone stalls, audio device changes and interruptions.
+- **Mobile:** Unread indicators clear as soon as the latest messages appear, even if you immediately return to the inbox.
+- **Android:** Scrolling a wide table sideways no longer triggers swipe to reply.
+- **iOS:** Inbox rows and approval cards use the available width, pinned chats follow dark mode and dictation retries language detection after a temporary failure.
+- **Self-host:** Idle API streams use less memory over long connections.
+
+### Self-host upgrade notes
+
+- Save container logs you need before the next `docker compose up`. It recreates affected containers, including Postgres, and discards their old logs. Data volumes are preserved. Compose now uses Docker’s `local` driver with three 10 MB files per container. Override `logging` if you collect JSON logs directly or need another driver.
+- Apply database migrations before starting the new API. The standard Compose upgrade handles this automatically.
+- Included live calls now use their own rate. For custom realtime servers, add a matching [`pricing.live`](docs/deployment-voice.md#live-pricing) entry in `DEPLOYMENT_VOICE` to keep calls available. Recorded speech still works with transcription pricing alone.
+- If you run multiple API replicas, route reconnects by `callId` to the same process. The bundled Caddy configuration does this automatically.
+
+## [0.32.0] - 2026-12-17
+
+### Security
+
+- ALMA redacts secrets split across tool calls in live progress, saved replies and speech.
+
+### Added
+
+- **macOS:** In private chats, review individual requests to use Calendar, Reminders, Notes, Messages, Contacts or Mail, or share your location once. Bots can search and read Mail and create drafts. Sending from Mail stays in your hands.
+- **macOS:** Choose **Try it** in the sidebar to set up Point and Ask. Preview how to select something in another app, choose a shortcut and get help granting Accessibility access. Screen Recording is optional for text selections.
+- Review and edit outgoing messages before sending with supported MCP email and chat tools and the built-in email tool.
+- Choose a Gemini or ElevenLabs speech model in Voice settings, see which model the default uses and look up a Fish Audio voice by ID.
+- **Web and desktop:** Reorder bots by dragging or using the keyboard and open right-click menus across Spaces, including in the collapsed sidebar.
+- **Self-host:** Settings → Messaging shows which chat apps still need server setup. Operators can [grant a verified account permission to configure them](docs/self-host-integrations.md#messaging-apps) without granting full server administration.
+- **Self-host:** Set [`RAKAZO_MAX_PARALLEL_SUBAGENTS`](docs/self-host-configuration.md) to change how many subagents each bot can run at once. The default remains four.
+- Meetings show setup guidance, start captions sooner and let you choose **Stop and send** to ask a bot for a transcript summary.
+- Scheduled routines can ask questions from MCP tools. Questions from subagents appear in the parent chat.
+- **Web and desktop:** Preview custom avatar styles and right-click a bot avatar to download it.
+- **Mobile:** Authorize MCP connections from chat and swipe through images in full screen.
+- **Self-host:** Optional [code mode](docs/code-mode.md) lets bots combine tool calls in sandboxed JavaScript and reuse scripts in routines. To enable it, install Deno 2 on each run server, set `CODE_MODE_DENO` to its absolute path and restart those processes. Stock images omit Deno.
+- **Self-host:** **Server update** in the admin panel explains failures in manual and scheduled updates.
+
+### Changed
+
+- Subagents waiting for answers no longer prevent a bot from starting other work.
+- Bots see publication dates when available in web search results. The page reader preserves paragraph breaks, table rows and link destinations.
+- Bots and subagents look for repository instructions and relevant local skills before working on code.
+- Imported bots use configured connectors for recognized MCP services. Approval cards show service logos.
+- **iOS:** The Bots widget shows photo and illustrated avatars, shorter statuses and a reply badge when a bot needs an answer.
+- When an included live voice call cannot connect, you can choose whether to share audio with an approved backup provider.
+- **Settings → Usage** marks incomplete totals with a plus sign when only some calls report a figure.
+- The mention picker shows bots first, followed by connected apps with their logos.
+- Gmail approval cards show permission choices directly.
+- Delegated work returns its result without an extra completion message.
+- **Mobile:** The inbox no longer shows What’s new cards.
+
+### Fixed
+
+- **Web and desktop:** The confirmation dialog stays open while an MCP server is being removed so you can retry if removal fails.
+- **Mobile:** If a live call starts without sending microphone audio, it switches to regular voice chat in the same call and asks you to repeat what you said.
+- Approval requests and questions stay visible even when a voice call transcript is collapsed.
+- Gemini transcription charges reflect reported audio use when available, releasing unused reservations.
+- **Mobile:** When a chat fails to refresh, you can see the error and retry while reading cached messages.
+- **iOS:** Opening the keyboard in a long chat requires less layout work.
+- **Self-host:** [OneCLI connections](docs/self-host-credential-proxy.md) work again through agent sessions. Choose the vault, services and expiration when connecting. Reconnecting preserves restrictions on which bots can use the credential.
+- **Self-host:** New installs wait for PostgreSQL to accept connections before running migrations. Docker Compose allows the API up to 30 seconds to finish requests during shutdown.
+- **Self-host:** Rerunning the [image installer](docs/self-host-upgrading.md) uses the Compose file matching the build pinned by the server updater.
+- Bots ask for each approval when a step contains several actions. They better distinguish draft instructions and questions about reminders from requests to act.
+- Retrying bot creation within a run no longer creates duplicate bots.
+- Model requests recover from dropped connections and respect rate limit resets. Speech playback stops requesting clips when rate limited.
+- Calendar and collections stay open when the chat sidebar finishes loading.
+- Closing a page cancels pending questions while keeping shared approvals available to other pages.
+- **macOS:** Switching apps clears stale Point and Ask highlights.
+- **Mobile:** Chats refresh when switching conversations, read receipts persist and Vault search stays visible while filtering.
+- **Self-host:** Live voice can hear meeting audio when using Recall.
+
+### Self-host upgrade notes
+
+- The [`edge` image tag](docs/self-host-upgrading.md) now follows nightly and manual builds. Ordinary pushes to the main branch no longer update it. Upgrade the updater sidecar to follow snapshots.
 
 ## [0.31.0] - 2026-12-16
 
 ### Security
 
 - Team chat messages, saved ambient prompts, engagement reasons and outbound messaging bodies are encrypted at rest; see [docs/content-encryption.md](docs/content-encryption.md#rollout).
-- MCP OAuth grants are bound to Rakazo's MCP endpoint when a client omits the `resource` indicator.
+- MCP OAuth grants are bound to ALMA's MCP endpoint when a client omits the `resource` indicator.
 - Error reports redact secret-named keys inside error metadata, and bearer-token checks refuse missing or non-Bearer credentials.
 - Dependencies flagged by security scanning, including transitive packages covered by open advisories, are updated.
 
@@ -134,7 +596,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In a group, bots see `handoff_to_bot` directly, and what a bot writes before a handoff is posted before the next member starts. Handoffs no longer show raw ids in history.
 - When a search of the current chat's history finds nothing, bots are offered the same search across your other chats.
 - Conversation memory keeps the messages a bot sends to other bots.
-- Rakazo no longer advertises MCP Apps support to MCP servers, so write tools such as creating a pull request run directly instead of waiting on a form that could not submit.
+- ALMA no longer advertises MCP Apps support to MCP servers, so write tools such as creating a pull request run directly instead of waiting on a form that could not submit.
 - **Self-host:** **Update server** explains when the images for the latest commit are not available yet.
 
 ### Fixed
@@ -465,8 +927,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Security
 
 - Signing out of the mobile or desktop app no longer signs a different account out of the same browser.
-- MCP tool results are limited to the standard MCP result fields, so a remote MCP server can no longer pass off its output as one of Rakazo's own trusted tool results.
-- Helper scripts that Rakazo runs inside Linux computers start Python in isolated mode (`-I`), so files placed in the computer's workspace cannot take them over. Existing Docker computers get this for the helpers bundled in the computer image once that image is updated.
+- MCP tool results are limited to the standard MCP result fields, so a remote MCP server can no longer pass off its output as one of ALMA's own trusted tool results.
+- Helper scripts that ALMA runs inside Linux computers start Python in isolated mode (`-I`), so files placed in the computer's workspace cannot take them over. Existing Docker computers get this for the helpers bundled in the computer image once that image is updated.
 - Approval cards for site-sending calls (`paid_request`) show the request headers too, and batch arguments that cannot be parsed are shown as written, with secrets redacted.
 - Text sanitization keeps removing direction-changing characters from name and title fields when another key in the same object needs repair.
 - Bots can no longer edit the memory archive through `remember`.
@@ -479,7 +941,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A personal remote MCP server can have several accounts (such as Personal and Work) from its menu (**Add account**).
 - Settings → Usage on web and desktop, and Account on mobile, show the remaining allowance and reset times of connected ChatGPT and Claude subscriptions, with a refresh button per connection.
 - Text a bot over iMessage, RCS, SMS or WhatsApp through Linq, with one-tap links on phones and a QR code on web and desktop for linking. Off until a deployment configures it. See [Linq messaging](docs/linq-messaging.md).
-- Bots' shell commands can go through a credential proxy that adds API keys to HTTPS calls, so keys stay outside Rakazo. OneCLI is the first provider, off unless `CREDENTIAL_PROXY_PROVIDER=onecli` is set. See [credential proxy](docs/self-host-credential-proxy.md).
+- Bots' shell commands can go through a credential proxy that adds API keys to HTTPS calls, so keys stay outside ALMA. OneCLI is the first provider, off unless `CREDENTIAL_PROXY_PROVIDER=onecli` is set. See [credential proxy](docs/self-host-credential-proxy.md).
 - Bot computers can keep their home folder on a remote disk shared across sandbox providers, with Archil as the first provider (`REMOTE_DISK_PROVIDER=archil`). See [storage](docs/self-host-storage.md).
 
 ### Changed
@@ -496,9 +958,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Antigravity bots can use Rakazo's tools again with the current Antigravity CLI.
+- Antigravity bots can use ALMA's tools again with the current Antigravity CLI.
 - Gmail tools act on the right mailbox when two Gmail accounts are connected.
-- On Android, ChatGPT and Claude subscription sign-in opens in a browser tab inside Rakazo, so the ChatGPT app no longer takes over the page.
+- On Android, ChatGPT and Claude subscription sign-in opens in a browser tab inside ALMA, so the ChatGPT app no longer takes over the page.
 - Connecting a Gemini key that Google cannot authenticate explains how to get the full key from Google AI Studio.
 - MCP servers on `http://` loopback addresses receive their OAuth credentials when `MCP_ALLOW_PRIVATE_ENDPOINT=true`.
 - MCP connections no longer drop themselves while refreshing their own OAuth token.
@@ -539,15 +1001,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Arabic (`ar`), Indonesian (`id`), Italian (`it`) and Ukrainian (`uk`) interface languages across web, desktop, mobile, Pages and account emails.
 - Pin up to 20 messages per chat from the message menu and jump back to them from the chat header on web, desktop and mobile.
 - Export bot and group chats as Markdown files (including questions, cards, products, pages, charts, routine changes and calls) from the sidebar context menu on web and desktop or the bot profile and group settings on mobile.
-- Export selected bots or whole groups from Space settings (**Bots → Export** on web and desktop) as a `.zip` archive, and restore them through **Import an agent → Rakazo**.
+- Export selected bots or whole groups from Space settings (**Bots → Export** on web and desktop) as a `.zip` archive, and restore them through **Import an agent → ALMA**.
 - Pick which bot answers in a Slack workspace when connecting or in workspace settings (**Change bot**), and assign a different bot per channel across web, desktop and mobile.
 - Archive and restore tickets (both people and bots), and filter the board by **All on board**, **Open tickets** or **Archived** across web, desktop and mobile.
 - Routine triggers can filter email, webhook, Git, chat and watched MCP deliveries by keywords or field conditions, and routines have a **Remember reported and skipped items** setting to track items over the past 30 days.
 - Ask a bot in chat to discover connected app events and create or edit MCP event watches directly.
 - Custom MCP server managers can set each tool to **Default**, **Allow**, **Ask** or **Block** under **Tool permissions**.
-- When connecting an MCP server or plugin whose authorization server does not support dynamic client registration, Rakazo prompts inline for a pre-registered OAuth client with the copyable Redirect URI upfront across web, desktop and mobile; admins can set shared defaults under **Admin → Server defaults → MCP OAuth clients** (or `MCP_OAUTH_DEFAULT_CLIENTS`). See [integrations](docs/self-host-integrations.md).
+- When connecting an MCP server or plugin whose authorization server does not support dynamic client registration, ALMA prompts inline for a pre-registered OAuth client with the copyable Redirect URI upfront across web, desktop and mobile; admins can set shared defaults under **Admin → Server defaults → MCP OAuth clients** (or `MCP_OAUTH_DEFAULT_CLIENTS`). See [integrations](docs/self-host-integrations.md).
 - Install plugins that ship `.claude-plugin/plugin.json` or `.codex-plugin/plugin.json` manifests, and submit a hosted MCP server's `https://` URL directly in the plugin submission form. See [build a plugin](docs/build-a-plugin.md).
-- Bots generating a login password with `generate_secret` can save it directly into a paired self-hosted password manager when the provider advertises `"saves": true`, without storing a copy in Rakazo's vault. See [external credentials](docs/external-credentials.md).
+- Bots generating a login password with `generate_secret` can save it directly into a paired self-hosted password manager when the provider advertises `"saves": true`, without storing a copy in ALMA's vault. See [external credentials](docs/external-credentials.md).
 - Bots can attach a fresh screenshot of their computer's display to a chat (including during routines), and bots on Incus computers can use the page browser tools (`browser_navigate`, `browser_snapshot`, `browser_act`).
 - Skip an image in future model turns from message actions while keeping it visible in chat, copy a message's ID from its menu, and use **Try again** when a model returns an empty or malformed reply before starting work, across web, desktop and mobile.
 - Choose which Space to create a bot in from the **New bot** form when you belong to more than one Space, across web, desktop and mobile.
@@ -564,7 +1026,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Added the **Short texts** lab (**Reply in short texts** in bot settings) so bots reply in brief text-message bubbles, send a quick note before slow answers, and place long deliverables on a saved page with a short summary in chat.
 - Any bot can fill logins from a paired self-hosted password manager under the same approval rules as vault logins, instead of requiring a dedicated login bot. See [external credentials](docs/external-credentials.md).
 - When you message a bot while it is handling another bot's message, your message runs next instead of waiting behind newer bot-to-bot messages and routines; finished delegated work returns its answer to the requesting bot without cluttering the recipient's chat.
-- Bots check a connected app's website in their browser when its tools come back without what you asked, read omitted parts of shortened connector results in pages during the same attempt, search conversation history when saved memory notes conflict, provide a draft with placeholders when asked to write something personal without background details, create dedicated bots per area when setting up a team, and read `rakazo.com/changelog.md` when asked what changed in Rakazo.
+- Bots check a connected app's website in their browser when its tools come back without what you asked, read omitted parts of shortened connector results in pages during the same attempt, search conversation history when saved memory notes conflict, provide a draft with placeholders when asked to write something personal without background details, create dedicated bots per area when setting up a team, and read `alma.invalid/changelog.md` when asked what changed in ALMA.
 - Google and Microsoft calendar errors (and connected tool errors such as Gmail) report the underlying cause and matching recovery step instead of a generic denial.
 - Changing **Detect call language automatically** (or a bot's voice on mobile) during an active call takes effect on the next turn without hanging up.
 - On Android, required app updates try an over-the-air update first, then direct Google Play installs to Google Play and sideloads to the GitHub APK.
@@ -635,7 +1097,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Picking "Rakazo credits" during onboarding with no credits on the account opens the plan choice instead of reloading the same step.
+- Picking "ALMA credits" during onboarding with no credits on the account opens the plan choice instead of reloading the same step.
 - A bot can start background helpers after you answer its greeting card.
 - A local-vm computer starts when its home directory is mode 0700.
 - A run whose originating conversation no longer authorizes the task says so instead of showing a generic error.
@@ -712,12 +1174,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Switch organizations from the left rail on web and desktop, with a dot on any other organization that has an unread chat. On mobile, the organization menu and the inbox title show the same marks.
 - The desktop app lists the servers you used before in the app menu, so you can switch between them in one click. Each server keeps its own sign-in.
-- The desktop app has a tray icon that shows unread chats. Its Quick Ask item brings Rakazo forward and focuses the composer.
-- Rakazo for Windows can be installed with `winget install Rakazo.Rakazo`, and Rakazo for Linux is on the Snap Store.
+- The desktop app has a tray icon that shows unread chats. Its Quick Ask item brings ALMA forward and focuses the composer.
+- ALMA for Windows can be installed with `winget install ALMA.ALMA`, and ALMA for Linux is on the Snap Store.
 - On Apple Watch you can speak to a bot from any chat. A "Talk to Bot" shortcut opens a chosen bot and starts listening, and it can be assigned to the Action button on Apple Watch Ultra.
 - A bot can upload a file from its own computer to a connected app's file input, for example a report into a Drive folder.
 - Unread pinned chats on mobile show the same dot as inbox rows.
-- Self-hosted Rakazo can run bot computers on exe.dev VMs.
+- Self-hosted ALMA can run bot computers on exe.dev VMs.
 - Newer models such as GLM-5.4 appear in the picker for Z.AI and Zhipu connections.
 - Operators can pause a Space with `admin.js space pause <space-id>`, check it with `space status`, and resume it with `space resume`. Members of a paused Space see "This space is paused".
 - A `space-transfer` operator CLI moves Spaces and their members between installs with their history, bots, routines, connections and computers. `--rehearsal` practices a transfer on real data without pausing the source.
@@ -738,16 +1200,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A bot that needs a shared team computer while a teammate's end-of-turn save is running waits for the save instead of failing with "Computer is busy".
 - A review link you can't open says why it may be unavailable, instead of "Resource not found".
 - The Go module cache no longer fills a computer's saved home, which stops oversized workspace exports and worker out-of-memory crashes.
-- On Mac, full screen keeps working after Rakazo reopens a window, and Back, Forward and Settings shortcuts work on the Board and other pages outside the chat.
+- On Mac, full screen keeps working after ALMA reopens a window, and Back, Forward and Settings shortcuts work on the Board and other pages outside the chat.
 - Vault and Artifacts search match accented names however the accents are encoded.
 - A sidebar chat from the same weekday last week shows its date instead of the weekday.
-- When a model server refuses the reasoning effort and lists accepted values, Rakazo retries with an accepted one.
+- When a model server refuses the reasoning effort and lists accepted values, ALMA retries with an accepted one.
 - The Antigravity CLI runs with its own profile again, so the operator's everyday settings are not loaded into a bot turn.
 - The production deploy script ignores one-off `docker compose run` containers, so it no longer stops an operator's long-running CLI command.
 
 ### Self-host upgrade notes
 
-- Antigravity CLI users: sign in to the new profile once with `agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login`, as the user that runs the Rakazo worker. The CLI must support `--gemini-dir` and `--process-per-session`.
+- Antigravity CLI users: sign in to the new profile once with `agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login`, as the user that runs the ALMA worker. The CLI must support `--gemini-dir` and `--process-per-session`.
 - `infra/compose/upgrade-postgres.sh` reads `POSTGRES_APP_PASSWORD` from `.env` with the same quoting and comment rules as Compose.
 
 ## [0.17.0] - 2026-12-01
@@ -775,9 +1237,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Routines on web and desktop can watch a connected MCP server and start a run when matching events arrive.
 - A bot's webhook URL also accepts deliveries signed with the bot's webhook key (Standard Webhooks `webhook-*` or `svix-*` headers), for services that offer only a URL and a secret. On mobile, a routine can be started by a webhook too.
 - A routine started by a webhook can stay silent when its prompt says to report only when there is something to report.
-- Import one or more bots from Rakazo's own export files, and import every Grok bot from one export.
+- Import one or more bots from ALMA's own export files, and import every Grok bot from one export.
 - Vietnamese is a UI language on web, desktop and mobile.
-- Settings has an **App icon** choice with ten Rakazo character variants. The pick applies on desktop and iPhone.
+- Settings has an **App icon** choice with ten ALMA character variants. The pick applies on desktop and iPhone.
 - Attach EPUB books to a chat, and MP4 attachments play in the conversation on web, desktop and mobile.
 - LaTeX typesets in bot replies on web and desktop.
 - Eligible failed replies show **Try again** above the composer, so the bot answers the original message without resending it.
@@ -788,16 +1250,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - An account can connect its own sandbox provider by signing in instead of pasting an API key. Boat is the first provider to offer this.
 - Kubernetes computers get the page tools (`browser_navigate`, `browser_snapshot`, `browser_act`), so a login saved with `request_secret` fills with `browser_act fill_secret` there as it does on Docker, Boat and Daytona computers.
 - DigitalOcean can run bot computers (`SANDBOX_PROVIDER=digitalocean` and `DIGITALOCEAN_TOKEN`) and can be the app catalog behind Integrations (`DIGITALOCEAN_ACTION_GATEWAY_TOKEN`).
-- Self-hosters running Rakazo on their own computer can run bots through the OpenCode CLI or the Antigravity CLI (`agy`).
+- Self-hosters running ALMA on their own computer can run bots through the OpenCode CLI or the Antigravity CLI (`agy`).
 - Postiz can be connected by signing in.
 - Operators can set `CREDIT_CODES` (`CODE:dollars` or `CODE:dollars:max-accounts`) so organization owners redeem free model credits at `/redeem/CODE`, and the operator CLI can grant any own-key plan tier for a fixed number of free months.
 - Owners with a cancelled trial can keep it and choose a plan from Billing, and new users can pick a Standard, Pro, Max or Ultra own-key plan at sign-up.
 - When a bot submits a bug report or feedback, the chat shows a receipt with the saved text.
 - Apple Watch: put a bot on the watch face. Tapping it opens that bot's chat and starts listening.
 - Mobile: Duplicate in a bot profile's menu. iPad: Return sends from a hardware keyboard and Shift+Return inserts a newline.
-- Desktop: `rakazo://app/<botId>` opens that bot's chat, the window reopens at its last size and position, and trackpad swipes and mouse back and forward buttons navigate.
+- Desktop: `alma://app/<botId>` opens that bot's chat, the window reopens at its last size and position, and trackpad swipes and mouse back and forward buttons navigate.
 - Desktop on Apple silicon Macs without Docker downloads the next version's server in the background once an update is ready, so This computer starts in seconds after restarting.
-- Self-hosters using Docker Compose can reach Rakazo privately over Tailscale with HTTPS through the `tailscale` Compose profile.
+- Self-hosters using Docker Compose can reach ALMA privately over Tailscale with HTTPS through the `tailscale` Compose profile.
 - A Deploy to Render button starts a web service with a persistent disk and a private Postgres database.
 - `PLUGIN_GITHUB_TOKEN` (optional) is used when browsing and importing plugins, and `PARALLEL_API_KEY` (optional) is sent when `WEB_PROVIDER=parallel` ([models](docs/self-host-models.md)).
 - `USER_DEVICE_FORWARD_ORIGIN` lets an API instance advertise a private address for paired desktop calls.
@@ -897,7 +1359,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A Settings gear sits at the bottom of the mobile chat sidebar, and the Apple Watch chat shows a typing bubble while a bot works.
 - Links to the web app show a preview card when pasted into social and chat apps.
 - Single sign-on: `OIDC_AUTHORIZATION_PARAMS` adds parameters to the sign-in request, such as `domain_hint=example.com`, and `OIDC_EMAIL_VERIFIED_CLAIM` names the claim that proves the email for providers that leave `email_verified` out ([accounts](docs/self-host-accounts.md)).
-- Install on any VPS with no SSH by pasting the cloud-init user data file into the host's create-server form, and `infra/compose/docker-compose.standalone.yml` starts Rakazo from a Compose URL with no shell, installer or `.env` ([self-hosting](docs/self-host.md)).
+- Install on any VPS with no SSH by pasting the cloud-init user data file into the host's create-server form, and `infra/compose/docker-compose.standalone.yml` starts ALMA from a Compose URL with no shell, installer or `.env` ([self-hosting](docs/self-host.md)).
 - The one-line installer installs Docker when it is missing on a fresh Linux server run as root. The docs now give the minimum server size: 2 vCPUs and 4 GB of RAM.
 - Self-hosters can build and sign their own iOS app with `RAKAZO_IOS_BUNDLE_ID`, `RAKAZO_APPLE_TEAM_ID`, `RAKAZO_EXPO_PROJECT_ID` and `RAKAZO_EXPO_OWNER`, with no edits to the app's config files.
 - Operator commands: `admin.js access grant <email> <free-months>` gives an account free months of the own-key plan, and `billing refund <email>` with no invoice previews the newest paid invoice ([self-hosting](docs/self-host.md)).
@@ -933,7 +1395,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Browser dictation in a language the browser can't recognize switches to the connected transcription provider.
 - Credential requests wrap on mobile instead of being cut off.
 - Pi tools whose nested inputs accept any JSON value take object arguments again.
-- Desktop: **Let bots use this computer** works on Linux desktops Chromium does not recognize, such as Hyprland, Sway and i3, when a system keyring runs; **This computer** setup no longer stops when Rakazo's data folder is reached through a symlink; and the macOS server finds command-line tools installed for the current user.
+- Desktop: **Let bots use this computer** works on Linux desktops Chromium does not recognize, such as Hyprland, Sway and i3, when a system keyring runs; **This computer** setup no longer stops when ALMA's data folder is reached through a symlink; and the macOS server finds command-line tools installed for the current user.
 
 ### Self-host upgrade notes
 
@@ -1031,7 +1493,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Organizations have an **Activity log** with export. Owners and admins see every event, other members their own.
 - Model setup follows the same steps on every platform, and keys without credits are refused when connecting. New choices include GPT-6.2 Sol and Astra for ChatGPT account connections, OpenRouter for voice, Mnemoverse for memory, Microsoft Decision 1.1 for Auto Review, and Concentrate AI as a hosted preset. Connections that support it have a **Zero data retention** switch.
 - Admins can set the shared model and key for everyone in **Settings → Models → Default for everyone** on web and desktop.
-- Billing offers an **Ultra** plan for customers who bring their own model, and paid plans get an included speech allowance when hosted speech is configured. Mobile users on a self-hosted server can choose an optional **Support Rakazo** subscription.
+- Billing offers an **Ultra** plan for customers who bring their own model, and paid plans get an included speech allowance when hosted speech is configured. Mobile users on a self-hosted server can choose an optional **Support ALMA** subscription.
 - Thai is available as a UI language. Encrypted chat search finds Chinese and Japanese terms in the middle of a sentence.
 - Cmd+Shift+M opens the composer's model list and Cmd+Shift+E cycles thinking levels. Desktop's Connect apps moves to Cmd+Shift+A, and right-click offers **Copy Link Address**.
 - **Import an agent** sits next to **New bot**, and a new account's first bot offers to move from another assistant.
@@ -1090,7 +1552,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Meeting bots can join supported calls and return speaker-labeled transcripts to Rakazo. Schedule attendance from Google Calendar for one-off and recurring events. Configured bots can also speak live or show a branded camera ([meeting setup](docs/self-host-meetings.md)).
+- Meeting bots can join supported calls and return speaker-labeled transcripts to ALMA. Schedule attendance from Google Calendar for one-off and recurring events. Configured bots can also speak live or show a branded camera ([meeting setup](docs/self-host-meetings.md)).
 - Edit plain-text Gmail and Slack drafts in the approval card before sending. Connected MCP servers can also ask a question or request confirmation in chat.
 - Run routines from webhooks, Git events, connected chat messages, and email. Choose whether a routine runs alongside a chat or as a turn within it. Bots can post to groups they belong to from another chat or routine and hand work back to a coordinator when a step is done.
 - Invite outside guests to a specific Space by email. Members can see which Spaces include guests ([Spaces](docs/spaces.md)).
@@ -1098,7 +1560,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Sign in to catalog MCP servers from web and mobile. MCP calls can wait up to six minutes, and reuse the session's tool list.
 - Attach QuickTime, 3GP, HEIC and HEIF files, plus RAR and 7z archives. WhatsApp replies support files and images. Text and Markdown previews can be copied directly.
 - Apple Watch users can read recent chats, reply, and respond to eligible requests. Mobile message notifications reach every signed-in device.
-- Billing shows computer hours by computer and lets users choose Rakazo credits or their own model connection where both are available.
+- Billing shows computer hours by computer and lets users choose ALMA credits or their own model connection where both are available.
 - Saved logins can select an option in a native dropdown without exposing the saved value to the bot.
 - Self-hosters can opt into scheduled stable Compose updates and set chat history retention with `CHAT_HISTORY_RETENTION_DAYS` ([upgrading](docs/self-host-upgrading.md#scheduled-stable-updates), [configuration](docs/self-host-configuration.md)).
 - Docker computers can route selected sites through a browser proxy script with `SANDBOX_COMPUTER_BROWSER_PROXY_PAC_URL`. Operators can set the saved-workspace limit with `WORKSPACE_SAVE_MAX_GB` ([Docker computers](docs/self-host-docker-computers.md#browser-proxy), [storage](docs/self-host-storage.md)).
@@ -1392,7 +1854,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - On iPhone and iPad, an image pasted into a chat's message field is added as an attachment, as on web. Text copied with it still goes into the field. This needs the new app build.
-- On iPhone and iPad, Rakazo appears in the share sheet. Share a link, text, photos or files from any app, pick a bot, and it lands in that bot's message field as a draft. This needs the new app build.
+- On iPhone and iPad, ALMA appears in the share sheet. Share a link, text, photos or files from any app, pick a bot, and it lands in that bot's message field as a draft. This needs the new app build.
 - More keyboard shortcuts on web and desktop: start a group chat, connect apps, open the chat's details panel, jump to the message box and dictate. Cmd/Ctrl+/ lists every shortcut, as do **Keyboard shortcuts** in the command menu and **Help** in the desktop app.
 - Cmd/Ctrl+F in the desktop app finds text in the open chat, highlighting every match and stepping through them. Searching bots moves to Cmd/Ctrl+Shift+F.
 - The web app is fully translated into Turkish. Before, large parts of it fell back to English.
@@ -1421,7 +1883,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Updated Better Auth to 1.7.16 for its November security fixes. The most serious one was in mobile sign-in, where the authorization proxy could sign values it did not issue. The others fix OAuth sign-in treating an unverified provider email as verified, email codes whose attempt limit could be raced, email-change links that stayed valid after the address changed hands, and passkey checks that skipped origin and user verification.
 - Signing out, signing in to another account, or switching server on mobile now stops read-aloud and clears the replies still waiting to be read. Before, the phone kept reading the previous account's bot replies over the sign-in screen.
 - Disconnecting an MCP server's OAuth stays in effect even when a sign-in was still finishing, including the first sign-in to a server. A late token no longer marks the server as connected again, and a sign-in the disconnect ended can't be completed.
-- A connected tool named `delete_bot` now runs on its own service. Before, it was sent to Rakazo's built-in bot archiving instead.
+- A connected tool named `delete_bot` now runs on its own service. Before, it was sent to ALMA's built-in bot archiving instead.
 - After signing in as another account on mobile, the call card no longer shows the previous account's initial.
 - The Android app limits how much a notification check can download in the background, so a faulty server or proxy can't make it use unbounded memory.
 - When a computer's saved files are deleted after the retention period, a copy cached on a computer host is deleted too.
@@ -1431,7 +1893,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - One login can own several organizations, such as "Personal" and "Work", each with its own billing. Create one in **Settings → Organization** and switch between them from the account menu.
-- Rakazo is available in Polish on web, desktop and mobile, including account emails.
+- ALMA is available in Polish on web, desktop and mobile, including account emails.
 - The own-model plan comes in three tiers. Standard is the existing plan. **Pro** and **Max** give bigger cloud computers and more computer hours each month. Choose a tier when you subscribe, and move between tiers from **Billing** on web and mobile.
 - Bots can hand screen and browser work to a second model. Set a **Computer-use model** in **Settings → Models** and a bot on a text-only or self-hosted model passes visual tasks to it in the middle of a reply, then answers you. When it's left empty, nothing changes.
 - The web and desktop app notifies you when an agent in another chat finishes a reply, asks you something, asks you to take over its screen, or fails. Clicking the notification opens that chat, and muted chats stay quiet. Web and desktop notifications now show the agent's avatar.
@@ -1475,7 +1937,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - Dark mode has clearer contrast, chat text is a little larger, and each bot has one bright color shared by its avatar, name and your message bubbles.
-- How your bots look is now one account setting, **Bot style** in Settings (Original or Rakazo), instead of a choice on every new bot. Changing it restyles all your bots, except one you gave its own style in its avatar editor.
+- How your bots look is now one account setting, **Bot style** in Settings (Original or ALMA), instead of a choice on every new bot. Changing it restyles all your bots, except one you gave its own style in its avatar editor.
 - Text fields no longer have a grey fill that made them look disabled.
 - A bot rewriting its own instructions no longer posts an "Instructions updated" card in the chat.
 - A failed daily check-in no longer notifies the bot's owner, and the bot isn't tried again for a week.
@@ -1503,7 +1965,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A bot connected to Slack uses the owner's memory and notes, and its memory and note tools, only when the owner writes to it. Coworkers, guests in shared channels and other apps get group-chat treatment: no owner memory, no notes, and nothing that writes to them. Owners of workspaces connected before this update who never used **Link DMs** get these restricted replies until they link DMs or reconnect the workspace.
 - When a run has read outside content, such as a channel message, a webhook or another bot's reply, the bot still can't change your model, thinking level, voice, read-aloud or account settings. If it keeps trying, it now stops and tells you to make the change in Settings or ask again in a fresh chat, instead of repeating the same error.
 - Previews of files on a stopped computer now check that the file actually opened is inside the computer's home folder. A guest could swap a folder for a link while the computer was stopping and make the API read an unrelated file on the server.
-- Computer screen pages stay sandboxed when Rakazo runs behind another reverse proxy. A computer can no longer get a downstream proxy to strip the sandbox policy and run its content as the app.
+- Computer screen pages stay sandboxed when ALMA runs behind another reverse proxy. A computer can no longer get a downstream proxy to strip the sandbox policy and run its content as the app.
 - The computer screen proxy now forwards only the request headers noVNC needs, so headers meant for an access proxy, such as a service token's client ID and secret, no longer reach the bot's computer. Its credential check no longer reveals the length of its secret through response timing.
 - One unusual input can no longer keep a shared server process busy for minutes or crash it. This covers very long Slack messages, web pages with unclosed tags, chart specs with very fine intervals, and large request bodies from signed-out callers. Slack messages over 8,000 characters reach the bot as raw Slack markup. Chart specs beyond the new limits fail with an error, and specs that set `aspectRatio` are asked to use `height` instead.
 - A remote MCP server can send back at most 16 MB per response, so one broken or hostile server can no longer use up the memory of the API or worker it talks to.
@@ -1557,7 +2019,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Computer hours now reset when the team's billing period renews instead of on the 1st of the month. A free trial includes some computer time. Cancelling a trial stops computer time right away, but the rest of the trial keeps working. Owners on a trial can press "Start plan now" to start paying and get the full allowance.
 - The app now shows the price you actually pay for the own-key plan. Web billing settings show your plan with its price and renewal date, and the mobile plan picker marks the plan you're on.
 - When a Space has used up this month's computer allowance, routines that need the computer wait longer between attempts, up to a day, and stop sending a failure notice every few minutes.
-- Opening Rakazo while signed out goes straight to sign up, or to sign in if you have used the app on that browser or desktop before. The welcome screen is gone.
+- Opening ALMA while signed out goes straight to sign up, or to sign in if you have used the app on that browser or desktop before. The welcome screen is gone.
 - When the server refuses an old web app version, the page no longer reloads at once if that would lose work: during a call, while a send is waiting, while you type, or while a dialog is open. A small notice offers to reload now.
 - When you pick a model provider, the popular ones still come first, and the rest are now in alphabetical order on web, onboarding and mobile.
 - Fenced blocks marked `text`, `txt` or `plaintext` in chat now wrap and use the message font, so drafts such as emails read without scrolling sideways.
@@ -1580,7 +2042,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Text a bot writes just before asking you a question is no longer lost. It now appears above the question card.
 - In group chats, bots no longer mistake another bot's earlier messages for their own, and can tell who said what.
 - A text you send your bot from Telegram, SMS, iMessage or a group while it is busy with something you started in the app is now answered in that chat, not inside the app.
-- When Rakazo fails to handle a Telegram message, Telegram's retry is now processed instead of being dropped.
+- When ALMA fails to handle a Telegram message, Telegram's retry is now processed instead of being dropped.
 - Choosing "Always allow" for a site on a paid request card now saves that site, so later runs stop asking.
 - Pipedream read-only tools with hyphenated names, like `gmail-find-email`, no longer ask for approval in Ask mode. Pipedream apps connected before account pinning get their tools back when the person has exactly one account for that app.
 - Tools from connected servers whose input schema points to another part of itself can be called again instead of failing with "Reference not found". A stale or failed MCP session no longer blocks tool listing or a run until discovery times out.
@@ -1631,12 +2093,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Logs redact more sensitive data. Header values echoed in error messages, stacks and reasons are replaced with fixed text, the host audit shipper redacts sensitive free text before it truncates it, and caller IP and user agent are kept only on security events.
 - While someone is teaching a bot on its computer, `open_path` and `launch_app` are refused like the other screen tools. A routine, webhook or channel run can no longer open windows on the screen being recorded.
 - Log redaction now hides the credential after any HTTP auth scheme (`Basic`, `Digest`, `token`, not only `Bearer`), API keys in headers like `x-api-key`, and quoted JSON fields such as `access_token`, `refresh_token` and `client_secret`. A very long log message can no longer stall the server while it is being redacted.
-- The MCP SDK is upgraded to 1.32.2, which fixes two client-side advisories about OAuth credentials and cross-origin redirects. Rakazo already blocked both paths, so this is a second layer of protection.
+- The MCP SDK is upgraded to 1.32.2, which fixes two client-side advisories about OAuth credentials and cross-origin redirects. ALMA already blocked both paths, so this is a second layer of protection.
 - When a batch of Composio actions includes a split-out Dropbox folder listing, that listing must now use an account the workspace connected. A call naming any other account is refused before anything in the batch runs.
 - Composio and Pipedream connections now record the exact external account you approved and use only that account, so people with several accounts on one app no longer get tools acting as whichever account the provider picks. Older Pipedream connections that never stored an account stop offering tools until they are reconnected.
 - A bot's memory tools remove the Serenity access token from errors and results before the model sees them, in case the server or a proxy repeats it.
 - Values you set for an MCP server's environment variables and headers are hidden from tool results and errors, whatever their names. Short values, numbers and common config words stay visible.
-- When stdio MCP servers are allowed through `npx`, Rakazo starts only a plain npm registry package (`npx <pkg>`, optionally with `-y`, or `npx -p <pkg> <bin>`) and installs it without running install scripts. Any other `npx` form is refused with "This npx command isn't supported here" ([integrations](docs/self-host-integrations.md#mcp-servers)).
+- When stdio MCP servers are allowed through `npx`, ALMA starts only a plain npm registry package (`npx <pkg>`, optionally with `-y`, or `npx -p <pkg> <bin>`) and installs it without running install scripts. Any other `npx` form is refused with "This npx command isn't supported here" ([integrations](docs/self-host-integrations.md#mcp-servers)).
 - Saving a remote MCP server whose URL holds a credential in its query string (`?api_key=`, `?token=` and similar) is refused, with a message asking for it in a header, where it is stored encrypted. Servers already saved keep working.
 - In a shared Space, only the person who made a routine can delete it, the same rule as editing it.
 - The packaged desktop app labels a request to its local stack as coming from the app only when it really does. Sign-in popups and the sandboxed preview of bot-made HTML can no longer pass the API's origin checks as the app.
@@ -1647,11 +2109,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Auto Review shows its checker an action's full arguments, up to 8,000 characters, instead of only the first 1,200. Longer actions always ask the owner, with the reason "Too long to review.", so a batch can't get approved with its later steps unread.
 - Charts and diagrams a bot draws stay inside their own frame. They can no longer restyle or cover the app, load remote images, or open links without the "Open external link?" prompt, and Mermaid diagrams can't inject their own CSS or fonts.
 - Deploys set the runtime database login with a password hash instead of the plain password, so the password can't end up in database logs. The limits on plugin submissions and CSP reports group IPv6 callers by /64 network, and a flood of new callers no longer resets everyone's limit.
-- Connecting a Slack workspace now finishes on a signed-in Rakazo page, and only the person who started the connection can finish it. Before, anyone who opened your approval link could connect their workspace to your bot. The redirect URL registered in Slack does not change.
+- Connecting a Slack workspace now finishes on a signed-in ALMA page, and only the person who started the connection can finish it. Before, anyone who opened your approval link could connect their workspace to your bot. The redirect URL registered in Slack does not change.
 - A web voice call ends when you sign out, another tab signs out, or another account signs in, and the page then reloads. A late hang-up or answer can no longer go out with the next user's session. Signing out now always goes to the sign-in page.
 - Stdio MCP servers can no longer be launched through package managers or runners other than `npx`: `npm`, `pnpm`, `yarn`, `bun`, `bunx`, `deno`, `uv`, `uvx`, `pipx` and `corepack` are refused even if the command allowlist includes them, because they can download and run any code. Install servers from other ecosystems on the host and allowlist their binary instead.
 - A mobile voice call now ends when you sign out, sign in to another account or switch server. Before, the call's later requests could go out under the new session.
-- When another worker takes over a bot's run, the worker it was taken from can no longer run tools that reach outside Rakazo, message other bots, request calls, launch cloud agents or change the takeover card. A stalled worker that woke up late could repeat an action the user only asked for once.
+- When another worker takes over a bot's run, the worker it was taken from can no longer run tools that reach outside ALMA, message other bots, request calls, launch cloud agents or change the takeover card. A stalled worker that woke up late could repeat an action the user only asked for once.
 - The desktop app window now stays on its connected server when that server redirects to another site. The other site opens in the system browser instead of loading inside the app window, and the desktop sign-in and update actions only answer the server's own page.
 - A routine that watches a command's output now hides saved-login hidden fields and recent card numbers and payment tokens in its change note and pause message, the same way runs already do. A watch whose output contained one of these values fires once more after upgrading.
 - Computers that run as Kubernetes pods get the same container restrictions as Docker computers: every Linux capability dropped, privilege escalation off, and the runtime's default seccomp profile. This applies to newly started pods.
@@ -1669,9 +2131,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - When you add a custom MCP server, OpenAPI or GraphQL source on mobile, you can choose how it signs in: bearer token, an API key in a header you name, or OAuth in your browser for MCP servers.
 - `SANDBOX_COMPUTER_MOUNTS` (Docker computers only) mounts host folders into every bot computer as `source:target[:rw][:rslave]` entries. Mounts are read-only unless an entry adds `rw`, and every bot in every Space sees them. Risky source paths are refused at startup ([shared host folders](docs/self-host-docker-computers.md#shared-host-folders)).
 - `MAX_ATTACHMENTS_PER_MESSAGE` (1 to 100, default 4) sets how many files fit in one message. Web, desktop and mobile use the server's limit.
-- Plugin authors can submit a public GitHub repository to the Rakazo marketplace from the website or the API. Admins approve or reject submissions on `/admin/plugins`, and approved plugins are listed under "Rakazo" in the in-app marketplace. Admins are the verified accounts listed in the optional `RAKAZO_ADMIN_EMAILS`.
+- Plugin authors can submit a public GitHub repository to the ALMA marketplace from the website or the API. Admins approve or reject submissions on `/admin/plugins`, and approved plugins are listed under "ALMA" in the in-app marketplace. Admins are the verified accounts listed in the optional `RAKAZO_ADMIN_EMAILS`.
 - boxd as a remote computer provider: set `SANDBOX_PROVIDER=boxd` and `BOXD_API_KEY` (and optionally `BOXD_ORG`). Each computer runs in its own microVM, and stopping one suspends it with its memory, so open programs and pages are still there when it resumes.
-- Wuying as a computer provider (`SANDBOX_PROVIDER=wuying`): Team and Private Computers can run on an existing Alibaba Cloud Wuying Windows cloud computer, and people can watch or take over its screen in Rakazo. Set it up with the `WUYING_*` settings. Everything on it shares one Windows desktop and account, so it is only for trusted deployments.
+- Wuying as a computer provider (`SANDBOX_PROVIDER=wuying`): Team and Private Computers can run on an existing Alibaba Cloud Wuying Windows cloud computer, and people can watch or take over its screen in ALMA. Set it up with the `WUYING_*` settings. Everything on it shares one Windows desktop and account, so it is only for trusted deployments.
 - The mobile and desktop apps can use a self-hosted server behind an access proxy such as Cloudflare Access. When choosing an existing server, add request headers (for example a service token). The apps send them only to that server, and the computer screen keeps working through the proxy.
 - On the macOS desktop app, dictation and the listening side of voice calls use the Mac's built-in speech recognition, so they work without a voice provider. When the language has a local model, recognition stays on the Mac.
 - Excel spreadsheets (XLS and XLSX) can be attached to chat messages on web and mobile.
@@ -1681,7 +2143,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - On mobile, swipe an unzoomed image down to close the image viewer.
 - A production API now logs a warning at startup when `ENCRYPTION_KEY` is shorter than 32 characters or still the example value from `.env.example`. The key is still accepted.
 - Bots can change their own instructions, model, thinking level, read-aloud and voice when you ask in a chat you started. Changes to model, thinking, read-aloud or voice post a "Settings updated" card with Undo. Bots can also read or change your timezone and marketing-email setting from chat. Instruction changes go through the usual approval, which Auto Review can grant, and are kept in instruction history. Runs someone else started cannot change instructions.
-- Bots answer questions about how Rakazo works, such as connecting Slack, credits, computers or self-hosting, by reading the matching published docs page instead of guessing.
+- Bots answer questions about how ALMA works, such as connecting Slack, credits, computers or self-hosting, by reading the matching published docs page instead of guessing.
 - On a Mac running the desktop app, bots can see and use one app at a time in the background without moving your pointer or changing focus. You allow it once per space, covering every bot and chat of yours there. The first time a bot uses an app, the desktop app downloads a pinned, checksum-verified driver and asks macOS for Accessibility and Screen Recording permission.
 - Each organization has a permanent audit log of consequential bot actions, who approved or denied them, auto-review decisions, and changes to approval rules, credentials, secrets, spaces and sign-ins. Owners and admins can export it as JSON Lines. Self-hosters can set retention with `AUDIT_EVENT_RETENTION_DAYS` (default 365) and forward events with `AUDIT_LOG_WEBHOOK_URL` and `AUDIT_LOG_WEBHOOK_AUTHORIZATION`.
 - Self-hosters can run `docker compose -f docker-compose.images.yml exec api node dist/cli/diagnostics.js` to print a redacted report to paste into a GitHub issue. It covers the revision, enabled features, migration status, MCP server health and recent runs, and leaves out names, secrets and content ([reporting a problem](docs/self-host.md#reporting-a-problem)).
@@ -1713,18 +2175,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Importing an agent from OpenClaw, Hermes or another assistant starts only from "Import an agent" in Settings → General, and always creates a new bot. Import no longer appears in onboarding, the New bot dialog or chat drag-and-drop, and it can no longer replace Chief, merge into an existing bot or be undone.
 - When a bot asks you to take over its computer, it now answers your other messages and other bots while it waits. A takeover request that nobody acts on ends after 30 minutes instead of a day.
 - Bots switch to the Space's backup model when the provider rejects the main model's key or sign-in, or that connection is gone, instead of failing. A main model with thinking turned on can now fall back to a backup that can't think, which runs with thinking off. Runs pinned to one model still fail as before.
-- When a provider rejects a subscription sign-in for good, Rakazo keeps the model connection and every Space's model choices, and marks the connection "Sign in again". Signing in again renews the same connection, so you don't have to set up each Space again.
+- When a provider rejects a subscription sign-in for good, ALMA keeps the model connection and every Space's model choices, and marks the connection "Sign in again". Signing in again renews the same connection, so you don't have to set up each Space again.
 - An MCP server that only connects with a registered OAuth client now shows "Needs an OAuth client ID" instead of a raw error. Connect opens its Advanced settings with the client ID field focused. After you add a remote server, its first check result shows in place.
 - The desktop app on Windows uses the standard Windows title bar and window buttons instead of macOS-style colored buttons.
 - On Android, the inbox **+** opens a native dropdown with icons (New bot, New group chat, New private space) instead of an alert dialog.
-- New bots with the Rakazo avatar style get a color from the avatar color picker. Existing bots keep their saved color.
+- New bots with the ALMA avatar style get a color from the avatar color picker. Existing bots keep their saved color.
 - Mobile voice prepares the next sentence's audio while the current one plays, so multi-sentence replies have no extra pause between sentences.
 - A computer can go to sleep while its run waits on an unanswered question or approval. Answering the card starts the computer again.
 - With object storage turned on, only Docker computers download their saved home before starting. Remote computers resume their own disk without waiting on that download and without failing when the stored copy can't be reached.
 - Account, product and marketplace emails share one branded layout. When welcome emails, a mail provider and referrals are all enabled, account owners get one email about Invite friends about a day after signing up.
 - Runs that need a computer keep retrying for about a quarter of an hour during a computer provider outage, instead of failing after about a minute and a half. More Boat failures count as provider outages, such as an account out of paid time and failed file transfers, so computers answer "unavailable, try again" instead of a server error.
 - Computer home saves leave out caches, dependencies, build output, logs and core dumps, and new saves are limited to 5 GiB and one million files. When a computer can't be saved, its chat gets a note saying so, and the computer keeps running unsaved.
-- A plugin with a skill that has the same name as a built-in skill can now be installed. Rakazo leaves out just that skill, and the plugin preview lists it under "Not added" with the reason, instead of refusing the whole plugin.
+- A plugin with a skill that has the same name as a built-in skill can now be installed. ALMA leaves out just that skill, and the plugin preview lists it under "Not added" with the reason, instead of refusing the whole plugin.
 - The bot list loads faster for bots with long run histories, such as bots with frequent routines. The new index is built without blocking writes, but it can take a while to build during the deploy on a large database.
 - Opening a monthly checkout no longer holds a database connection while waiting on the payment provider, so slow checkouts can't stall other requests on the same server.
 - The read-only peer chat closes with an X in the header instead of a text button, and its title stays centered.
@@ -1744,7 +2206,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In a routine's run history, a run that posted nothing says "No reply". Runs that did reply open at their first message.
 - General and Approvals settings use consistent titled groups. "Advanced" is now an always-open "Chat" group, export, import and delete account sit in a "Data" group, and "Link SSO" moves into Security.
 - A custom OpenAI-compatible connection can set a maximum output token limit above 131,072, up to the context window ceiling.
-- The monthly Rakazo credits picker adds a $30 option, which is now the default for new subscriptions. Existing subscribers keep their amount.
+- The monthly ALMA credits picker adds a $30 option, which is now the default for new subscriptions. Existing subscribers keep their amount.
 - Bot avatars now hold still while their bot is idle and stop animating offscreen or when the page is hidden. The app also skips redrawing when the sidebar's background check finds nothing new. An idle desktop window uses far less CPU and GPU.
 
 ### Removed
@@ -1763,7 +2225,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - "Use my computer" now connects on deployments where the web server fronts the API, such as the Railway template. Before, pairing worked but the computer stayed Offline.
 - When the computer image is missing on the Docker host, the supervisor now pulls it or builds the stock `rakazo/computer` image, instead of failing every start until a restart. This covers a fresh host or one cleaned with `docker system prune -a`.
 - Boat, E2B, Novita, Daytona and CreateOS computers that are already running are reused by each run instead of reconnected. Open screens and takeovers no longer disconnect when a bot run starts.
-- When Boat's per-IP rate limit refuses a request, Rakazo waits the time Boat gives and sends it once more, instead of failing the run or marking the computer broken.
+- When Boat's per-IP rate limit refuses a request, ALMA waits the time Boat gives and sends it once more, instead of failing the run or marking the computer broken.
 - A computer Update that fails while saving leaves the computer running instead of marking it broken. Before, the Recover that followed rebuilt it from the last save and lost newer work.
 - A lost database reply while saving a computer's home no longer lets a later start or Files read replace recent work with an older snapshot.
 - Deleting or replacing a Docker computer now reports an error when Docker fails to remove the container, and keeps the computer so it can be tried again. Before, the container could keep running with nothing tracking it.
@@ -1804,7 +2266,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - With several hostnames in `TRUSTED_PROXIES`, one that stops resolving no longer stops the others from refreshing. Before, a recreated proxy could stop being trusted, and every client then appeared to come from the proxy.
 - Only one chat app link code works at a time, even when two codes are requested at the same moment.
 - When a model can't use tools, or a ChatGPT sign-in token has expired, the run now shows the clear message offering another model or pointing to your connection settings, instead of a generic provider error.
-- The desktop app no longer closes its window and shows a setup error when a server takes more than 20 seconds to load at launch. Updates that fail because the app runs from its disk image or the disk is full now say "Move Rakazo to Applications to install updates." or "Free up disk space to install updates.", and a failed bot export shows an error.
+- The desktop app no longer closes its window and shows a setup error when a server takes more than 20 seconds to load at launch. Updates that fail because the app runs from its disk image or the disk is full now say "Move ALMA to Applications to install updates." or "Free up disk space to install updates.", and a failed bot export shows an error.
 - Changing monthly credits after the monthly plan has ended now refreshes the billing screen so it offers Subscribe again, instead of failing with a server error.
 - MCP sign-in no longer gets cancelled while you are still signing in with providers whose login pages cut the popup's link to the app. Closing the popup still cancels right away.
 - The Android app no longer replaces a working computer screen with "Retry screen" after fifteen seconds.
@@ -1834,7 +2296,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Removing a bot from a group while it is working now frees its computer straight away, instead of leaving it "busy" elsewhere for up to 24 hours.
 - A run that finishes while you edit, archive or dissolve its group keeps its real result instead of being marked cancelled.
 - With `SANDBOX_PROVIDER=none`, chats no longer stay blank because the computer status fails to load.
-- The computer screen now connects when Rakazo sits behind an identity-aware reverse proxy such as Cloudflare Access.
+- The computer screen now connects when ALMA sits behind an identity-aware reverse proxy such as Cloudflare Access.
 - Wuying computer screens fetch a new one-time login code each time they open or reconnect, instead of staying black after a reopen or bot switch.
 - Boat sandboxes that are slow to archive now put off going to sleep and try again later instead of failing. Boat errors behind Cloudflare (520–526, 530) are treated as a Boat outage and retried.
 - Remote MCP servers, GraphQL connectors and self-hosted memory services that answer with a redirect are now refused straight away instead of hanging until a timeout.
@@ -1852,7 +2314,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - When an MCP server sends a result as both structured data and a duplicate JSON text block, the bot receives it once. Large results no longer lose half their room to the copy.
 - An MCP server that rejects its OAuth token before it expires now gets a refreshed token, or shows as needing a reconnect, instead of failing every run.
 - Very large connector tool results no longer freeze the worker for tens of seconds, which used to make unrelated scheduled runs fail with database errors. Email code sign-in for unverified accounts works again.
-- An organization that switches Billing to its own key before connecting one keeps running on its remaining Rakazo credits instead of failing every run.
+- An organization that switches Billing to its own key before connecting one keeps running on its remaining ALMA credits instead of failing every run.
 - A bot with its own model on one of your connections can now run even when no main model is set.
 - Long chats no longer pay for a new summary on every turn after a summary comes back over its size limit. Compaction retries after 50 more messages.
 - Windows desktop installs can download updates again, because the update feed now names the uploaded installer correctly. The Linux app no longer crash-loops when started by a launcher that closed its output.
@@ -1937,9 +2399,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Stdio MCP servers can connect with OAuth from the MCP servers settings. Rakazo runs the authorization against the provider you name (for example Google), stores the grant encrypted, refreshes it, and passes it to the process through environment variables (`{{oauth.access_token}}` and similar references) or through credential files written to a private temporary directory, so packages that expect a browser login or a token file run unattended. Any client can also limit the scopes it requests.
+- Stdio MCP servers can connect with OAuth from the MCP servers settings. ALMA runs the authorization against the provider you name (for example Google), stores the grant encrypted, refreshes it, and passes it to the process through environment variables (`{{oauth.access_token}}` and similar references) or through credential files written to a private temporary directory, so packages that expect a browser login or a token file run unattended. Any client can also limit the scopes it requests.
 - Stdio MCP servers can be given environment variables when added in **MCP servers**, under **Advanced**. Values are stored encrypted, like the other server credentials, so API keys a local server reads from its environment no longer have to be pasted into a chat. The form's secret fields no longer invite the browser to fill in a saved password.
-- Honcho memory can read an existing Honcho user peer. After entering the workspace another Honcho app already uses, a Space can name that app's user peer under User peer, and recall then includes what Honcho already knows about the user. Rakazo only reads that peer through Honcho's chat; it never creates it or writes conclusions to it.
+- Honcho memory can read an existing Honcho user peer. After entering the workspace another Honcho app already uses, a Space can name that app's user peer under User peer, and recall then includes what Honcho already knows about the user. ALMA only reads that peer through Honcho's chat; it never creates it or writes conclusions to it.
 - Remote MCP servers whose OAuth provider does not offer dynamic client registration can now be connected: enter a client you created in the provider's console under **Advanced** when adding the server, and allow the **Redirect URI** shown there. The client is stored encrypted, its secret is never returned, and it survives **Disconnect**; switching to a different client drops the current grant.
 
 ### Fixed

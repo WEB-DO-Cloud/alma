@@ -5,7 +5,7 @@ const { name, version, description, license, type, repository, engines, publishC
 
 // The executable is self-contained. Its registry manifest needs no workspace dependencies.
 const manifest = {
-  name,
+  name: "@web-do-cloud/alma-cli",
   version,
   description,
   license,
@@ -13,8 +13,8 @@ const manifest = {
   repository,
   engines,
   publishConfig,
-  bin: { rakazo: bin.rakazo.replace("./dist/", "./") },
-  files: ["rakazo.js"],
+  bin: { alma: bin.alma.replace("./dist/", "./") },
+  files: ["alma.js"],
 };
 writeFileSync(
   new URL("../dist/package.json", import.meta.url),

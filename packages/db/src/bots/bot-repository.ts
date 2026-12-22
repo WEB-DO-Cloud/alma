@@ -15,16 +15,8 @@ import {
   InstructionVersionSchema,
   initialBotMemory,
   resolveBotAvatarSet,
-  SandboxKind,
 } from "@rakazo/contracts";
-import {
-  ClientError,
-  displayName,
-  phoneCallSettings,
-  presentModelId,
-  resolveModelId,
-  ringingCall,
-} from "@rakazo/core";
+import { ClientError, displayName, phoneCallSettings, ringingCall } from "@rakazo/core";
 import { isOwnerRole } from "../billing/billing.js";
 import type { ComputerMode } from "../computers/computers.js";
 import {
@@ -75,10 +67,6 @@ import {
   memberVisibleWhere,
 } from "./member-threads.js";
 
-function provisionedComputerKind(kind: string): string | null {
-  return SandboxKind.safeParse(kind).success ? kind : null;
-}
-
 function isBotCreateConflict(error: unknown, clientId?: string): boolean {
   if (!isUniqueViolation(error)) return false;
   const target = (error as { meta?: { target?: string[] | string } }).meta?.target;
@@ -122,7 +110,6 @@ function mapBot(
     color: string;
     avatarSet?: string;
     notifyOnFinish: boolean;
-    kind?: string | null;
     pinned: boolean;
     sectionId: string | null;
     archivedAt: Date | null;
@@ -170,7 +157,6 @@ function mapBot(
     color: bot.color,
     avatarSet: resolveBotAvatarSet(bot.avatarSet),
     notifyOnFinish: bot.notifyOnFinish,
-    kind: bot.kind === "support" ? "support" : "standard",
     pinned: bot.pinned,
     sectionId: bot.sectionId,
     archivedAt: bot.archivedAt?.toISOString() ?? null,
@@ -188,7 +174,7 @@ function mapBot(
     voiceId: bot.voiceId ?? null,
     autoSpeak: bot.autoSpeak ?? false,
     modelProvider: bot.modelProvider ? canonicalPiProviderId(bot.modelProvider) : null,
-    modelId: bot.modelId ? presentModelId(bot.modelProvider, bot.modelId) : null,
+    modelId: bot.modelId ?? null,
     modelCredentialId: bot.modelCredentialId ?? null,
     thinkingLevel: (bot.thinkingLevel as Bot["thinkingLevel"]) ?? null,
     teamChatAmbientEnabled: bot.teamChatAmbientEnabled ?? false,
@@ -309,6 +295,7 @@ export function createRepos(
           })
         : spaceIds.map((spaceId) => ({ spaceId, role: "member" }));
     const ownerSpaceIds = memberships.filter((m) => isOwnerRole(m.role)).map((m) => m.spaceId);
+    const ownerSpaceSet = new Set(ownerSpaceIds);
     const memberSpaceIds = memberships.filter((m) => !isOwnerRole(m.role)).map((m) => m.spaceId);
     if (ownerSpaceIds.length === 0 && memberSpaceIds.length === 0) return [];
     const where: Prisma.BotWhereInput = {
@@ -326,17 +313,18 @@ export function createRepos(
         select: {
           id: true,
           spaceId: true,
+          userId: true,
           name: true,
           color: true,
           avatarSet: true,
           notifyOnFinish: true,
-          kind: true,
           pinned: true,
           sectionId: true,
           updatedAt: true,
           parentBotId: true,
           conversationMode: true,
           access: true,
+          members: { where: { userId }, select: { role: true } },
           thread: { select: { id: true, reads: readStateFor(userId) } },
           memberThreads: {
             where: { memberUserId: userId },
@@ -351,6 +339,7 @@ export function createRepos(
     return bots.map((bot) => {
       if (!bot.thread) throw new IsolationError("Bot is missing its thread");
       const activeRun = primaryActiveRun(bot.runs);
+      const spaceOwner = ownerSpaceSet.has(bot.spaceId);
       return {
         id: bot.id,
         spaceId: bot.spaceId,
@@ -359,7 +348,6 @@ export function createRepos(
         color: bot.color,
         avatarSet: resolveBotAvatarSet(bot.avatarSet),
         notifyOnFinish: bot.notifyOnFinish,
-        kind: bot.kind === "support" ? "support" : "standard",
         pinned: bot.pinned,
         sectionId: bot.sectionId,
         unread: unreadFor(bot.thread),
@@ -372,6 +360,8 @@ export function createRepos(
         updatedAt: rosterUpdatedAt(bot.thread.messages[0], bot.updatedAt).toISOString(),
         conversationMode: conversationModeOf(bot),
         access: botAccessOf(bot),
+        canEdit: canEditBotRecord(bot, userId, spaceOwner, bot.members?.[0]?.role),
+        canManageAccess: canManageBotAccessRecord(bot, userId, spaceOwner),
       };
     });
   }
@@ -471,6 +461,8 @@ export function createRepos(
         canManageAccess,
         ...(options.detail && {
           ...botHistory(bot),
+          speakInExternalMeetings: bot.speakInExternalMeetings,
+          speakInInternalMeetings: bot.speakInInternalMeetings,
           avatarSetPinned: bot.avatarSetPinned,
           defaultAvatarSet: avatarOwner ? resolveBotAvatarSet(avatarOwner.botAvatarSet) : undefined,
         }),
@@ -681,11 +673,6 @@ export function createRepos(
         notifyOnFinish: boolean;
         dailyCheckIns?: boolean;
         fleetManagement?: boolean;
-        kind?: "standard" | "support";
-        pinned?: boolean;
-        position?: number;
-        /** Support has no computer. Omit to attach one the way every other bot does. */
-        attachComputer?: boolean;
         replyMode?: string;
         conversationMode?: ConversationMode;
         color?: string;
@@ -714,7 +701,7 @@ export function createRepos(
       // A reserved preview identity is also an idempotency key if the response is lost.
       const spawnKey = input.spawnKey ?? input.id;
       let modelProvider = input.modelProvider ?? null;
-      let modelId = input.modelId ? resolveModelId(modelProvider, input.modelId) : null;
+      let modelId = input.modelId ?? null;
       let modelCredentialId = modelId ? (input.modelCredentialId ?? null) : null;
       let thinkingLevel = input.thinkingLevel ?? null;
       let disabledBuiltinTools = input.disabledBuiltinTools ?? [];
@@ -784,26 +771,23 @@ export function createRepos(
             input.color,
             { family: input.avatarFamily, avatarSet, id: input.id },
           );
-          const computer =
-            input.attachComputer === false || kind === null
-              ? null
-              : await ensureComputerRecord(
-                  tx,
-                  computerMode === "dedicated"
-                    ? {
-                        mode: computerMode,
-                        spaceId: actor.spaceId,
-                        userId: actor.userId,
-                        botId: avatar.id,
-                        kind,
-                      }
-                    : {
-                        mode: computerMode,
-                        spaceId: actor.spaceId,
-                        userId: await teamComputerUserId(tx, actor),
-                        kind,
-                      },
-                );
+          const computer = await ensureComputerRecord(
+            tx,
+            computerMode === "dedicated"
+              ? {
+                  mode: computerMode,
+                  spaceId: actor.spaceId,
+                  userId: actor.userId,
+                  botId: avatar.id,
+                  kind,
+                }
+              : {
+                  mode: computerMode,
+                  spaceId: actor.spaceId,
+                  userId: await teamComputerUserId(tx, actor),
+                  kind,
+                },
+          );
           const created = await tx.bot.create({
             data: {
               id: avatar.id,
@@ -815,16 +799,14 @@ export function createRepos(
               notifyOnFinish: input.notifyOnFinish,
               dailyCheckIns: input.dailyCheckIns,
               fleetManagement: input.fleetManagement,
-              ...(input.kind ? { kind: input.kind } : {}),
-              ...(input.pinned !== undefined ? { pinned: input.pinned } : {}),
               replyMode: input.replyMode,
               conversationMode: input.conversationMode,
               color: avatar.color,
               avatarSet,
               avatarSetPinned: input.avatarSetPinned ?? avatarSet !== defaultSet,
-              position: input.position ?? (positions._max.position ?? -1) + 1,
+              position: (positions._max.position ?? -1) + 1,
               parentBotId: input.parentBotId ?? null,
-              computerId: computer?.id ?? null,
+              computerId: computer.id,
               spawnKey,
               ...(modelLocked
                 ? {
@@ -940,7 +922,7 @@ export function createRepos(
                 AND: [visibleBotWhere(actor.userId, spaceOwner)],
               },
               orderBy: [{ pinned: "desc" }, { position: "asc" }, { createdAt: "asc" }],
-              select: { id: true, kind: true, position: true },
+              select: { id: true, position: true },
             });
             if (
               expectedBotIds &&
@@ -953,9 +935,6 @@ export function createRepos(
             if (existing.size !== botIds.length || botIds.some((id) => !existing.has(id))) {
               throw new IsolationError();
             }
-            const supportIds = new Set(
-              bots.filter((bot) => bot.kind === "support").map((bot) => bot.id),
-            );
             // Reuse the visible bots' existing sorted position slots so hidden bots do not shift.
             const sortedSlots = bots.map((bot) => bot.position).sort((a, b) => a - b);
             const hasDistinctSlots = new Set(sortedSlots).size === sortedSlots.length;
@@ -963,10 +942,7 @@ export function createRepos(
             // Rosters are small. Write every position together so a partial list cannot be saved.
             await Promise.all(
               botIds.map((id, index) =>
-                tx.bot.update({
-                  where: { id },
-                  data: { position: supportIds.has(id) ? -1 : positions[index]! },
-                }),
+                tx.bot.update({ where: { id }, data: { position: positions[index]! } }),
               ),
             );
           },
@@ -986,14 +962,7 @@ export function createRepos(
         include: { computer: true },
       });
       if (!bot?.computer) throw new IsolationError();
-      const kind = provisionedComputerKind(bot.computer.kind);
-      if (!kind) {
-        const current = await prisma.bot.findFirstOrThrow({
-          where: { id: botId },
-          include: { thread: { include: { reads: readStateFor(actor.userId) } }, computer: true },
-        });
-        return mapBot(current);
-      }
+      const kind = bot.computer.kind;
       // Keep ensure + bot link in one transaction so a capped quota lock covers
       // both steps (a computer row alone does not count until a live bot refs it).
       // A private computer stays with the bot's creator, whoever in the space changes the mode;

@@ -13,7 +13,7 @@ import { resolveWwwPort } from "./www-port.mjs";
 const wwwPort = resolveWwwPort();
 
 export default defineConfig({
-  site: "https://alma.com.do",
+  site: "https://alma.invalid",
   output: "static",
   i18n: {
     defaultLocale: "en",

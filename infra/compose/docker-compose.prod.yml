@@ -18,6 +18,7 @@ x-app-environment: &app-environment # Runtime
   DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
   REALTIME_DATABASE_URL:
   DB_POOL_MAX:
+  DB_POOL_IDLE_MS:
   DATA_DIR: /data
   ENCRYPTION_KEY:
   ENCRYPTION_MASTER_KEYS:
@@ -42,6 +43,8 @@ x-app-environment: &app-environment # Runtime
   OBJECT_STORAGE_CERTIFICATE:
   OBJECT_STORAGE_FEDERATED_TOKEN_FILE:
   HOME_STORAGE:
+  HOME_STORAGE_COMPRESSION:
+  HOME_STORAGE_INCREMENTAL:
   REMOTE_DISK_PROVIDER:
   REMOTE_DISK_API_KEY:
   REMOTE_DISK_REGION:
@@ -60,6 +63,10 @@ x-app-environment: &app-environment # Runtime
   USER_DEVICES_ENABLED:
   RAKAZO_MESSAGE_USER_MAX_CHARS:
   RAKAZO_BOT_MEMORY_MAX_KB:
+  RAKAZO_EMBEDDING_MODEL:
+  RAKAZO_EMBEDDING_BASE_URL:
+  RAKAZO_EMBEDDING_API_KEY:
+  RAKAZO_MAX_PARALLEL_SUBAGENTS:
   TEACH_RECORDING_TTL_MS:
   STUCK_WORK_NOTIFY_AFTER_MS:
   STUCK_WORK_EXPIRE_AFTER_MS:
@@ -79,22 +86,12 @@ x-app-environment: &app-environment # Runtime
   EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
   RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
   EXPO_ACCESS_TOKEN:
-  # Human support chat. Off unless SUPPORT_BOT_ENABLED=true and the Chatwoot values are set.
-  SUPPORT_BOT_ENABLED:
-  SUPPORT_BOT_USERS:
-  CHATWOOT_BASE_URL:
-  CHATWOOT_ACCOUNT_ID:
-  CHATWOOT_INBOX_ID:
-  CHATWOOT_INBOX_IDENTIFIER:
-  CHATWOOT_API_TOKEN:
-  CHATWOOT_INBOX_WEBHOOK_SECRET:
-  CHATWOOT_HMAC_KEY:
-  ALMA_CHATWOOT_WEBHOOK_SECRET:
   APNS_VOIP_KEY_ID:
   APNS_VOIP_TEAM_ID:
   APNS_VOIP_PRIVATE_KEY:
   APNS_VOIP_ENVIRONMENT:
   APNS_VOIP_BUNDLE_ID:
+  APNS_VOIP_ADDITIONAL_BUNDLE_IDS:
   # Secret storage
   SECRET_STORE: ${SECRET_STORE:-encrypted}
   INFISICAL_URL: ${INFISICAL_URL:-}
@@ -144,6 +141,7 @@ x-app-environment: &app-environment # Runtime
   TYPESAFE_API_KEY:
   MAX_TOOL_CALLS_PER_TURN:
   CODE_MODE_DENO:
+  CODE_MODE_BOT_IDS:
   MODEL_STREAM_MAX_RETRIES:
   MODEL_STREAM_TIMEOUT_MS:
   MODEL_CONNECT_TIMEOUT_MS:
@@ -156,6 +154,7 @@ x-app-environment: &app-environment # Runtime
   RAKAZO_LOCAL_VISION_MODELS:
   RAKAZO_LOCAL_REASONING_MODELS:
   RAKAZO_LOCAL_CONTEXT_WINDOW:
+  RAKAZO_REPLAYED_TOOL_TEXT_BUDGET_BYTES:
   RAKAZO_LOCAL_MAX_TOKENS:
   RAKAZO_LOCAL_TOKENS_PER_MINUTE:
   RAKAZO_LOCAL_PROMPT_CACHE:
@@ -234,12 +233,6 @@ x-app-environment: &app-environment # Runtime
   GOOGLE_CLOUD_API_KEY:
   GROQ_API_KEY:
   HF_TOKEN:
-  # Server-wide memory provider (MEMORY_PROVIDER=honcho); see docs/self-host.md.
-  HONCHO_API_KEY:
-  HONCHO_BASE_URL:
-  HONCHO_REASONING_LEVEL:
-  MEMORY_DEFAULT_SCOPE:
-  MEMORY_PROVIDER:
   KIMI_API_KEY:
   META_API_KEY:
   MINIMAX_API_KEY:
@@ -258,21 +251,6 @@ x-app-environment: &app-environment # Runtime
   RADIUS_API_KEY:
   TOGETHER_API_KEY:
   XAI_API_KEY:
-  ALMA_MANAGED_MODEL:
-  ALMA_MODEL_RUNTIME:
-  ALMA_MODEL_PROVIDER:
-  ALMA_MODEL_ID:
-  ALMA_MODEL_BASE_URL:
-  ALMA_MODEL_API_KEY:
-  ALMA_GROK_SCRATCH:
-  GROK_BIN:
-  GROK_HOME:
-  # Organization-owned Google OAuth client. Off unless exactly true.
-  ALMA_GOOGLE_BYO_OAUTH:
-  # Every app, including Gmail, Calendar, and Drive, connects through Composio. Off unless exactly true.
-  ALMA_COMPOSIO_INTEGRATIONS:
-  # Self-hosted mailbox connector. Off unless exactly true. The API and the worker both read it.
-  ALMA_EMAIL_IMAP_CONNECTOR:
   XIAOMI_API_KEY:
   XIAOMI_TOKEN_PLAN_AMS_API_KEY:
   XIAOMI_TOKEN_PLAN_CN_API_KEY:
@@ -385,7 +363,6 @@ x-app-environment: &app-environment # Runtime
   MCP_PACKAGES_DIR:
   MCP_ALLOW_PRIVATE_ENDPOINT:
   MCP_OAUTH_DEFAULT_CLIENTS:
-  MCP_OAUTH_PRESET_CLIENTS:
   # Messaging (outbound delivery runs in the worker)
   MESSAGING_OPEN_SIGNUP:
   SENDBLUE_API_KEY_ID:
@@ -438,28 +415,6 @@ x-app-environment: &app-environment # Runtime
   no_proxy: ${no_proxy:-${NO_PROXY:-}}
   # Hosts the proxy must be asked for by name instead of the checked address.
   RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
-  # Phase 1 activation. Off unless set to the exact string true.
-  ALMA_TRIAL_ENABLED:
-  ALMA_TRIAL_DAYS:
-  ALMA_TRIAL_MESSAGE_CAP:
-  ALMA_ONBOARDING_V2:
-  # Phase 2A foundation. Off unless set to the exact string true.
-  ALMA_PHASE2A:
-  ALMA_PHASE2A_DISPATCH_DELAY_SECONDS:
-  ALMA_NOTIFY_POLICY:
-  ALMA_SEND_UNDO:
-  ALMA_UNDO_DISPATCH:
-  ALMA_VOICE_NOTES:
-  ALMA_DIGEST:
-  ALMA_MONTHLY_REPORT:
-  ALMA_REFERRAL_PROMPT:
-  ALMA_REFERRAL_REWARDS:
-  ALMA_MOBILE_ACTIONS:
-  # The worker refreshes Gmail, Calendar, and Drive tokens, so it needs the same client, origin, and scope mode.
-  ALMA_GOOGLE_OAUTH_CLIENT_ID:
-  ALMA_GOOGLE_SCOPE_MODE:
-  ALMA_GOOGLE_PICKER_API_KEY:
-  ALMA_GOOGLE_PICKER_APP_ID:
 
 services:
   postgres:
@@ -516,7 +471,12 @@ services:
     networks:
       - data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rakazo} -d ${POSTGRES_DB:-rakazo}"]
+      # Over TCP: the temporary server that sets up a new volume answers only on the socket.
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER:-rakazo} -d ${POSTGRES_DB:-rakazo}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -604,6 +564,9 @@ services:
     environment:
       DATABASE_URL: postgres://rakazo_app:${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
       DATABASE_MIGRATION_URL: postgres://${POSTGRES_USER:-rakazo}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rakazo}
+      # Set by the updater and deploy script to the running release's migrations. No default: an
+      # empty value would hold back every deferred migration.
+      RAKAZO_DEPLOYED_MIGRATIONS:
     networks:
       - data
     depends_on:
@@ -628,6 +591,9 @@ services:
     # process before its graceful shutdown finishes in-flight requests and jobs.
     working_dir: /app/apps/api
     command: ["node", "--enable-source-maps", "dist/index.js"]
+    # A stop drains requests for up to 20 seconds and hands back running turns; Docker's default
+    # of 10 would kill it first.
+    stop_grace_period: 30s
     init: true
     logging: *logging
     security_opt:
@@ -654,6 +620,7 @@ services:
       WEB_ORIGIN:
       RAKAZO_EXTRA_AUTH_ORIGINS:
       AUTH_PASSWORD_ENABLED: ${AUTH_PASSWORD_ENABLED:-true}
+      AUTH_SOCIAL_ENABLED: ${AUTH_SOCIAL_ENABLED:-}
       AUTH_BREACHED_PASSWORD_CHECK_ENABLED: ${AUTH_BREACHED_PASSWORD_CHECK_ENABLED:-false}
       PASSKEY_APPLE_APP_IDS:
       PASSKEY_ANDROID_CERT_SHA256:
@@ -682,6 +649,7 @@ services:
       SIGNUPS_ENABLED:
       RAKAZO_FIRST_ACCOUNT_SETUP:
       SIGNUP_ALLOWLIST:
+      BLOCK_DISPOSABLE_EMAILS:
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:?Set SCREEN_PROXY_SECRET in .env}
       RAKAZO_DESKTOP_STACK_TOKEN:
       RAKAZO_DESKTOP_PHONE_PAIRING:
@@ -689,32 +657,10 @@ services:
       SENTRY_BROWSER_DSN: ${SENTRY_BROWSER_DSN:-}
       PRIVACY_POLICY_URL:
       INBOUND_EMAIL_SECRET:
+      STORE_BILLING_CONFIG:
       STRIPE_SECRET_KEY:
       STRIPE_WEBHOOK_SECRET:
       STRIPE_PRICE_ID:
-      STRIPE_PROMO_COUPON_ID:
-      ALMA_TRIAL_ENABLED:
-      ALMA_TRIAL_DAYS:
-      ALMA_TRIAL_MESSAGE_CAP:
-      ALMA_ONBOARDING_V2:
-      ALMA_PHASE2A:
-      ALMA_PHASE2A_DISPATCH_DELAY_SECONDS:
-      ALMA_NOTIFY_POLICY:
-      ALMA_SEND_UNDO:
-      ALMA_UNDO_DISPATCH:
-      ALMA_VOICE_NOTES:
-      ALMA_DIGEST:
-      ALMA_MONTHLY_REPORT:
-      ALMA_REFERRAL_PROMPT:
-      ALMA_REFERRAL_REWARDS:
-      ALMA_MOBILE_ACTIONS:
-      ALMA_GOOGLE_BYO_OAUTH:
-      ALMA_COMPOSIO_INTEGRATIONS:
-      ALMA_EMAIL_IMAP_CONNECTOR:
-      ALMA_GOOGLE_OAUTH_CLIENT_ID:
-      ALMA_GOOGLE_SCOPE_MODE:
-      ALMA_GOOGLE_PICKER_API_KEY:
-      ALMA_GOOGLE_PICKER_APP_ID:
       DUB_API_KEY:
       CRISP_WEBSITE_ID:
       PLUGIN_SHARE_CARDS_URL:
@@ -873,6 +819,7 @@ services:
     image: ${TAILSCALE_IMAGE:-tailscale/tailscale:v1.94.2@sha256:95e528798bebe75f39b10e74e7051cf51188ee615934f232ba7ad06a3390ffa1}
     profiles: [tailscale-ingress]
     restart: unless-stopped
+    logging: *logging
     security_opt:
       - no-new-privileges:true
     environment:

@@ -195,6 +195,29 @@ describe("mobile API sign-in and account", () => {
     });
   });
 
+  it.each([
+    ["https://app.alma.com.do", "rakazo://"],
+    ["https://app.alma.com.do.example.invalid", "alma://"],
+    ["https://app.alma.com.do:8443", "alma://"],
+  ])("binds sign-in and subsequent RPC to the registered origin for %s", async (base, origin) => {
+    const requests: Request[] = [];
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      requests.push(new Request(url, init));
+      return jsonResponse(requests.length === 1 ? { token: "synthetic" } : { json: {} });
+    });
+    try {
+      await saveApiBase(base);
+      await signIn("client@example.invalid", "synthetic");
+      await rpc("me");
+      expect(requests.map((req) => [req.url, req.headers.get("origin")])).toEqual([
+        [base + "/api/auth/sign-in/email", origin],
+        [base + "/rpc/me", origin],
+      ]);
+    } finally {
+      await resetApiBase();
+    }
+  });
+
   it("persists a successful sign-in token and sends the native origin", async () => {
     const fetchMock = vi.fn(async () => jsonResponse({ token: "session-token" }));
     vi.stubGlobal("fetch", fetchMock);
@@ -207,7 +230,7 @@ describe("mobile API sign-in and account", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           "accept-language": "en",
           "x-rakazo-signup-surface": "ios",
         },
@@ -249,7 +272,7 @@ describe("mobile API sign-in and account", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           "accept-language": "en",
           "x-rakazo-signup-surface": "ios",
         },
@@ -501,7 +524,7 @@ describe("mobile API sign-in and account", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           "accept-language": "en",
           "x-rakazo-signup-surface": "ios",
         },
@@ -515,7 +538,7 @@ describe("mobile API sign-in and account", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           "accept-language": "en",
           "x-rakazo-signup-surface": "ios",
         },
@@ -607,7 +630,7 @@ describe("mobile API sign-in and account", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toContain("/api/auth/update-user");
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
       method: "POST",
-      headers: expect.objectContaining({ origin: "rakazo://" }),
+      headers: expect.objectContaining({ origin: "alma://" }),
       body: JSON.stringify({ name: "Alex Rivera" }),
     });
   });

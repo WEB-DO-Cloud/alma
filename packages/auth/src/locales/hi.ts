@@ -33,7 +33,8 @@ export const HI_MESSAGES: Record<string, string> = {
     "अगर आपने कोई प्लगइन नहीं भेजा है, तो इस ईमेल को अनदेखा करें।",
   "{name} is in the ALMA marketplace": "{name} ALMA मार्केटप्लेस में है",
   "Your ALMA plugin submission: {name}": "आपका ALMA प्लगइन सबमिशन: {name}",
-  "{name} is now listed in the ALMA plugin marketplace.": "{name} अब ALMA प्लगइन मार्केटप्लेस में लिस्ट है।",
+  "{name} is now listed in the ALMA plugin marketplace.":
+    "{name} अब ALMA प्लगइन मार्केटप्लेस में लिस्ट है।",
   "We couldn't list {name} in the ALMA plugin marketplace.":
     "हम {name} को ALMA प्लगइन मार्केटप्लेस में लिस्ट नहीं कर सके।",
   "Confirm your ALMA page claim": "ALMA पर अपने पेज दावे की पुष्टि करें",
@@ -63,7 +64,4 @@ export const HI_MESSAGES: Record<string, string> = {
     "{inviter} ने आपको ALMA पर {space} से जुड़ने के लिए आमंत्रित किया है।",
   "Join {space}": "{space} से जुड़ें",
   "This invitation expires in 7 days.": "यह आमंत्रण 7 दिनों में समाप्त हो जाएगा।",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

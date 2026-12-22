@@ -4,7 +4,6 @@ import type { Actor } from "@rakazo/contracts";
 import type { createRepos, Prisma } from "@rakazo/db";
 import { requireSpaceOwner, retireMemberComputers } from "@rakazo/db";
 import type { RouterDeps } from "../router.js";
-import { SupportBotLockedError } from "../support-chatwoot-lock.js";
 
 /** A bot this actor may remove: theirs or the owner's, in this space, archived included. */
 export async function loadBotForRemoval(
@@ -26,7 +25,6 @@ export function createBotRemoval(deps: RouterDeps, repos: ReturnType<typeof crea
     options: Parameters<typeof destroyBot>[3],
   ) => {
     const bot = await loadBotForRemoval(deps.prisma, repos, actor, botId);
-    if (bot.kind === "support") throw new SupportBotLockedError();
     return destroyBot(
       {
         prisma: deps.prisma,

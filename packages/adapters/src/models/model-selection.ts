@@ -7,7 +7,7 @@ import {
   selectCompatibleModelCredential,
   usableModelId,
 } from "@rakazo/contracts";
-import { MODEL_UNPRICED_FOR_CREDITS_ERROR, resolveModelId } from "@rakazo/core";
+import { MODEL_UNPRICED_FOR_CREDITS_ERROR } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
   chooseModelCredential,
@@ -73,9 +73,8 @@ import { catalogKnowsModel, modelAcceptsImageInput } from "./model-vision.js";
 export type ModelCredential = Awaited<ReturnType<typeof findModelCredential>>;
 
 export function isCatalogModelChoice(provider: string, modelId: string) {
-  const id = resolveModelId(provider, modelId);
   return [...listPiCatalog(), scriptedCatalogEntry].some(
-    (item) => item.provider === canonicalPiProviderId(provider) && item.id === id,
+    (item) => item.provider === canonicalPiProviderId(provider) && item.id === modelId,
   );
 }
 
@@ -1012,10 +1011,9 @@ export async function prepareAllowedThinkingLevels(
 }> {
   const isPersonalCli = connectablePersonalCli(provider) !== undefined;
   if (provider !== OPENAI_COMPATIBLE_PROVIDER_ID && !isPersonalCli) {
-    const id = resolveModelId(provider, modelId);
     return {
       allowed: listPiCatalog().find(
-        (item) => item.provider === canonicalPiProviderId(provider) && item.id === id,
+        (item) => item.provider === canonicalPiProviderId(provider) && item.id === modelId,
       )?.thinkingLevels,
     };
   }

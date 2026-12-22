@@ -4,12 +4,12 @@
 <plist version="1.0">
   <dict>
     <key>CFBundleIdentifier</key>
-    <string>dev.rakazo.desktop.speech</string>
+    <string>do.alma.desktop.speech</string>
     <key>CFBundleName</key>
     <string>ALMA</string>
     <key>NSSpeechRecognitionUsageDescription</key>
     <string>ALMA turns what you say into text for dictation and voice calls with your bots.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>ALMA uses the microphone for dictation and voice calls.</string>
+    <string>ALMA uses the microphone for dictation and voice calls with your bots.</string>
   </dict>
 </plist>

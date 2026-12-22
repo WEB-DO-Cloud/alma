@@ -768,7 +768,7 @@ describe("web markdown code copy", () => {
           ...defaultMarkdownCopy,
           copyCode: "Copiar código",
           copyRows: "Copiar filas",
-          rowRange: (from, to, total) => `${from} a ${to} de ${total} filas`,
+          expandTable: "Ampliar tabla",
         }}
       >
         <ChatMarkdown>{markdown}</ChatMarkdown>
@@ -776,7 +776,7 @@ describe("web markdown code copy", () => {
     );
     expect(html).toContain('aria-label="Copiar código"');
     expect(html).toContain('aria-label="Copiar filas"');
-    expect(html).toContain("1 a 10 de 12 filas");
+    expect(html).toContain('aria-label="Ampliar tabla"');
   });
 });
 
@@ -906,6 +906,14 @@ describe("web markdown prose fences", () => {
     const html = renderMarkdown(`\`\`\`${language}\nconst a = 1;\n\`\`\``);
     expect(html.querySelector("pre")?.className).toBe("");
   });
+
+  it.each(["┌─────┐\n│ Mac │\n└─────┘", "+-----+\n| Mac |\n+-----+"])(
+    "keeps columns aligned in a text diagram %j",
+    (diagram) => {
+      const html = renderMarkdown(`\`\`\`text\n${diagram}\n\`\`\``);
+      expect(html.querySelector("pre")?.className).toBe("");
+    },
+  );
 
   it("copies a text fence's code exactly as written", async () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -1069,7 +1077,7 @@ describe("web markdown page links", () => {
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
     const openPage = vi.fn();
     const markdown =
-      "See [Duplex voice](page:page_1) and [x](javascript:alert(1)) and [y](rakazo://settings) and [z](page:a/b)";
+      "See [Duplex voice](page:page_1) and [x](javascript:alert(1)) and [y](alma://settings) and [z](page:a/b)";
     const container = document.createElement("div");
     document.body.appendChild(container);
     const root = createRoot(container);

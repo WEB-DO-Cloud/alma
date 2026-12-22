@@ -90,7 +90,7 @@ async function open(path: string, title = "Trip plan") {
   await vi.waitFor(() => expect(document.title).toBe(title));
 }
 
-it("installs as the page itself, and gives Rakazo its manifest back on leaving", async () => {
+it("installs as the page itself, and gives ALMA its manifest back on leaving", async () => {
   await open("/page/p1?space=s1");
   const manifest = document.head.querySelector('link[rel="manifest"]');
   expect(manifest?.getAttribute("href")).toBe("/api/v1/pages/p1/app.webmanifest?space=s1");

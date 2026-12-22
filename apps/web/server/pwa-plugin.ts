@@ -19,16 +19,20 @@ export function webManifest() {
     id: "/",
     name: "ALMA",
     short_name: "ALMA",
-    description: "ALMA AI prepares drafts for review.",
+    description: "Your team of always-on agents.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: webDarkTokens.background,
     theme_color: webDarkTokens.background,
-    // The icons are full-bleed, so the same art also works under a launcher mask.
+    // Maskable versions keep the wordmark inside the safe circle.
     icons: [
       ...icons.map((icon) => ({ ...icon, purpose: "any" })),
-      ...icons.map((icon) => ({ ...icon, purpose: "maskable" })),
+      ...icons.map((icon) => ({
+        ...icon,
+        src: icon.src.replace("icon-", "icon-maskable-"),
+        purpose: "maskable",
+      })),
     ],
   };
 }

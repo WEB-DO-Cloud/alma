@@ -57,6 +57,7 @@ import { useWorkspaceApps } from "./lib/use-lab";
 import { IntegrationCallbackPage } from "./pages/integrations/IntegrationCallback";
 import { ShellPage } from "./pages/Shell";
 import { AppRailLayout } from "./pages/shell/app-rail";
+import { readShellOverlay, shellOverlayAnalyticsScreen } from "./pages/shell/shell-overlay-url";
 
 const IntegrationSetupPage = lazyComponent(() =>
   import("./pages/integrations/IntegrationSetup").then((module) => module.IntegrationSetupPage),
@@ -103,9 +104,6 @@ const PasswordResetPage = lazyComponent(() =>
 const OnboardingPage = lazyComponent(() =>
   import("./pages/onboarding/Onboarding").then((module) => module.OnboardingPage),
 );
-const SectorStartPage = lazyComponent(() =>
-  import("./pages/SectorStart").then((module) => module.SectorStartPage),
-);
 const NotFoundPage = lazyComponent(() =>
   import("./pages/NotFound").then((module) => module.NotFoundPage),
 );
@@ -114,22 +112,6 @@ const ArtifactsPage = lazyComponent(() =>
 );
 const BoardPage = lazyComponent(() =>
   import("./pages/space/Board").then((module) => module.BoardPage),
-);
-const QueuePage = lazyComponent(() =>
-  import("./pages/QueuePage").then((module) => module.QueuePage),
-);
-const QuietHoursPage = lazyComponent(() =>
-  import("./pages/QuietHoursPage").then((module) => module.QuietHoursPage),
-);
-const UndoPage = lazyComponent(() => import("./pages/UndoPage").then((module) => module.UndoPage));
-const DigestPage = lazyComponent(() =>
-  import("./pages/DigestPage").then((module) => module.DigestPage),
-);
-const ReportPage = lazyComponent(() =>
-  import("./pages/ReportPage").then((module) => module.ReportPage),
-);
-const ReferralPage = lazyComponent(() =>
-  import("./pages/ReferralPage").then((module) => module.ReferralPage),
 );
 const CalendarPage = lazyComponent(() =>
   import("./pages/space/Calendar").then((module) => module.CalendarPage),
@@ -184,7 +166,7 @@ const linkFavicons: LinkFavicons = {
 
 /** A page app's own address, whichever of its sign-in steps is showing. */
 function pageAppPath(pathname: string): string {
-  return pathname.replace(/\/email$/, "");
+  return pathname.replace(/^(\/page\/[^/]+(?:\/print)?)\/email\/*$/i, "$1");
 }
 
 /** Where sign-in returns a page app: its own address, with the Space it is pinned to. */
@@ -231,7 +213,8 @@ function SessionApp() {
   const collectionsEnabled = workspaceApps.some((app) => app.id === "collections");
   const session = authClient.useSession();
   const { pathname, search } = useLocation();
-  const screen = analyticsScreen(pathname);
+  const screen =
+    shellOverlayAnalyticsScreen(readShellOverlay(searchParams)) ?? analyticsScreen(pathname);
   const analyticsUserId = session.data?.user.id;
   const sessionCreatedAt = session.data?.session?.createdAt;
   const lastScreen = useRef<string | undefined>(undefined);
@@ -280,11 +263,10 @@ function SessionApp() {
     markAfterPaint("rk:renderer:session-painted");
   }, [session.isPending]);
 
-  const localPreview = import.meta.env.DEV && window.location.pathname.startsWith("/preview/");
-  if (!localPreview && showSessionUnavailable(gate, nextHolding)) {
+  if (showSessionUnavailable(gate, nextHolding)) {
     return <SessionUnavailable refetch={session.refetch} />;
   }
-  if (!localPreview && gate === "loading" && !nextHoldingAnonymous) {
+  if (gate === "loading" && !nextHoldingAnonymous) {
     return <PageLoading data-rakazo-app-state="session-pending" />;
   }
 
@@ -382,10 +364,10 @@ function SessionApp() {
                   path={path}
                   element={
                     user ? (
-                      pathname.endsWith("/email") ? (
+                      path.endsWith("/email") ? (
                         <Navigate to={`${pageAppPath(pathname)}${search}`} replace />
                       ) : (
-                        <PageAppPage printOnly={pathname.endsWith("/print")} />
+                        <PageAppPage printOnly={path.endsWith("/print")} />
                       )
                     ) : !signInNext(pageAppNext(pathname, search)) ? (
                       // An address sign-in cannot return to is signed in to the ordinary way.
@@ -593,14 +575,7 @@ function SessionApp() {
                   ) : null}
                 </Route>
                 <Route element={<CallLayout />}>
-                  <Route path="/onboarding/sector" element={<SectorStartPage />} />
                   <Route path="/onboarding/:step?" element={<OnboardingPage />} />
-                  <Route path="/app/queue" element={<QueuePage />} />
-                  <Route path="/app/notify" element={<QuietHoursPage />} />
-                  <Route path="/app/undo" element={<UndoPage />} />
-                  <Route path="/app/digest" element={<DigestPage />} />
-                  <Route path="/app/report" element={<ReportPage />} />
-                  <Route path="/app/referral" element={<ReferralPage />} />
                   <Route path="/app/artifacts" element={<ArtifactsPage />} />
                   <Route path="/app/artifacts/:artifactId" element={<ArtifactsPage />} />
                   <Route path="/app/x/:linkId" element={<NavLinkPage />} />

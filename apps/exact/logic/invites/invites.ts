@@ -48,7 +48,7 @@ export function invitePath(text: string): string {
   } catch {
     return "";
   }
-  // The app's own scheme reads its first segment as the host: rakazo-exact://invite/abc.
+  // The app's own scheme reads its first segment as the host: alma-exact-alpha://invite/abc.
   const path =
     url.protocol.startsWith("http") || url.protocol === "app:"
       ? url.pathname

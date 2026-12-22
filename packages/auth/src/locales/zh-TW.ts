@@ -58,7 +58,4 @@ export const ZH_TW_MESSAGES: Record<string, string> = {
   "{inviter} invited you to join {space} on ALMA.": "{inviter} 邀請你加入 ALMA 上的 {space}。",
   "Join {space}": "加入 {space}",
   "This invitation expires in 7 days.": "此邀請將在 7 天後過期。",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

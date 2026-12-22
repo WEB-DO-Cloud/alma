@@ -1,23 +1,15 @@
 import { isLoopbackAddress, isLoopbackHost, normalizeHost } from "@rakazo/contracts/network-host";
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
-declare function require(id: string): {
-  sentryUploadAllowed: (env: NodeJS.ProcessEnv) => boolean;
-};
-
-const { sentryUploadAllowed } = require("./lib/sentry-upload.cjs");
-
 const RELEASE_PROFILES = new Set(["production", "preview", "android-apk", "diagnostic"]);
-const ALMA_PRODUCTION_API = "https://app.alma.com.do";
 const BUNDLE_ID = /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
 const APPLE_TEAM_ID = /^[A-Z0-9]{10}$/;
 const EXPO_PROJECT_ID = /^[A-Za-z0-9-]+$/;
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-  const apiUrl = process.env.EXPO_PUBLIC_API_URL?.trim() || ALMA_PRODUCTION_API;
   const releaseContext = releaseApiUrlContext();
   if (releaseContext) {
-    assertDeviceApiUrl(apiUrl, releaseContext);
+    assertDeviceApiUrl(process.env.EXPO_PUBLIC_API_URL, releaseContext);
   }
 
   let result = config as ExpoConfig;
@@ -32,11 +24,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   if (ownTeamId && !APPLE_TEAM_ID.test(ownTeamId)) {
     throw new Error("RAKAZO_APPLE_TEAM_ID must be a 10-character Apple Developer Team ID.");
   }
-  const ownProjectId = env("RAKAZO_EXPO_PROJECT_ID");
+  const previousProjectId = env("EXPO_PUBLIC_EAS_PROJECT_ID");
+  const configuredProjectId = env("RAKAZO_EXPO_PROJECT_ID");
+  if (configuredProjectId && previousProjectId && configuredProjectId !== previousProjectId) {
+    throw new Error("Existing ALMA Expo project IDs disagree");
+  }
+  const ownProjectId = configuredProjectId ?? previousProjectId;
   if (ownProjectId && !EXPO_PROJECT_ID.test(ownProjectId)) {
     throw new Error("RAKAZO_EXPO_PROJECT_ID must be an Expo project ID.");
   }
-  const ownOwner = env("RAKAZO_EXPO_OWNER");
+  const ownOwner =
+    env("RAKAZO_EXPO_OWNER") ??
+    (ownProjectId && config.owner === "damiencals-team" ? config.owner : undefined);
 
   const prevBundleId = result.ios?.bundleIdentifier;
   const movedOffUpstreamBundle = Boolean(ownBundleId && ownBundleId !== prevBundleId);
@@ -51,6 +50,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ios: {
         ...result.ios,
         ...(ownBundleId ? { bundleIdentifier: ownBundleId } : {}),
+        ...(appGroup && result.ios?.entitlements?.["com.apple.security.application-groups"]
+          ? {
+              entitlements: {
+                ...result.ios.entitlements,
+                "com.apple.security.application-groups": [appGroup],
+              },
+            }
+          : {}),
         ...(ownTeamId ? { appleTeamId: ownTeamId } : {}),
       },
       ...(appGroup && result.plugins
@@ -94,7 +101,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     }
   }
 
-  const rpId = passkeyRpId(apiUrl);
+  const rpId = passkeyRpId(process.env.EXPO_PUBLIC_API_URL);
   if (rpId) {
     // Native passkeys only work for domains the binary is associated with, so the app reads the
     // same list at runtime to hide passkeys on other servers. Developer mode makes a
@@ -119,16 +126,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     result = { ...result, android: { ...result.android, googleServicesFile } };
   }
 
-  const easProjectId = process.env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim();
-  if (easProjectId) {
-    const extra = result.extra ?? {};
-    const eas =
-      extra.eas && typeof extra.eas === "object" ? (extra.eas as Record<string, unknown>) : {};
-    result = { ...result, extra: { ...extra, eas: { ...eas, projectId: easProjectId } } };
-  }
-
-  // Upload hooks talk to hosted Sentry unless SENTRY_URL is a self-hosted collector.
-  if (sentryUploadAllowed(process.env)) {
+  // Native crash handling autolinks; upload build hooks are optional and require credentials.
+  if (process.env.SENTRY_AUTH_TOKEN) {
     result = {
       ...result,
       plugins: [

@@ -9,7 +9,7 @@ tags:
     permissions:
       notifications: deny
 - extendedWaitUntil:
-    visible: "Create your account|Pixel Launcher isn't responding"
+    visible: "Sign up for ALMA|Pixel Launcher isn't responding"
     timeout: 60000
 - runFlow:
     when:
@@ -17,7 +17,7 @@ tags:
     commands:
       - tapOn: "Close app"
 - extendedWaitUntil:
-    visible: "Create your account"
+    visible: "Sign up for ALMA"
     timeout: 30000
 - tapOn: "Sign in"
 - runFlow: helpers/server.yaml
@@ -26,9 +26,7 @@ tags:
 - tapOn: "Password"
 - inputText: ${RAKAZO_SCREENSHOT_PASSWORD}
 - hideKeyboard
-- tapOn:
-    text: "^Sign in$"
-    below: "Password"
+- tapOn: "Sign in"
 - tapOn:
     text: "Don’t allow"
     optional: true

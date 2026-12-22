@@ -2,9 +2,6 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-[![加入 Discord 社区](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?labelColor=black&style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/RWwKa2Sn7h)
-[![在 App Store 下载 iPhone 版](https://img.shields.io/badge/App%20Store-Download%20for%20iPhone-black?labelColor=black&style=for-the-badge&logo=apple&logoColor=white)](https://apps.apple.com/app/id6829162072)
-[![在 Google Play 下载 Android 版](https://img.shields.io/badge/Google%20Play-Get%20the%20app-black?labelColor=black&style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=do.alma.app)
 
 ![ALMA：由你掌控的 AI 队友](./docs/readme-hero.png)
 
@@ -12,12 +9,9 @@ ALMA 是 Grok Bot 的开源、自托管替代方案。
 
 给每个 AI Bot 分配一份工作。每个 Bot 都有自己的记忆、例行任务、应用和计算机。在自己的机器上运行，模型随你选。
 
-可在[网页](https://app.alma.com.do)、[桌面端](https://alma.com.do/download/)、[iPhone](https://apps.apple.com/app/id6829162072) 和
-[Android](https://play.google.com/store/apps/details?id=do.alma.app) 上使用。
 
 它也是 Meta Muse、OpenAI Dots、Instinct、OpenClaw、Hermes Agent 和 Claude Duet 的替代方案。
 
-详情见 [alma.com.do](https://alma.com.do)。
 
 本文是 [英文 README](./README.md) 的简体中文译文。[自托管指南](./docs/zh-CN/self-host.md)已提供中文。
 
@@ -103,8 +97,8 @@ Gmail、Slack、GitHub、Notion、Linear 等数千个应用，以及你自己的
 需要 Docker Engine、Compose 插件、curl 和 OpenSSL。无需克隆仓库或安装 Node.js。在 Linux 上以 root 运行时，安装脚本会自动安装 Docker。
 
 ```bash
-mkdir -p alma && cd alma &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
+mkdir -p alma-clean && cd alma-clean &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -127,9 +121,7 @@ bash install-images.sh
 
 选择一种一键部署方式。
 
-- [部署到 DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy)（推荐链接）
-- [部署到 Railway](https://railway.com/new/template/rakazo-template)（[设置指南](./infra/railway/README.md)）
-- [部署到 Render](https://render.com/deploy?repo=https://github.com/elie222/rakazo)（[设置指南](./infra/render/README.md)）
+- [部署到 Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma-clean)（[设置指南](./infra/render/README.md)）
 
 后端在服务器上运行时，机器人可以持续在线。在 2 vCPU、4 GB 内存的 VPS 上使用同一个安装脚本，
 然后通过桌面应用、移动应用或浏览器连接。
@@ -145,12 +137,12 @@ bash install-images.sh
 
 ## 本地开发（从源码运行）
 
-需要 Node.js 24.x（至少 24.24.0）或 Node.js 26.15.0 及以上版本，以及 pnpm 12 和 Docker。
+需要 Node.js 24.x（至少 24.24.0）或 Node.js 26.15.1 及以上版本，以及 pnpm 12 和 Docker。
 不支持 Node.js 25.x。
 
 ```bash
-git clone https://github.com/WEB-DO-Cloud/alma.git
-cd alma
+git clone https://github.com/WEB-DO-Cloud/alma-clean.git
+cd alma-clean
 cp .env.example .env
 ```
 
@@ -240,7 +232,7 @@ Railway 沙箱按用量计费。
 
 Electron 和 Expo 应用都是 ALMA API 的客户端，与网页版使用同一套 API。
 
-Rakazo Exact 是基于 [Exact](https://github.com/expo/exact) 构建的客户端，目前处于 macOS、iOS 和网页端的 **alpha** 阶段。
+ALMA Exact 是基于 [Exact](https://github.com/expo/exact) 构建的客户端，目前处于 macOS、iOS 和网页端的 **alpha** 阶段。
 参见 [macOS alpha 打包说明](./apps/exact/README.md#build-a-macos-alpha-download) 或[从源码运行 Exact 客户端](./apps/exact/README.md#run-the-macos-alpha)。
 
 开发服务启动后，使用以下命令启动 Electron：
@@ -345,25 +337,17 @@ pnpm test:e2e
 
 ## 与其他产品对比
 
-- [Grok Bot](https://alma.com.do/grok-bot-alternative/)
-- [Claude Duet](https://alma.com.do/claude-duet-alternative/)
-- [Muse](https://alma.com.do/muse-alternative/)
-- [Dots](https://alma.com.do/dots-alternative/)
-- [Instinct](https://alma.com.do/instinct-alternative/)
-- [OpenClaw](https://alma.com.do/openclaw-alternative/)
-- [Hermes Agent](https://alma.com.do/hermes-alternative/)
-- [全部比较](https://alma.com.do/alternatives/)
 
 ## 致谢
 
-- [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [ConnectorMap](https://connectormap.luinbytes.dev/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [CodeRabbit](https://www.coderabbit.ai/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Greptile](https://www.greptile.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Snyk](https://snyk.io/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Incredibuild](https://www.incredibuild.com/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [OpenSourceAlternatives.to](https://www.opensourcealternatives.to/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
-- [Enclave](https://enclave.ai/?utm_source=github&utm_medium=referral&utm_campaign=rakazo_readme)
+- [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [ConnectorMap](https://connectormap.luinbytes.dev/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [CodeRabbit](https://www.coderabbit.ai/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Greptile](https://www.greptile.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Snyk](https://snyk.io/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Incredibuild](https://www.incredibuild.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [OpenSourceAlternatives.to](https://www.opensourcealternatives.to/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
+- [Enclave](https://enclave.ai/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
 
 ## 技术栈
 
@@ -385,4 +369,7 @@ pnpm test:e2e
 
 ALMA 采用 [Apache License 2.0](./LICENSE) 许可证。
 
-欢迎在 [ALMA Discord 社区](https://discord.gg/RWwKa2Sn7h)交流问题与想法。
+欢迎在 [ALMA Discord 社区](https://github.com/WEB-DO-Cloud/alma-clean/discussions)交流问题与想法。
+
+
+ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

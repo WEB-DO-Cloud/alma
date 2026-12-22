@@ -77,7 +77,7 @@ export default function PairScreen() {
         ? t`Public servers need https://. HTTP only works on your local network.`
         : parsed.reason === "invalid-code"
           ? t`This pairing code is invalid. Create a new one on your computer.`
-          : t`That doesn’t look like an ALMA pairing link.`
+          : t`That doesn’t look like a ALMA pairing link.`
       : null;
 
   const connect = useSave({
@@ -169,7 +169,7 @@ export default function PairScreen() {
                 onSubmitEditing={() => {
                   if (parsed?.ok) connect.run({ server: parsed.server, code: parsed.code });
                 }}
-                placeholder="rakazo://pair?…"
+                placeholder="alma://pair?…"
                 placeholderTextColor={tokens.mutedForeground}
                 returnKeyType="go"
                 style={{

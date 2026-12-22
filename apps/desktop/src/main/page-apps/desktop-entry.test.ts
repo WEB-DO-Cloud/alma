@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { applicationsDir, desktopEntry } from "./desktop-entry.js";
 
 describe("desktopEntry", () => {
-  it("starts the app through Rakazo and groups its windows under the entry", () => {
+  it("starts the app through ALMA and groups its windows under the entry", () => {
     expect(
       desktopEntry({
         appId: "app1",
         name: "Deal Tracker",
-        executable: "/home/a/Apps/Rakazo.AppImage",
+        executable: "/home/a/Apps/ALMA.AppImage",
         icon: "/home/a/.config/ALMA Apps/app1/icon.png",
       }),
     ).toBe(
@@ -16,7 +16,7 @@ describe("desktopEntry", () => {
         "Type=Application",
         "Version=1.5",
         "Name=Deal Tracker",
-        'Exec="/home/a/Apps/Rakazo.AppImage" "--page-app=app1"',
+        'Exec="/home/a/Apps/ALMA.AppImage" "--page-app=app1"',
         "Icon=/home/a/.config/ALMA Apps/app1/icon.png",
         "StartupWMClass=rakazo-page-app-app1",
         "Categories=Utility;",

@@ -2,8 +2,6 @@ import type { ConnectionCatalogItem } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
 import {
   buildFeaturedConnectorTiles,
-  catalogCategoryNames,
-  catalogItemsInCategory,
   featuredConnectorProvidersMatch,
   filterConnectionCatalogItems,
   integrationCatalogsReady,
@@ -104,44 +102,6 @@ describe("featured connectors", () => {
     ]);
     expect(filterConnectionCatalogItems(catalog, "pipedream").map(({ name }) => name)).toEqual([
       "Notion",
-    ]);
-    expect(
-      filterConnectionCatalogItems([...catalog, item("outlook", "Outlook")], "correo").map(
-        ({ name }) => name,
-      ),
-    ).toEqual(["Gmail", "Outlook"]);
-    expect(
-      filterConnectionCatalogItems([...catalog, item("outlook", "Outlook")], "microsoft 365").map(
-        ({ name }) => name,
-      ),
-    ).toEqual(["Outlook"]);
-    const mailbox = {
-      ...item("email", "Email (IMAP/SMTP)"),
-      connectorId: "email-imap",
-    };
-    expect(
-      filterConnectionCatalogItems([...catalog, mailbox], "correo").map(({ slug }) => slug),
-    ).toEqual(["gmail", "email"]);
-    expect(filterConnectionCatalogItems([mailbox], "imap").map(({ slug }) => slug)).toEqual([
-      "email",
-    ]);
-  });
-
-  it("groups the directory by the category names it sent and searches them", () => {
-    const catalog = [
-      { ...item("gmail", "Gmail"), category: "Communication" },
-      { ...item("shopify", "Shopify"), category: "Commerce" },
-      item("linear", "Linear"),
-    ];
-    expect(catalogCategoryNames(catalog)).toEqual(["Commerce", "Communication"]);
-    expect(catalogItemsInCategory(catalog, "Commerce", "").map(({ name }) => name)).toEqual([
-      "Shopify",
-    ]);
-    expect(
-      catalogItemsInCategory(catalog, "Communication", "gmail").map(({ slug }) => slug),
-    ).toEqual(["gmail"]);
-    expect(filterConnectionCatalogItems(catalog, "commerce").map(({ name }) => name)).toEqual([
-      "Shopify",
     ]);
   });
 

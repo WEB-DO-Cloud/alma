@@ -176,30 +176,6 @@ it("retries failed capabilities without exposing a password form", async () => {
   expect(fetchAuthCapabilities).toHaveBeenCalledTimes(2);
   expect(host.textContent).toContain("Continue with Example");
 });
-it.each(["in", "up", "forgot"] as const)(
-  "shows the ALMA logo above the title on %s",
-  async (mode) => {
-    vi.mocked(fetchAuthCapabilities).mockResolvedValue({
-      ...capabilities,
-      passwordAuth: true,
-      sso: null,
-    });
-    await render(mode);
-    const logo = host.querySelector("img");
-    const title = host.querySelector("h1");
-    expect(logo?.getAttribute("alt")).toBe("ALMA");
-    expect(logo?.getAttribute("src")).toBe("/alma-wordmark-metal.png");
-    expect(title?.textContent?.trim()).toBe(
-      mode === "in"
-        ? "Sign in"
-        : mode === "up"
-          ? "Create your account"
-          : "Reset your password",
-    );
-    expect(logo!.compareDocumentPosition(title!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  },
-);
-
 it.each(["in", "up"] as const)("offers providers before the email form on %s", async (mode) => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
   await render(mode);
@@ -208,7 +184,7 @@ it.each(["in", "up"] as const)("offers providers before the email form on %s", a
   expect(host.querySelector('input[name="email"]')).toBeNull();
   expect(provider.dataset.variant).toBe("outline");
   expect(emailChoice.dataset.variant).toBe("outline");
-  expect(host.querySelector('img[alt="ALMA"]')).not.toBeNull();
+  expect(host.querySelector("[data-rakazo-logo]")).not.toBeNull();
   expect(
     provider.compareDocumentPosition(emailChoice) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
@@ -243,7 +219,7 @@ it("shows a configured provider beside the password form and hides the rest", as
   expect(apple.querySelector("svg")).not.toBeNull();
   expect(emailChoice.dataset.variant).toBe("outline");
   expect(host.textContent).toContain("Welcome back");
-  expect(host.querySelector('img[alt="ALMA"]')).not.toBeNull();
+  expect(host.querySelector("[data-rakazo-logo]")).not.toBeNull();
   await act(async () => google.click());
   expect(authClient.signIn.social).toHaveBeenCalledWith(
     expect.objectContaining({ provider: "google" }),
@@ -282,19 +258,6 @@ it("offers a supported passkey in the sign-in chooser only", async () => {
   expect(button("Continue with passkey")).toBeUndefined();
 });
 
-it("offers no passkey button on the password-only sign-in form", async () => {
-  vi.mocked(usePasskeysSupported).mockReturnValue(true);
-  vi.mocked(fetchAuthCapabilities).mockResolvedValue({
-    ...capabilities,
-    passwordAuth: true,
-    sso: null,
-  });
-  await render("in");
-  expect(host.querySelector('input[name="email"]')).not.toBeNull();
-  expect(button("Sign in with passkey")).toBeUndefined();
-  expect(button("Continue with passkey")).toBeUndefined();
-});
-
 it("hides SSO in password recovery", async () => {
   vi.mocked(fetchAuthCapabilities).mockResolvedValue({ ...capabilities, passwordAuth: true });
   await render("forgot");
@@ -315,6 +278,8 @@ it("cancels desktop browser sign-in when switching to email in the same window",
   vi.mocked(authClient.signIn.social).mockReturnValue(new Promise(() => undefined));
   await render("in", "/sign-in");
   await act(async () => button("Continue with Example").click());
+  await act(async () => button("Continue with Example").click());
+  expect(authClient.signIn.social).toHaveBeenCalledOnce();
   expect(cancel).not.toHaveBeenCalled();
   await act(async () => button("Continue with email").click());
   expect(cancel).toHaveBeenCalledExactlyOnceWith("attempt");

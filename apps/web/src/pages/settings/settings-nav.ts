@@ -3,6 +3,7 @@ import {
   Brain,
   Building2,
   CloudDownload,
+  Cpu,
   CreditCard,
   FlaskConical,
   Gauge,
@@ -10,11 +11,14 @@ import {
   Layers,
   MessageCircle,
   Monitor,
+  MousePointer2,
   Settings,
   ShieldCheck,
+  Volume2,
   Wallet,
 } from "lucide-react";
 import type { ComponentType } from "react";
+import { desktopBridge } from "../../lib/platform/desktop";
 import { useDesktopPhoneAccess } from "../../lib/platform/use-desktop-phone-access";
 import type { SettingsSection } from "../shell/shell-overlay-url";
 
@@ -38,10 +42,19 @@ export function useSettingsNavItems(available: {
 }) {
   const { t } = useLingui();
   const { phoneAccess } = useDesktopPhoneAccess();
+  const desktop = desktopBridge();
+  const live = desktop?.platform === "darwin" || desktop?.platform === "win32";
   const navItems: SettingsNavItem[] = [
     // The essentials, then what bots can use, then how work is organized, then optional
     // features, then the account's usage and billing, then experiments.
     { id: "general", label: t`General`, icon: Settings },
+    {
+      id: "models",
+      label: t`Models`,
+      icon: Cpu,
+      keywords: [t`Providers`, t`Connections`, t`API key`],
+      description: t`Which LLMs your bots use.`,
+    },
     {
       id: "confirmations",
       label: t`Approvals`,
@@ -87,6 +100,25 @@ export function useSettingsNavItems(available: {
       icon: Brain,
       description: t`What your bots remember between chats.`,
     },
+    {
+      id: "voice",
+      label: t`Voice`,
+      icon: Volume2,
+      description: t`Calls, dictation, and replies read aloud.`,
+    },
+    ...(desktop?.pointAskSettings
+      ? [
+          {
+            id: "live" as const,
+            label: live ? t`Live control` : t`Point and Ask`,
+            icon: MousePointer2,
+            keywords: [t`Point and Ask`, t`Point Ask`, t`Keyboard shortcut`, t`Menu bar`, t`Tray`],
+            description: live
+              ? t`Control apps by voice with Live, or select part of the screen with Point and Ask.`
+              : undefined,
+          },
+        ]
+      : []),
     ...(available.messaging
       ? [
           {

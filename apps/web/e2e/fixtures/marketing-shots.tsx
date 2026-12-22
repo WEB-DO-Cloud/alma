@@ -286,7 +286,8 @@ const subscriptionCatalog: ModelCatalogEntry[] = [
     providerName: "OpenAI Codex",
     id: "gpt-6.1-sol",
     label: "GPT-6.1 Sol",
-    billing: "Sign in with ChatGPT Plus or Pro. Uses your OpenAI subscription. ALMA does not pay.",
+    billing:
+      "Sign in with ChatGPT Plus or Pro. Uses your OpenAI subscription. ALMA does not pay.",
     auth: "oauth",
     oauthLabel: "Sign in with ChatGPT",
     authHint: "ChatGPT Plus/Pro",
@@ -345,9 +346,7 @@ function SubscriptionShot() {
   );
 }
 
-const params = new URLSearchParams(location.search);
-const view = params.get("view") ?? "create";
-const locale = params.get("locale") === "es" ? "es" : "en";
+const view = new URLSearchParams(location.search).get("view") ?? "create";
 
 if (view === "subscription") {
   demoRpc.me = subscriptionMe;
@@ -356,7 +355,7 @@ if (view === "subscription") {
   demoRpc["models/backups"] = [];
 }
 
-void bootstrapI18n(locale).then(() => {
+void bootstrapI18n("en").then(() => {
   const shot =
     view === "model" ? (
       <ModelShot />

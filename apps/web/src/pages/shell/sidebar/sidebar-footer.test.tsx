@@ -1,19 +1,12 @@
 // @vitest-environment jsdom
-
 import type { DesktopUpdateState, WorkspaceAppDescriptor } from "@rakazo/contracts";
-import {
-  ANDROID_APP_STORE_URL,
-  CHANGELOG_URL,
-  DESKTOP_DOWNLOADS,
-  IOS_APP_STORE_URL,
-  WORKSPACE_APPS,
-} from "@rakazo/contracts";
+import { CHANGELOG_URL, WORKSPACE_APPS } from "@rakazo/contracts";
 import { Toaster } from "@rakazo/ui-web";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DesktopUpdatesProvider } from "../../../components/DesktopUpdates";
-import { appDownloadFor, SidebarFooter, sidebarMarkCount } from "./sidebar-footer";
+import { SidebarFooter, sidebarMarkCount } from "./sidebar-footer";
 
 let host: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
@@ -58,7 +51,6 @@ async function render(
           onWorkspaceApp={workspaceApps ? vi.fn() : undefined}
           onArtifacts={() => {}}
           onSettings={() => {}}
-          onUsage={() => {}}
           onLogOut={() => {}}
           signingOut={false}
           logOutError={null}
@@ -68,12 +60,12 @@ async function render(
     ),
   );
 }
-function bridge(phase: DesktopUpdateState["phase"]) {
+function bridge(phase: DesktopUpdateState["phase"], percent: number | null = null) {
   const state: DesktopUpdateState = {
     phase,
     currentVersion: "0.1.0",
     availableVersion: "0.2.0",
-    percent: null,
+    percent,
     message: null,
     checkedAt: null,
   };
@@ -101,7 +93,7 @@ it("hides update controls without a desktop bridge", async () => {
   expect(document.querySelector('[aria-label="Install update"]')).toBeNull();
   expect(document.body.textContent).not.toContain("New update available");
 });
-it.each(["unsupported", "idle", "available", "downloading", "checking", "error"] as const)(
+it.each(["unsupported", "idle", "checking", "error"] as const)(
   "hides install controls in phase %s",
   async (phase) => {
     bridge(phase);
@@ -110,7 +102,23 @@ it.each(["unsupported", "idle", "available", "downloading", "checking", "error"]
     expect(document.body.textContent).not.toContain("New update available");
   },
 );
-it("installs the ready update only through the footer button", async () => {
+it("shows determinate download progress in the footer circle", async () => {
+  const install = bridge("downloading", 50);
+  await render("Ada Lovelace");
+  const progress = document.querySelector<HTMLButtonElement>(
+    '[aria-label="Downloading update… 50%"]',
+  )!;
+  expect(progress).not.toBeNull();
+  expect(progress.getAttribute("aria-disabled")).toBe("true");
+  expect(progress.getAttribute("aria-busy")).toBe("true");
+  const arc = progress.querySelectorAll("circle")[1]!;
+  const dashArray = Number(arc.getAttribute("stroke-dasharray"));
+  const dashOffset = Number(arc.getAttribute("stroke-dashoffset"));
+  expect(dashOffset).toBeCloseTo(dashArray / 2, 1);
+  await act(async () => progress.click());
+  expect(install).not.toHaveBeenCalled();
+});
+it("installs the ready update only through the footer button and shows progress", async () => {
   const install = bridge("ready");
   await render("Ada Lovelace");
   const icon = document.querySelector<HTMLButtonElement>('[aria-label="Install update"]')!;
@@ -118,9 +126,27 @@ it("installs the ready update only through the footer button", async () => {
   expect(document.body.textContent).not.toContain("New update available");
   await act(async () => icon.click());
   expect(install).toHaveBeenCalledTimes(1);
+  const progress = document.querySelector<HTMLButtonElement>(
+    '[aria-label="Restarting to update…"]',
+  )!;
+  expect(progress).not.toBeNull();
+  expect(progress.getAttribute("aria-disabled")).toBe("true");
+  expect(progress.getAttribute("aria-busy")).toBe("true");
+  await act(async () => progress.click());
+  expect(install).toHaveBeenCalledTimes(1);
   expect(
     [...document.querySelectorAll("button")].some((button) => button.textContent === "Install"),
   ).toBe(false);
+});
+it("shows progress in the footer circle while the desktop shell reports installing", async () => {
+  bridge("installing");
+  await render("Ada Lovelace");
+  const progress = document.querySelector<HTMLButtonElement>(
+    '[aria-label="Restarting to update…"]',
+  )!;
+  expect(progress).not.toBeNull();
+  expect(progress.getAttribute("aria-disabled")).toBe("true");
+  expect(progress.getAttribute("aria-busy")).toBe("true");
 });
 it("shows the account image and falls back to the initial after a load error", async () => {
   await render("Ada Lovelace", "https://example.test/avatar.png");
@@ -149,19 +175,11 @@ it("opens integrations and keeps the existing account actions and links", async 
     "Calendar",
     "Tasks",
     "CRM",
-    "Usage",
-    "Download desktop app",
+    "Get the mobile app",
     "Docs",
     "Changelog",
     "Log out",
   ]);
-  expect(
-    [...menu.querySelectorAll("a")].find((link) => link.textContent === "Download desktop app")
-      ?.href,
-  ).toBe(DESKTOP_DOWNLOADS.linux);
-  expect([...menu.querySelectorAll("a")].find((link) => link.textContent === "Docs")?.href).toBe(
-    "https://app.alma.com.do/docs",
-  );
   const changelog = [...menu.querySelectorAll("a")].find(
     (link) => link.textContent === "Changelog",
   );
@@ -169,62 +187,6 @@ it("opens integrations and keeps the existing account actions and links", async 
   expect(host.querySelector('[data-testid="user-menu-trigger"]')?.getAttribute("aria-label")).toBe(
     "Account menu for Demo User",
   );
-});
-it("aligns Your work and Setup with the other account rows", async () => {
-  const onWork = vi.fn();
-  const onSetup = vi.fn();
-  await act(async () =>
-    root.render(
-      <DesktopUpdatesProvider>
-        <SidebarFooter
-          name="Demo User"
-          initials="DU"
-          email="account@rakazo.test"
-          open
-          onOpenChange={() => {}}
-          onIntegrations={() => {}}
-          onSkills={() => {}}
-          onArtifacts={() => {}}
-          onSettings={() => {}}
-          onWork={onWork}
-          onSetup={onSetup}
-          onUsage={() => {}}
-          onLogOut={() => {}}
-          signingOut={false}
-          logOutError={null}
-        />
-      </DesktopUpdatesProvider>,
-    ),
-  );
-  const menu = document.querySelector('[data-slot="popover-content"]')!;
-  const row = (label: string) =>
-    [...menu.querySelectorAll("button")].find((button) => button.textContent === label)!;
-  const settings = row("Settings");
-  const work = row("Your work");
-  const setup = row("Setup");
-  expect(work.querySelector("svg")?.getAttribute("class")).toContain("lucide-briefcase");
-  expect(setup.querySelector("svg")?.getAttribute("class")).toContain("lucide-list-checks");
-  for (const button of [settings, work, setup]) {
-    const icon = button.querySelector("svg")!;
-    expect(button.firstElementChild).toBe(icon);
-    expect(icon.classList.contains("text-muted-foreground")).toBe(true);
-    expect(icon.getAttribute("stroke-width")).toBe("1.75");
-    expect(button.className).toContain("justify-start");
-    expect(button.className).toContain("gap-2.5");
-  }
-  expect([...menu.querySelectorAll("button")].map((button) => button.textContent)).toEqual([
-    "Settings",
-    "Your work",
-    "Setup",
-    "Skills",
-    "Artifacts",
-    "Usage",
-    "Log out",
-  ]);
-  await act(async () => work.click());
-  await act(async () => setup.click());
-  expect(onWork).toHaveBeenCalledOnce();
-  expect(onSetup).toHaveBeenCalledOnce();
 });
 
 it("triggers onFeedback when Send feedback is clicked", async () => {
@@ -267,37 +229,9 @@ it("offers Google Play on Android", async () => {
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Android");
   await render();
   const mobile = [...document.querySelectorAll("a")].find(
-    (link) => link.textContent === "Download mobile app",
+    (link) => link.textContent === "Get the mobile app",
   )!;
-  expect(mobile.href).toBe(ANDROID_APP_STORE_URL);
-  expect(document.body.innerHTML).not.toContain("github.com/elie222/rakazo");
-});
-
-it("offers the app that fits the device", () => {
-  const mac =
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
-  const windows =
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
-  const iphone =
-    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
-  expect(appDownloadFor(mac, 0, false)).toEqual({ kind: "desktop", href: DESKTOP_DOWNLOADS.mac });
-  expect(appDownloadFor(windows, 0, false)).toEqual({
-    kind: "desktop",
-    href: DESKTOP_DOWNLOADS.windows,
-  });
-  expect(appDownloadFor("Mozilla/5.0 (X11; Linux x86_64)", 0, false)).toEqual({
-    kind: "desktop",
-    href: DESKTOP_DOWNLOADS.linux,
-  });
-  expect(appDownloadFor(iphone, 5, false)).toEqual({ kind: "mobile", href: IOS_APP_STORE_URL });
-  // iPadOS reports a Mac user agent with a touch screen.
-  expect(appDownloadFor(mac, 5, false)).toEqual({ kind: "mobile", href: IOS_APP_STORE_URL });
-  expect(appDownloadFor("Mozilla/5.0 (Linux; Android 15; Pixel 9) Mobile", 5, false)).toEqual({
-    kind: "mobile",
-    href: ANDROID_APP_STORE_URL,
-  });
-  // The desktop app never offers itself.
-  expect(appDownloadFor(mac, 0, true)).toEqual({ kind: "mobile", href: IOS_APP_STORE_URL });
+  expect(mobile.href).toBe("https://github.com/WEB-DO-Cloud/alma-clean/releases");
 });
 
 it("falls back when app artwork fails and accepts replacement artwork", async () => {
@@ -348,6 +282,40 @@ it.each(["throw", "state"] as const)(
     await vi.waitFor(() => expect(notice()).toBeNull());
   },
 );
+it("reopens the toast when a repeated install retry fails with the same message", async () => {
+  const install = bridge("ready");
+  const failed = {
+    ...(await window.rakazoDesktop!.update.state()),
+    phase: "ready" as const,
+    message: "Update could not be installed",
+  };
+  install.mockResolvedValue(failed);
+  await render();
+  const notice = () => document.querySelector('[aria-label="Desktop update"]');
+  const later = () =>
+    [...notice()!.querySelectorAll("button")].find((button) => button.textContent === "Later")!;
+  await vi.waitFor(() => expect(notice()).not.toBeNull());
+  await act(async () => later().click());
+  await vi.waitFor(() => expect(notice()).toBeNull());
+  await act(async () =>
+    document.querySelector<HTMLButtonElement>('[aria-label="Install update"]')!.click(),
+  );
+  await vi.waitFor(() =>
+    expect(notice()?.querySelector('[role="status"]')?.textContent).toBe(
+      "Update could not be installed",
+    ),
+  );
+  await act(async () => later().click());
+  await vi.waitFor(() => expect(notice()).toBeNull());
+  await act(async () =>
+    document.querySelector<HTMLButtonElement>('[aria-label="Install update"]')!.click(),
+  );
+  await vi.waitFor(() =>
+    expect(notice()?.querySelector('[role="status"]')?.textContent).toBe(
+      "Update could not be installed",
+    ),
+  );
+});
 
 it.each([
   [-20, 0],
@@ -410,7 +378,6 @@ async function renderOrganizations(
           onSkills={() => {}}
           onArtifacts={() => {}}
           onSettings={() => {}}
-          onUsage={() => {}}
           onLogOut={() => {}}
           signingOut={false}
           logOutError={null}

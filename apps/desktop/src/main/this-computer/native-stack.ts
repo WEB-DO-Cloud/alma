@@ -66,7 +66,7 @@ const NATIVE_OWNER = "rakazo";
 const NATIVE_DATABASE = "rakazo";
 /** Written once a Docker move has copied everything, so a cut-short move reruns. */
 const DOCKER_IMPORTED = ".docker-imported";
-const COMPUTER_IMAGE = "ghcr.io/elie222/rakazo/computer";
+const COMPUTER_IMAGE = "ghcr.io/web-do-cloud/alma/computer";
 const POSTGRES_LISTENING = "listening on IPv4 address";
 const POSTGRES_READY = "database system is ready to accept connections";
 const HEALTH_POLL_INTERVAL_MS = 1_000;
@@ -218,7 +218,8 @@ export async function choosePort(
 
 const downloadFailed = () =>
   t("Downloading ALMA failed. Check the internet connection, then retry.");
-const servicesFailed = () => t("ALMA services did not start. Check the output below, then retry.");
+const servicesFailed = () =>
+  t("ALMA services did not start. Check the output below, then retry.");
 
 export class NativeStackController extends StackLifecycle {
   private background: AbortController | null = null;
@@ -838,12 +839,13 @@ export class NativeStackController extends StackLifecycle {
     this.background?.abort();
     this.background = null;
     const services = this.services;
-    this.services = [];
     const database = services.filter((service) => service.spec.name === "postgres");
     await Promise.all(
       services.filter((service) => !database.includes(service)).map((service) => service.stop()),
     );
     await Promise.all(database.map((service) => service.stop(30_000)));
+    // A quit during shutdown must still see the database until it stops.
+    this.services = [];
   }
 
   /** A launch that crashed can leave its processes running; stop any whose command is ours. */

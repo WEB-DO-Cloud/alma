@@ -1,9 +1,7 @@
-import type { AgentRunRequest, AgentRuntime } from "@rakazo/adapter-kit";
 import { DEFAULT_CONTEXT_STRATEGY } from "@rakazo/adapter-kit";
 import type { ThreadEvents } from "@rakazo/db";
 import { retryWhileDatabaseUnavailable } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
-import { almaAssistantCopy, assistantFacingTools } from "../../alma-assistant-copy.js";
 import { createBrowserProvider } from "../../browser/browser-provider-factory.js";
 import { createCredentialProxyProvider } from "../../credential-proxy/credential-proxy-factory.js";
 import { createMediaGenerationProvider } from "../../media/media-generation-factory.js";
@@ -50,12 +48,12 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
   // it depends on the run row, not on this attempt. A rejected finalizeRun left
   // the run unfinished, so its state survives the retry. The write is fenced by the
   // lease, so it waits out a database failover instead of losing the run's outcome.
-  const events: ThreadEvents = {
-    ...executorDeps.events,
-    finalizeRun: async (input) => {
+  const finalizeFor =
+    (scope: ExecutorDeps): ThreadEvents["finalizeRun"] =>
+    async (input) => {
       const result = await retryWhileDatabaseUnavailable(
         () => executorDeps.events.finalizeRun(input),
-        { source: "run finalize", signal: executorDeps.shutdownSignal },
+        { source: "run finalize", signal: scope.shutdownSignal },
       );
       if (result || (await runEndedForThisWorker(executorDeps.prisma, input))) {
         endRunConnectorState(input.runId);
@@ -64,15 +62,9 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
       if (result)
         await bestEffort("prompt task callback", promptTaskCallback(executorDeps, input.taskId));
       return result;
-    },
-  };
-  const baseDeps: ExecutorDeps = {
-    ...executorDeps,
-    events,
-    runtime: executorDeps.runtime
-      ? withAlmaProductCopy(executorDeps.runtime)
-      : executorDeps.runtime,
-  };
+    };
+  const events = { ...executorDeps.events, finalizeRun: finalizeFor(executorDeps) };
+  const baseDeps: ExecutorDeps = { ...executorDeps, events };
   const services: RunExecutorServices = {
     executorDeps,
     contextStrategy,
@@ -103,6 +95,8 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
         return;
       }
       const hold = holdRun(baseDeps, claim);
+      // The attempt can switch deadlines while saving its workspace.
+      hold.deps.events.finalizeRun = finalizeFor(hold.deps);
       try {
         // Durable run ownership and its heartbeat now carry recovery. Model,
         // integration and computer setup must not occupy a queue dispatch slot.
@@ -130,24 +124,5 @@ export function createRunExecutor(executorDeps: ExecutorDeps) {
         await releaseRunHold(hold, endRunConnectorState);
       }
     },
-  };
-}
-
-/** Product copy the model can repeat. Tool names and the request's other fields stay as given. */
-function withAlmaProductCopy(runtime: AgentRuntime): AgentRuntime {
-  // Class methods live on the prototype, so a spread would drop describe and abort.
-  return {
-    describe:
-      typeof runtime.describe === "function" ? runtime.describe.bind(runtime) : runtime.describe,
-    abort: typeof runtime.abort === "function" ? runtime.abort.bind(runtime) : runtime.abort,
-    run: (request, context) => runtime.run(almaRunRequest(request), context),
-  };
-}
-
-function almaRunRequest(request: AgentRunRequest): AgentRunRequest {
-  return {
-    ...request,
-    instructions: almaAssistantCopy(request.instructions).replace(/\ba ALMA\b/g, "an ALMA"),
-    tools: assistantFacingTools(request.tools),
   };
 }

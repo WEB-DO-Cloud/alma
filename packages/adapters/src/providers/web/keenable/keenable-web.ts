@@ -12,6 +12,7 @@ import { z } from "zod";
 import { combineSignals } from "../../../integrations/connector-safety.js";
 import type { RemoteTransportDependencies } from "../../../mcp/remote-mcp.js";
 import { callRemoteMcpTool } from "../../../mcp/remote-mcp.js";
+import { publishedDay } from "../../../web/json-web-search.js";
 import { rethrowWebProviderBusy } from "../../../web/web-fetch-fallback.js";
 import {
   clampMaxChars,
@@ -22,7 +23,7 @@ import {
 import { assertSafeWebUrl } from "../../../web/web-ssrf.js";
 
 const ENDPOINT = "https://api.keenable.ai/mcp";
-const USER_AGENT = "ALMA/0.1 (+https://alma.com.do; web tools)";
+const USER_AGENT = "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma-clean; web tools)";
 const MAX_SNIPPET_CHARS = 8_000;
 // Even escaped multibyte text stays inside the transport's 1 MB result limit.
 const KEENABLE_MAX_READ_CHARS = 100_000;
@@ -33,6 +34,7 @@ const searchSchema = z.object({
       title: z.string().nullable().optional(),
       snippet: z.string().nullable().optional(),
       description: z.string().nullable().optional(),
+      published_at: z.unknown().optional(),
     }),
   ),
 });
@@ -89,10 +91,12 @@ export class KeenableWebProvider implements WebProvider {
       .slice(0, maxResults)
       .map((page) => {
         const url = publicPageUrl(page.url)!;
+        const published = publishedDay(page.published_at);
         return {
           url,
           title: page.title?.trim().slice(0, 1_000) || url,
           snippet: (page.snippet || page.description || "").slice(0, MAX_SNIPPET_CHARS),
+          ...(published && { published }),
         };
       });
   }

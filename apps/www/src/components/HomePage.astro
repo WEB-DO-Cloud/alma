@@ -2,7 +2,6 @@
 import { ANDROID_APP_STORE_URL } from "@rakazo/contracts/client-build";
 import Button from "./Button.astro";
 import Footer from "./Footer.astro";
-import ProductHuntBadge from "./ProductHuntBadge.astro";
 import GetStartedActions from "./GetStartedActions.astro";
 import Header from "./Header.astro";
 import { LandingBotAvatar } from "./LandingBotAvatar";
@@ -154,7 +153,6 @@ const structuredData = homeStructuredData({
       </script>
 
       <section class="hero">
-        <ProductHuntBadge class="hero__badge" />
         <h1>{copy.hero.heading}</h1>
         <p class="lead">
           {copy.hero.lead}
@@ -373,63 +371,6 @@ const structuredData = homeStructuredData({
         </div>
       </section>
 
-      <section id="testimonials" class="section testimonials" aria-labelledby="testimonials-heading">
-        <div class="section-intro testimonials__heading">
-          <h2 id="testimonials-heading" class="section-heading">{copy.testimonials.heading}</h2>
-          <button
-            class="testimonial-pause"
-            type="button"
-            aria-label={copy.testimonials.pause}
-            title={copy.testimonials.pause}
-            data-testimonial-pause
-            data-pause-label={copy.testimonials.pause}
-            data-play-label={copy.testimonials.play}
-          >
-            <svg class="testimonial-pause__pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" rx="1" /><rect x="9.5" y="3" width="2.5" height="10" rx="1" /></svg>
-            <svg class="testimonial-pause__play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.4v9.2a.8.8 0 0 0 1.2.7l7.4-4.6a.8.8 0 0 0 0-1.4L6.2 2.7A.8.8 0 0 0 5 3.4Z" /></svg>
-          </button>
-        </div>
-        <div
-          class="testimonial-viewport"
-          data-testimonial-marquee
-          tabindex="0"
-          role="region"
-          aria-labelledby="testimonials-heading"
-        >
-          <div class="testimonial-track">
-            {
-              [false, true].map((clone) => (
-                <div
-                  class="testimonial-group"
-                  aria-hidden={clone ? "true" : undefined}
-                  inert={clone ? true : undefined}
-                  data-testimonial-clone={clone ? "" : undefined}
-                >
-                  {copy.testimonials.items.map((item, index) => (
-                    <figure
-                      class:list={["testimonial-card", item.quote.length < 90 && "testimonial-card--short"]}
-                      lang="en"
-                      style={`--tint: ${TESTIMONIAL_HUES[index % TESTIMONIAL_HUES.length].tint}`}
-                    >
-                      <blockquote>
-                        <p>{item.quote}</p>
-                      </blockquote>
-                      <figcaption>
-                        <LandingBotAvatar
-                          color={TESTIMONIAL_HUES[index % TESTIMONIAL_HUES.length].avatar}
-                          size={40}
-                          className="testimonial-avatar"
-                        />
-                        <span>{item.attribution}</span>
-                      </figcaption>
-                    </figure>
-                  ))}
-                </div>
-              ))
-            }
-          </div>
-        </div>
-      </section>
 
       <section id="open-source" class="section">
         <div class="oss-row">

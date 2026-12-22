@@ -10,10 +10,7 @@ import {
 
 type BotRow = { id: string; name: string; modelProvider: string | null; modelId: string | null };
 
-// ALMA does not show Models in settings, so a missing model cannot open that screen.
-test.skip("a missing model opens Models in account Settings from chat", async ({
-  page,
-}, testInfo) => {
+test("a missing model opens Models in account Settings from chat", async ({ page }, testInfo) => {
   await signup(page, `composer-connect-${Date.now()}@rakazo.test`, "password12", "Connect Model");
   await completeOnboarding(page);
   await page.route("**/rpc/me", async (route) => {
@@ -57,6 +54,32 @@ test.skip("a missing model opens Models in account Settings from chat", async ({
   await captureScreenshot(page, testInfo, "composer-connect-model-settings");
   await connect.click();
   await expect(page.getByRole("combobox", { name: "Search models" })).toBeVisible();
+});
+
+test("opens bot model settings when the inline picker cannot load", async ({ page }) => {
+  await signup(page, `picker-failure-${Date.now()}@rakazo.test`, "password12", "Picker fallback");
+  await completeOnboarding(page);
+  await page.waitForURL(/\/app\/[^/]+$/);
+  const chat = page.url();
+  const settings = await openUserSettings(page);
+  const toggle = settings.getByTestId("composer-model-picker-toggle");
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+
+  // Fail only the picker request, including the automatic reload after a chunk failure.
+  const picker = /\/composer-model-picker(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/;
+  await page.route(picker, (route) => route.abort());
+  await page.goto(chat);
+  const change = page.getByTestId("composer-bar").getByRole("button", { name: "Change model" });
+  await expect(change).toBeVisible();
+  await page.unroute(picker);
+  const draft = page.getByRole("combobox", { name: /^Message/ });
+  await draft.fill("Keep this draft");
+  await change.click();
+  await expect(
+    page.getByTestId("bot-settings").getByRole("button", { name: /^Model/ }),
+  ).toBeVisible();
+  await expect(draft).toHaveValue("Keep this draft");
 });
 
 test("the chat's model can be changed from the message box once turned on", async ({

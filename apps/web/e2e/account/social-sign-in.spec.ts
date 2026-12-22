@@ -32,6 +32,38 @@ async function mockSignedOut(page: Page, providers: typeof both | []) {
   );
 }
 
+test("desktop can cancel browser sign-in and start again", async ({ page }, testInfo) => {
+  await mockSignedOut(page, both);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "rakazoDesktop", {
+      value: {
+        platform: "win32",
+        nativeWindowFrame: true,
+        sso: {
+          prepare: async () => ({ nonce: crypto.randomUUID(), challenge: "example" }),
+          onComplete: () => () => {},
+          open: async () => {},
+          cancel: async () => {},
+        },
+      },
+    });
+  });
+  await page.route("**/api/auth/sign-in/social", (route) => {
+    return route.fulfill({ json: { url: "https://identity.example.test/authorize" } });
+  });
+  await page.goto("/sign-in");
+  const google = page.getByRole("button", { name: "Continue with Google" });
+  const start = () =>
+    Promise.all([page.waitForRequest("**/api/auth/sign-in/social"), google.click()]);
+  await start();
+  await expect(google).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Continue with email" })).toBeEnabled();
+  await captureScreenshot(page, testInfo, "desktop-browser-sign-in");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(google).toBeEnabled();
+  await start();
+});
+
 test("sign-in offers Google and Apple before email", async ({ page }, testInfo) => {
   await mockSignedOut(page, both);
   await page.goto("/sign-in");
@@ -220,7 +252,7 @@ test("one provider spans the chooser row", async ({ page }, testInfo) => {
 test("sign-in hides the chooser when none are configured", async ({ page }, testInfo) => {
   await mockSignedOut(page, []);
   await page.goto("/sign-in");
-  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to ALMA" })).toBeVisible();
   await expect(page.getByText("Welcome back")).toHaveCount(0);
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Password", { exact: true })).toBeVisible();

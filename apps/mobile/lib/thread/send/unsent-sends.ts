@@ -1,6 +1,5 @@
 import { t } from "@lingui/core/macro";
 import { isModelRequiredSendError } from "@rakazo/core";
-import { router } from "expo-router";
 import { Alert, AppState } from "react-native";
 import type { RpcArgs } from "../../api/api";
 import {
@@ -146,18 +145,8 @@ configureUnsentSends({
   disk: outboxDisk,
   errorText: (error) => errorText(error, t`Failed to send message`),
   notDelivered: (attempt) => {
-    if (attempt.error === t`The trial has reached its limit.`) {
-      router.push("/paywall");
-      return;
-    }
     if (isModelRequiredSendError(attempt.error)) {
-      void Promise.resolve(rpc("me")).then(
-        (me) => {
-          if (me && typeof me === "object" && "managedModel" in me && me.managedModel) return;
-          askToAddModel();
-        },
-        () => askToAddModel(),
-      );
+      askToAddModel();
     } else if (!attempt.imageConfirmation) {
       Alert.alert(t`Failed to send message`, attempt.error);
     }

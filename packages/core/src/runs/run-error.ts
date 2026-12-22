@@ -8,9 +8,9 @@ import {
   COMPUTER_START_FAILED_ERROR,
   COMPUTER_UNRESPONSIVE_ERROR,
   isComputerAllowanceUsed,
+  isDrainingModelInstance,
   providerQuotaResetAt,
 } from "@rakazo/contracts";
-import { sanitizeUserModelError } from "../alma/alma-model-alias.js";
 import { stuckWorkStatusMessages } from "./stuck-work.js";
 
 export const MISSING_TOOL_FINAL_RESPONSE_ERROR =
@@ -50,11 +50,11 @@ export const MODEL_SIGN_IN_EXPIRED_ERROR =
 export const HOSTED_MODEL_CREDITS_REQUIRED_ERROR =
   "Connect your own API key in Models or choose ALMA credits in Billing.";
 
-/** A metered model call the organization's Rakazo credits cannot cover. */
+/** A metered model call the organization's ALMA credits cannot cover. */
 export const MODEL_CREDITS_EXHAUSTED_ERROR =
   "Not enough model credits. Add credits in Billing or connect your own API key.";
 
-/** A model Rakazo credits cannot price, so only the member's own key can run it. */
+/** A model ALMA credits cannot price, so only the member's own key can run it. */
 export const MODEL_UNPRICED_FOR_CREDITS_ERROR =
   "This model has no reliable price. Connect your own API key to use it.";
 
@@ -137,7 +137,7 @@ export function userRunError(error: unknown): string {
     .join("\n")
     .replace(SERVER_FILE_PATH, "[path]")
     .trim();
-  return sanitizeUserModelError(cleaned) || INTERNAL_RUN_ERROR;
+  return cleaned || INTERNAL_RUN_ERROR;
 }
 
 const MODEL_OUTPUT_RUN_ERRORS = new Set([
@@ -367,8 +367,6 @@ export function normalizeRunError(
   /** The provider's own message, unwrapped from its JSON envelope. */
   providerMessage?: string;
 } {
-  // Saved rows and pushes can still name the upstream model. Screens never do.
-  details = sanitizeUserModelError(details);
   const trimmed = details.trim();
   if ([MODEL_IMAGE_INPUT_ERROR, MODEL_IMAGE_INPUT_UNKNOWN].includes(trimmed)) {
     return {
@@ -414,13 +412,6 @@ export function normalizeRunError(
     };
   }
   if (isComputerAllowanceUsed(trimmed)) return { summary: details, details, recovery: "plan" };
-  // A standard bot with no desktop cannot start. That is not a model failure.
-  if (trimmed === "Bot has no computer") {
-    return {
-      summary: "This assistant has no desktop, so it cannot start.",
-      details,
-    };
-  }
   // Preserve only known recovery advice: provider diagnostics can also be plain text.
   if (APP_RUN_ERRORS.has(trimmed)) {
     return MODEL_OUTPUT_RUN_ERRORS.has(trimmed)
@@ -679,6 +670,7 @@ export function normalizeRunError(
     status === 502 ||
     status === 503 ||
     status === 529 ||
+    (status === undefined && isDrainingModelInstance(signals)) ||
     /overload|over capacity|temporarily unavailable|service unavailable/i.test(signals)
   ) {
     recovery = "model";

@@ -9,15 +9,7 @@ import type {
 } from "@rakazo/adapter-kit";
 import { pushReceiptJob } from "@rakazo/adapter-kit";
 import { chatAlertNeedsAttention } from "@rakazo/contracts";
-import {
-  decidePush,
-  minuteInZone,
-  ResponseTooLargeError,
-  readNotifyPolicyConfig,
-  readResponseWithin,
-  scheduleZone,
-  settleWithTimeout,
-} from "@rakazo/core";
+import { ResponseTooLargeError, readResponseWithin, settleWithTimeout } from "@rakazo/core";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import type { IncomingCallPush, VoipPushProvider } from "../calls/apns-voip.js";
 import { combineSignals } from "../integrations/connector-safety.js";
@@ -197,16 +189,6 @@ export type ExpoPushOptions = {
   notificationSounds?: (userId: string) => Promise<boolean>;
   /** Schedules the receipt check; without it receipts are not read. */
   jobs?: JobPublisher;
-  /** Quiet-hours hold. The row stores no title and no body. */
-  onQuietHold?: (userId: string) => Promise<void>;
-  /** User zone and policy used when the notify flag is on. Absent means both channels and no quiet hours. */
-  notifyPolicyFor?: (userId: string) => Promise<{
-    timezone: string | null;
-    locale: string | null;
-    channel: "push" | "in_app" | "both";
-    quietStartMinute: number | null;
-    quietEndMinute: number | null;
-  } | null>;
   /** Sent as a bearer token when the Expo project enforces enhanced push security. */
   accessToken?: string;
   retryDelaysMs?: readonly number[];
@@ -218,8 +200,6 @@ export class ExpoPushProvider implements NotificationProvider {
   private readonly sessionExpiresAt?: PushSessionExpiresAt;
   private readonly notificationSounds?: ExpoPushOptions["notificationSounds"];
   private readonly jobs?: JobPublisher;
-  private readonly onQuietHold?: (userId: string) => Promise<void>;
-  private readonly notifyPolicyFor?: ExpoPushOptions["notifyPolicyFor"];
   private readonly accessToken?: string;
   private readonly retryDelaysMs: readonly number[];
 
@@ -232,8 +212,6 @@ export class ExpoPushProvider implements NotificationProvider {
     this.sessionExpiresAt = options.sessionExpiresAt;
     this.notificationSounds = options.notificationSounds;
     this.jobs = options.jobs;
-    this.onQuietHold = options.onQuietHold;
-    this.notifyPolicyFor = options.notifyPolicyFor;
     this.accessToken = options.accessToken?.trim() || undefined;
     this.retryDelaysMs = options.retryDelaysMs ?? EXPO_PUSH_RETRY_DELAYS_MS;
   }
@@ -288,7 +266,7 @@ export class ExpoPushProvider implements NotificationProvider {
         let invalidExpo = false;
         try {
           if (device.platform === "ios" && device.voipToken && this.voip) {
-            const result = await this.voip.send(device.voipToken, call);
+            const result = await this.voip.send(device.voipToken, call, device.voipAppId);
             if (result === "sent") return;
             invalidVoip = result === "invalid";
           }
@@ -387,7 +365,7 @@ export class ExpoPushProvider implements NotificationProvider {
     urgent: boolean,
     sound: boolean,
   ): Promise<ExpoPushDelivery> {
-    const registrations = await this.deliverableTokens(context.userId);
+    const registrations = await this.deliverableTokens(context.userId, message.skipPhonePush);
     return deliveryResult(
       registrations.map((registration) =>
         this.deliverTo(registration, message, context, urgent, sound),
@@ -404,41 +382,13 @@ export class ExpoPushProvider implements NotificationProvider {
     sound: boolean,
   ): Promise<ExpoPushDelivery> {
     const token = registration.token;
-    let title = capped(message.title, MAX_PUSH_TITLE_CHARS);
+    const title = capped(message.title, MAX_PUSH_TITLE_CHARS);
     let bodyChars = MAX_PUSH_BODY_CHARS;
     let text = capped(message.body, bodyChars);
     // Android's installed sender code drops an avatar over 96px; iOS and plain pushes have no
     // pixel cap, so they carry the larger render when one fit.
     const largeAvatar = registration.presentation !== "android_sender";
-    let data: Record<string, unknown> = expoPushData(
-      message,
-      context.spaceId,
-      randomUUID(),
-      largeAvatar,
-    );
-    if (readNotifyPolicyConfig().enabled) {
-      const stored = this.notifyPolicyFor ? await this.notifyPolicyFor(context.userId) : null;
-      const zone = scheduleZone(stored?.timezone);
-      const decision = decidePush({
-        kind: message.kind,
-        minute: minuteInZone(new Date(), zone),
-        policy: {
-          channel: stored?.channel ?? "both",
-          quietStartMinute: stored?.quietStartMinute ?? null,
-          quietEndMinute: stored?.quietEndMinute ?? null,
-        },
-        locale: stored?.locale,
-        data,
-      });
-      if (!decision.deliver) {
-        if (decision.hold) await this.onQuietHold?.(context.userId);
-        return "undeliverable";
-      }
-      title = decision.title;
-      text = decision.body;
-      data = decision.data;
-    }
-    const visibleBody = text;
+    const data = expoPushData(message, context.spaceId, randomUUID(), largeAvatar);
     const shared = {
       to: token,
       collapseId: message.threadId,
@@ -465,16 +415,14 @@ export class ExpoPushProvider implements NotificationProvider {
             title,
             body: text,
             data,
-            ...(message.sender && !readNotifyPolicyConfig().enabled
-              ? { mutableContent: true }
-              : {}),
+            ...(message.sender ? { mutableContent: true } : {}),
             ...(urgent ? { priority: "high" } : {}),
             ...(sound ? { sound: "default" } : {}),
           };
     let payload = build();
     while (Buffer.byteLength(JSON.stringify(payload)) > MAX_PUSH_PAYLOAD_BYTES && bodyChars > 1) {
       bodyChars = Math.floor(bodyChars / 2);
-      text = capped(visibleBody, bodyChars);
+      text = capped(message.body, bodyChars);
       payload = build();
     }
     const { status, body } = await this.postWithBackoff(EXPO_PUSH_URL, payload, context.signal);
@@ -587,8 +535,13 @@ export class ExpoPushProvider implements NotificationProvider {
    * row is removed. Tokens are read again after the lookups so a sign-out or
    * handover during that wait is not sent.
    */
-  private async deliverableTokens(userId: string): Promise<PushRecord[]> {
+  private async deliverableTokens(
+    userId: string,
+    skip?: NotificationMessage["skipPhonePush"],
+  ): Promise<PushRecord[]> {
     const saved = await this.tokens.list(userId);
+    if (saved.length && skip && (await bestEffort("check phone push read state", skip())))
+      return [];
     const live = await Promise.all(
       saved.map(async ({ sessionId }) => {
         if (!sessionId) return true;

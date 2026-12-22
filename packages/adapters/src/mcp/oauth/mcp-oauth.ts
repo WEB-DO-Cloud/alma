@@ -5,10 +5,12 @@ import type { SecretStore } from "@rakazo/adapter-kit";
 import { SecretStoreUnavailableError } from "@rakazo/adapter-kit";
 import type { RpcInput, RpcOutput } from "@rakazo/contracts";
 import { mcpOAuthStatePrefix } from "@rakazo/contracts";
-import { canReuseMcpOAuthClient, normalizeMcpEndpoint } from "@rakazo/core";
+import { GOOGLE_MCP_ENDPOINTS, normalizeMcpEndpoint } from "@rakazo/core";
 import type { Prisma, PrismaClient } from "@rakazo/db";
-import { personalOrOrganizationItemIn, runAsSystem, serverSecretIn } from "@rakazo/db";
+import { mcpServerIn, runAsSystem, serverSecretIn } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
+import type { PersonalServer } from "./mcp-oauth-reuse.js";
+import { reusableClient } from "./mcp-oauth-reuse.js";
 import { commitMaterial, lockMcpOAuthMaterial, snapshotMaterial } from "./mcp-oauth-storage.js";
 
 export { lockMcpOAuthMaterial } from "./mcp-oauth-storage.js";
@@ -20,6 +22,7 @@ import { persistPreparedSecret } from "../../secrets/secret-persistence.js";
 import { holdSecretNotifications } from "../../secrets/secret-store-factory.js";
 import { needsMcpOAuthClient, refusedRegistration } from "../mcp-server-health.js";
 import type { RemoteTransportDependencies } from "../remote-mcp.js";
+import { dropIncompatibleDcrClient, shouldDeferPreGrantOnComplete } from "./mcp-oauth-dcr.js";
 import type {
   McpOAuthDefaultClientSource,
   McpOAuthDefaultClients,
@@ -30,14 +33,7 @@ import {
   McpOAuthRefusedError,
   McpOAuthServerMismatchError,
 } from "./mcp-oauth-errors.js";
-import type { McpOAuthPreset } from "../../mcp-oauth-presets.js";
-import { matchMcpOAuthPreset, presetOAuthClient } from "../../mcp-oauth-presets.js";
-import type {
-  McpOAuthSummary,
-  OAuthMaterial,
-  PreRegisteredClient,
-  TokenGrant,
-} from "./mcp-oauth-material.js";
+import type { McpOAuthSummary, OAuthMaterial, TokenGrant } from "./mcp-oauth-material.js";
 import {
   accessTokenExpired,
   accessTokenExpiresAt,
@@ -109,39 +105,17 @@ export const MCP_LOOPBACK_REDIRECT_URI = "http://127.0.0.1:53682/callback";
 
 export class McpOAuthBroker {
   private readonly pending = new Map<string, Pending>();
-  private readonly presets: readonly McpOAuthPreset[];
-  /** The queue that retries removing a store entry a failed refresh left behind. */
-  private readonly cleanupJobs?: SecretCleanupDeps["jobs"];
-  /** Clients the operator registered for every user, keyed by authorization server. */
-  private readonly defaultClients: McpOAuthDefaultClientSource;
 
   constructor(
     private readonly prisma: PrismaClient,
     private readonly secrets: SecretStore,
     private readonly network: RemoteTransportDependencies = {},
     private readonly allowPrivateEndpoint = false,
-    /**
-     * Preset clients, the cleanup queue, or the operator's default clients. Callers may pass
-     * each in either order: an array is presets, a job publisher is the cleanup queue, and a
-     * source with `load`/`secrets` holds the default clients.
-     */
-    first?: readonly McpOAuthPreset[] | SecretCleanupDeps["jobs"] | McpOAuthDefaultClientSource,
-    second?: readonly McpOAuthPreset[] | SecretCleanupDeps["jobs"] | McpOAuthDefaultClientSource,
-    third?: readonly McpOAuthPreset[] | SecretCleanupDeps["jobs"] | McpOAuthDefaultClientSource,
-  ) {
-    const slots = [first, second, third];
-    this.presets =
-      slots.find((value): value is readonly McpOAuthPreset[] => Array.isArray(value)) ?? [];
-    this.cleanupJobs = slots.find(
-      (value): value is SecretCleanupDeps["jobs"] =>
-        value != null && !Array.isArray(value) && "enqueue" in value,
-    );
-    this.defaultClients =
-      slots.find(
-        (value): value is McpOAuthDefaultClientSource =>
-          value != null && !Array.isArray(value) && "load" in value,
-      ) ?? fixedMcpOAuthDefaultClients();
-  }
+    /** The queue that retries removing a store entry a failed refresh left behind. */
+    private readonly cleanupJobs?: SecretCleanupDeps["jobs"],
+    /** Clients the operator registered for every user, keyed by authorization server. */
+    private readonly defaultClients: McpOAuthDefaultClientSource = fixedMcpOAuthDefaultClients(),
+  ) {}
 
   /** Secrets that sit outside any user's credential and must still never be shown. */
   defaultClientSecrets(): string[] {
@@ -169,39 +143,25 @@ export class McpOAuthBroker {
     return (await this.summaryFor(server, context)).status;
   }
 
-  async summaryFor(server: ServerRef, context: ActorRef): Promise<McpOAuthSummary> {
+  async summaryFor(server: PersonalServer, context: ActorRef): Promise<McpOAuthSummary> {
     const { material } = await this.loadMaterial(server, context);
-    return this.describeMaterial(material, await this.defaultClients.load(), server.endpoint);
+    const defaults = await this.defaultClients.load();
+    const summary = summarize(material, defaults, server.endpoint);
+    if (!server.accountOfId && (await this.reusableClient(server, context, material, defaults)))
+      summary.defaultClient = true;
+    return summary;
   }
 
   async summaryForCiphertext(
     ciphertext: string | undefined,
     recordId: string | undefined,
-    endpoint: string | null = null,
+    endpoint: string | null,
   ): Promise<McpOAuthSummary> {
     const [material, defaults] = await Promise.all([
       ciphertext && recordId ? this.read(ciphertext, recordId) : {},
       this.defaultClients.load(),
     ]);
-    return this.describeMaterial(material, defaults, endpoint);
-  }
-
-  /** A preset covers this endpoint and the stored material has no client of its own. */
-  private describeMaterial(
-    material: OAuthMaterial,
-    defaults: McpOAuthDefaultClients,
-    endpoint: string | null,
-  ): McpOAuthSummary {
-    const summary = summarize(material, defaults, endpoint);
-    if (summary.clientId || !matchMcpOAuthPreset(this.presets, endpoint)) return summary;
-    return { ...summary, preset: true };
-  }
-
-  /** The preset client for this endpoint. A new object, never the shared config. */
-  private presetClientFor(endpoint: string | null): PreRegisteredClient | undefined {
-    const preset = matchMcpOAuthPreset(this.presets, endpoint);
-    if (!preset || !endpoint) return undefined;
-    return presetOAuthClient(preset, endpoint);
+    return summarize(material, defaults, endpoint);
   }
 
   async providerFor(
@@ -216,37 +176,31 @@ export class McpOAuthBroker {
     return this.createProvider(server, context, material, { onPersisted, defaultClients });
   }
 
-  /** A new account can reuse the owner's registered client, never the parent's grant.
-   * Do this on first sign-in so unfinished accounts also pick up a client added later. */
-  private async prepareAccountClient(
-    server: ServerRef & { accountOfId: string; userId: string | null; revision: number },
+  private reusableClient(
+    server: PersonalServer,
     context: ActorRef,
+    material: OAuthMaterial,
+    defaults: McpOAuthDefaultClients,
   ) {
-    if (server.userId !== context.userId || !server.endpoint) return;
-    const parentWhere = {
-      id: server.accountOfId,
-      userId: context.userId,
-      organizationId: null,
-      enabled: true,
-      endpoint: server.endpoint,
-      accountOfId: null,
-      ...personalOrOrganizationItemIn(context),
-    };
-    const parent = await this.prisma.mcpServer.findFirst({ where: parentWhere });
-    if (!parent?.secretId) return;
-    const { oauthClient } = (await this.loadMaterial(parent, context)).material;
-    if (
-      !oauthClient ||
-      !canReuseMcpOAuthClient(
-        {
-          ...parent,
-          oauthClientId: oauthClient.client_id,
-          oauthAuthorizationServer: oauthClient.authorization_server,
-        },
-        server.endpoint,
-      )
-    )
-      return;
+    return reusableClient(
+      this.prisma,
+      server,
+      context,
+      material,
+      defaults,
+      async (parent) => (await this.loadMaterial(parent, context)).material.oauthClient,
+    );
+  }
+
+  private async prepareAccountClient(
+    server: PersonalServer & { revision: number },
+    context: ActorRef,
+    materialBefore: OAuthMaterial,
+    defaults: McpOAuthDefaultClients,
+  ) {
+    const source = await this.reusableClient(server, context, materialBefore, defaults);
+    if (!source) return;
+    const { parent, parentWhere, oauthClient } = source;
     const snapshot = await this.prisma.$transaction((tx) =>
       snapshotMaterial(tx, server.id, context, server.endpoint),
     );
@@ -266,14 +220,6 @@ export class McpOAuthBroker {
       delete material.oauth;
       material.oauthGeneration = (material.oauthGeneration ?? 0) + 1;
     }
-    // An account hint belongs to the original user, not the shared registration.
-    if (oauthClient.authorization_params) {
-      const params = new URLSearchParams(oauthClient.authorization_params);
-      if (params.has("login_hint")) {
-        params.delete("login_hint");
-        oauthClient.authorization_params = params.toString() || undefined;
-      }
-    }
     material.oauthClient = oauthClient;
     const stored = await this.putMaterial(material, context);
     const revision = await persistPreparedSecret(this.prisma, this.secrets, stored, () =>
@@ -288,7 +234,8 @@ export class McpOAuthBroker {
             id: server.id,
             userId: context.userId,
             enabled: true,
-            accountOfId: parent.id,
+            accountOfId: server.accountOfId,
+            organizationId: null,
             revision: server.revision,
           },
           select: { id: true },
@@ -309,7 +256,7 @@ export class McpOAuthBroker {
     const server = await this.prisma.mcpServer.findFirst({
       where: {
         id: input.serverId,
-        ...personalOrOrganizationItemIn(input),
+        ...mcpServerIn(input),
         enabled: true,
       },
     });
@@ -321,10 +268,13 @@ export class McpOAuthBroker {
       throw new McpOAuthRefusedError("The server address changed. Reopen the connection card.");
     const context = { spaceId: input.spaceId, userId: input.userId };
     let loaded = await this.loadMaterial(server, context);
-    if (server.accountOfId && !loaded.material.oauthClient && !loaded.material.oauth?.tokens) {
+    const defaultClients = await this.defaultClients.load();
+    if (!loaded.material.oauthClient && !loaded.material.oauth?.tokens) {
       const inherited = await this.prepareAccountClient(
-        { ...server, accountOfId: server.accountOfId },
+        server,
         context,
+        loaded.material,
+        defaultClients,
       );
       if (inherited) {
         loaded = inherited;
@@ -352,12 +302,15 @@ export class McpOAuthBroker {
     }
     const sessionId = `${mcpOAuthStatePrefix(input.client)}${randomUUID()}`;
     let authorizationUrl: URL | undefined;
-    const defaultClients = await this.defaultClients.load();
-    // A client entered by hand or registered earlier takes precedence, so the mirror stays open.
+    const incompatibleDcrClient = dropIncompatibleDcrClient(loaded.material, input.redirectUri);
+    // A registration shared across services must use metadata from the issuer itself.
     const atIssuerOnly =
-      !loaded.material.oauthClient &&
-      !loaded.material.oauth?.clientInformation &&
-      defaultListsServer(defaultClients, server.endpoint);
+      (loaded.material.oauthClient?.authorization_server === "https://accounts.google.com/" &&
+        !!server.endpoint &&
+        GOOGLE_MCP_ENDPOINTS.includes(server.endpoint)) ||
+      (!loaded.material.oauthClient &&
+        !loaded.material.oauth?.clientInformation &&
+        defaultListsServer(defaultClients, server.endpoint));
     // The SDK reuses saved discovery instead of discovering again. What an earlier sign-in saved
     // may have come from the MCP server's own metadata, so a default never pairs with it.
     if (atIssuerOnly && loaded.material.oauth) delete loaded.material.oauth.discoveryState;
@@ -366,6 +319,7 @@ export class McpOAuthBroker {
       redirectUri: input.redirectUri,
       state: sessionId,
       additionalAccount: Boolean(server.accountOfId && !loaded.material.oauth?.tokens),
+      deferPersist: incompatibleDcrClient ? "all" : undefined,
       onAuthorization: (url) => {
         authorizationUrl = url;
       },
@@ -373,12 +327,10 @@ export class McpOAuthBroker {
     // Never destroy working tokens here: if this attempt fails (network error,
     // cancelled popup), the server keeps its valid connection. The SDK itself
     // invalidates dead tokens when a refresh is rejected with invalid_grant.
-    const preset = loaded.material.oauthClient ? undefined : this.presetClientFor(server.endpoint);
-    const redaction = preset ? { ...loaded.material, oauthClient: preset } : loaded.material;
     const networkFetch = oauthFetch(
       target,
       this.network,
-      server.endpoint ? redaction : withoutRequestCredentials(redaction),
+      server.endpoint ? loaded.material : withoutRequestCredentials(loaded.material),
       this.allowPrivateEndpoint,
       this.defaultClientSecrets(),
       atIssuerOnly,
@@ -518,7 +470,7 @@ export class McpOAuthBroker {
       const server = await this.prisma.mcpServer.findFirst({
         where: {
           id: session.serverId,
-          ...personalOrOrganizationItemIn(input),
+          ...mcpServerIn(input),
           enabled: true,
         },
       });
@@ -558,6 +510,7 @@ export class McpOAuthBroker {
             redirectUri: session.redirectUri,
             state: session.id,
             defaultClients: await this.defaultClients.load(),
+            deferPersist: "pre-grant",
           },
         ),
         botId: session.botId,
@@ -582,13 +535,15 @@ export class McpOAuthBroker {
     // The exchange sends the client secret: check it against the binding stored now, not
     // the one this flow started with, in case an overlapping flow bound the client first.
     const current = await this.prisma.mcpServer.findFirst({
-      where: { id: pending.serverId, ...personalOrOrganizationItemIn(input) },
+      where: { id: pending.serverId, ...mcpServerIn(input) },
       select: { id: true, endpoint: true, secretId: true },
     });
-    if (current) {
-      const stored = await this.loadMaterial(current, input);
-      pending.provider.adoptClientBinding(stored.material.oauthClient);
-    }
+    if (!current) throw new McpOAuthRefusedError(SESSION_INVALID);
+    const stored = await this.loadMaterial(current, input);
+    pending.provider.adoptClientBinding(stored.material.oauthClient);
+    pending.provider.prepareForCompletion(
+      shouldDeferPreGrantOnComplete(stored.material, pending.provider.sessionClientInformation),
+    );
     const networkFetch = oauthFetch(
       pending.endpoint,
       this.network,
@@ -686,7 +641,7 @@ export class McpOAuthBroker {
       where: { serverId: input.serverId, spaceId: input.spaceId, userId: input.userId },
     });
     const server = await this.prisma.mcpServer.findFirst({
-      where: { id: input.serverId, ...personalOrOrganizationItemIn(input) },
+      where: { id: input.serverId, ...mcpServerIn(input) },
     });
     if (!server) return undefined;
     // With no stored credential the generation is still raised, so a first authorization
@@ -764,7 +719,6 @@ export class McpOAuthBroker {
         allowPrivateEndpoint: this.allowPrivateEndpoint,
         mcpEndpoint: endpoint,
         ...options,
-        presetClient: loaded.material.oauthClient ? undefined : this.presetClientFor(endpoint),
       },
     );
   }
@@ -784,13 +738,12 @@ export class McpOAuthBroker {
     held: string,
     onPersisted?: ProviderOptions["onPersisted"],
   ): Promise<TokenGrant> {
-    // Resolve the network, presets and defaults before taking a connection for the lock.
-    const preset = this.presetClientFor(endpoint);
+    // Resolve the network and the defaults before taking a connection for the lock.
     const defaultClients = await this.defaultClients.load();
     const network = oauthFetch(
       target,
       this.network,
-      preset ? { oauthClient: preset } : {},
+      {},
       this.allowPrivateEndpoint,
       this.defaultClientSecrets(),
     );
@@ -827,7 +780,6 @@ export class McpOAuthBroker {
                     current,
                     network.fetch,
                     this.allowPrivateEndpoint,
-                    material.oauthClient ? undefined : preset,
                     defaultClients,
                     endpoint,
                     this.defaultClients.intact(),
@@ -920,8 +872,6 @@ export class McpOAuthBroker {
       const nextMaterial = snapshot.secret
         ? await this.read(snapshot.secret.ciphertext, snapshot.secret.id)
         : {};
-      if (material.presetAuthorizationServer)
-        nextMaterial.presetAuthorizationServer = material.presetAuthorizationServer;
       const storedOAuth = nextMaterial.oauth;
       let kept: TokenGrant | undefined;
       if (material.oauth) {
@@ -979,10 +929,7 @@ export class McpOAuthBroker {
         nextMaterial.oauthGeneration =
           Math.max(material.oauthGeneration ?? 0, nextMaterial.oauthGeneration ?? 0) || undefined;
       }
-      const hasMaterial =
-        hasCredential(nextMaterial) ||
-        Boolean(nextMaterial.oauthGeneration) ||
-        Boolean(nextMaterial.presetAuthorizationServer);
+      const hasMaterial = hasCredential(nextMaterial) || Boolean(nextMaterial.oauthGeneration);
       const stored = hasMaterial ? await this.putMaterial(nextMaterial, context) : undefined;
       const committed = await persistPreparedSecret(
         this.prisma,

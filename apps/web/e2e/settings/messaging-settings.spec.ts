@@ -1,11 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  captureScreenshot,
-  completeOnboarding,
-  readRouteJson,
-  rpc,
-  signup,
-} from "../helpers/helpers";
+import { captureScreenshot, completeOnboarding, rpc, signup } from "../helpers/helpers";
 
 test.afterEach(async ({ page }) => {
   // Polling can leave a route.fetch response in use when the assertions finish.
@@ -128,10 +122,8 @@ test("messaging settings show linked chat apps, channels, connections, and team 
   );
 
   await page.route("**/rpc/spaces/list", async (route) => {
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const payload = fetched.body as {
+    const response = await route.fetch();
+    const payload = (await response.json()) as {
       json?: {
         current?: {
           id: string;
@@ -274,6 +266,7 @@ test("Slack setup asks which bot answers, then opens workspace authorization", a
       fixture({
         enabled: true,
         providers: ["slack"],
+        setupApps: ["Microsoft Teams", "Telegram"],
         identities: [],
         openSignup: false,
       }),
@@ -333,6 +326,7 @@ test("Slack setup asks which bot answers, then opens workspace authorization", a
   ).toHaveCount(0);
   await expect(settings.getByText("Slack workspace", { exact: true })).toHaveCount(0);
   await expect(settings.getByRole("button", { name: "Link DMs", exact: true })).toHaveCount(0);
+  await expect(settings.getByRole("link", { name: "Self-hosted setup" })).toBeVisible();
   await captureScreenshot(page, testInfo, "messaging-connect-slack");
   await connect.click();
   const scoutOption = page.getByRole("menuitem", { name: /^Scout/ });

@@ -19,7 +19,6 @@ import {
   createThreadMessageInTransaction,
   IsolationError,
   organizationItemIn,
-  readAlmaFlags,
   storedMessageBlocks,
   THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@rakazo/db";
@@ -172,8 +171,6 @@ export async function promptFocus(
   actor: Actor,
   botId: string,
 ): Promise<void> {
-  // The sector screen is the first question when onboarding v2 is on.
-  if (readAlmaFlags().onboardingV2) return;
   const { bot, thread } = await requireBotThread(deps, actor, botId);
   const target = { spaceId: actor.spaceId, botId: bot.id, threadId: thread.id };
   const blocks: MessageBlock[] = [
@@ -287,26 +284,6 @@ export async function chooseFocus(
 
   // Keep the name and title the user chose when creating the bot; the focus
   // step only suggests apps, it must not rename the bot.
-  const catalog = await managedAppCatalog(deps.connectors, actor, "onboarding.choose", bot.id);
-  const cards: MessageBlock[] = option.apps.flatMap((slug) => {
-    const entry = matchAppCatalog(catalog, slug);
-    return entry ? [appConnectCard(entry)] : [];
-  });
-  if (!cards.length) {
-    // No app connector is configured (ALMA today): don't promise to check connections.
-    await post(
-      deps,
-      target,
-      [
-        {
-          kind: "text",
-          text: `Got it. ${capitalize(option.summary)}. What would you like to work on first?`,
-        },
-      ],
-      false,
-    );
-    return true;
-  }
   await post(
     deps,
     target,
@@ -318,6 +295,16 @@ export async function chooseFocus(
     ],
     false,
   );
+
+  const catalog = await managedAppCatalog(deps.connectors, actor, "onboarding.choose", bot.id);
+  const cards: MessageBlock[] = option.apps.flatMap((slug) => {
+    const entry = matchAppCatalog(catalog, slug);
+    return entry ? [appConnectCard(entry)] : [];
+  });
+  if (!cards.length) {
+    await post(deps, target, [{ kind: "text", text: "What would you like to work on first?" }]);
+    return true;
+  }
   const cardNames = cards
     .map((card) => (card.kind === "app_connect" ? card.name : ""))
     .filter(Boolean);

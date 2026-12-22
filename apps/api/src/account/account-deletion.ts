@@ -1,7 +1,6 @@
 import type { AdapterContext } from "@rakazo/adapter-kit";
 import { devSandboxTemplateDeleteJob } from "@rakazo/adapter-kit";
 import {
-  deleteSupportContact,
   destroyBot,
   forgetPageShareSecrets,
   removeDeletedBotsFromLegacyTeamHome,
@@ -62,7 +61,6 @@ export async function deleteAccountContent(
   },
   userId: string,
 ): Promise<void> {
-  await deleteSupportContact(deps.prisma, userId);
   const deadline = requestDeadline(DELETION_TIMEOUT_MS, "Account deletion timed out");
   let claim: Awaited<ReturnType<typeof claimSpacesLeavingWithAccount>> | undefined;
   let stage = "preflight" as "preflight" | "teardown" | "done";

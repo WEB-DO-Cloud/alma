@@ -1,10 +1,5 @@
 const { getSentryExpoConfig } = require("@sentry/react-native/metro");
-const { ensureMessageTemplateSync, shouldExtractTemplate } = require("./message-template");
 const { resolveTypeScriptSource } = require("./metro-resolver");
-
-// A release bundle compiles catalogs while Metro is loading this file. Extract first so
-// those catalogs include strings the committed translations do not list yet.
-if (shouldExtractTemplate()) ensureMessageTemplateSync();
 
 const projectRoot = __dirname;
 const config = getSentryExpoConfig(projectRoot);
@@ -15,7 +10,7 @@ config.transformer.babelTransformerPath = require.resolve("./metro-transformer")
 config.transformer.getTransformOptions = async () => ({
   transform: {
     experimentalImportSupport: false,
-    inlineRequires: false,
+    inlineRequires: true,
   },
 });
 config.resolver.sourceExts = [...config.resolver.sourceExts, "po"];
@@ -27,12 +22,6 @@ function resolveFromApp(moduleName) {
 }
 
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName === "node:module") {
-    return {
-      type: "sourceFile",
-      filePath: require("node:path").join(projectRoot, "node-module-shim.js"),
-    };
-  }
   if (pinned.has(moduleName) || moduleName.startsWith("react-native/")) {
     try {
       return { type: "sourceFile", filePath: resolveFromApp(moduleName) };

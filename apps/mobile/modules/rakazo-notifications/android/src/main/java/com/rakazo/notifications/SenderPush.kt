@@ -32,7 +32,7 @@ internal object SenderPush {
   fun notificationId(threadId: String) = "push:$threadId".hashCode()
 
   /**
-   * Decides a message push without Android calls, so the policy stays unit-testable. A Rakazo
+   * Decides a message push without Android calls, so the policy stays unit-testable. A ALMA
    * push with no stored session belongs to an account that signed out or left for another
    * server; it is dropped here, because handing it back to Expo would still show it.
    */
@@ -149,7 +149,7 @@ internal object SenderPush {
     val owner = if (groupId.isNotBlank()) "group-thread?groupId=${Uri.encode(groupId)}" else "thread?botId=${Uri.encode(botId)}"
     val messageId = data.optString("messageId")
     val messageParam = if (messageId.isNotBlank()) "&messageId=${Uri.encode(messageId)}" else ""
-    val link = "rakazo://$owner&spaceId=${Uri.encode(data.optString("spaceId"))}&threadId=${Uri.encode(threadId)}$messageParam"
+    val link = "alma://$owner&spaceId=${Uri.encode(data.optString("spaceId"))}&threadId=${Uri.encode(threadId)}$messageParam"
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(context.packageName).apply {
       flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
     }

@@ -80,14 +80,14 @@ const judgeDown: EvalJudge = async () => {
 };
 
 describe("eval web", () => {
-  it("serves this checkout's docs at the docs URLs the Rakazo skill links", async () => {
+  it("serves this checkout's docs at the docs URLs the ALMA skill links", async () => {
     const web = evalWeb();
     const page = await web.fetch(
-      { url: "https://app.alma.com.do/docs/account.md" },
+      { url: "https://alma.invalid/docs/account.md" },
       {} as AdapterContext,
     );
     expect(page.text).toContain("Settings → Billing");
-    const home = await web.fetch({ url: "https://app.alma.com.do/docs.md" }, {} as AdapterContext);
+    const home = await web.fetch({ url: "https://alma.invalid/docs.md" }, {} as AdapterContext);
     expect(home.text).not.toBe(web.fetchResult.text);
     const other = await web.fetch({ url: "https://example.test/x" }, {} as AdapterContext);
     expect(other.text).toBe(web.fetchResult.text);

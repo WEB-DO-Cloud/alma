@@ -17,25 +17,19 @@ import {
 import type { GrokBot, RoutineTriggersAvailable } from "@rakazo/core";
 import {
   AGENT_IMPORT_PROVIDER_KEYS,
-  ALMA_PUBLIC_PROVIDER_NAME,
   grokRoutineTrigger,
   grokSkillNames,
-  isAlmaUpstreamProvider,
   isRecord,
   looksLikeCredential,
   mcpServerImportable,
   nextCronDateAcrossStrict,
   normalizeImportProvider,
   parseDotEnv,
-  presentCatalogEntry,
-  presentModelCopy,
-  presentModelId,
   rakazoRoutineName,
   rakazoRoutineSchedulable,
   readAgentImportConfig,
   readGrokBotExportJson,
   readRakazoBotImportJson,
-  resolveModelId,
 } from "@rakazo/core";
 import { isCatalogProviderBaseUrl, listPiCatalog } from "../runtime/pi/models/pi-models.js";
 
@@ -171,13 +165,7 @@ export function readAgentImportSettings(
       if (!key || !providers.has(id) || keyValues.has(id) || proxied.has(id)) return;
       if (text(baseUrl) && !isCatalogProviderBaseUrl(id, text(baseUrl))) return;
       keyValues.set(id, key);
-      const rawTitle = providers.get(id) ?? id;
-      apiKeys.push({
-        id: `key:${id}`,
-        provider: id,
-        title: isAlmaUpstreamProvider(id) ? ALMA_PUBLIC_PROVIDER_NAME : presentModelCopy(rawTitle),
-        source,
-      });
+      apiKeys.push({ id: `key:${id}`, provider: id, title: providers.get(id) ?? id, source });
     };
     for (const [provider, entry] of configured) {
       offer(provider, entry.key, configPath, entry.baseUrl);
@@ -221,7 +209,7 @@ export function readBotExportImportSettings(
   return bot ? readGrokBotImportSettings(bot, triggers) : null;
 }
 
-/** A Rakazo bot's routines on schedules a save accepts; the others go to its chat. */
+/** A ALMA bot's routines on schedules a save accepts; the others go to its chat. */
 function readRakazoBotImportSettings(
   exported: RakazoBotImport,
 ): AgentImportSettings & { keyValues: Map<string, string> } {
@@ -442,24 +430,9 @@ function openClawEnv(config: Json): Record<string, unknown> {
 function catalogModel(title: string, provider: string, modelId: string): ImportedModel {
   const id = normalizeImportProvider(provider);
   const catalog = listPiCatalog();
-  const upstreamId = resolveModelId(id, modelId);
-  const entry = catalog.find((item) => item.provider === id && item.id === upstreamId);
-  const known = Boolean(entry);
-  const rawName = catalog.find((item) => item.provider === id)?.providerName ?? id;
-  const aliased = isAlmaUpstreamProvider(id);
-  return {
-    title: aliased
-      ? entry
-        ? presentCatalogEntry(entry).label
-        : presentModelCopy(title)
-      : /deepseek/i.test(title)
-        ? presentModelCopy(title)
-        : title,
-    provider: id,
-    providerName: aliased ? ALMA_PUBLIC_PROVIDER_NAME : rawName,
-    modelId: aliased ? presentModelId(id, upstreamId) : modelId,
-    known,
-  };
+  const known = catalog.some((entry) => entry.provider === id && entry.id === modelId);
+  const providerName = catalog.find((entry) => entry.provider === id)?.providerName ?? id;
+  return { title, provider: id, providerName, modelId, known };
 }
 
 /** The chosen agent's model: its own entry overrides `agents.defaults.model`. */

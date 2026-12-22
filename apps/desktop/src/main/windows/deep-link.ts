@@ -7,7 +7,7 @@ import { isOfflineRecovering } from "./offline-recovery.js";
 
 export const DEEP_LINK_SCHEME = "alma";
 
-const BOT_LINK = new RegExp(`^${DEEP_LINK_SCHEME}://app/([^/?#]+)(?:[?#].*)?$`, "i");
+const BOT_LINK = /^(?:alma|rakazo):\/\/app\/([^/?#]+)(?:[?#].*)?$/i;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: reject raw controls before URL normalization.
 const CONTROL_OR_WHITESPACE = /[\u0000-\u0020\u007f\s]/u;
 
@@ -33,8 +33,8 @@ export type ParsedMcpOAuthLink = {
 };
 
 // Windows can add a root slash when launching the protocol handler.
-const SSO_LINK = /^rakazo:\/\/sso\/?(?:[?#].*)?$/i;
-const MCP_OAUTH_LINK = /^rakazo:\/\/mcp-oauth\/?(?:[?#].*)?$/i;
+const SSO_LINK = /^(?:alma|rakazo):\/\/sso\/?(?:[?#].*)?$/i;
+const MCP_OAUTH_LINK = /^(?:alma|rakazo):\/\/mcp-oauth\/?(?:[?#].*)?$/i;
 const SSO_NONCE = /^[a-zA-Z0-9_-]{1,64}$/;
 const SSO_CODE = /^[a-zA-Z0-9_-]{1,128}$/;
 
@@ -53,7 +53,7 @@ export function parseDeepLink(raw: string): ParsedDeepLink | null {
 }
 
 export function pageAppDeepLink(server: string, botId: string, pageId: string) {
-  const url = new URL(`${DEEP_LINK_SCHEME}://app/${encodeURIComponent(botId)}`);
+  const url = new URL(`alma://app/${encodeURIComponent(botId)}`);
   url.searchParams.set("page", pageId);
   url.searchParams.set("rkPageServer", sessionPartitionForServerUrl(server) ?? "");
   return url.href;
@@ -80,7 +80,7 @@ export function parseSsoLink(raw: string): ParsedSsoLink | null {
   };
 }
 
-/** Extracts the last valid `rakazo://sso` return from process/second-instance arguments. */
+/** Extracts the last valid `alma://sso` return from process/second-instance arguments. */
 export function extractSsoLinkFromArgv(argv: readonly string[]): ParsedSsoLink | null {
   return lastLink(argv, parseSsoLink);
 }
@@ -99,7 +99,7 @@ export function parseMcpOAuthLink(raw: string): ParsedMcpOAuthLink | null {
   return searchParams.get("error")?.trim() ? { state, code: null } : null;
 }
 
-/** Extracts the last valid `rakazo://mcp-oauth` return from process/second-instance arguments. */
+/** Extracts the last valid `alma://mcp-oauth` return from process/second-instance arguments. */
 export function extractMcpOAuthLinkFromArgv(argv: readonly string[]): ParsedMcpOAuthLink | null {
   return lastLink(argv, parseMcpOAuthLink);
 }

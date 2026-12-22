@@ -91,6 +91,13 @@ async function callTool(sessionId, name, args) {
 async function prompt(params) {
   const { sessionId } = params;
   const text = params.prompt.map((block) => block.text ?? "").join("\n");
+  if (text === "advertise compact") {
+    update(sessionId, {
+      sessionUpdate: "available_commands_update",
+      availableCommands: [{ name: "compact", description: "Compact conversation" }],
+    });
+  }
+  if (text === "/compact") return { stopReason: "end_turn" };
   if (text.includes("unheard")) await cancelled;
   if (text.includes("fail"))
     throw Object.assign(new Error("Model is overloaded"), { code: -32603 });
@@ -173,7 +180,7 @@ async function prompt(params) {
     }
     return { stopReason: "end_turn" };
   }
-  // Rakazo's continuation after an approval: call the approved request as listed, as a model would.
+  // ALMA's continuation after an approval: call the approved request as listed, as a model would.
   const approved = text.includes("approved the exact tool request")
     ? /^(\w+): (\{.*\})$/m.exec(text)
     : null;

@@ -61,11 +61,7 @@ and review account on a physical device.
 ## Release
 
 Bump `expo.version` in `apps/mobile/app.json` when native code changes (see
-Over-the-air updates below). That number is also the desktop version: run
-`node scripts/app-version.mjs sync` and commit
-`apps/desktop/package.json` with it. A Bitrise build with `ALMA_VERSION` set
-uses that value for the store apps and the desktop app together. Then run the
-`release-mobile` workflow from `main`
+Over-the-air updates below), then run the `release-mobile` workflow from `main`
 with the App Store "What's New" text. It builds iOS on EAS, uploads it to App
 Store Connect, puts the build on that App Store version with the notes, and
 submits it for review; Apple releases it once approved. The same run submits a
@@ -114,10 +110,16 @@ scores once processed. Managed publishing can delay release after approval.
 
 ## Android APK
 
-Android users should install [ALMA from Google Play](https://play.google.com/store/apps/details?id=do.alma.app).
-`release-mobile` also publishes an APK, or run the `release-android-apk` workflow from
+Android users should install [ALMA from Google Play](https://github.com/WEB-DO-Cloud/alma-clean/releases).
+For manual installation, an APK remains available.
+`release-mobile` publishes it, or run the `release-android-apk` workflow from
 `main` on its own. It builds the `android-apk` EAS profile, signed with the
-project's managed keystore, and replaces the rolling `android` GitHub release.
+project's managed keystore, and replaces the rolling `android` GitHub release,
+so the download link stays the same:
+
+```text
+https://github.com/WEB-DO-Cloud/alma-clean/releases/download/android/alma.apk
+```
 
 The APK uses the production update channel, so JavaScript changes reach it
 through the over-the-air updates below without a new APK. A Google Play install

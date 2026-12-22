@@ -7,7 +7,7 @@ import {
   signup,
 } from "../helpers/helpers";
 
-test("does not ask for a GitHub star", async ({ page }) => {
+test("asks for a GitHub star after a few messages", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await signup(page, `star-prompt-${Date.now()}@rakazo.test`, "password12", "Sample");
   await completeOnboarding(page);
@@ -19,11 +19,20 @@ test("does not ask for a GitHub star", async ({ page }) => {
   await composer.press("Enter");
 
   const prompt = page.getByRole("complementary", { name: "Star on GitHub" });
+  await expect(prompt).toBeVisible();
+  await expect(prompt.getByRole("link", { name: "Star on GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/WEB-DO-Cloud/alma-clean",
+  );
+  await captureScreenshot(page, testInfo, "github-star-prompt");
+
+  await prompt.getByRole("button", { name: "Not now" }).click();
+  await expect(prompt).toBeHidden();
+  await page.reload();
+  await composer.fill("And tomorrow?");
+  await composer.press("Enter");
   await expect(
-    page
-      .getByTestId("transcript")
-      .getByTestId("message-user-bubble")
-      .filter({ hasText: "What should I work on today?" }),
+    page.getByTestId("transcript").getByText("And tomorrow?", { exact: true }),
   ).toBeVisible();
-  await expect(prompt).toHaveCount(0);
+  await expect(prompt).toBeHidden();
 });

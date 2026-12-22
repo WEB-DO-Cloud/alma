@@ -6,7 +6,7 @@ import {
   attachmentMaxBytes,
   attachmentMaxCount,
 } from "@rakazo/contracts";
-import { AttachmentValidationError, ClientError, presentUsageIdentity } from "@rakazo/core";
+import { AttachmentValidationError, ClientError } from "@rakazo/core";
 import {
   IsolationError,
   knownFigures,
@@ -133,6 +133,25 @@ export function contentRoutes(ctx: RouterContext) {
       remove: authed.artifacts.remove.handler(async ({ context, input }) => {
         return deleteArtifactFamily(deps, context.actor, { familyId: input.artifactId });
       }),
+      removeMany: authed.artifacts.removeMany.handler(async ({ context, input }) => {
+        const readOnlyIds: string[] = [];
+        for (const familyId of new Set(input.artifactIds)) {
+          try {
+            await deleteArtifactFamily(deps, context.actor, { familyId });
+          } catch (error) {
+            // Missing and inaccessible files must be indistinguishable.
+            if (error instanceof IsolationError) continue;
+            if (error instanceof ClientError && error.kind === "FORBIDDEN") {
+              readOnlyIds.push(familyId);
+              continue;
+            }
+            // Earlier files may already be gone and the success middleware will not run.
+            void deps.events?.publishSpaceChange?.(context.actor.spaceId, "artifacts");
+            throw error;
+          }
+        }
+        return { readOnlyIds };
+      }),
     },
     usage: {
       list: authed.usage.list.handler(async ({ context }) => {
@@ -149,7 +168,8 @@ export function contentRoutes(ctx: RouterContext) {
           id: row.id,
           botId: row.botId,
           runId: row.runId,
-          ...presentUsageIdentity(row.provider, row.model),
+          provider: row.provider,
+          model: row.model,
           inputTokens: row.inputTokens,
           outputTokens: row.outputTokens,
           cacheReadTokens: row.cacheReadTokens,

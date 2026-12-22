@@ -7,7 +7,8 @@ export const JA_MESSAGES: Record<string, string> = {
   "This link expires in one hour. If you did not register, ignore this email.":
     "このリンクの有効期限は1時間です。登録した覚えがない場合は、このメールを無視してください。",
   "Your ALMA sign-in code": "ALMAのサインインコード",
-  "Enter this code to sign in to ALMA:": "ALMAにサインインするには、次のコードを入力してください:",
+  "Enter this code to sign in to ALMA:":
+    "ALMAにサインインするには、次のコードを入力してください:",
   "This code expires in ten minutes. If you did not request it, ignore this email.":
     "このコードの有効期限は10分です。リクエストした覚えがない場合は、このメールを無視してください。",
   "Reset your ALMA password": "ALMAのパスワードをリセット",
@@ -60,12 +61,10 @@ export const JA_MESSAGES: Record<string, string> = {
   "Join {organization}": "{organization}に参加",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "この招待は7日後に期限切れになります。承諾するには、このメールアドレスでサインインしてください。",
-  "{inviter} invited you to {space} on ALMA": "{inviter}さんがALMAの{space}にあなたを招待しました",
+  "{inviter} invited you to {space} on ALMA":
+    "{inviter}さんがALMAの{space}にあなたを招待しました",
   "{inviter} invited you to join {space} on ALMA.":
     "{inviter}さんがALMAの{space}への参加にあなたを招待しました。",
   "Join {space}": "{space}に参加",
   "This invitation expires in 7 days.": "この招待は7日後に期限切れになります。",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

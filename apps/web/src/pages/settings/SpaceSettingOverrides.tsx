@@ -14,14 +14,16 @@ import { SettingsGroup, SettingsRow } from "../../components/settings/SettingsRo
 import { VaultSettings } from "../../components/vault/VaultSettings";
 import { useSave, useSpaceQueries } from "../../lib/query/query";
 import { errorText } from "../../lib/query/user-error";
+import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
 import { MemoryProviderSettings } from "./MemorySettingsOverlay";
+import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
 
 /**
  * Account settings the bound Space follows until the member customizes them here. A customized
  * setting shows the same panel as the account's section, editing the Space's own copy.
  */
 export function SpaceSettingOverrides({
-  onClose: _onClose,
+  onClose,
   onBusyChange,
   hideUntilCustomized = false,
   onUpgrade,
@@ -63,11 +65,12 @@ export function SpaceSettingOverrides({
     failed: t`Something went wrong. Try again.`,
     onFailed: () => setConfirmingReset(null),
   });
-  // Settings stay open while the memory panel is saving, so its outcome is shown.
+  // Settings stay open while the Voice or Memory panel is saving, so its outcome is shown.
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const [memoryBusy, setMemoryBusy] = useState(false);
   useEffect(() => {
-    onBusyChange?.(memoryBusy);
-  }, [memoryBusy, onBusyChange]);
+    onBusyChange?.(voiceBusy || memoryBusy);
+  }, [voiceBusy, memoryBusy, onBusyChange]);
   // A credential still saving would land in the vault a reset is deleting.
   const [vaultBusy, setVaultBusy] = useState(false);
 
@@ -78,6 +81,23 @@ export function SpaceSettingOverrides({
     resetConfirmation?: string;
     busy?: boolean;
   }[] = [
+    {
+      id: "models",
+      label: t`Models`,
+      panel: () => <ModelSettingsOverlay embedded scope="space" onClose={onClose} />,
+    },
+    {
+      id: "voice",
+      label: t`Voice`,
+      panel: () => (
+        <VoiceSettingsOverlay
+          embedded
+          scope="space"
+          onClose={onClose}
+          onBusyChange={setVoiceBusy}
+        />
+      ),
+    },
     {
       id: "confirmations",
       label: t`Approvals`,

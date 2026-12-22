@@ -54,7 +54,7 @@ export function parseOpenClaw(
         path,
         reason: "runtime" as const,
       })),
-      // An avatar and an emoji have no place on an ALMA bot; a blank template has nothing.
+      // An avatar and an emoji have no place on a ALMA bot; a blank template has nothing.
       ...(isOpenClawDefault("IDENTITY.md", byName.get("IDENTITY.md") ?? "")
         ? [{ path: "IDENTITY.md", reason: "default" as const }]
         : []),

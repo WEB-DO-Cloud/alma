@@ -1,9 +1,9 @@
 ---
 name: ui-design
-description: How Rakazo UI looks and how to check it. Use whenever you build or change UI on web, desktop or mobile, before calling it done, and whenever you look at a screenshot of your own UI.
+description: How ALMA UI looks and how to check it. Use whenever you build or change UI on web, desktop or mobile, before calling it done, and whenever you look at a screenshot of your own UI.
 ---
 
-# Rakazo UI design
+# ALMA UI design
 
 ## Principles
 
@@ -39,6 +39,8 @@ Native-first: Expo Router, Expo UI (SwiftUI, Liquid Glass), native sheets, menus
 pickers and switches. Custom surfaces (thread, composer, avatars, cards) use `StyleSheet` with
 tokens from `apps/mobile/lib/appearance/appearance.ts`. System chrome uses `PlatformColor` via
 `lib/native/native.ts`.
+
+**Prefer full-width buttons on mobile cards.** When a mobile card or bottom action row has a single primary button (such as "Open computer" or a recovery CTA), make it full-width (`fill`, default size) rather than a small right-aligned compact pill. Reserve `size="compact"` and `fill={false}` for dense multi-button rows or inline header buttons.
 
 **Floating glass controls hover transparently over scrolling content.** When a screen places
 floating glass buttons or pills (`GlassSurface`, `GlassIconButton`, or `.glass` / `variant="floating"`

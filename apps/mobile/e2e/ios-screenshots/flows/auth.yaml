@@ -4,22 +4,18 @@ name: Auth
 - runFlow: ../subflows/launch-app.yaml
 - runFlow:
     when:
-      visible:
-        text: "^Sign in$"
-        above: "Email"
+      visible: "Sign in to ALMA"
     commands:
       - tapOn: "Sign up"
 - extendedWaitUntil:
-    visible: "Create your account"
+    visible: "Sign up for ALMA"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 01-welcome
 - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible:
-      text: "^Sign in$"
-      above: "Email"
+    visible: "Sign in to ALMA"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
@@ -42,9 +38,7 @@ name: Auth
 - tapOn: "Password"
 - inputText: "wrong-password"
 - hideKeyboard
-- tapOn:
-    text: "^Sign in$"
-    below: "Password"
+- tapOn: "Sign in"
 - extendedWaitUntil:
     visible: "Invalid email or password|Invalid credentials|Could not sign in"
     timeout: 20000
@@ -65,7 +59,7 @@ name: Auth
 - inputText: "::::"
 - tapOn: "Save"
 - extendedWaitUntil:
-    visible: "That doesn.*look like a URL|Could not reach that server|That URL did not look like an ALMA server|Enter a server URL"
+    visible: "That doesn.*look like a URL|Could not reach that server|That URL did not look like a ALMA server|Enter a server URL"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000

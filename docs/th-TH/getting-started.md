@@ -7,7 +7,7 @@ ALMA ให้ bot AI ที่ทำงานต่อเนื่อง แต
 
 ## เริ่มใช้ bot ตัวแรก
 
-1. ลงชื่อเข้าใช้ที่ [app.alma.com.do](https://app.alma.com.do) หรือรัน instance ของคุณเองตาม
+1. ลงชื่อเข้าใช้ที่ [app.alma.invalid](https://app.alma.invalid) หรือรัน instance ของคุณเองตาม
    [คู่มือ self-host](./self-host.md)
 2. เมื่อตั้งค่าบัญชีใหม่ ALMA จะสร้าง bot ตัวแรกชื่อ **Chief** ให้ บนเว็บและเดสก์ท็อป
    แชทของ Chief จะเปิดโดยอัตโนมัติ บนมือถือ แตะ **Chief** ในรายการ bot หาก space ที่ใช้อยู่

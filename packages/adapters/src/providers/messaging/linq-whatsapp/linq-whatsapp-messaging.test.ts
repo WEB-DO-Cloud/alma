@@ -108,7 +108,7 @@ function inboundWhatsAppEvent(
         ...(overrides.from !== undefined ? { from: overrides.from } : { from: SHARED_LINE }),
         status: "received",
         created_at: createdAt,
-        parts: overrides.parts ?? [{ type: "text", body: "Bonjour Rakazo" }],
+        parts: overrides.parts ?? [{ type: "text", body: "Bonjour ALMA" }],
       },
     },
   };
@@ -370,7 +370,7 @@ describe("Linq WhatsApp webhook verification, rotation & intake", () => {
       threadId: "linq-whatsapp:wchat-1",
       handle: "m-fr",
       from: FRENCH_USER,
-      content: "Bonjour Rakazo",
+      content: "Bonjour ALMA",
       isDirect: true,
       sentAt: new Date("2026-11-05T10:00:00.000Z"),
     });
@@ -817,7 +817,7 @@ describe("Linq WhatsApp outbound sends, 24-hour window & error classification", 
           return row;
         },
       },
-      $queryRaw: async () => [],
+      $queryRaw: async () => [{ now: new Date(0) }],
       $executeRaw: async () => 1,
       $transaction: async <T>(fn: (tx: unknown) => Promise<T>) => fn(prisma),
     };

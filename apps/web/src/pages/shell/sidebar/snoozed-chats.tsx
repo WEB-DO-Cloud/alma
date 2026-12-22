@@ -49,7 +49,6 @@ export function SnoozedChats({
                 avatarSet={chat.avatarSet}
                 color={chat.color}
                 identity={chat.id}
-                kind={chat.kind}
                 size={28}
                 status={chat.status}
               />
@@ -71,7 +70,7 @@ export function SnoozedChats({
             size="xs"
             className="sr-only focus-visible:not-sr-only group-hover/shelf:not-sr-only"
             aria-label={t`Unsnooze ${chat.name}`}
-            onClick={() => snooze({ ...chat, kind }, null)}
+            onClick={() => snooze({ kind, ...chat }, null)}
           >
             <Trans>Unsnooze</Trans>
           </Button>

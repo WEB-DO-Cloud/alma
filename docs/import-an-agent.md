@@ -115,7 +115,7 @@ not want:
 | Skills                                       | Skills in the library all your bots share                                |
 | Model                                        | The bot's model, when you have that provider connected or import its key |
 | MCP servers                                  | MCP servers the bot asks before using                                    |
-| Scheduled jobs, Grok Bot and ALMA routines   | Routines, paused until you turn them on                                  |
+| Scheduled jobs, Grok Bot and ALMA routines | Routines, paused until you turn them on                                  |
 | Workspace files (Grok Bot)                   | Files in the new bot's own workspace, only when you tick them            |
 | API keys                                     | Model connections, only when you tick **Include API keys**               |
 

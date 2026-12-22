@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# A throwaway Rakazo API for developing this app: its own Postgres container, scripted bot
+# A throwaway ALMA API for developing this app: its own Postgres container, scripted bot
 # replies, no model key, no billing. Ctrl-C stops the API; the container is removed with it.
 #   apps/exact/tools/dev-backend.sh [--connectors] [port] [postgres-port] [container]
-# The defaults are 3140, 54340 and rakazo-exact-dev-postgres; name others to run a second copy.
+# The defaults are 3140, 54340 and alma-exact-alpha-dev-postgres; name others to run a second copy.
 # --connectors adds offline app connectors, so Connect apps has a catalog: some apps connect at
 # once, others answer with a sign-in address and connect when the app next checks.
 set -euo pipefail
@@ -14,9 +14,9 @@ if [ "${1:-}" = --connectors ]; then
 fi
 PORT=${1:-3140}
 PG_PORT=${2:-54340}
-CONTAINER=${3:-rakazo-exact-dev-postgres}
+CONTAINER=${3:-alma-exact-alpha-dev-postgres}
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-DATA_DIR=$(mktemp -d "${TMPDIR:-/tmp}/rakazo-exact.XXXXXXXXXX")
+DATA_DIR=$(mktemp -d "${TMPDIR:-/tmp}/alma-exact-alpha.XXXXXXXXXX")
 
 CONTAINER_ID=
 API_PID=
@@ -58,7 +58,7 @@ set -m
 # The demo account the sign-in screen offers is created once the API answers.
 (
   until curl -sf "http://127.0.0.1:$PORT/health" > /dev/null; do sleep 0.5; done
-  curl -sf "http://127.0.0.1:$PORT/api/auth/sign-up/email" -H 'content-type: application/json' -H 'origin: rakazo://' \
+  curl -sf "http://127.0.0.1:$PORT/api/auth/sign-up/email" -H 'content-type: application/json' -H 'origin: alma://' \
     -d "{\"email\":\"$DEMO_ACCOUNT_EMAIL\",\"password\":\"$DEMO_ACCOUNT_PASSWORD\",\"name\":\"Demo\"}" > /dev/null
   echo "[dev-backend] http://127.0.0.1:$PORT is ready. Sign in with the demo account."
 ) &

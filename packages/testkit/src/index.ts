@@ -1,5 +1,4 @@
 export { DestinationEmulator, McpEmulator } from "@rakazo/adapters";
-export { discardBotIntroRun } from "./discard-bot-intro.js";
 
 export function sessionCookieHeader(response: Response) {
   const cookies = response.headers.getSetCookie?.() ?? [];

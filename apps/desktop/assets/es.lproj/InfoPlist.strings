@@ -1,2 +1,10 @@
-"NSMicrophoneUsageDescription" = "ALMA usa el micrófono para dictar y para llamadas de voz.";
+"NSMicrophoneUsageDescription" = "ALMA usa el micrófono para el dictado y las llamadas de voz con tus bots.";
 "NSSpeechRecognitionUsageDescription" = "ALMA convierte lo que dices en texto para el dictado y las llamadas de voz con tus bots.";
+"NSCalendarsFullAccessUsageDescription" = "Permite que ALMA lea y añada eventos en los calendarios que elijas para tus bots.";
+"NSCalendarsUsageDescription" = "Permite que ALMA lea y añada eventos en los calendarios que elijas para tus bots.";
+"NSRemindersFullAccessUsageDescription" = "Permite que ALMA lea, añada y complete recordatorios en las listas que elijas para tus bots.";
+"NSRemindersUsageDescription" = "Permite que ALMA lea, añada y complete recordatorios en las listas que elijas para tus bots.";
+"NSContactsUsageDescription" = "Permite que ALMA busque personas en tus contactos para tus bots.";
+"NSAppleEventsUsageDescription" = "Permite que ALMA use las apps de tu Mac para tus bots cuando confirmes cada solicitud.";
+"NSLocationUsageDescription" = "Permite que ALMA comparta tu ubicación con tus bots cuando lo apruebes.";
+"NSLocationWhenInUseUsageDescription" = "Permite que ALMA comparta tu ubicación con tus bots cuando lo apruebes.";

@@ -60,12 +60,10 @@ export const UK_MESSAGES: Record<string, string> = {
   "Join {organization}": "Приєднатися до {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Запрошення дійсне 7 днів. Щоб прийняти його, увійдіть із цією адресою електронної пошти.",
-  "{inviter} invited you to {space} on ALMA": "{inviter} запрошує вас до простору {space} у ALMA",
+  "{inviter} invited you to {space} on ALMA":
+    "{inviter} запрошує вас до простору {space} у ALMA",
   "{inviter} invited you to join {space} on ALMA.":
     "{inviter} запрошує вас приєднатися до простору {space} у ALMA.",
   "Join {space}": "Приєднатися до {space}",
   "This invitation expires in 7 days.": "Запрошення дійсне 7 днів.",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

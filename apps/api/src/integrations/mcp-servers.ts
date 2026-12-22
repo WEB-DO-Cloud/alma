@@ -21,7 +21,6 @@ import type {
   Actor,
   McpServer,
   McpServerConfigInput,
-  McpServerHealth,
   RpcInput,
   SpaceAvailability,
 } from "@rakazo/contracts";
@@ -33,7 +32,14 @@ import {
   McpToolNamesSchema,
   mcpOAuthEnvReferences,
 } from "@rakazo/contracts";
-import { ClientError, canReuseMcpOAuthClient, mcpAppLogo, mcpPresetLogo } from "@rakazo/core";
+import {
+  ClientError,
+  canReuseMcpOAuthClient,
+  mcpAppLogo,
+  mcpEndpointRequiresOAuthClient,
+  mcpPresetLogo,
+  sharedGoogleClientSource,
+} from "@rakazo/core";
 import type { McpServer as McpServerRow } from "@rakazo/db";
 import {
   assertMcpConnectionAllowed,
@@ -118,6 +124,20 @@ export function mcpServerDto(
   const envKeys = keysOf(row.env);
   const headerKeys = keysOf(row.headers);
   const manageable = organizationId === null || organizationId === viewer.managedOrganizationId;
+  const health = mcpServerHealthDto(row, oauth.defaultClient);
+  // Some protected servers list tools anonymously. A client registration alone
+  // cannot authorize those tools, even when discovery succeeded.
+  const missingGrant =
+    row.transport !== "stdio" &&
+    oauth.status !== "connected" &&
+    !oauth.hasBearerToken &&
+    !oauth.hasRequestHeaders &&
+    mcpEndpointRequiresOAuthClient(row.endpoint);
+  if (missingGrant && !oauth.clientId && !oauth.defaultClient) {
+    health.status = "error";
+    health.code = MCP_OAUTH_CLIENT_REQUIRED;
+    health.message = MCP_DYNAMIC_REGISTRATION_UNSUPPORTED;
+  }
   return {
     id: row.id,
     // An organization's server is in no one Space; it reads as in the viewer's.
@@ -137,15 +157,15 @@ export function mcpServerDto(
     // A lone OAuth generation marker keeps a secret row without holding a credential.
     hasSecret: row.secretId !== null && oauth.credential,
     // A successful remote probe with a saved bearer token needs no OAuth grant.
-    oauthStatus:
-      oauth.status === "reconnect" &&
-      oauth.hasBearerToken &&
-      row.transport !== "stdio" &&
-      row.healthStatus === "ok"
+    oauthStatus: missingGrant
+      ? "reconnect"
+      : oauth.status === "reconnect" &&
+          oauth.hasBearerToken &&
+          row.transport !== "stdio" &&
+          row.healthStatus === "ok"
         ? "none"
         : oauth.status,
     oauthClientId: oauth.clientId,
-    oauthPreset: oauth.preset === true,
     // Only someone who can edit the server needs its issuer, whose query may carry a value.
     oauthAuthorizationServer: manageable ? oauth.authorizationServer : null,
     oauthRedirectUri: viewer.oauthRedirectUri,
@@ -153,7 +173,7 @@ export function mcpServerDto(
     enabled: row.enabled,
     verbatimResults: row.verbatimResults ?? false,
     revision: row.revision,
-    health: healthForClient(row, oauth),
+    health,
     availability: spaceAvailability({
       ...row,
       spaceId: row.spaceId ?? viewer.spaceId,
@@ -220,17 +240,21 @@ export function filterValidMcpServerDtos(dtos: McpServer[]): McpServer[] {
   // A failed registration probe can predate the parent's client. Let the account
   // start sign-in instead of blocking it behind a second client setup form.
   const byId = new Map(valid.map((server) => [server.id, server]));
+  const personal = valid.filter((row) => row.enabled && !row.organization && !row.accountOfId);
   for (const account of valid) {
     if (
-      !account.accountOfId ||
       account.health.code !== MCP_OAUTH_CLIENT_REQUIRED ||
       account.oauthClientId ||
       account.organization ||
       account.headerKeys.length
     )
       continue;
-    const parent = byId.get(account.accountOfId);
-    if (parent && !parent.organization && canReuseMcpOAuthClient(parent, account.endpoint)) {
+    const parent = account.accountOfId ? byId.get(account.accountOfId) : undefined;
+    if (
+      account.accountOfId
+        ? parent && !parent.organization && canReuseMcpOAuthClient(parent, account.endpoint)
+        : sharedGoogleClientSource(account.endpoint, personal)
+    ) {
       account.health = {
         status: "unknown",
         message: null,
@@ -244,25 +268,6 @@ export function filterValidMcpServerDtos(dtos: McpServer[]): McpServer[] {
 }
 
 export const MCP_OAUTH_PENDING_MESSAGE = "Connect this server's account to check it.";
-
-/** A preset already covers a server that only failed dynamic registration, so the
- * row should offer sign-in instead of asking for a client id. */
-function healthForClient(
-  row: Parameters<typeof mcpServerHealthDto>[0],
-  oauth: McpOAuthSummary,
-): McpServerHealth {
-  const health = mcpServerHealthDto(row, oauth.defaultClient);
-  if (oauth.preset && health.code === MCP_OAUTH_CLIENT_REQUIRED) {
-    return {
-      status: "unknown",
-      message: MCP_OAUTH_PENDING_MESSAGE,
-      code: null,
-      toolCount: null,
-      checkedAt: health.checkedAt,
-    };
-  }
-  return health;
-}
 
 /** Private server endpoints require explicit operator configuration. */
 export function mayUsePrivateEndpoint(deps: Pick<RouterDeps, "env">): boolean {
@@ -414,7 +419,7 @@ export function createMcpServers(deps: RouterDeps, mcpOAuth: McpOAuthBroker) {
     ].some((value) => mcpOAuthEnvReferences(value).fields.length > 0);
     return (
       needsGrant ||
-      ((oauth.clientId !== null || oauth.preset === true || oauth.defaultClient) &&
+      ((oauth.clientId !== null || oauth.defaultClient) &&
         !material.secret &&
         Object.keys(material.headers ?? {}).length === 0)
     );

@@ -1,5 +1,6 @@
 import type { AdapterContext, ComputerRef, ProcessEvent } from "@rakazo/adapter-kit";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { ImageComputerSandbox } from "../../../computers/sandbox/image-computer-sandbox.js";
 import {
   MachineRecords,
   settleMachineCleanup,
@@ -39,7 +40,7 @@ describe("ExeSandboxProvider", () => {
     const fake = new FakeExe();
     const provider = providerFor(fake, {
       tag: "rakazo-computers",
-      computerImage: "ghcr.io/elie222/rakazo/computer:v1",
+      computerImage: "ghcr.io/web-do-cloud/alma-clean/computer:v1",
       cpus: 4,
       memory: "8GB",
     });
@@ -51,7 +52,7 @@ describe("ExeSandboxProvider", () => {
     const made = fake.vms.get(created.providerRef!)!;
     expect(made.created).toEqual({
       name: created.providerRef,
-      image: "ghcr.io/elie222/rakazo/computer:v1",
+      image: "ghcr.io/web-do-cloud/alma-clean/computer:v1",
       tag: "rakazo-computers",
       comment: "rakazo computer for bot bot-a",
       cpus: 4,
@@ -329,7 +330,7 @@ describe("ExeSandboxProvider", () => {
     expect(run.name).toBe("rakazo-box");
     expect(run.command[0]).toBe(EXEC_WRAPPER);
     expect(run.command).toEqual(
-      expect.arrayContaining(["/home/alma/nested", "TEST_VALUE=value", "printf", "done"]),
+      expect.arrayContaining(["/home/rakazo/nested", "TEST_VALUE=value", "printf", "done"]),
     );
     expect(run.input).toBeUndefined();
   });
@@ -403,6 +404,36 @@ describe("ExeSandboxProvider", () => {
     const expiresAt = Number(session.headers!["X-Exedev-Authorization"]!.split(":").at(-1));
     // It outlives the hour the screen capability that carries it lasts.
     expect(expiresAt * 1000).toBeGreaterThan(Date.now() + 60 * 60_000);
+  });
+
+  it("does not open screen or terminal sessions if minting the VM proxy token fails", async () => {
+    const fake = new FakeExe();
+    fake.vms.set("rakazo-box", vm("rakazo-box"));
+    fake.vmToken = async () => {
+      throw new Error("token service unavailable");
+    };
+    const provider = providerFor(fake);
+
+    const screenSpy = vi.spyOn(ImageComputerSandbox.prototype, "connectScreen");
+    const terminalSpy = vi.spyOn(ImageComputerSandbox.prototype, "connectTerminal");
+    try {
+      await expect(
+        provider.connectScreen(computer, { view: "stream", interactive: false }, context),
+      ).rejects.toThrow("token service unavailable");
+      expect(screenSpy).not.toHaveBeenCalled();
+
+      await expect(
+        provider.connectTerminal(computer, { controlToken: "ctrl-token" }, context),
+      ).rejects.toThrow("token service unavailable");
+      expect(terminalSpy).not.toHaveBeenCalled();
+      fake.vms.clear();
+      await expect(
+        provider.connectScreen(computer, { view: "stream", interactive: false }, context),
+      ).rejects.toMatchObject({ name: "SandboxNotFoundError" });
+    } finally {
+      screenSpy.mockRestore();
+      terminalSpy.mockRestore();
+    }
   });
 
   it("counts as billing while it runs", () => {

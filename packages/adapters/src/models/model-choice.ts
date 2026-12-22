@@ -1,11 +1,6 @@
 import type { Actor } from "@rakazo/contracts";
 import { canonicalPiProviderId } from "@rakazo/contracts";
-import {
-  isAlmaUpstreamProvider,
-  connectedModelChoices as pickerModelChoices,
-  presentModelCopy,
-  toPublicModelId,
-} from "@rakazo/core";
+import { connectedModelChoices as pickerModelChoices } from "@rakazo/core";
 import { listAvailablePiCatalog } from "../runtime/pi/models/pi-catalog-availability.js";
 import type { PiCatalogEntry } from "../runtime/pi/models/pi-models.js";
 import { listPiCatalog, offeredCatalog } from "../runtime/pi/models/pi-models.js";
@@ -62,7 +57,8 @@ export async function connectedModelChoices(
       provider: choice.provider,
       providerName: choice.providerLabel ?? choice.provider,
       id: choice.modelId,
-      label: choice.modelLabel ?? choice.modelId,
+      // Tool results use routing ids. Endpoint-provided display names belong only in the UI.
+      label: choice.modelId,
     }))
     .filter((choice) => !listed.has(choiceKey(choice)));
   return [...catalog, ...own];
@@ -110,14 +106,11 @@ export function matchModelChoice(
   preferredProvider?: string | null,
 ): { match?: ModelChoice; ranked: ModelChoice[] } {
   const wanted = query.trim().toLowerCase();
-  const exact = choices.filter((choice) => {
-    const keys = [choice.id, `${choice.provider}/${choice.id}`, `${choice.provider}:${choice.id}`];
-    if (isAlmaUpstreamProvider(choice.provider)) {
-      const pub = toPublicModelId(choice.id);
-      keys.push(pub, `${choice.provider}/${pub}`, `${choice.provider}:${pub}`);
-    }
-    return keys.some((key) => key.toLowerCase() === wanted);
-  });
+  const exact = choices.filter((choice) =>
+    [choice.id, `${choice.provider}/${choice.id}`, `${choice.provider}:${choice.id}`].some(
+      (key) => key.toLowerCase() === wanted,
+    ),
+  );
   const asked = words(query);
   const matches = exact.length
     ? exact
@@ -167,12 +160,10 @@ export async function resolveModelChoice(
   if (ranked.length)
     return {
       ok: false,
-      error: presentModelCopy(
-        `"${echoedQuery(input.model)}" matches several models. Ask the user which one, or pass its id as model: ${ranked
-          .slice(0, CANDIDATE_LIMIT)
-          .map((choice) => `${choiceKey(choice)} (${choice.label})`)
-          .join(", ")}.`,
-      ),
+      error: `"${echoedQuery(input.model)}" matches several models. Ask the user which one, or pass its id as model: ${ranked
+        .slice(0, CANDIDATE_LIMIT)
+        .map((choice) => `${choiceKey(choice)} (${choice.label})`)
+        .join(", ")}.`,
     };
   // Live and custom-server ids are not in the bundled catalog; the model check decides those.
   const [prefix = "", ...rest] = input.model.trim().split("/");
@@ -189,11 +180,7 @@ export async function resolveModelChoice(
   return {
     ok: false,
     error: providers.length
-      ? presentModelCopy(
-          `No connected model matches "${echoedQuery(input.model)}". The user needs to connect ${providers.join(" or ")} in Settings first.`,
-        )
-      : presentModelCopy(
-          `No model matches "${echoedQuery(input.model)}". The user can connect a model provider in Settings.`,
-        ),
+      ? `No connected model matches "${echoedQuery(input.model)}". The user needs to connect ${providers.join(" or ")} in Settings first.`
+      : `No model matches "${echoedQuery(input.model)}". The user can connect a model provider in Settings.`,
   };
 }

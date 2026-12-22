@@ -60,7 +60,7 @@ The Electron desktop app is a client of the same API. Docker remains the default
 Native file reads and workspace exports are limited to 8 MiB per file. A larger workspace file fails the checkpoint and preserves the previous saved workspace; local files remain on the computer. Writes are bounded by the 12 MiB encoded request limit.
 
 - **Published images** (`docker-compose.images.yml`) default to `SANDBOX_PROVIDER=docker` with a
-  local supervisor and published `ghcr.io/web-do-cloud/alma/computer` image. No E2B account required.
+  local supervisor and published `ghcr.io/web-do-cloud/alma-clean/computer` image. No E2B account required.
   Optional: set `e2b`, `novita`, `daytona`, `createos`, `boat`, or `digitalocean` plus the matching API key for remote computers.
 - **Docker** is the quick-start default for published images and for a source checkout / full local
   Compose stack. Workspace bots share a persistent Team Computer by default; Private computers are
@@ -179,16 +179,18 @@ Each computer is one pod in a namespace you choose, created from the published c
 The API and worker talk to the Kubernetes API with their own service account (or the kubeconfig in
 `KUBECONFIG`), so they normally run in the same cluster. No supervisor or Docker socket is involved.
 
-| Variable                                             | Default                                   | Notes                                                                 |
-| ---------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------------- |
-| `KUBERNETES_SANDBOX_NAMESPACE`                       | `rakazo-sandboxes`                        | Namespace for computer pods; it must exist                            |
-| `KUBERNETES_SANDBOX_COMPUTER_IMAGE`                  | `ghcr.io/web-do-cloud/alma/computer:edge` | Pin a digest in production                                            |
-| `KUBERNETES_SANDBOX_RUNTIME_CLASS_NAME`              | unset                                     | For example `kata` or `gvisor` for a VM or user-space kernel boundary |
-| `KUBERNETES_SANDBOX_CPU_LIMIT` / `_MEMORY_LIMIT`     | unset                                     | Container limits, such as `2` and `4Gi`                               |
-| `KUBERNETES_SANDBOX_POD_LABELS` / `_POD_ANNOTATIONS` | unset                                     | JSON objects of strings, merged into every pod                        |
-| `KUBERNETES_SANDBOX_READY_TIMEOUT_MS`                | `120000`                                  | How long a new pod has to become ready                                |
+| Variable                                             | Default                                | Notes                                                                 |
+| ---------------------------------------------------- | -------------------------------------- | --------------------------------------------------------------------- |
+| `KUBERNETES_SANDBOX_NAMESPACE`                       | `rakazo-sandboxes`                     | Namespace for computer pods; it must exist                            |
+| `KUBERNETES_SANDBOX_COMPUTER_IMAGE`                  | `ghcr.io/web-do-cloud/alma-clean/computer:edge` | Pin a digest in production                                            |
+| `KUBERNETES_SANDBOX_RUNTIME_CLASS_NAME`              | unset                                  | For example `kata` or `gvisor` for a VM or user-space kernel boundary |
+| `KUBERNETES_SANDBOX_CPU_LIMIT` / `_MEMORY_LIMIT`     | unset                                  | Container limits, such as `2` and `4Gi`                               |
+| `KUBERNETES_SANDBOX_EPHEMERAL_STORAGE_LIMIT`         | unset                                  | Files a pod may write, such as `8Gi`; see below                       |
+| `KUBERNETES_SANDBOX_POD_LABELS` / `_POD_ANNOTATIONS` | unset                                  | JSON objects of strings, merged into every pod                        |
+| `KUBERNETES_SANDBOX_READY_TIMEOUT_MS`                | `120000`                               | How long a new pod has to become ready                                |
 
-Each pod runs the image's own user (uid 1000) with no service account token and no service links,
+Each pod runs the image's own user (uid 1000; a custom image must name a non-root user by number)
+with no service account token and no service links,
 with all Linux capabilities dropped, privilege escalation off and the runtime's default seccomp
 profile, like a Docker computer (these apply to newly created pods; a pod that was already running
 keeps its old spec until it is stopped and recreated),
@@ -201,6 +203,11 @@ saved workspace is the persistence boundary, as with the remote providers. Kuber
 not bill while running, so `COMPUTER_MAX_ACTIVE_MS` does not apply to them;
 `COMPUTER_MAX_ACTIVE_UNBILLED_MS` caps them when set.
 
+Kubernetes evicts a pod that writes more than its storage limit, and files changed since the last
+save are lost. The home, temporary files and caches all count, except a mounted home. ALMA warns
+the bot at 85% of the limit and you at 90%, whether the limit comes from this setting or from the
+namespace's `LimitRange`.
+
 ### Mounted home (optional)
 
 A bot can finish its reply while its computer is still saving a large workspace. Without a
@@ -211,7 +218,8 @@ If the computer writes directly to the server's workspace directory, those files
 saved. This is a **mounted home**: only `DATA_DIR/homes/<home key>` is mounted at `/home/rakazo`.
 Run checkpoints record a revision without exporting files or changing the computer to
 `suspending`, so they do not interrupt its screen. An intentional stop or idle shutdown still
-closes the screen.
+closes the screen. A stop closes the browsers and waits for the pod to finish, so a new pod
+never writes to the same home at the same time.
 
 This option applies to the local home store. With `OBJECT_STORAGE_BUCKET` configured, ALMA
 ignores the home claim and continues copying workspaces. A mounted home retains the latest files;
@@ -345,14 +353,14 @@ command's uid needs the `oci.uid` and `oci.gid` keys). The API and
 worker call the Incus REST API with a client certificate; no supervisor or Docker socket is
 involved.
 
-| Variable                                                       | Default                                   | Notes                                                                                                                    |
-| -------------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `INCUS_SANDBOX_URL`                                            | none                                      | The Incus API, such as `https://incus.example.test:8443`                                                                 |
-| `INCUS_SANDBOX_CLIENT_CERT` / `_CLIENT_KEY`                    | none                                      | PEM client certificate and key; `\n` escapes are accepted. API and worker only                                           |
-| `INCUS_SANDBOX_SERVER_CERT`                                    | unset                                     | The server's own certificate (`incus info` shows it), trusted exactly. Unset uses the system CAs and the URL's host name |
-| `INCUS_SANDBOX_PROJECT`                                        | `default`                                 | Use a project of its own, below                                                                                          |
-| `INCUS_SANDBOX_COMPUTER_IMAGE`                                 | `ghcr.io/web-do-cloud/alma/computer:edge` | Pin a release tag or digest in production                                                                                |
-| `INCUS_SANDBOX_CPU_LIMIT` / `_MEMORY_LIMIT` / `_PROCESS_LIMIT` | `2` / `2GiB` / `2048`                     | Incus `limits.cpu`, `limits.memory` and `limits.processes` of each computer                                              |
+| Variable                                                       | Default                                | Notes                                                                                                                    |
+| -------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `INCUS_SANDBOX_URL`                                            | none                                   | The Incus API, such as `https://incus.example.test:8443`                                                                 |
+| `INCUS_SANDBOX_CLIENT_CERT` / `_CLIENT_KEY`                    | none                                   | PEM client certificate and key; `\n` escapes are accepted. API and worker only                                           |
+| `INCUS_SANDBOX_SERVER_CERT`                                    | unset                                  | The server's own certificate (`incus info` shows it), trusted exactly. Unset uses the system CAs and the URL's host name |
+| `INCUS_SANDBOX_PROJECT`                                        | `default`                              | Use a project of its own, below                                                                                          |
+| `INCUS_SANDBOX_COMPUTER_IMAGE`                                 | `ghcr.io/web-do-cloud/alma-clean/computer:edge` | Pin a release tag or digest in production                                                                                |
+| `INCUS_SANDBOX_CPU_LIMIT` / `_MEMORY_LIMIT` / `_PROCESS_LIMIT` | `2` / `2GiB` / `2048`                  | Incus `limits.cpu`, `limits.memory` and `limits.processes` of each computer                                              |
 
 Computers without the URL, certificate or key fall back to `none`.
 
@@ -430,7 +438,7 @@ the ALMA host is involved, so ALMA itself can run anywhere that reaches `exe.dev
 | ---------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `EXE_SANDBOX_KEY`            | none                                   | An exe.dev API token, or an unencrypted SSH private key on the account; see [the key](#the-key). API and worker only |
 | `EXE_SANDBOX_TAG`            | none                                   | Optional: a tag to give every computer VM                                                                            |
-| `EXE_SANDBOX_COMPUTER_IMAGE` | `ghcr.io/elie222/rakazo/computer:edge` | Pin a release tag or digest that starts the desktop as uid 1000                                                      |
+| `EXE_SANDBOX_COMPUTER_IMAGE` | `ghcr.io/web-do-cloud/alma-clean/computer:edge` | Pin a release tag or digest that starts the desktop as uid 1000                                                      |
 | `EXE_SANDBOX_CPUS`           | exe.dev's default                      | CPUs of each VM                                                                                                      |
 | `EXE_SANDBOX_MEMORY`         | exe.dev's default                      | Memory of each VM, such as `8GB`                                                                                     |
 
@@ -488,7 +496,7 @@ system service started; no Docker, supervisor or socket is involved.
 | Variable                  | Default                                | Notes                                        |
 | ------------------------- | -------------------------------------- | -------------------------------------------- |
 | `LOCAL_VM_CLI`            | `container`                            | Path to the `container` CLI                  |
-| `LOCAL_VM_COMPUTER_IMAGE` | `ghcr.io/elie222/rakazo/computer:edge` | Must include `nft`; older images are refused |
+| `LOCAL_VM_COMPUTER_IMAGE` | `ghcr.io/web-do-cloud/alma-clean/computer:edge` | Must include `nft`; older images are refused |
 | `LOCAL_VM_CPUS`           | `2`                                    | CPUs of each VM                              |
 | `LOCAL_VM_MEMORY`         | `2g`                                   | Memory of each VM                            |
 
@@ -551,32 +559,36 @@ Runs API/web without provisioning bot computers.
 
 Set `SANDBOX_PROVIDER` to exactly one of:
 
-| Value          | Credential                                       | Notes                                                                                                                                                                                                                                                 |
-| -------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `e2b`          | `E2B_API_KEY`                                    | Hosted sandboxes                                                                                                                                                                                                                                      |
-| `novita`       | `NOVITA_API_KEY`                                 | Build the desktop template first; optional `SANDBOX_TEMPLATE`                                                                                                                                                                                         |
-| `daytona`      | `DAYTONA_API_KEY`                                | Optional `DAYTONA_API_URL`, `DAYTONA_TARGET`, `DAYTONA_SNAPSHOT`                                                                                                                                                                                      |
-| `boat`         | `BOAT_API_KEY`                                   | Optional `BOAT_API_URL` (see `.env.example`)                                                                                                                                                                                                          |
-| `boxd`         | `BOXD_API_KEY`                                   | Optional `BOXD_ORG` to create computers in a boxd organization                                                                                                                                                                                        |
-| `instabox`     | `INSTABOX_API_KEY`                               | Computers start in the key's organization; see [instabox computers](#instabox-computers)                                                                                                                                                              |
-| `createos`     | `CREATEOS_SANDBOX_API_KEY`                       | Optional `CREATEOS_SANDBOX_BASE_URL`, `CREATEOS_SANDBOX_SHAPE`, `CREATEOS_SANDBOX_ROOTFS`                                                                                                                                                             |
-| `digitalocean` | `DIGITALOCEAN_TOKEN`                             | DigitalOcean Harness Runtime sandboxes; see [DigitalOcean computers](#digitalocean-computers)                                                                                                                                                         |
+| Value          | Credential                                       | Notes                                                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `e2b`          | `E2B_API_KEY`                                    | Hosted sandboxes                                                                                                                                                                                                                                          |
+| `novita`       | `NOVITA_API_KEY`                                 | Build the desktop template first; optional `SANDBOX_TEMPLATE`                                                                                                                                                                                             |
+| `daytona`      | `DAYTONA_API_KEY`                                | Optional `DAYTONA_API_URL`, `DAYTONA_TARGET`, `DAYTONA_SNAPSHOT`                                                                                                                                                                                          |
+| `boat`         | `BOAT_API_KEY`                                   | Optional `BOAT_API_URL` (see `.env.example`)                                                                                                                                                                                                              |
+| `boxd`         | `BOXD_API_KEY`                                   | Optional `BOXD_ORG` to create computers in a boxd organization                                                                                                                                                                                            |
+| `instabox`     | `INSTABOX_API_KEY`                               | Computers start in the key's organization; see [instabox computers](#instabox-computers)                                                                                                                                                                  |
+| `createos`     | `CREATEOS_SANDBOX_API_KEY`                       | Optional `CREATEOS_SANDBOX_BASE_URL`, `CREATEOS_SANDBOX_SHAPE`, `CREATEOS_SANDBOX_ROOTFS`                                                                                                                                                                 |
+| `digitalocean` | `DIGITALOCEAN_TOKEN`                             | DigitalOcean Harness Runtime sandboxes; see [DigitalOcean computers](#digitalocean-computers)                                                                                                                                                             |
 | `railway`      | `RAILWAY_API_TOKEN` and `RAILWAY_ENVIRONMENT_ID` | Optional `RAILWAY_SANDBOX_REGION`; `RAILWAY_MAX_WORKSPACE_FILE_BYTES` (default 64 MiB) caps each workspace file ALMA reads or saves. Railway supplies the environment ID when ALMA runs there; see the [Railway template](../infra/railway/README.md) |
-| `wuying`       | `WUYING_*` (below)                               | One existing Wuying cloud computer (Windows)                                                                                                                                                                                                          |
+| `wuying`       | `WUYING_*` (below)                               | One existing Wuying cloud computer (Windows)                                                                                                                                                                                                              |
 
 Remote paths still need a working API/worker; they do not replace Postgres or
 the web UI. They require egress to the provider. For air-gapped hosts prefer
 `docker` with pre-loaded images, or `none`.
 
 A run starts its computer only when it first uses a computer tool. With idle sleep on,
-a computer suspends after `SANDBOX_IDLE_MS` idle. On providers that bill while running
-(E2B, Daytona, Boat, boxd, instabox, DigitalOcean, CreateOS, Railway, exe.dev), it also suspends after `COMPUTER_MAX_ACTIVE_MS`
-(default 2 hours) up in one stretch, even with background work or an open screen, unless
-a run is executing on it, a user is in control of its screen, or a coding agent CLI (Codex,
-Claude Code, OpenCode) wrote its session within the last `SANDBOX_IDLE_MS`. An agent waiting
-at its prompt writes nothing, so it does not hold the computer. `0` turns the cap off.
-That exception lifts only the uptime cap; idle suspension after `SANDBOX_IDLE_MS` still
-applies once nothing holds the computer.
+a computer suspends after `SANDBOX_IDLE_MS` idle. On providers that bill while running,
+`COMPUTER_MAX_ACTIVE_MS` limits passive viewing to two hours by default. Set it to
+`0` to disable that cap. Active runs, recent desktop input while in control, and
+coding agents writing session data can keep working past the cap. A coding agent
+waiting at a prompt stops counting as active after `SANDBOX_IDLE_MS`.
+
+Detected background commands get up to two hours from the latest foreground activity.
+`COMPUTER_BACKGROUND_WORK_MAX_ACTIVE_MS` sets this window, bounded by a positive
+`COMPUTER_MAX_ACTIVE_MS`. Setting the background window to `0` removes the separate
+window and leaves the uptime cap in effect. A timed Keep awake selection allows
+1, 4, 8 or 24 hours of billed uptime. The organization's usage allowance still applies.
+
 Docker, Kubernetes and Incus computers are capped only when `COMPUTER_MAX_ACTIVE_UNBILLED_MS` is set
 (off by default; minimum 60000), with the same exceptions, so an abandoned background command
 cannot keep one running for days. Like every cap, it needs idle sleep on: `SANDBOX_IDLE_MS=0`
@@ -690,6 +702,80 @@ A missing key disables computers without preventing startup. A present but inval
 a missing template, or a quota failure surfaces when a computer starts; an authentication
 or network error does not authorize replacing an existing computer.
 
+### Restoring a Boat workspace
+
+When the saved workspace is newer than the Boat snapshot, ALMA restores the saved files.
+A verified, cleanly stopped disk can supply unchanged files after their paths and contents
+match. Failed or forced snapshots are skipped in favor of a fresh machine.
+Local and object-backed saves transfer as independently compressed parts. The guest
+checks a staged copy before swapping it into place. Leave room on the guest for the
+compressed parts and the restored files alongside any existing workspace.
+
+After a failed workspace restore, the next start can retry once. If that restore
+also fails, the computer stops until its owner uses Recover. Check
+`computer.provision_failed` and `computer.restore_command_failed` for the failure
+phase and error number. Preserve the saved workspace while investigating.
+
+Use disposable dev sandboxes for temporary checkouts and build output. Files left
+on the persistent computer, including runtime archives, can increase restore time.
+
+To test active use across a Boat deadline outside CI, supply a development
+`BOAT_API_KEY` and run the command below. It creates a billable disposable
+computer, sets a one-minute deadline and verifies that a passive status check
+leaves it unchanged. The execution check must renew the deadline and a single
+process must survive past the original cutoff. The test removes the guest afterward.
+
+```sh
+pnpm exec tsx packages/adapters/src/providers/computer/boat/check-boat-renewal.ts
+```
+
+To test full and incremental restore, stop and resume on the same disk, and
+verify a new checkpoint outside CI, supply a development
+`BOAT_API_KEY` and run the following command. This creates a billable test machine
+and deletes it afterward. The test checks that the incremental restore skips the
+unchanged random payload. The default run also makes a one-byte edit and reports
+both checkpoint archive sizes when Boat supplies the download lengths. These
+measure transfers between Boat and the test runner, excluding object storage.
+The default run also saves both exports as independently compressed, encrypted
+blocks in a temporary local directory. It reports the bytes written for each
+revision and restores both from their ordered block lists. This experiment
+does not change the hosted storage format or reduce the guest download.
+Add `--cold-recovery` to delete the first guest before restoring the latest
+encrypted revision to a second billable guest. The test exports that guest's
+workspace into an empty checkout, compares the full digest and removes the guest.
+Use this option with the default fixture or `--low-space`.
+
+Add `--low-space` to test batched exports with two 32 MiB random files. The test
+reports 48 MiB free to the guest archive command and enforces a 48 MiB file
+size limit for that command. It checks both files and the small fixtures after
+a stop and resume without filling the guest disk. Run this separately from the
+other size options.
+
+Add `--large` to generate 80,000 files and a random
+payload over 2 GiB on the local disk. Alternatively, use `--above-limit` to restore
+an encrypted, compressed local checkpoint with 5 GiB of zeros and 32 MiB of random
+data onto a new guest, then verify the payload after stop, resume and export.
+Allow at least 20 GiB of local scratch space. The 6 GiB limit applies only to this test.
+
+```sh
+pnpm exec tsx packages/adapters/src/providers/computer/boat/check-boat-restore.ts
+```
+
+### Check development sandbox templates
+
+With a disposable account's `BOAT_API_KEY`, this paid check creates two small
+guests in sequence. It saves a local Python dependency, deletes the source guest,
+then checks that a fresh guest can import the dependency with its own bot identity.
+It stops and resumes that guest, then verifies the dependency, a file created after
+the template, the bot identity and the short idle deadline. It deletes both guests
+and confirms removal of the named template. The timings include
+startup and the first command. A tiny test dependency does not predict the cost of
+setting up a real project.
+
+```sh
+pnpm exec tsx packages/adapters/src/providers/computer/boat/check-boat-template.ts
+```
+
 ### Boat computer snapshot
 
 Boat computers start from a named snapshot, `rakazo-computer-<hash>`, that already has the
@@ -757,6 +843,10 @@ Stopping a computer pauses it with its memory. ALMA's own idle sleep decides whe
 sandboxes are created with DigitalOcean's idle pause off. New
 computers start at 4 vCPUs and 8 GB, or 16 vCPUs and 32 GB on an xlarge plan; DigitalOcean has
 no large size, so those start at standard. A command runs for at most 15 minutes.
+
+`DIGITALOCEAN_TOKEN` also turns on Action Gateway integrations and DigitalOcean models, but it
+never picks the computer provider: computers stay on `SANDBOX_PROVIDER`. See
+[Everything on DigitalOcean](./self-host.md#everything-on-digitalocean).
 
 ## Verify a provider change
 

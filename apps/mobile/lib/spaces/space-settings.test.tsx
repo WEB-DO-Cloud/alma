@@ -230,30 +230,41 @@ it("follows the account until a setting is customized, then opens the same scree
     ...spaceContext,
     signal: expect.any(AbortSignal),
   });
-  for (const name of ["Approvals", "Vault"])
+  for (const name of ["Models", "Voice", "Approvals", "Vault"])
     expect(control(`Customize ${name}`)?.checked).toBe(false);
   expect(container.querySelector("button")).toBeNull();
   expect(container.querySelector("section")?.getAttribute("aria-label")).toBe(
     "Settings for this Space",
   );
+  expect(detail("Models")).toBe("Same as your account");
 
-  await press(control("Customize Approvals")!);
+  await press(control("Customize Models")!);
   expect(state.rpc).toHaveBeenCalledWith(
     "spaceSettings/setOverride",
-    { setting: "confirmations", enabled: true },
+    { setting: "models", enabled: true },
     spaceContext,
   );
-  expect(state.push).not.toHaveBeenCalled();
-  expect(control("Customize Approvals")?.checked).toBe(true);
+  expect(state.push).toHaveBeenCalledWith({
+    pathname: "/models",
+    params: { spaceId: "space-other" },
+  });
+  expect(control("Customize Models")?.checked).toBe(true);
+  expect(detail("Models")).toBeNull();
 
-  await press(control("Customize Approvals")!);
+  state.push.mockReset();
+  await act(async () => container.querySelector("button")!.click());
+  expect(state.push).toHaveBeenCalledWith({
+    pathname: "/models",
+    params: { spaceId: "space-other" },
+  });
+
+  await press(control("Customize Models")!);
   expect(state.rpc).toHaveBeenLastCalledWith(
     "spaceSettings/setOverride",
-    { setting: "confirmations", enabled: false },
+    { setting: "models", enabled: false },
     spaceContext,
   );
-  expect(state.alert).not.toHaveBeenCalled();
-  expect(control("Customize Approvals")?.checked).toBe(false);
+  expect(control("Customize Models")?.checked).toBe(false);
 });
 
 it("recovers the browser picker after a failed initial read", async () => {
@@ -388,7 +399,7 @@ it("holds the Approvals switch while the Space's mode is saving", async () => {
     spaceContext,
   );
   expect(control("Customize Approvals")?.disabled).toBe(true);
-  expect(control("Customize Vault")?.disabled).toBe(false);
+  expect(control("Customize Models")?.disabled).toBe(false);
 
   await act(async () => finish());
   expect(control("Customize Approvals")?.disabled).toBe(false);
@@ -432,13 +443,13 @@ it("opens the Vault for the Space, and deletes its credentials only once confirm
   expect(control("Customize Vault")?.checked).toBe(false);
 });
 
-it("turns approvals off without asking", async () => {
-  state.overrides = ["confirmations"];
+it("turns other settings off without asking", async () => {
+  state.overrides = ["voice"];
   state.focusCount += 1;
   await render();
-  await press(control("Customize Approvals")!);
+  await press(control("Customize Voice")!);
   expect(state.alert).not.toHaveBeenCalled();
-  expect(control("Customize Approvals")?.checked).toBe(false);
+  expect(control("Customize Voice")?.checked).toBe(false);
 });
 
 function retry() {
@@ -446,7 +457,7 @@ function retry() {
 }
 
 it("offers a retry when the overrides fail to load, then enables the switches", async () => {
-  state.overrides = ["confirmations"];
+  state.overrides = ["voice"];
   await act(async () => root.unmount());
   // A first open: nothing loaded yet.
   queryClient.clear();
@@ -456,12 +467,12 @@ it("offers a retry when the overrides fail to load, then enables the switches", 
   });
   await render();
   expect(container.textContent).toContain("Something went wrong. Try again.");
-  expect(control("Customize Approvals")?.disabled).toBe(true);
+  expect(control("Customize Voice")?.disabled).toBe(true);
 
   await act(async () => retry()!.click());
   await act(flush);
-  expect(control("Customize Approvals")?.disabled).toBe(false);
-  expect(control("Customize Approvals")?.checked).toBe(true);
+  expect(control("Customize Voice")?.disabled).toBe(false);
+  expect(control("Customize Voice")?.checked).toBe(true);
   expect(retry()).toBeUndefined();
   expect(container.textContent).not.toContain("Something went wrong. Try again.");
 });
@@ -480,7 +491,7 @@ it("keeps a failed save's error when a read that was pending then succeeds", asy
   state.focusCount += 1;
   await render();
 
-  await press(control("Customize Approvals")!);
+  await press(control("Customize Models")!);
   expect(container.textContent).toContain("Could not save that preference");
 
   await act(async () => finishRead.resolve());
@@ -493,9 +504,9 @@ it("reads each failed save out, so a repeat of the same failure is heard again",
     if (proc === "spaceSettings/setOverride") throw new Error("offline");
     return base(proc, input);
   });
-  await press(control("Customize Approvals")!);
+  await press(control("Customize Models")!);
   expect(state.announce.mock.calls).toEqual([["Could not save that preference"]]);
-  await press(control("Customize Approvals")!);
+  await press(control("Customize Models")!);
   expect(state.announce.mock.calls).toEqual([
     ["Could not save that preference"],
     ["Could not save that preference"],
@@ -515,8 +526,8 @@ it("does not read out a failed background re-read, which stays on screen as it w
 });
 
 it("keeps a saved setting, with no save error, when the next read fails", async () => {
-  await press(control("Customize Approvals")!);
-  expect(control("Customize Approvals")?.checked).toBe(true);
+  await press(control("Customize Voice")!);
+  expect(control("Customize Voice")?.checked).toBe(true);
 
   const base = state.rpc.getMockImplementation()!;
   state.rpc.mockImplementation(async (proc: string, input?: Record<string, unknown>) => {
@@ -525,8 +536,8 @@ it("keeps a saved setting, with no save error, when the next read fails", async 
   });
   state.focusCount += 1;
   await render();
-  expect(control("Customize Approvals")?.checked).toBe(true);
-  expect(control("Customize Approvals")?.disabled).toBe(false);
+  expect(control("Customize Voice")?.checked).toBe(true);
+  expect(control("Customize Voice")?.disabled).toBe(false);
   expect(container.textContent).toContain("Something went wrong. Try again.");
   expect(container.textContent).not.toContain("Could not save that preference");
 });
@@ -549,43 +560,43 @@ function holdSave() {
 
 it("does not start a second save while one runs", async () => {
   const save = holdSave();
-  await press(control("Customize Approvals")!);
-  for (const name of ["Approvals", "Vault"]) {
+  await press(control("Customize Models")!);
+  for (const name of ["Models", "Voice", "Approvals", "Vault"]) {
     expect(control(`Customize ${name}`)?.disabled).toBe(true);
     await press(control(`Customize ${name}`)!);
   }
   expect(save.saves()).toBe(1);
 
   await act(async () => save.finish());
-  expect(control("Customize Approvals")?.checked).toBe(true);
-  expect(control("Customize Vault")?.disabled).toBe(false);
+  expect(control("Customize Models")?.checked).toBe(true);
+  expect(control("Customize Voice")?.disabled).toBe(false);
 });
 
 it("opens nothing when the save ends after the screen has gone", async () => {
   const save = holdSave();
-  await press(control("Customize Vault")!);
+  await press(control("Customize Models")!);
   await act(async () => root.render(createElement("div")));
   await act(async () => save.finish());
   expect(state.push).not.toHaveBeenCalled();
 
   // The Space's list is its own, so the answer is still kept for the next visit.
   await render();
-  expect(control("Customize Vault")?.checked).toBe(true);
+  expect(control("Customize Models")?.checked).toBe(true);
 });
 
 it("runs one save, and opens its screen, when two switches are tapped in the same tick", async () => {
   const save = holdSave();
   await act(async () => {
-    control("Customize Vault")!.click();
-    control("Customize Approvals")!.click();
+    control("Customize Models")!.click();
+    control("Customize Voice")!.click();
   });
   expect(save.saves()).toBe(1);
   await act(async () => save.finish());
   expect(state.push.mock.calls).toEqual([
-    [{ pathname: "/vault", params: { spaceId: "space-other" } }],
+    [{ pathname: "/models", params: { spaceId: "space-other" } }],
   ]);
-  expect(control("Customize Vault")?.checked).toBe(true);
-  expect(control("Customize Approvals")?.checked).toBe(false);
+  expect(control("Customize Models")?.checked).toBe(true);
+  expect(control("Customize Voice")?.checked).toBe(false);
 });
 
 it.each([
@@ -595,23 +606,23 @@ it.each([
   "holds the switches for a save that %s after another space was selected, and shows how it ended",
   async (_how, outcome) => {
     const save = holdSave();
-    await press(control("Customize Vault")!);
+    await press(control("Customize Models")!);
     state.selectedSpace = "space-elsewhere";
     await render();
-    for (const name of ["Approvals", "Vault"]) {
+    for (const name of ["Models", "Voice", "Approvals", "Vault"]) {
       expect(control(`Customize ${name}`)?.disabled).toBe(true);
       await press(control(`Customize ${name}`)!);
     }
     expect(save.saves()).toBe(1);
 
     await act(async () => save.finish(outcome));
-    expect(control("Customize Approvals")?.disabled).toBe(false);
+    expect(control("Customize Voice")?.disabled).toBe(false);
     if (outcome) {
       expect(container.textContent).toContain("Could not save that preference");
       expect(state.push).not.toHaveBeenCalled();
     } else {
       expect(state.push.mock.calls).toEqual([
-        [{ pathname: "/vault", params: { spaceId: "space-other" } }],
+        [{ pathname: "/models", params: { spaceId: "space-other" } }],
       ]);
     }
   },
@@ -619,8 +630,24 @@ it.each([
 
 it("reads nothing out when a save fails after the screen has gone", async () => {
   const save = holdSave();
-  await press(control("Customize Approvals")!);
+  await press(control("Customize Models")!);
   await act(async () => root.render(createElement("div")));
   await act(async () => save.finish(new Error("offline")));
   expect(state.announce).not.toHaveBeenCalled();
+});
+
+it("keeps a saved override when an older focus refresh finishes late", async () => {
+  const base = state.rpc.getMockImplementation()!;
+  const refresh = deferred<string[]>();
+  state.rpc.mockImplementation(async (proc: string, input?: Record<string, unknown>) =>
+    proc === "spaceSettings/overrides" ? refresh.promise : base(proc, input),
+  );
+  state.focusCount += 1;
+  await render();
+  await press(control("Customize Models")!);
+  expect(control("Customize Models")?.checked).toBe(true);
+
+  await act(async () => refresh.resolve([]));
+  await act(flush);
+  expect(control("Customize Models")?.checked).toBe(true);
 });

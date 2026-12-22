@@ -57,6 +57,10 @@ model User {
   name                        String
   email                       String
   emailVerified               Boolean                      @default(false)
+  /// Granted only from the server CLI. Environment grants are evaluated separately.
+  serverAdmin                 Boolean                      @default(false)
+  /// Granted only by the server operator through the messaging CLI.
+  canManageMessaging          Boolean                      @default(false)
   signupSurface                String?
   signupUtmSource              String?
   signupUtmMedium              String?
@@ -75,6 +79,8 @@ model User {
   streamReplies                Boolean?
   unifiedInbox                 Boolean                       @default(true)
   notificationSounds           Boolean                       @default(false)
+  /// Chat links leave the app without the external-link prompt.
+  openLinksWithoutPrompt       Boolean                       @default(true)
   /// IANA timezone such as "Pacific/Auckland". Null until set; bots then get UTC only.
   timezone                    String?
   /// The app language last chosen, such as "es" or "pt-BR". Null until an app reports it;
@@ -87,8 +93,11 @@ model User {
   homeNoticeRetryAfter        DateTime?
   modelConnectStarts          Int                          @default(0)
   pendingCreditsConnect       Int?
+  starterCreditRecovery       Json?
   /// When an organization this person owns first subscribed; uses up every trial kind.
   billingTrialUsedAt          DateTime?
+  /// Assigned only when a new trial enters the onboarding experiment.
+  trialModelPicker             String?
   /// When an organization this person owns was given free own-key days; uses up only that
   /// trial, and survives the organization the days belonged to.
   byokTrialUsedAt             DateTime?
@@ -156,29 +165,13 @@ model User {
   signupSurvey                SignupSurvey?
   computerRuns                ComputerRun[]
   devices                     UserDevice[]
-  supportLink                 SupportLink?
-  ownedWorkContexts           WorkContext[]            @relation("WorkContextOwner")
-  workContextRoles            WorkContextRole[]        @relation("WorkContextRoleUser")
-  grantedWorkContextRoles     WorkContextRole[]        @relation("WorkContextRoleGrantor")
-  workRecords                 WorkRecord[]
-  workLinks                   WorkLink[]
-  outboundDrafts              OutboundDraft[]          @relation("OutboundDraftAuthor")
-  approvedOutboundDrafts      OutboundDraft[]          @relation("OutboundDraftApprover")
-  workApprovalEvents          WorkApprovalEvent[]
-  notificationPolicy          UserNotificationPolicy?
-  notificationBatches         NotificationBatch[]
-  sendUndoSetting             SendUndoSetting?
-  voiceTranscripts            VoiceTranscript[]
-  digestSubscription          DigestSubscription?
-  digestIssues                DigestIssue[]
-  reportRunMarks              ReportRunMark[]
-  messagingInstallations MessagingInstallation[]
-  messagingInstallSessions MessagingInstallSession[]
   phoneLines                  PhoneLine[]
   phoneCalls                  PhoneCall[]
 
   @@unique([email])
   @@map("user")
+  messagingInstallations MessagingInstallation[]
+  messagingInstallSessions MessagingInstallSession[]
 }
 
 /// A row with no answers means the user skipped the survey.
@@ -784,11 +777,6 @@ model Organization {
   spaces       Space[]
   billing      BillingAccount?
   modelCredits ModelCreditAccount?
-  almaTrial    AlmaTrial?
-  almaProfile       AlmaProfile?
-  googleOAuthClient OrganizationGoogleOAuthClient?
-  activationEvents ActivationEvent[]
-  workContexts WorkContext[]
   modelConnections OrganizationModelConnection[]
   computerAllowanceGrants ComputerAllowanceGrant[]
   mediaCharges MediaCharge[]
@@ -799,11 +787,12 @@ model Organization {
   mcpServers   McpServer[]
   connections  Connection[]
   secrets      Secret[]
-  agentSkills AgentSkill[]
-  capabilityInstalls CapabilityInstall[]
 
   @@unique([slug])
   @@map("organization")
+  agentSkills AgentSkill[]
+  capabilityInstalls CapabilityInstall[]
+
 }
 
 model OrganizationModelConnection {
@@ -823,6 +812,9 @@ model OrganizationModelConnection {
 }
 
 model BillingAccount {
+  storeAccountId      String?      @unique
+  storePurchaseToken  String?      @unique
+  storeCheckoutUntil  DateTime?
   organizationId      String       @id
   organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   customerId          String       @unique
@@ -869,8 +861,6 @@ model Referral {
   cardFingerprint        String?      @unique
   outcome                String?
   rewardedAt             DateTime?
-  activatedAt            DateTime?
-  paidAt                 DateTime?
 
   @@index([referrerOrganizationId])
   @@map("referrals")
@@ -948,6 +938,7 @@ model PluginSubmission {
   website      String?
   logo         String?
   claim        String?
+  category     String?
   pageSubmissionId String?
   integrationClaim PluginSubmission? @relation("PluginPageClaim", fields: [pageSubmissionId], references: [id], onDelete: SetNull)
   relatedPlugins PluginSubmission[] @relation("PluginPageClaim")
@@ -1008,6 +999,7 @@ model ActionAutoReviewPreference {
 }
 
 model Member {
+  monthlyCreditBudgetCents Int?
   id               String        @id
   organizationId   String
   organization     Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -1087,7 +1079,6 @@ model Space {
   mcpServers                  McpServer[]
   mcpOAuthSessions            McpOAuthSession[]
   modelOAuthSessions          ModelOAuthSession[]
-  googleWorkspaceGrants       GoogleWorkspaceGrant[]
   purchases                   Purchase[]
   feedbackReports             FeedbackReport[]
   botMcpServers              BotMcpServer[]
@@ -1109,16 +1100,8 @@ model Space {
   ticketComments              TicketComment[]
   agentSkillSpaces            AgentSkillSpace[]
   mcpServerSpaces             McpServerSpace[]
+  organizationMcpServerSpaces OrganizationMcpServerSpace[]
   capabilityInstallSpaces     CapabilityInstallSpace[]
-  supportLinks                SupportLink[]
-  workContexts                WorkContext[]
-  workContextRoles            WorkContextRole[]
-  workRecords                 WorkRecord[]
-  workLinks                   WorkLink[]
-  outboundDrafts              OutboundDraft[]
-  workApprovalEvents          WorkApprovalEvent[]
-  messagingInstallations MessagingInstallation[]
-  messagingInstallSessions MessagingInstallSession[]
   phoneLines                  PhoneLine[]
   phoneCalls                  PhoneCall[]
 
@@ -1126,6 +1109,8 @@ model Space {
   @@index([organizationId, createdAt])
   @@index([createdByUserId])
   @@map("spaces")
+  messagingInstallations MessagingInstallation[]
+  messagingInstallSessions MessagingInstallSession[]
 }
 
 /// Limits a Space's owners set for everyone in it. No row means none apply.
@@ -1180,7 +1165,6 @@ model SpaceMember {
   aiDataDeclines AiDataDecline[]
   modelRoleChoices SpaceModelRoleChoice[]
   settingOverrides SpaceSettingOverride[]
-  messageReports   MessageReport[]
   threadReads      ThreadRead[]
   botMembers       BotMember[]
 
@@ -1237,7 +1221,7 @@ model DeploymentSettings {
   deploymentModelId               String?
   deploymentModelCredentialCipher String?
   computerHost                    String?
-  /// When host access last turned on. Null while it is off; other settings writes do not move it.
+  /// Start of remembered host approvals. Switching to Docker preserves it. Clearing the choice resets it.
   computerHostEnabledAt           DateTime?
   /// Provider id for new computers chosen in Settings; null keeps SANDBOX_PROVIDER.
   computerProvider                String?
@@ -1402,6 +1386,8 @@ model SpaceVoicePreference {
   credential   UserVoiceCredential @relation(fields: [credentialId, userId], references: [id, userId], onDelete: Cascade)
   voiceId      String              @default("")
   speechModel  String?
+  /// Live call model from the provider's catalog. Null uses the provider's default.
+  realtimeModel String?
   isDefault    Boolean             @default(false)
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
@@ -1418,8 +1404,6 @@ model Bot {
   meetingSessions MeetingSession[]
   screenGeneration Int @default(0)
   id                String            @id @default(cuid())
-  /// "standard" or "support". Support is the pinned human-support chat.
-  kind              String            @default("standard")
   spaceId           String
   space             Space             @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   userId            String
@@ -1450,6 +1434,8 @@ model Bot {
   computerSwitching Boolean           @default(false)
   browserEgress     Json?
   voiceId           String?
+  speakInInternalMeetings Boolean @default(false)
+  speakInExternalMeetings Boolean @default(false)
   autoSpeak         Boolean           @default(false)
   modelProvider     String?
   modelId           String?
@@ -1504,9 +1490,6 @@ model Bot {
   externalConversations ExternalConversation[]
   emailAddress      BotEmailAddress?
   emailMessages     BotEmailMessage[]
-  messagingInstallations MessagingInstallation[]
-  messagingInstallSessions MessagingInstallSession[]
-  supportLink SupportLink?
   emailLabels       EmailLabel[]
   phoneCalls        PhoneCall[]
 
@@ -1518,44 +1501,8 @@ model Bot {
   @@index([parentBotId])
   @@index([modelCredentialId])
   @@map("bots")
-}
-
-/// One human-support conversation per user. Chatwoot ids stay empty until the first message.
-model SupportLink {
-  userId                   String   @id
-  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  spaceId                  String
-  space                    Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  botId                    String   @unique
-  bot                      Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
-  chatwootContactId        String?
-  chatwootSourceId         String?
-  chatwootConversationId   String?
-  createdAt                DateTime @default(now())
-  updatedAt                DateTime @updatedAt
-
-  @@index([chatwootConversationId])
-  @@map("support_links")
-}
-
-/// Idempotency for agent replies. The Chatwoot message id is the key.
-model SupportInboundMessage {
-  chatwootMessageId String   @id
-  messageId         String   @unique
-  userId            String
-  spaceId           String
-  createdAt         DateTime @default(now())
-
-  @@index([userId, spaceId])
-  @@map("support_inbound_messages")
-}
-
-/// X-Chatwoot-Delivery is stable across retries of the same webhook call.
-model SupportWebhookDelivery {
-  deliveryId String   @id
-  createdAt  DateTime @default(now())
-
-  @@map("support_webhook_deliveries")
+  messagingInstallations MessagingInstallation[]
+  messagingInstallSessions MessagingInstallSession[]
 }
 
 model BotMember {
@@ -1646,6 +1593,8 @@ model Thread {
   space                       Space      @relation(fields: [spaceId], references: [id], onDelete: Cascade)
   botId                       String?    @unique
   bot                         Bot?       @relation("BotThread", fields: [botId], references: [id], onDelete: Cascade)
+  sideChatOfMessageId         String?
+  sideChatOfMessage           Message?   @relation("SideChats", fields: [sideChatOfMessageId], references: [id], onDelete: Cascade)
   helperBotId                 String?
   helperBot                   Bot?       @relation("BotHelperThreads", fields: [helperBotId], references: [id], onDelete: Cascade)
   groupId                     String?    @unique
@@ -1667,7 +1616,6 @@ model Thread {
   historyCompactionRetryAfterSeq Int?
   reads                       ThreadRead[]
   messages                    Message[]
-  messageReports              MessageReport[]
   prunedMessageNonces         PrunedMessageNonce[]
   events                      Event[]
   tasks                       Task[]
@@ -1677,6 +1625,7 @@ model Thread {
 
   @@index([spaceId])
   @@index([spaceId, userId])
+  @@index([sideChatOfMessageId])
   @@index([helperBotId])
   @@unique([memberBotId, memberUserId])
   @@index([spaceId, memberUserId])
@@ -1704,6 +1653,7 @@ model ThreadRead {
 }
 
 model Message {
+  sideChats        Thread[]  @relation("SideChats")
   id               String    @id @default(cuid())
   threadId         String
   thread           Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
@@ -1731,8 +1681,10 @@ model Message {
   sourceRuns            Run[]             @relation("RunSourceMessage")
   externalTranscriptFor  ExternalMessage?
   steeringMessages SteeringMessage[]
-  reports          MessageReport[]
   pinnedAt         DateTime?
+  /// Each addition has its own position, ID and time. cartedAt indexes the newest.
+  cartEntries      Json      @default("[]")
+  cartedAt         DateTime?
   createdAt        DateTime  @default(now())
 
   @@unique([threadId, seq])
@@ -1740,25 +1692,11 @@ model Message {
   @@index([replyToMessageId])
   @@index([runId, seq])
   @@index([searchTokens], type: Gin)
-  // Partial indexes messages_tool_work_idx and messages_thread_pins_idx are created in SQL.
+  // Partial indexes messages_tool_work_idx, messages_thread_pins_idx and messages_thread_cart_idx
+  // are created in SQL.
   @@map("messages")
 }
 
-model MessageReport {
-  id          String      @id @default(cuid())
-  spaceId     String
-  userId      String
-  threadId    String
-  thread      Thread      @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  messageId   String
-  message     Message     @relation(fields: [messageId], references: [id], onDelete: Cascade)
-  createdAt   DateTime    @default(now())
-  spaceMember SpaceMember @relation(fields: [spaceId, userId], references: [spaceId, userId], onDelete: Cascade)
-
-  @@unique([userId, messageId])
-  @@index([spaceId, createdAt])
-  @@map("message_reports")
-}
 /// The send nonce of a message that history retention deleted, so a replayed signed delivery
 /// still finds it was handled. Holds no message content.
 model PrunedMessageNonce {
@@ -1809,6 +1747,7 @@ model Task {
   /// UTF-16 length of the saved instructions before any watch data was appended.
   routinePromptLength Int?
   routineScript String?
+  codeModeActivity String?
   status    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1890,6 +1829,8 @@ model Run {
   completedAt          DateTime?
   botOutcomeReturnedAt DateTime?
   messagingMirroredAt  DateTime?
+  routineReplyMessageId String?
+  routineReplyIdentityId String?
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
   attempts             Attempt[]
@@ -2179,6 +2120,7 @@ model Routine {
   /// Runs as a turn in its chat, with the whole conversation, waiting while the bot is busy there.
   /// Otherwise it runs on time alongside other work, with its recent results and the chat's last messages.
   inChat         Boolean   @default(false)
+  sendToMessagingApp Boolean @default(true)
   rememberItems  Boolean   @default(false)
   /// While set, a run may use the owner's own computer if its prompt hashes to this (see
   /// routineRunUsesOwnerComputer). Only the owner sets it, in the app. A database trigger clears it
@@ -2191,6 +2133,7 @@ model Routine {
   emailSenders   String?
   /// Conditions by trigger (`RoutineEventFiltersSchema`); a trigger without one starts on every event.
   eventFilters   Json      @default("{}")
+  spaceEvents    Json      @default("[]")
   modelProvider  String?
   modelId        String?
   thinkingLevel  String?
@@ -2343,6 +2286,7 @@ model ScratchpadItem {
   notes     String   @default("")
   /// Set on notes from a member's private chat; only that member's runs see them.
   memberUserId String?
+  userCompletedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -2659,17 +2603,25 @@ model Computer {
   homeRevision            String                   @default("empty")
   /// When the sandbox was read for `homeRevision`; null when an older release saved it.
   homeRevisionAt          DateTime?
-  /// When a damaged system last made Rakazo stop and start the computer by itself. Tried once
+  /// A sleep attempt newer than the saved workspace needs its original provider disk.
+  homeBackupPendingAt     DateTime?
+  /// Last oversized portable export. Only opportunistic run saves respect the retry deadline.
+  homeSaveLimit           Json?
+  /// When a damaged system last made ALMA stop and start the computer by itself. Tried once
   /// until a later save shows the computer works again.
   autoRecoveredAt         DateTime?
   /// The machine at `providerRef` came from a start whose restore never finished, so it holds no
   /// full copy of the saved home: nothing is saved from it, and the next start restores it.
   restorePending          Boolean                  @default(false)
+  /// A failed workspace import should not allocate another billed guest on every run.
+  restoreRetryAt          DateTime?
   /// Object storage only: random id naming the home's objects, its data key (wrapped by the
   /// space key) and the revision stored there. Deleting the computer deletes the key.
   homeStorageId           String?                  @unique
   homeStorageKey          String?
   homeStorageRevision     String?
+  /// Aggregate sizes from the verified archive, scoped to its revision. No paths or contents.
+  homeInventory           Json?
   /// Changes on each restore, even when the restored revision was previously current.
   homeRestoreId           String?
   /// Remote disk storage (e.g. Archil): provider id, durable disk id, and the active mount
@@ -2689,6 +2641,8 @@ model Computer {
   controlFence            Int                      @default(0)
   screenUrl               String?
   runningSince            DateTime?
+  lastForegroundAt        DateTime?
+  awakeUntil              DateTime?
   /// Chosen for this computer alone before sizes were set per account and Space. Anything
   /// but Standard still wins until a size choice that covers the computer resets it.
   size                    String                   @default("standard")
@@ -2855,6 +2809,8 @@ model DevSandbox {
   state            String              @default("provisioning")
   /// Count of in-flight exec/save operations; expiry cleanup refuses to delete while > 0 and unexpired.
   activeOperations Int                 @default(0)
+  /// Shared by overlapping operations until a new claim replaces an idle or expired group.
+  claimGeneration  Int                 @default(0)
   /// Expiry of the latest in-flight operation claim; prevents crashed workers from stranding a sandbox.
   busyUntil        DateTime?
   /// Start of the current metered compute stretch (paired with ComputerRun).
@@ -2933,6 +2889,7 @@ model Page {
   shareSecretId  String?       @unique
   shareSecret    Secret?       @relation(fields: [shareSecretId], references: [id], onDelete: SetNull)
   pinnedAt       DateTime?
+  chatPinnedAt   DateTime?
   currentVersion Int           @default(1)
   createdAt      DateTime      @default(now())
   /// Set when the page's content or title changes; pinning or sharing it is not an update.
@@ -3341,6 +3298,9 @@ model McpServer {
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
   assignments   BotMcpServer[]
+  /// When false, only linked Spaces have access, even if none remain.
+  organizationWide Boolean @default(true)
+  organizationSpaces OrganizationMcpServerSpace[]
   oauthSessions McpOAuthSession[]
   allSpaces     Boolean           @default(false)
   availableIn   McpServerSpace[]
@@ -3373,23 +3333,6 @@ model McpOAuthSession {
 
   @@index([spaceId, userId, createdAt])
   @@map("mcp_oauth_sessions")
-}
-
-/// A Google sign-in for Gmail, Calendar, or Drive. The ciphertext is the verifier
-/// while pending, then the access token, refresh token, and expiry. Additive.
-model GoogleWorkspaceGrant {
-  id         String   @id
-  spaceId    String
-  space      Space    @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  userId     String
-  provider   String
-  status     String
-  ciphertext String
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  @@index([spaceId, userId, provider])
-  @@map("google_workspace_grants")
 }
 
 /// A pending subscription sign-in and its outcome, so any API process can report,
@@ -3857,68 +3800,6 @@ model ModelCreditAccount {
   @@map("model_credit_accounts")
 }
 
-/// No-card product trial. One row per organization. Empty while the flag is off.
-model AlmaTrial {
-  organizationId String       @id
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  startedAt      DateTime     @default(now())
-  endsAt         DateTime
-  messageCap     Int
-  messagesUsed   Int          @default(0)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-
-  @@map("alma_trials")
-}
-
-/// An organization's own Google OAuth client. The ciphertext is the only copy of the secret.
-model OrganizationGoogleOAuthClient {
-  organizationId      String       @id
-  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  clientId            String
-  secretCiphertext    String
-  remoteAuthConfigIds Json         @default("{}")
-  updatedByUserId     String
-  createdAt           DateTime     @default(now())
-  updatedAt           DateTime     @updatedAt
-
-  @@map("organization_google_oauth_clients")
-}
-
-/// Personal-or-sector choice for the starter assistant. One row per organization.
-model AlmaProfile {
-  organizationId        String       @id
-  organization          Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  userId                String
-  /// personal, work, or skip
-  use                   String
-  sector                String?
-  /// choice or existing
-  source                String
-  /// Instructions last written by the sector apply, so a later edit is left alone.
-  appliedInstructions   String?
-  checklistDismissedAt  DateTime?
-  createdAt             DateTime     @default(now())
-  updatedAt             DateTime     @updatedAt
-
-  @@map("alma_profiles")
-}
-
-/// First-party activation events. No message text.
-model ActivationEvent {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  userId         String
-  name           String
-  dedupeKey      String       @unique
-  sector         String?
-  use            String?
-  createdAt      DateTime     @default(now())
-
-  @@index([organizationId, createdAt])
-  @@map("activation_events")
-}
 /// The current expiry for a named complimentary own-key tier, tracked separately from other tiers.
 model FreeByokTier {
   organizationId String
@@ -4076,6 +3957,8 @@ model UserVoicePreference {
   credential   UserVoiceCredential @relation(fields: [credentialId, userId], references: [id, userId], onDelete: Cascade)
   voiceId      String              @default("")
   speechModel  String?
+  /// Live call model from the provider's catalog. Null uses the provider's default.
+  realtimeModel String?
   isDefault    Boolean             @default(false)
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt
@@ -4124,10 +4007,9 @@ model MessagingInstallation {
   ownerAddress String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  identities MessagingIdentity[]
-
   @@unique([provider, workspaceId])
   @@index([spaceId, userId])
+  identities MessagingIdentity[]
   @@map("messaging_installations")
 }
 
@@ -4169,6 +4051,18 @@ model McpServerSpace {
   @@map("mcp_server_spaces")
 }
 
+/// A Space an organization's MCP server is limited to, chosen by the organization's admins.
+model OrganizationMcpServerSpace {
+  serverId       String
+  server         McpServer @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  spaceId        String
+  space          Space     @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@id([serverId, spaceId])
+  @@index([spaceId])
+  @@map("organization_mcp_server_spaces")
+}
+
 model CapabilityInstallSpace {
   installId String
   install   CapabilityInstall @relation(fields: [installId], references: [id], onDelete: Cascade)
@@ -4181,242 +4075,6 @@ model CapabilityInstallSpace {
   @@map("capability_install_spaces")
 }
 
-/// Personal, work, or per-client boundary inside one space. Empty while Phase 2A is off.
-model WorkContext {
-  id             String            @id @default(cuid())
-  organizationId String
-  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  spaceId        String
-  space          Space             @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  ownerUserId    String
-  owner          User              @relation("WorkContextOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  /// personal, work, or client
-  kind           String
-  label          String
-  parentId       String?
-  parent         WorkContext?      @relation("WorkContextParent", fields: [parentId], references: [id], onDelete: Cascade)
-  children       WorkContext[]     @relation("WorkContextParent")
-  roles          WorkContextRole[]
-  records        WorkRecord[]
-  links          WorkLink[]
-  drafts         OutboundDraft[]
-  approvalEvents WorkApprovalEvent[]
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
-
-  @@index([spaceId, ownerUserId])
-  @@index([parentId])
-  @@map("work_contexts")
-}
-
-model WorkContextRole {
-  contextId       String
-  context         WorkContext @relation(fields: [contextId], references: [id], onDelete: Cascade)
-  userId          String
-  user            User        @relation("WorkContextRoleUser", fields: [userId], references: [id], onDelete: Cascade)
-  organizationId  String
-  spaceId         String
-  space           Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  /// Copied from the context so policies do not read work_contexts.
-  kind            String
-  /// owner, professional, assistant, or reader
-  role            String
-  grantedByUserId String
-  grantedBy       User        @relation("WorkContextRoleGrantor", fields: [grantedByUserId], references: [id], onDelete: Restrict)
-  createdAt       DateTime    @default(now())
-
-  @@id([contextId, userId])
-  @@index([spaceId, userId])
-  @@map("work_context_roles")
-}
-
-model WorkRecord {
-  id              String      @id @default(cuid())
-  contextId       String
-  context         WorkContext @relation(fields: [contextId], references: [id], onDelete: Cascade)
-  organizationId  String
-  spaceId         String
-  space           Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  createdByUserId String
-  createdBy       User        @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
-  /// contact, matter, or note
-  kind            String
-  title           String
-  body            String?     @db.Text
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-
-  @@index([contextId])
-  @@map("work_records")
-}
-
-model WorkLink {
-  id              String      @id @default(cuid())
-  contextId       String
-  context         WorkContext @relation(fields: [contextId], references: [id], onDelete: Cascade)
-  organizationId  String
-  spaceId         String
-  space           Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  createdByUserId String
-  createdBy       User        @relation(fields: [createdByUserId], references: [id], onDelete: Restrict)
-  /// thread or artifact
-  targetKind      String
-  targetId        String
-  createdAt       DateTime    @default(now())
-
-  @@unique([targetKind, targetId])
-  @@index([contextId])
-  @@map("work_links")
-}
-
-model OutboundDraft {
-  id               String      @id @default(cuid())
-  contextId        String
-  context          WorkContext @relation(fields: [contextId], references: [id], onDelete: Cascade)
-  organizationId   String
-  spaceId          String
-  space            Space       @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  createdByUserId  String
-  createdBy        User        @relation("OutboundDraftAuthor", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  /// Role of the author when the draft was created. Approval reads this, not the role row.
-  creatorRole      String
-  recipient        String
-  /// whatsapp, email, or other
-  channel          String
-  body             String      @db.Text
-  attachmentIds    String[]    @default([])
-  bodyHash         String
-  /// message. Refused classes are not stored.
-  actionClass      String
-  status           String
-  approvedByUserId String?
-  approvedBy       User?       @relation("OutboundDraftApprover", fields: [approvedByUserId], references: [id], onDelete: SetNull)
-  approvedAt       DateTime?
-  approvedBodyHash String?
-  dispatchAfter    DateTime?
-  approvalEvents   WorkApprovalEvent[]
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
-
-  @@index([contextId, status])
-  @@map("outbound_drafts")
-}
-
-model WorkApprovalEvent {
-  id             String         @id @default(cuid())
-  draftId        String
-  draft          OutboundDraft  @relation(fields: [draftId], references: [id], onDelete: Cascade)
-  contextId      String
-  context        WorkContext    @relation(fields: [contextId], references: [id], onDelete: Cascade)
-  organizationId String
-  spaceId        String
-  space          Space          @relation(fields: [spaceId], references: [id], onDelete: Cascade)
-  actorUserId    String
-  actor          User           @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
-  action         String
-  bodyHash       String
-  createdAt      DateTime       @default(now())
-
-  @@index([draftId])
-  @@map("work_approval_events")
-}
-
-/// Quiet hours and push channel. Empty while ALMA_NOTIFY_POLICY is off.
-model UserNotificationPolicy {
-  userId            String  @id
-  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  channel           String  @default("both")
-  quietStartMinute  Int?
-  quietEndMinute    Int?
-  updatedAt         DateTime @updatedAt
-
-  @@map("user_notification_policies")
-}
-
-/// A routine push held for quiet hours. No title and no body.
-model NotificationBatch {
-  id          String    @id @default(cuid())
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind        String
-  createdAt   DateTime  @default(now())
-  flushingAt  DateTime?
-  sentAt      DateTime?
-
-  @@index([userId, sentAt])
-  @@map("notification_batches")
-}
-
-/// Editable transcript of one audio artifact. Empty while ALMA_VOICE_NOTES is off.
-model VoiceTranscript {
-  id             String   @id @default(cuid())
-  organizationId String
-  spaceId        String
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  artifactId     String
-  text           String   @db.Text
-  noteTitle      String?
-  noteBody       String?  @db.Text
-  status         String
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  @@unique([userId, artifactId])
-  @@index([spaceId, userId])
-  @@map("voice_transcripts")
-}
-
-/// Seconds before an approved external draft could be claimed. No sender is attached.
-model SendUndoSetting {
-  userId    String   @id
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  seconds   Int
-  updatedAt DateTime @updatedAt
-
-  @@map("send_undo_settings")
-}
-
-/// Opt-in morning and Monday counts. Empty while ALMA_DIGEST is off.
-model DigestSubscription {
-  userId      String   @id
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  enabled     Boolean  @default(false)
-  weekly      Boolean  @default(true)
-  minuteOfDay Int      @default(450)
-  email       Boolean  @default(false)
-  updatedAt   DateTime @updatedAt
-
-  @@map("digest_subscriptions")
-}
-
-/// One count row per user, kind, and local date. No free text.
-model DigestIssue {
-  id             String   @id @default(cuid())
-  userId         String
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  kind           String
-  localDate      String
-  draftCount     Int
-  reminderCount  Int
-  createdAt      DateTime @default(now())
-
-  @@unique([userId, kind, localDate])
-  @@map("digest_issues")
-}
-
-/// Explicit practice mark. Unmarked runs stay in the real totals. Nothing writes this except a test.
-model ReportRunMark {
-  runId     String   @id
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  spaceId   String
-  practice  Boolean
-  createdAt DateTime @default(now())
-
-  @@index([userId, spaceId])
-  @@map("report_run_marks")
-}
 /// Financial evidence survives chat deletion; contains no audio, transcripts or credentials.
 model SpeechCost {
   id String @id
@@ -4618,6 +4276,7 @@ model MeetingCalendarRule {
 }
 
 model MeetingCalendarBooking {
+  internalMeeting Boolean @default(false)
   connectionId String
   connection   MeetingCalendarConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
   eventId      String

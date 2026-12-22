@@ -1,5 +1,5 @@
 [Unit]
-Description=Create and verify an ALMA production backup
+Description=Create and verify a ALMA production backup
 Requires=docker.service
 After=docker.service
 

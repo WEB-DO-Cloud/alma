@@ -53,15 +53,6 @@ describe("normalizeApiBase", () => {
 });
 
 describe("display and warnings", () => {
-  it("uses the production ALMA server when no compile-time URL is set", async () => {
-    vi.stubEnv("EXPO_PUBLIC_API_URL", "");
-    vi.resetModules();
-    const endpoint = await import("./endpoint.js");
-
-    expect(endpoint.defaultApiBase()).toBe("https://app.alma.com.do");
-    vi.unstubAllEnvs();
-  });
-
   it("falls back to loopback when the compile-time endpoint is invalid", async () => {
     vi.stubEnv("EXPO_PUBLIC_API_URL", "ftp://files.example.com");
     vi.resetModules();
@@ -117,7 +108,7 @@ describe("display and warnings", () => {
 });
 
 describe("probeApiBase", () => {
-  it("accepts an ALMA /rpc/health response", async () => {
+  it("accepts a ALMA /rpc/health response", async () => {
     const fetchImpl = vi.fn(
       async () =>
         new Response(JSON.stringify({ json: { ok: true, version: "0.1.0" } }), { status: 200 }),

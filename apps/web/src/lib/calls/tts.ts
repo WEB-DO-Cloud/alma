@@ -1,4 +1,3 @@
-import { i18n } from "@lingui/core";
 import { t } from "@lingui/core/macro";
 import type { SettingsScope } from "@rakazo/contracts";
 import type { SpeechFeed } from "@rakazo/core";
@@ -193,7 +192,7 @@ export class Speaker {
   }
 
   private newFeed(opts: SpeakOptions): SpeechFeed {
-    const spaceId = opts.spaceId ?? selectedSpaceId();
+    const spaceId = opts.spaceId === undefined ? selectedSpaceId() : opts.spaceId;
     const voice = opts.deviceVoice;
     return createSpeechFeed<Blob | SpeechSynthesisVoice>({
       prepare: async (text, signal) =>

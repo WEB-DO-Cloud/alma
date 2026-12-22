@@ -16,8 +16,6 @@ const UNCOVERED: Record<string, string> = {
   "collections/index": "behind the collections Labs toggle; the catalog fixtures do not enable it",
   "feedback/index": "opens only on billing deployments; the catalog fixtures run without billing",
   "integration-setup": "redirects to Integrations",
-  "queue/index": "shown only while Phase 2A is on, which the catalog leaves off",
-  sector: "shown once before the inbox, which the catalog opens already signed in",
   "mail/index": "behind the mail Labs toggle; the catalog fixtures do not enable it",
   "meeting-calendar": "the catalog fixtures do not enable a meeting calendar",
   "meeting-transcript": "the catalog fixtures produce no meeting transcripts",

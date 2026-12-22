@@ -14,7 +14,7 @@ import {
 describe("normalizeRepoUrl", () => {
   it("accepts the official repository and https forks", () => {
     expect(normalizeRepoUrl(OFFICIAL_REPO_URL)).toEqual({
-      url: "https://github.com/WEB-DO-Cloud/alma",
+      url: "https://github.com/WEB-DO-Cloud/alma-clean",
     });
     expect(normalizeRepoUrl("  https://github.com/me/rakazo.git/  ")).toEqual({
       url: "https://github.com/me/rakazo.git",
@@ -65,19 +65,22 @@ describe("normalizeRepoUrl", () => {
 
 describe("repoIdentity", () => {
   it("treats every spelling of the same remote as one repository", () => {
-    const identity = "github.com/elie222/rakazo";
-    expect(repoIdentity("https://github.com/elie222/rakazo")).toBe(identity);
-    expect(repoIdentity("https://github.com/elie222/rakazo.git")).toBe(identity);
-    expect(repoIdentity("git@github.com:elie222/rakazo.git")).toBe(identity);
-    expect(repoIdentity("ssh://git@github.com/Elie222/Rakazo")).toBe(identity);
+    const identity = "github.com/web-do-cloud/alma-clean";
+    expect(repoIdentity("https://github.com/WEB-DO-Cloud/alma-clean")).toBe(identity);
+    expect(repoIdentity("https://github.com/WEB-DO-Cloud/alma-clean.git")).toBe(identity);
+    expect(repoIdentity("https://github.com/WEB-DO-Cloud/alma-clean.GIT")).toBe(identity);
+    expect(repoIdentity("git@github.com:WEB-DO-Cloud/alma-clean.git")).toBe(identity);
+    expect(repoIdentity("ssh://git@github.com/Web-Do-Cloud/ALMA-CLEAN")).toBe(identity);
     expect(repoIdentity("not a url")).toBeNull();
   });
 
-  it("only calls the ALMA repository official", () => {
-    expect(isOfficialRepoUrl("git@github.com:WEB-DO-Cloud/alma.git")).toBe(true);
-    expect(isOfficialRepoUrl("https://github.com/elie222/rakazo")).toBe(false);
-    expect(isOfficialRepoUrl("https://github.com/attacker/alma")).toBe(false);
-    expect(isOfficialRepoUrl("https://githubb.com/WEB-DO-Cloud/alma")).toBe(false);
+  it("only recognizes the ALMA fork as official", () => {
+    expect(isOfficialRepoUrl("git@github.com:WEB-DO-Cloud/alma-clean.git")).toBe(true);
+    expect(isOfficialRepoUrl("https://github.com/rakazobot/rakazo.git")).toBe(false);
+    expect(isOfficialRepoUrl("git@github.com:rakazobot/rakazo.git")).toBe(false);
+    expect(isOfficialRepoUrl("https://github.com/attacker/rakazo")).toBe(false);
+    expect(isOfficialRepoUrl("https://github.com/rakazobot/rakazo-fork")).toBe(false);
+    expect(isOfficialRepoUrl("https://githubb.com/WEB-DO-Cloud/alma-clean")).toBe(false);
   });
 });
 

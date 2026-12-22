@@ -20,7 +20,7 @@ import { PL_MESSAGES } from "../main/locales/pl.js";
 type DesktopSetupResult = Awaited<ReturnType<RakazoSetup["save"]>>;
 
 const DEFAULT_LOCAL_URL = "http://127.0.0.1:6130";
-const CLOUD_URL = "https://app.alma.com.do";
+const CLOUD_URL = "https://cloud.rakazo.example";
 const ENGLISH: RakazoSetup["locale"] = { lang: "en", dir: "ltr", messages: {} };
 
 // The jsdom environment replaces the global URL, so resolve the sibling files via Node's.
@@ -59,14 +59,13 @@ function submitForm(): void {
 }
 
 interface Harness {
-  /** How many times the page asked the stack to start. */
-  starts: () => number;
   /** The oldest pending `test` call's deferred, for settling one check by handle. */
   nextCheck: () => Deferred<DesktopReachability>;
   /** Resolves the oldest pending `test` call, in call order. */
   resolveCheck: (result: DesktopReachability) => void;
   /** What every `stack.start` call this mount receives resolves with. */
   startResult: Deferred<DesktopLocalStackState>;
+  starts: () => number;
   links: string[];
   /** Resolves the oldest pending `state` call, in call order. */
   resolveAppState: (saved: DesktopSetup | null) => void;
@@ -81,12 +80,7 @@ interface Harness {
   resolveSave: (result: DesktopSetupResult) => void;
 }
 
-function mount(
-  saved: DesktopSetup | null,
-  locale = ENGLISH,
-  platform = "linux",
-  localServer = true,
-): Harness {
+function mount(saved: DesktopSetup | null, locale = ENGLISH, platform = "linux"): Harness {
   document.body.innerHTML = setupBody ?? "";
   const checkCalls: Array<Deferred<DesktopReachability>> = [];
   const startResult = deferred<DesktopLocalStackState>();
@@ -95,8 +89,8 @@ function mount(
   const pushListeners: Array<(state: DesktopLocalStackState) => void> = [];
   const saves: DesktopSetup[] = [];
   const saveCalls: Array<Deferred<DesktopSetupResult>> = [];
-  let starts = 0;
   const links: string[] = [];
+  let starts = 0;
 
   const bridge: RakazoSetup = {
     platform,
@@ -143,14 +137,8 @@ function mount(
   new Function(setupScript)();
 
   const initState = stateCalls.shift();
-  initState?.resolve({
-    defaultLocalUrl: DEFAULT_LOCAL_URL,
-    cloudUrl: CLOUD_URL,
-    localServer,
-    saved,
-  });
+  initState?.resolve({ defaultLocalUrl: DEFAULT_LOCAL_URL, cloudUrl: CLOUD_URL, saved });
   return {
-    starts: () => starts,
     nextCheck: () => {
       const call = checkCalls.shift();
       if (call === undefined) throw new Error("no connection check is pending");
@@ -158,14 +146,12 @@ function mount(
     },
     resolveCheck: (result) => checkCalls.shift()?.resolve(result),
     startResult,
+    starts: () => starts,
     links,
     resolveAppState: (next) =>
-      stateCalls.shift()?.resolve({
-        defaultLocalUrl: DEFAULT_LOCAL_URL,
-        cloudUrl: CLOUD_URL,
-        localServer,
-        saved: next,
-      }),
+      stateCalls
+        .shift()
+        ?.resolve({ defaultLocalUrl: DEFAULT_LOCAL_URL, cloudUrl: CLOUD_URL, saved: next }),
     resolveStackState: (state) => stackStateCalls.shift()?.resolve(state),
     rejectStackState: (reason) => stackStateCalls.shift()?.reject(reason),
     pushStackState: (state) => {
@@ -181,9 +167,8 @@ async function boot(
   saved: DesktopSetup | null,
   locale = ENGLISH,
   platform = "linux",
-  localServer = true,
 ): Promise<Harness> {
-  const ui = mount(saved, locale, platform, localServer);
+  const ui = mount(saved, locale, platform);
   await flush(); // init reaches its stack.state call only after its state await resumes
   ui.resolveStackState(stackState("idle"));
   await flush();
@@ -192,18 +177,6 @@ async function boot(
 }
 
 describe("setup", () => {
-  it("offers ALMA Cloud in the server address before a server is saved", async () => {
-    await boot(null);
-    const field = element<HTMLInputElement>("server-url");
-    expect(field.value).toBe(CLOUD_URL);
-    expect(field.placeholder).toBe(CLOUD_URL);
-  });
-
-  it("keeps a saved server instead of replacing it with ALMA Cloud", async () => {
-    await boot({ mode: "existing", serverUrl: "https://one.example" });
-    expect(element<HTMLInputElement>("server-url").value).toBe("https://one.example");
-  });
-
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = "";
@@ -629,29 +602,6 @@ describe("setup", () => {
     expect(element("continue").textContent).toBe(HE_MESSAGES.Continue);
   });
 
-  it("hides This computer in a packaged build and rejects that mode", async () => {
-    const ui = await boot({ mode: "new", serverUrl: DEFAULT_LOCAL_URL }, ENGLISH, "linux", false);
-    const local = document.querySelector<HTMLLabelElement>('label[for="mode-new"]');
-    expect(local?.hidden).toBe(true);
-    expect(document.querySelector<HTMLLabelElement>('label[for="mode-existing"]')?.hidden).toBe(
-      false,
-    );
-    expect(element<HTMLInputElement>("mode-cloud").checked).toBe(true);
-    expect(element<HTMLInputElement>("mode-new").checked).toBe(false);
-
-    element<HTMLInputElement>("mode-new").disabled = false;
-    element<HTMLInputElement>("mode-new").checked = true;
-    submitForm();
-    await flush();
-    expect(ui.starts()).toBe(0);
-    expect(ui.saves).toEqual([]);
-  });
-
-  it("keeps This computer when the bridge says the local server is available", async () => {
-    await boot(null);
-    expect(document.querySelector<HTMLLabelElement>('label[for="mode-new"]')?.hidden).toBe(false);
-  });
-
   it("renders the page and its messages in the app's language", async () => {
     const ui = await boot(null, { lang: "es", dir: "ltr", messages: ES_MESSAGES });
     expect(document.documentElement.lang).toBe("es");
@@ -794,4 +744,12 @@ describe("setup", () => {
     expect(element("stack-phase").textContent).toBe(PL_MESSAGES["Downloading ALMA…"]);
     expect(element("stack-detail").textContent).toBe("Pobrano 3 MB");
   });
+});
+
+it("renders ALMA setup without preselecting or opening a hosted service", async () => {
+  const harness = await boot(null);
+  expect(document.querySelector("h1")?.textContent).toBe("Welcome to ALMA");
+  expect(element<HTMLInputElement>("mode-existing").checked).toBe(true);
+  expect(element<HTMLInputElement>("mode-cloud").disabled).toBe(true);
+  expect(harness.starts()).toBe(0);
 });

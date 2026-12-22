@@ -150,7 +150,7 @@ async function main() {
  * that clears app data during that teardown has its fresh launch killed with the old task.
  */
 async function settleApp() {
-  execFileSync("adb", ["shell", "am", "force-stop", "com.rakazo.app"], { stdio: "inherit" });
+  execFileSync("adb", ["shell", "am", "force-stop", "do.alma.app"], { stdio: "inherit" });
   await new Promise((resolve) => setTimeout(resolve, 10_000));
 }
 
@@ -215,7 +215,7 @@ function startDeviceControlServer(
         "shell",
         "am start -a android.intent.action.SEND -t text/plain",
         "--es android.intent.extra.TEXT 'Shared from another app'",
-        "-n com.rakazo.app/.MainActivity",
+        "-n do.alma.app/.MainActivity",
       ]),
     "/ring": () => ringFromResearcher(prisma, fixture),
     "/connect-voice": () =>
@@ -287,7 +287,7 @@ async function pushPickerFiles() {
     "base64",
   );
   await writeFile(path.join(dir, PICKER_FILES.image), png);
-  await writeFile(path.join(dir, PICKER_FILES.pdf), onePagePdf("Rakazo fixture PDF"));
+  await writeFile(path.join(dir, PICKER_FILES.pdf), onePagePdf("ALMA fixture PDF"));
   const targets = [
     [PICKER_FILES.image, "/sdcard/Pictures"],
     [PICKER_FILES.pdf, "/sdcard/Download"],
@@ -338,8 +338,6 @@ export function configureEnvironment() {
     WAKEUP_DRIVER: "memory",
     SANDBOX_PROVIDER: "fake",
     AGENT_RUNTIME: "scripted",
-    ALMA_MANAGED_MODEL: "0",
-    XAI_API_KEY: "",
     COMPOSIO_API_KEY: "",
     BETTER_AUTH_SECRET: "mobile-screenshot-auth-secret-32chars",
     ENCRYPTION_KEY: "mobile-screenshot-encryption-key-32chars",
@@ -419,6 +417,23 @@ async function seedFixture(app: App, prisma: PrismaClient) {
     role: "bot",
     botId: researcher.id,
     blocks: [{ kind: "text", text: "The fixture workspace is ready." }],
+  });
+  await createThreadMessage(prisma, {
+    threadId: botThread.id,
+    role: "bot",
+    botId: researcher.id,
+    blocks: [
+      {
+        kind: "text",
+        text: [
+          "| Step | Owner | Status |",
+          "| --- | --- | ---: |",
+          "| Quotes | Dana | Done |",
+          "| Changelog | Sam | In review |",
+          "| Announcement draft for the launch | Writer | Waiting |",
+        ].join("\n"),
+      },
+    ],
   });
   await createThreadMessage(prisma, {
     threadId: groupThread.id,

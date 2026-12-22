@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 const { fixAndroidNamespace } = createRequire(import.meta.url)(
-  "../scripts/fix-android-namespace.mjs",
+  "../plugins/with-alma-namespace.js",
 ) as { fixAndroidNamespace: (root: string) => void };
 
 const gradle = `android {
@@ -63,10 +63,31 @@ describe("Android namespace", () => {
   it("refuses a missing namespace and an existing destination", () => {
     const missing = tree();
     writeFileSync(join(missing, "app/build.gradle"), "android {\n    namespace 'com.other'\n}\n");
-    expect(() => fixAndroidNamespace(missing)).toThrow(/namespace do\.alma\.app not found/);
+    expect(() => fixAndroidNamespace(missing)).toThrow(/Expected ALMA namespace/);
 
     const occupied = tree();
     mkdirSync(join(occupied, "app/src/main/java/app/alma"), { recursive: true });
-    expect(() => fixAndroidNamespace(occupied)).toThrow(/Refusing to overwrite/);
+    writeFileSync(join(occupied, "app/src/main/java/app/alma/MainActivity.kt"), "existing");
+    expect(() => fixAndroidNamespace(occupied)).toThrow(/Duplicate source/);
   });
+});
+
+it("keeps the Play ID in authorities, URL schemes and code literals", () => {
+  const root = tree();
+  const manifest = join(root, "app/src/main/AndroidManifest.xml");
+  writeFileSync(
+    manifest,
+    '<provider android:name="do.alma.app.Provider" android:authorities="do.alma.app.files"/><data android:scheme="do.alma.app"/>',
+  );
+  writeFileSync(
+    join(root, "app/src/main/java/do/alma/app/Helper.java"),
+    'package do.alma.app;\nimport do.alma.app.R;\nclass Helper { String id = "do.alma.app"; }',
+  );
+  fixAndroidNamespace(root);
+  expect(readFileSync(manifest, "utf8")).toEqual(
+    '<provider android:name="app.alma.Provider" android:authorities="do.alma.app.files"/><data android:scheme="do.alma.app"/>',
+  );
+  expect(readFileSync(join(root, "app/src/main/java/app/alma/Helper.java"), "utf8")).toEqual(
+    'package app.alma;\nimport app.alma.R;\nclass Helper { String id = "do.alma.app"; }',
+  );
 });

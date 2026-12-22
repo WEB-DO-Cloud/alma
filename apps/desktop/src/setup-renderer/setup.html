@@ -24,8 +24,8 @@
         <fieldset class="choices">
           <legend class="sr-only">Instance</legend>
 
-          <label class="choice" for="mode-cloud">
-            <input id="mode-cloud" type="radio" name="mode" value="cloud" checked />
+          <label class="choice" hidden for="mode-cloud">
+            <input id="mode-cloud" type="radio" name="mode" value="cloud" disabled />
             <span class="choice-text">
               <span class="choice-title">ALMA Cloud</span>
               <span class="choice-description">Nothing to install.</span>
@@ -41,7 +41,7 @@
           </label>
 
           <label class="choice" for="mode-existing">
-            <input id="mode-existing" type="radio" name="mode" value="existing" />
+            <input id="mode-existing" type="radio" name="mode" value="existing" checked />
             <span class="choice-text">
               <span class="choice-title">Existing instance</span>
               <span class="choice-description">Connect to a server you or your team already run.</span>
@@ -93,8 +93,7 @@
             type="text"
             spellcheck="false"
             autocomplete="off"
-            value="https://app.alma.com.do"
-            placeholder="https://app.alma.com.do"
+            placeholder="https://alma.example.com"
           />
           <details id="server-headers-section" class="headers">
             <summary>Headers</summary>

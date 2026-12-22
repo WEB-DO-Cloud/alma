@@ -45,7 +45,6 @@ import type { BotsSidebarDensity } from "../../../lib/preferences/bots-sidebar-d
 import type { SpaceQueries } from "../../../lib/query/query";
 import { useQueryUserId } from "../../../lib/query/query";
 import type { RpcClient } from "../../../lib/query/rpc";
-import { rpc } from "../../../lib/query/rpc";
 import { switchOrganization, useOrganizations } from "../../../lib/spaces/organizations";
 import { useWorkspaceApps } from "../../../lib/use-lab";
 import { SpaceSearchResults } from "../../space/SpaceSearch";
@@ -57,7 +56,10 @@ import type { SettingsSection } from "../shell-overlay-url";
 import { SidebarFooter } from "./sidebar-footer";
 import { SidebarHeader } from "./sidebar-header";
 import { SidebarPins } from "./sidebar-pins";
+import { useDragEdgeScroll } from "./use-drag-edge-scroll-lazy";
 import type { SidebarSearch } from "./use-sidebar-search";
+
+const PointAskOffer = lazyComponent(() => import("./PointAskOffer").then((m) => m.PointAskOffer));
 
 const OnboardingChecklist = lazyComponent(() =>
   import("../../../components/account/OnboardingChecklist").then((m) => m.OnboardingChecklist),
@@ -128,8 +130,6 @@ export function ShellSidebar({
   openSkills,
   openTemplates,
   openSpaceChat,
-  onboardingV2 = false,
-  phase2aEnabled = false,
 }: {
   scrollRef: Ref<HTMLDivElement>;
   isMobile: boolean;
@@ -171,14 +171,13 @@ export function ShellSidebar({
   openSkills: () => void;
   openTemplates: () => void;
   openSpaceChat: (spaceId: string, path: string) => void;
-  onboardingV2?: boolean;
-  phase2aEnabled?: boolean;
 }) {
   const { t } = useLingui();
   const rail = useAppRail();
   const wideRail = isWideAppRail();
   const [onboardingVisible, setOnboardingVisible] = useState(true);
   const workspaceApps = useWorkspaceApps();
+  const dragEdgeScroll = useDragEdgeScroll();
   const {
     query,
     setQuery,
@@ -323,9 +322,14 @@ export function ShellSidebar({
               ) : null}
             </InputGroup>
           )}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: drag handlers only observe roster/pin HTML5 drags so the list can edge-scroll; rows keep the keyboard Move to path. */}
           <div
             ref={scrollRef}
             onScroll={resetFadeWhenUnscrollable}
+            onDragStart={dragEdgeScroll.onDragStart}
+            onDragOver={dragEdgeScroll.onDragOver}
+            onDragLeave={dragEdgeScroll.onDragLeave}
+            onDrop={dragEdgeScroll.onDrop}
             className="rk-scroll scroll-fade-y scroll-fade-12 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 pb-2.5"
           >
             {showSpaceSearch && !mini ? (
@@ -358,8 +362,12 @@ export function ShellSidebar({
                   filtersId={activityFiltersId}
                   onOpenRun={(run) => {
                     setMobileOpen(false);
-                    if (run.groupId) navigate(`/app/g/${run.groupId}`);
-                    else navigate(`/app/${run.botId}`);
+                    const path = run.groupId ? `/app/g/${run.groupId}` : `/app/${run.botId}`;
+                    navigate(
+                      run.waitingMessageId
+                        ? `${path}?m=${encodeURIComponent(run.waitingMessageId)}`
+                        : path,
+                    );
                   }}
                 />
               </Suspense>
@@ -395,6 +403,7 @@ export function ShellSidebar({
             <ErrorBoundary fallback={<SectionLoadFailed />}>
               <Suspense>
                 <OnboardingChecklist
+                  shown={!mini && (!isMobile || mobileOpen)}
                   onVisibleChange={setOnboardingVisible}
                   onWriteMessage={() => setMobileOpen(false)}
                   onOpenIntegrations={() => {
@@ -416,6 +425,12 @@ export function ShellSidebar({
               </Suspense>
             </ErrorBoundary>
             <PasskeyOffer />
+            {desktopBridge()?.pointAskSettings?.setup && (
+              <Suspense fallback={null}>
+                {/* Pause the sidebar promotion while keeping shortcut setup resumable. */}
+                <PointAskOffer visible={false} />
+              </Suspense>
+            )}
             {changelog && !mini && !onboardingVisible ? (
               <Suspense fallback={null}>
                 <ProductChangelogCard
@@ -477,8 +492,6 @@ export function ShellSidebar({
             openSkills={openSkills}
             openTemplates={openTemplates}
             openSpaceChat={openSpaceChat}
-            onboardingV2={onboardingV2}
-            phase2aEnabled={phase2aEnabled}
           />
         </Sidebar>
       </TooltipProvider>
@@ -500,8 +513,6 @@ function ShellSidebarFooter({
   openSkills,
   openTemplates,
   openSpaceChat,
-  onboardingV2 = false,
-  phase2aEnabled = false,
 }: {
   mini: boolean;
   logos: Array<{ name: string; logo?: string | null }>;
@@ -516,8 +527,6 @@ function ShellSidebarFooter({
   openSkills: () => void;
   openTemplates: () => void;
   openSpaceChat: (spaceId: string, path: string) => void;
-  onboardingV2?: boolean;
-  phase2aEnabled?: boolean;
 }) {
   const { t } = useLingui();
   const userId = useQueryUserId();
@@ -608,38 +617,10 @@ function ShellSidebarFooter({
           closeMobileSidebar();
           navigate("/app/artifacts");
         }}
-        onQueue={
-          phase2aEnabled
-            ? () => {
-                setMenuOpen(false);
-                closeMobileSidebar();
-                navigate("/app/queue");
-              }
-            : undefined
-        }
         onSettings={() => {
           setMenuOpen(false);
           openSettings("general");
         }}
-        onWork={
-          onboardingV2
-            ? () => {
-                setMenuOpen(false);
-                closeMobileSidebar();
-                navigate("/onboarding/sector");
-              }
-            : undefined
-        }
-        onSetup={
-          onboardingV2
-            ? () => {
-                setMenuOpen(false);
-                void rpc.onboarding.checklistReopen().then(() => {
-                  window.dispatchEvent(new Event("alma-checklist"));
-                });
-              }
-            : undefined
-        }
         usage={usage}
         onUsage={() => {
           setMenuOpen(false);

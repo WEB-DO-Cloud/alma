@@ -71,7 +71,7 @@ describe("AppleContainerSandboxProvider", () => {
     expect(helper?.argv).toContain("--interactive");
     expect(helper?.argv).not.toContain("--tty");
     expect(helper?.argv.at(-1)).toContain(
-      "DISPLAY=:20 RAKAZO_CDP_PORT=9241 HOME='/home/alma' RAKAZO_BROWSER_ARGS_STDIN=1",
+      "DISPLAY=:20 RAKAZO_CDP_PORT=9241 HOME='/home/rakazo' RAKAZO_BROWSER_ARGS_STDIN=1",
     );
     expect(helper?.argv.at(-1)).not.toContain(password);
     expect(helper?.stdin).toBe(`${JSON.stringify({ command: "act", actions })}\n`);
@@ -400,7 +400,7 @@ describe("AppleContainerSandboxProvider", () => {
       "--gid",
       "1000",
       "--workdir",
-      "/home/alma",
+      "/home/rakazo",
     ]);
     expect(exec.slice(exec.indexOf("rakazo-1"), exec.indexOf("rakazo-1") + 4)).toEqual([
       "rakazo-1",
@@ -503,7 +503,7 @@ write();
   it("refuses a file over a read's size limit by type and returns one at the limit", async () => {
     const content = new TextEncoder().encode("portable");
     const fake = fakeCli({ "rakazo-1": { botId: "bot-a" } }, false, {
-      "/home/alma/notes/result.txt": content,
+      "/home/rakazo/notes/result.txt": content,
     });
     await assertSandboxReadLimit(fake.provider, ref("rakazo-1"), context, {
       path: "notes/result.txt",

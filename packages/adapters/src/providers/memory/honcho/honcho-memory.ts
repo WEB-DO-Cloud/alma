@@ -64,7 +64,7 @@ export const honchoMemory: MemoryProviderDefinition = {
         checks: [
           RESOURCE_ID,
           {
-            // Rakazo writes to these peers, so they cannot be read as the user's own peer.
+            // ALMA writes to these peers, so they cannot be read as the user's own peer.
             pattern: UNRESERVED_HONCHO_PEER_PATTERN,
             message: "rakazo-shared and IDs starting with bot- are reserved for ALMA.",
           },

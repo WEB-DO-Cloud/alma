@@ -1,4 +1,4 @@
-// What a person can do in Rakazo, and where each client has it. Areas and entries run in the order a
+// What a person can do in ALMA, and where each client has it. Areas and entries run in the order a
 // daily user meets them. Places are ids, never labels:
 //   web: a route from App.tsx, `settings:<section>`, `overlay:<kind>`, `panel:<right panel>`, or a
 //        file under apps/web/src for something no route or section names.
@@ -29,12 +29,12 @@ export const areas = [
       },
       {
         id: "local-server",
-        name: "Run Rakazo on this computer",
+        name: "Run ALMA on this computer",
         web: [],
         mobile: [],
         exact: [],
         status: "missing",
-        gap: "Electron can start and manage a Rakazo server on the Mac. Exact for Mac can connect to an existing server.",
+        gap: "Electron can start and manage a ALMA server on the Mac. Exact for Mac can connect to an existing server.",
       },
       {
         id: "phone-server-pairing",
@@ -490,7 +490,7 @@ export const areas = [
         mobile: ["routine"],
         exact: ["route:newRoutine", "route:routine", "src/routines/routine.contract"],
         status: "partial",
-        gap: "MCP event triggers and per-trigger conditions can be edited. The Email trigger can claim the bot's address in the editor. The editor accepts a password or emailed code to confirm identity. Mac and iPhone can confirm with a fresh sign-in and then retry the original action. The Exact browser build still uses Rakazo web for that confirmation.",
+        gap: "MCP event triggers and per-trigger conditions can be edited. The Email trigger can claim the bot's address in the editor. The editor accepts a password or emailed code to confirm identity. Mac and iPhone can confirm with a fresh sign-in and then retry the original action. The Exact browser build still uses ALMA web for that confirmation.",
       },
       {
         id: "routine-runs",
@@ -862,7 +862,7 @@ export const areas = [
         mobile: ["+native-intent"],
         exact: ["route:linkHome", "route:linkBot", "route:linkGroup"],
         status: "partial",
-        gap: "The web's chat and settings addresses open through the rakazo-exact scheme. The web's own https links still open the browser, and pinned links are web only.",
+        gap: "The web's chat and settings addresses open through the alma-exact-alpha scheme. The web's own https links still open the browser, and pinned links are web only.",
       },
       {
         id: "client-updates",
@@ -883,72 +883,6 @@ export const areas = [
         exact: [],
         status: "n/a",
         gap: "The landing redirect and not-found page belong to the web.",
-      },
-    ],
-  },
-  {
-    area: "Workspace habits",
-    features: [
-      {
-        id: "sector-start",
-        name: "Choose a sector when an account starts",
-        web: ["/onboarding/sector"],
-        mobile: ["sector"],
-        exact: [],
-        status: "missing",
-      },
-      {
-        id: "approval-queue",
-        name: "Review drafts waiting to send",
-        web: ["/app/queue"],
-        mobile: ["(settings)/queue/index"],
-        exact: [],
-        status: "missing",
-      },
-      {
-        id: "quiet-hours",
-        name: "Quiet hours for notifications",
-        web: ["/app/notify"],
-        mobile: [],
-        mobileGap: "Set on the web.",
-        exact: [],
-        status: "missing",
-      },
-      {
-        id: "send-undo",
-        name: "Undo a send",
-        web: ["/app/undo"],
-        mobile: [],
-        mobileGap: "Set on the web.",
-        exact: [],
-        status: "missing",
-      },
-      {
-        id: "digest",
-        name: "A digest of what waited",
-        web: ["/app/digest"],
-        mobile: [],
-        mobileGap: "Read on the web.",
-        exact: [],
-        status: "missing",
-      },
-      {
-        id: "monthly-report",
-        name: "A monthly report",
-        web: ["/app/report"],
-        mobile: [],
-        mobileGap: "Read on the web.",
-        exact: [],
-        status: "missing",
-      },
-      {
-        id: "referral-page",
-        name: "A referral page",
-        web: ["/app/referral"],
-        mobile: [],
-        mobileGap: "Share from the web.",
-        exact: [],
-        status: "missing",
       },
     ],
   },

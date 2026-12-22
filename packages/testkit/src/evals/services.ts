@@ -37,12 +37,12 @@ export type ServiceCall = {
   botId?: string;
 };
 
-/** The offline web, except that the docs pages the Rakazo skill links serve this checkout's docs. */
+/** The offline web, except that the docs pages the ALMA skill links serve this checkout's docs. */
 export function evalWeb(): FakeWebProvider {
   const web = new FakeWebProvider();
   const docs = new URL("../../../../docs/", import.meta.url);
   for (const url of RAKAZO_DOCS_URLS) {
-    if (url === "https://app.alma.com.do/changelog.md") {
+    if (url === "https://alma.invalid/changelog.md") {
       web.pages[url] = readFileSync(new URL("../../../../CHANGELOG.md", import.meta.url), "utf8");
       continue;
     }

@@ -199,9 +199,29 @@ export const integrationsRpc = {
   mcp: {
     servers: {
       list: oc.output(z.array(McpServerSchema)),
+      spaceAccess: oc.output(
+        z.object({
+          spaces: z.array(z.object({ id: Id, name: z.string() })),
+          servers: z.array(
+            z.object({
+              id: Id,
+              name: z.string(),
+              availability: z.object({ allSpaces: z.boolean(), spaceIds: z.array(Id) }),
+            }),
+          ),
+        }),
+      ),
       create: oc.input(McpServerConfigInput).output(McpServerSchema),
-      /** `create` for only the chosen agents, so a server too old to know them rejects it
-       * instead of adding a server every agent can use. */
+      /** Separate procedures keep older servers from ignoring access restrictions. */
+      createInSpaces: oc
+        .input(
+          z.object({
+            config: McpServerConfigInput,
+            access: McpServerAccessInput,
+            spaceIds: z.array(Id).min(1),
+          }),
+        )
+        .output(McpServerSchema),
       createForBots: oc
         .input(
           z.object({ config: McpServerConfigInput, botIds: McpServerAccessInput.shape.botIds }),
@@ -328,103 +348,6 @@ export const integrationsRpc = {
     get: oc.output(IntegrationSetupStateSchema),
     save: oc.input(IntegrationProviderConfigSchema).output(z.object({ ok: z.literal(true) })),
   },
-  emailImap: {
-    detect: oc.input(z.object({ email: z.string().max(254) })).output(
-      z.object({
-        detected: z.boolean(),
-        username: z.string().optional(),
-        imap: z
-          .object({
-            host: z.string(),
-            port: z.number().int(),
-            security: z.enum(["ssl", "starttls"]),
-          })
-          .optional(),
-        smtp: z
-          .object({
-            host: z.string(),
-            port: z.number().int(),
-            security: z.enum(["ssl", "starttls"]),
-          })
-          .optional(),
-      }),
-    ),
-    test: oc
-      .input(
-        z.object({
-          email: z.string().max(254),
-          password: z.string().max(256),
-          username: z.string().max(254).optional(),
-          imap: z.object({
-            host: z.string().max(253),
-            port: z.number().int(),
-            security: z.enum(["ssl", "starttls"]),
-          }),
-          smtp: z.object({
-            host: z.string().max(253),
-            port: z.number().int(),
-            security: z.enum(["ssl", "starttls"]),
-          }),
-        }),
-      )
-      .output(
-        z.object({
-          ok: z.boolean(),
-          code: z
-            .enum([
-              "invalid",
-              "wrong_password",
-              "unreachable",
-              "tls",
-              "auth_unsupported",
-              "private_host",
-              "rate_limited",
-              "too_large",
-              "not_found",
-            ])
-            .optional(),
-          side: z.enum(["imap", "smtp"]).optional(),
-        }),
-      ),
-    save: oc
-      .input(
-        z.object({
-          email: z.string().max(254),
-          password: z.string().max(256),
-          username: z.string().max(254).optional(),
-          imap: z.object({
-            host: z.string().max(253),
-            port: z.number().int(),
-            security: z.enum(["ssl", "starttls"]),
-          }),
-          smtp: z.object({
-            host: z.string().max(253),
-            port: z.number().int(),
-            security: z.enum(["ssl", "starttls"]),
-          }),
-        }),
-      )
-      .output(
-        z.object({
-          ok: z.boolean(),
-          connectionId: z.string().optional(),
-          code: z
-            .enum([
-              "invalid",
-              "wrong_password",
-              "unreachable",
-              "tls",
-              "auth_unsupported",
-              "private_host",
-              "rate_limited",
-              "too_large",
-              "not_found",
-            ])
-            .optional(),
-          side: z.enum(["imap", "smtp"]).optional(),
-        }),
-      ),
-  },
   connections: {
     catalog: oc
       .input(z.object({ query: z.string().optional(), connectorId: z.string().optional() }))
@@ -445,7 +368,6 @@ export const integrationsRpc = {
       )
       .output(ConnectionSchema),
     revoke: oc.input(z.object({ connectionId: Id })).output(z.object({ ok: z.literal(true) })),
-    drivePicker: oc.output(z.object({ url: z.string() })),
     /** Tools the connected provider exposes. Read-only; no per-tool allowlist yet. */
     tools: oc
       .input(z.object({ connectorId: z.string(), provider: z.string() }))
@@ -526,7 +448,7 @@ export const integrationsRpc = {
         .output(PersonalLinqConnectionSchema),
       remove: oc.input(z.object({ id: Id })).output(z.object({ ok: z.literal(true) })),
     },
-    /** Admins only: live DB-backed deployment messaging configuration (no .env edits or restarts). */
+    /** Server admins and messaging managers: live DB-backed deployment messaging configuration (no .env edits or restarts). */
     deployment: {
       list: oc.output(
         z.object({

@@ -64,7 +64,4 @@ export const HE_MESSAGES: Record<string, string> = {
     "{inviter} הזמין/ה אותך להצטרף ל-{space} ב-ALMA.",
   "Join {space}": "הצטרפות ל-{space}",
   "This invitation expires in 7 days.": "ההזמנה תפוג בעוד 7 ימים.",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

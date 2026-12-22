@@ -8,8 +8,8 @@ import { openExternalUrl } from "../platform/open-url";
 
 const ASKED_KEY = "rakazo.self-hosted-support-asked";
 // Redirects on the website, so the payment pages can change without an app release.
-const SUPPORTER_URL = "https://rakazo.com/supporter";
-const PRIORITY_SUPPORT_URL = "https://rakazo.com/priority-support";
+const SUPPORTER_URL = "https://alma.invalid/supporter";
+const PRIORITY_SUPPORT_URL = "https://alma.invalid/priority-support";
 
 let asked = false;
 
@@ -20,7 +20,7 @@ export function selfHosted(): boolean {
 export function showSelfHostedSupport(): void {
   Alert.alert(
     t`Support ALMA`,
-    t`ALMA is free to self-host. If you'd like to support it, subscribers can contact ALMA support for help.`,
+    t`ALMA is free to self-host. If you'd like to support it, subscribers can email support@alma.invalid for help.`,
     [
       { text: t`Support for $25 / month`, onPress: () => void openExternalUrl(SUPPORTER_URL) },
       {

@@ -59,45 +59,45 @@ ${getHomeCopy("en")
 
 ${home.cta.copy}
 
-- [Agent setup prompt](https://github.com/WEB-DO-Cloud/alma/blob/main/SETUP_PROMPT.md)
-- [Self-hosting guide](https://alma.com.do/self-hosted-ai-agent/)
-- [Full self-hosting reference](https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host.md)
-- [OpenClaw comparison](https://alma.com.do/openclaw-alternative/)
-- [Source code](https://github.com/WEB-DO-Cloud/alma)
+- [Agent setup prompt](https://github.com/WEB-DO-Cloud/alma-clean/blob/main/SETUP_PROMPT.md)
+- [Self-hosting guide](https://alma.invalid/self-hosted-ai-agent/)
+- [Full self-hosting reference](https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host.md)
+- [OpenClaw comparison](https://alma.invalid/openclaw-alternative/)
+- [Source code](https://github.com/WEB-DO-Cloud/alma-clean)
 
 ## Site index
 
-- [Agent instructions](https://alma.com.do/llms.txt)
-- [Self-hosted AI agent](https://alma.com.do/self-hosted-ai-agent/)
-- [OpenClaw comparison](https://alma.com.do/openclaw-alternative/)
-- [Alternatives](https://alma.com.do/alternatives/)
-- [Docs](https://alma.com.do/docs/)
-- [Changelog](https://alma.com.do/changelog/)
-- [Integrations](https://alma.com.do/integrations/)
-- [Sandboxes for AI agents](https://alma.com.do/sandboxes/)
-- [Integration platforms for AI agents](https://alma.com.do/integration-platforms/)
-- [Voice providers for AI agents](https://alma.com.do/voice-providers/)
-- [Blog](https://alma.com.do/blog/)
-- [Grok Bot alternatives](https://alma.com.do/grok-bot-alternative/)
-- [Pricing](https://alma.com.do/pricing/): free to self-host, or hosted with your own model or ALMA credits.
-- [Enterprise](https://alma.com.do/enterprise/): SSO, SCIM, audit log, encryption at rest, and approval rules on your own infrastructure.
-- [Download](https://alma.com.do/download/): desktop, mobile, and web apps.
-- [About](https://alma.com.do/about/)
-- [Brand](https://alma.com.do/brand/)
-- [Support](https://alma.com.do/support/)
-- [Privacy](https://alma.com.do/privacy/)
-- [Terms](https://alma.com.do/terms/)
-- [Sitemap](https://alma.com.do/sitemap-index.xml)
+- [Agent instructions](https://alma.invalid/llms.txt)
+- [Self-hosted AI agent](https://alma.invalid/self-hosted-ai-agent/)
+- [OpenClaw comparison](https://alma.invalid/openclaw-alternative/)
+- [Alternatives](https://alma.invalid/alternatives/)
+- [Docs](https://alma.invalid/docs/)
+- [Changelog](https://alma.invalid/changelog/)
+- [Integrations](https://alma.invalid/integrations/)
+- [Sandboxes for AI agents](https://alma.invalid/sandboxes/)
+- [Integration platforms for AI agents](https://alma.invalid/integration-platforms/)
+- [Voice providers for AI agents](https://alma.invalid/voice-providers/)
+- [Blog](https://alma.invalid/blog/)
+- [Grok Bot alternatives](https://alma.invalid/grok-bot-alternative/)
+- [Pricing](https://alma.invalid/pricing/): free to self-host, or hosted with your own model or ALMA credits.
+- [Enterprise](https://alma.invalid/enterprise/): SSO, SCIM, audit log, encryption at rest, and approval rules on your own infrastructure.
+- [Download](https://alma.invalid/download/): desktop, mobile, and web apps.
+- [About](https://alma.invalid/about/)
+- [Brand](https://alma.invalid/brand/)
+- [Support](https://alma.invalid/support/)
+- [Privacy](https://alma.invalid/privacy/)
+- [Terms](https://alma.invalid/terms/)
+- [Sitemap](https://alma.invalid/sitemap-index.xml)
 `;
 
 export const NOT_FOUND_MARKDOWN = `# Page not found
 
 The requested ALMA page does not exist.
 
-- [Agent instructions](https://alma.com.do/llms.txt)
-- [Site map](https://alma.com.do/sitemap-index.xml)
-- [Home](https://alma.com.do/)
-- [Self-hosting guide](https://alma.com.do/self-hosted-ai-agent/)
+- [Agent instructions](https://alma.invalid/llms.txt)
+- [Site map](https://alma.invalid/sitemap-index.xml)
+- [Home](https://alma.invalid/)
+- [Self-hosting guide](https://alma.invalid/self-hosted-ai-agent/)
 `;
 
 type MediaPreference = {

@@ -83,7 +83,7 @@ describe("desktop deep-link events", () => {
       isOpening,
       reopen,
       onClosedPageServer,
-      launch: (...argv: string[]) => app.emit("second-instance", {}, ["Rakazo", ...argv]),
+      launch: (...argv: string[]) => app.emit("second-instance", {}, ["ALMA", ...argv]),
       openUrl: (url: string) => {
         const preventDefault = vi.fn();
         app.emit("open-url", { preventDefault }, url);
@@ -148,7 +148,7 @@ describe("desktop deep-link events", () => {
   });
 
   it("defers Point and Ask until startup, then activates without reopening the app", () => {
-    const events = listen(["Rakazo", "--point-ask"]);
+    const events = listen(["ALMA", "--point-ask"]);
     const activate = vi.fn();
     events.launch("--point-ask");
     events.finishStartup(activate);
@@ -159,7 +159,7 @@ describe("desktop deep-link events", () => {
   });
 
   it("opens a cold-start argument once startup finishes", () => {
-    const events = listen(["Rakazo", "alma://app/cold"]);
+    const events = listen(["ALMA", "alma://app/cold"]);
     const win = fakeWindow();
     desktop.mainWindow = win;
     desktop.currentTargetUrl = "https://rakazo.example";
@@ -243,8 +243,8 @@ describe("desktop deep-link events", () => {
     desktop.mainWindow = win;
     const query = "?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fapp&code=code_1";
 
-    app.emit("open-url", { preventDefault: vi.fn() }, `rakazo://sso${query}`);
-    app.emit("second-instance", {}, ["Rakazo.exe", `rakazo://sso/${query}`]);
+    app.emit("open-url", { preventDefault: vi.fn() }, `alma://sso${query}`);
+    app.emit("second-instance", {}, ["ALMA.exe", `alma://sso/${query}`]);
     expect(onSsoLink).toHaveBeenCalledTimes(2);
     expect(onSsoLink).toHaveBeenLastCalledWith({
       nonce: "6f1c",
@@ -257,7 +257,7 @@ describe("desktop deep-link events", () => {
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
 
     onSsoLink.mockClear();
-    app.emit("open-url", { preventDefault: vi.fn() }, "rakazo://app/bot-1");
+    app.emit("open-url", { preventDefault: vi.fn() }, "alma://app/bot-1");
     expect(onSsoLink).not.toHaveBeenCalled();
   });
 });

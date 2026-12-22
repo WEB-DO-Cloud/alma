@@ -21,7 +21,7 @@ type CheckedModel = Pick<AgentRunModel, "provider" | "baseUrl" | "allowPrivateEn
 /**
  * When a run could not reach the user's own model server, ask the server once more over the
  * same route and add what happened to the error. The user's own machine can often reach the
- * server while Rakazo cannot, so only a check from inside Rakazo tells them where to look.
+ * server while ALMA cannot, so only a check from inside ALMA tells them where to look.
  */
 export async function withModelServerCheck(
   error: string,

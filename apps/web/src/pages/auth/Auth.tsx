@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { signInProviders } from "@rakazo/contracts";
+import { BOT_COLOR_LIST, signInProviders } from "@rakazo/contracts";
 import type { AuthMode } from "@rakazo/core";
 import {
   authCapabilities,
@@ -11,7 +11,7 @@ import {
   signupRequiresEmailVerification,
   suggestEmailCorrection,
 } from "@rakazo/core";
-import { Button, Field, FieldGroup, FieldLabel, Input, Label } from "@rakazo/ui-web";
+import { Button, Field, FieldGroup, FieldLabel, Input, Label, LogoAvatar } from "@rakazo/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -35,7 +35,6 @@ import { clearComposerDrafts } from "../../lib/composer/composer-draft";
 import { desktopBridge, windowChromeKind } from "../../lib/platform/desktop";
 import { clearSpaceSelection } from "../../lib/query/rpc";
 import { authErrorText, credentialIssueText } from "../../lib/query/user-error";
-import { AlmaAuthLogo } from "./alma-auth-logo";
 import { PasswordResetUnavailable } from "./PasswordResetUnavailable";
 
 const fieldClass = "mt-2";
@@ -148,7 +147,7 @@ export function AuthPage({
     ) : presented && mode === "in" ? (
       <Trans>Welcome back</Trans>
     ) : mode === "in" ? (
-      <Trans context="sign-in heading">Sign in</Trans>
+      <Trans>Sign in to ALMA</Trans>
     ) : mode === "up" ? (
       <Trans>Create your account</Trans>
     ) : (
@@ -416,7 +415,13 @@ export function AuthPage({
           }),
         ["/app", "/onboarding", "/integrations/setup", "/sign-in", ...(next ? [next] : [])],
       );
-      if (result.error) setError(authErrorText(result.error, t`Could not continue`));
+      if (result.error?.status === 429) {
+        setError(t`Too many sign-in attempts. Wait a moment before trying again.`);
+      } else if (result.error?.code === "account_not_linked" && useCode) {
+        setError(
+          t`This sign-in method isn’t linked. Continue with email and leave the password blank to get a code.`,
+        );
+      } else if (result.error) setError(authErrorText(result.error, t`Could not continue`));
     } catch {
       setError(t`Could not continue`);
     }
@@ -498,7 +503,7 @@ export function AuthPage({
             )}
             <a
               className="text-body text-muted-foreground underline"
-              href="https://github.com/elie222/rakazo/blob/main/docs/self-host-accounts.md#first-account-setup-link"
+              href="https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host-accounts.md#first-account-setup-link"
             >
               <Trans>Get a setup link</Trans>
             </a>
@@ -574,7 +579,7 @@ export function AuthPage({
             <SocialSignInButtons
               providers={providers}
               disabled={pending}
-              onPress={(providerId) => void signInWithProvider(providerId)}
+              onPress={signInWithProvider}
             />
           ) : null}
           {error && !reset?.passwordAuth ? (
@@ -590,7 +595,7 @@ export function AuthPage({
               <SocialSignInButtons
                 providers={providers}
                 disabled={pending || passkey.pending}
-                onPress={(providerId) => void signInWithProvider(providerId)}
+                onPress={signInWithProvider}
                 onEmail={() => {
                   setError(null);
                   navigate(`${chooserPath}/email${nextQuery}`, { state: { authChooser: true } });
@@ -730,9 +735,9 @@ export function AuthPage({
                       <Trans>Create account</Trans>
                     )}
                   </Button>
-                  {mode === "in" && !codeStep && presented ? (
+                  {mode === "in" && !codeStep ? (
                     <PasskeySignIn
-                      autoFillOnly
+                      autoFillOnly={presented}
                       disabled={pending}
                       className={submitClass}
                       onSignedIn={enterApp}
@@ -926,7 +931,11 @@ export function AuthFrame({
         >
           {leading ? <div className="mb-4 self-start">{leading}</div> : null}
           <div className={surface ? "flex w-full flex-col items-center" : "contents"}>
-            <AlmaAuthLogo />
+            <LogoAvatar
+              size={74}
+              avatarValue={BOT_COLOR_LIST.find((color) => color.id === "orange")?.hex}
+              motion={false}
+            />
             <h1
               aria-live="polite"
               className={

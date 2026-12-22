@@ -63,14 +63,17 @@ async function runRoutine(
     steering?: boolean;
     steeringAfterFirst?: boolean;
     copyFailureOnce?: boolean;
+    onCopy?: () => void;
     parallel?: boolean;
-    noComputer?: boolean;
     priorSetupFailures?: number;
     exportError?: Error;
+    onExport?: () => Promise<void>;
+    onReply?: () => void;
     setupError?: Error;
     shutdownSignal?: AbortSignal;
     /** User stop already flipped the run to cancelled before the turn ends. */
     cancelRun?: boolean;
+    replacedAfterTools?: boolean;
     onRunStarted?: () => void;
     /** Awaited before each write to the computer's lease lands. */
     onLeaseWrite?: (expiresAt: Date) => Promise<void> | void;
@@ -129,6 +132,10 @@ async function runRoutine(
     };
     if (options.parallel) await Promise.all(toolCalls.map(execute));
     else for (const [index, call] of toolCalls.entries()) await execute(call, index);
+    if (options.replacedAfterTools) {
+      run.leaseFence++;
+      await vi.advanceTimersByTimeAsync(1_000);
+    }
     // Shutdown lands mid-turn, yet the stream still ends without an exception.
     shutdownRelay.abort();
     if (options.takeover) {
@@ -182,24 +189,21 @@ async function runRoutine(
         modelProvider: null,
         modelId: null,
         thinkingLevel: null,
-        computerId: options.noComputer ? null : "computer-1",
+        computerId: "computer-1",
         computerSwitching: false,
         memoryScope: null,
-        computer: options.noComputer
-          ? null
-          : {
-              id: "computer-1",
-              scope: options.scope ?? "dedicated",
-              kind: options.native ? "desktop" : "e2b",
-              homeKey: "home-1",
-            },
+        computer: {
+          id: "computer-1",
+          scope: options.scope ?? "dedicated",
+          kind: options.native ? "desktop" : "e2b",
+          homeKey: "home-1",
+        },
       })),
       findUnique: vi.fn(async () => ({ name: "Assistant" })),
       findMany: vi.fn(async () => []),
     },
     attempt: {
       create: vi.fn(async () => ({ id: "attempt-1" })),
-      findFirst: vi.fn(async () => null),
       findMany: vi.fn(async () =>
         Array.from({ length: options.priorSetupFailures ?? 0 }, () => ({
           status: "setup_failed",
@@ -301,8 +305,8 @@ async function runRoutine(
   };
   const sandbox = {
     describe: () => ({
-      id: options.noComputer ? "none" : "e2b",
-      capabilities: { graphical: false },
+      id: "e2b",
+      capabilities: { graphical: false, persistentHome: Boolean(options.onReply) },
     }),
     environment: options.native
       ? vi.fn(async () => {
@@ -311,17 +315,29 @@ async function runRoutine(
         })
       : undefined,
     listFiles: vi.fn(async () => [{ path: "notes.txt", kind: "file", size: 4 }]),
-    writeFile: vi.fn(async () => undefined),
+    writeFile: vi.fn(async () => options.onCopy?.()),
     releaseScreen: vi.fn(async () => undefined),
     exportWorkspace: vi.fn(async function* () {
+      await options.onExport?.();
       if (options.exportError) throw options.exportError;
       yield* [];
     }),
   };
   if (options.copyFailureOnce)
     sandbox.writeFile.mockRejectedValueOnce(new Error("temporary copy failure"));
-  const finalizeRun = vi.fn(async () => ({ continuationRunId: null }));
-  const enqueue = vi.fn(async () => undefined);
+  const saveSettled = deferred<void>();
+  const cancel = vi.fn(async () => saveSettled.resolve());
+  const enqueueIn = vi.fn(async () => undefined);
+  const finalizeRun = vi.fn(
+    async (input: { enqueueWorkspaceSave?: (tx: unknown) => Promise<void> }) => {
+      await input.enqueueWorkspaceSave?.(prisma);
+      options.onReply?.();
+      return { continuationRunId: null };
+    },
+  );
+  const enqueue = vi.fn(async (job: { name: string }) => {
+    if (job.name === "computer.checkpoint") saveSettled.resolve();
+  });
   const events = {
     append: vi.fn(async () => undefined),
     claimSteering: vi.fn(async () => [
@@ -347,7 +363,11 @@ async function runRoutine(
     },
     artifacts: { get: vi.fn(async () => new Uint8Array([1, 2, 3, 4])) },
     events,
-    jobs: { enqueue },
+    jobs: { enqueue, enqueueIn, cancel },
+    home: {
+      describe: () => ({ id: "object-storage" }),
+      commit: vi.fn(async () => "fixture-revision"),
+    },
     notifications: { send: vi.fn(async () => undefined) },
     shutdownSignal: options.shutdownSignal
       ? AbortSignal.any([options.shutdownSignal, shutdownRelay.signal])
@@ -390,6 +410,9 @@ async function runRoutine(
     sleepJobs,
     toolResults,
     enqueue,
+    enqueueIn,
+    saveSettled: saveSettled.promise,
+    cancel,
     runtimeRun,
     steeringInputs,
     prisma,
@@ -472,29 +495,6 @@ describe("run computer provisioning", () => {
     expect(enqueue).not.toHaveBeenCalled();
   });
 
-  it("completes a run for a new bot with no computer", async () => {
-    const { finalizeRun, runtimeRun } = await runRoutine([], { noComputer: true });
-    expect(finalizeRun).toHaveBeenCalledWith(expect.objectContaining({ outcome: "completed" }));
-    expect(provisionComputer).not.toHaveBeenCalled();
-    const request = runtimeRun.mock.calls[0]?.[0] as
-      | { tools: Array<{ name: string }>; instructions: string }
-      | undefined;
-    if (!request) throw new Error("run did not reach the model");
-    const tools = request.tools.map((tool) => tool.name);
-    for (const name of [
-      "shell",
-      "list_files",
-      "read_file",
-      "write_file",
-      "computer_act",
-      "computer_observe",
-      "request_takeover",
-    ]) {
-      expect(tools).not.toContain(name);
-    }
-    expect(request.instructions).toContain("This deployment has no computer.");
-  });
-
   it("never starts the computer for a run that does not use it", async () => {
     const { finalizeRun, sandbox, sleepJobs } = await runRoutine([]);
 
@@ -543,6 +543,40 @@ describe("run computer provisioning", () => {
       expect(sink.events.filter((event) => event.message === "computer.requested")).toEqual([
         expect.objectContaining({ reason: "tool", tool: "list_files" }),
       ]);
+    },
+  );
+
+  it.for([false, true])(
+    "times only preparation before first use (later attachment: %s)",
+    async (later, { onTestFinished }) => {
+      vi.useFakeTimers({ toFake: ["performance"] });
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      provisionComputer.mockImplementationOnce(async () => {
+        vi.advanceTimersByTime(80);
+        return COMPUTER;
+      });
+      await runRoutine(
+        [
+          { name: "list_files", args: { path: "" } },
+          { name: "list_files", args: { path: "" } },
+        ],
+        {
+          attachments: "file",
+          steering: later,
+          steeringAfterFirst: later,
+          onCopy: () => vi.advanceTimersByTime(35),
+        },
+      );
+      expect(sink.events).toContainEqual(
+        expect.objectContaining({
+          message: "run.computer",
+          firstUseMs: later ? 80 : 115,
+          afterProvisionMs: later ? 0 : 35,
+          leaseWaitMs: 0,
+        }),
+      );
     },
   );
 
@@ -650,16 +684,53 @@ describe("run computer provisioning", () => {
     expect(sandbox.releaseScreen).toHaveBeenCalledWith(COMPUTER, expect.anything());
   });
 
+  it("publishes once before a slow remote save and retires its durable retry after export", async () => {
+    const started = deferred<void>();
+    const release = deferred<void>();
+    const onReply = vi.fn();
+    const running = runRoutine([{ name: "list_files", args: { path: "" } }], {
+      attachments: "file",
+      onReply,
+      onExport: async () => {
+        started.resolve();
+        await release.promise;
+      },
+    });
+    await started.promise;
+    const { finalizeRun, enqueueIn, cancel, run, saveSettled } = await running;
+    expect(onReply).toHaveBeenCalledOnce();
+    expect(cancel).not.toHaveBeenCalled();
+    release.resolve();
+    await saveSettled;
+    expect(finalizeRun).toHaveBeenCalledOnce();
+    const replaceKey = `computer.checkpoint:${run.id}`;
+    expect(enqueueIn).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ name: "computer.checkpoint", replaceKey }),
+    );
+    expect(cancel).toHaveBeenCalledWith(replaceKey);
+  });
+
   it("completes the run when its closing workspace checkpoint fails", async () => {
-    const { finalizeRun, sandbox } = await runRoutine(
+    const { finalizeRun, sandbox, enqueue, cancel, run, saveSettled } = await runRoutine(
       [{ name: "list_files", args: { path: "" } }],
       {
         attachments: "file",
+        onReply: vi.fn(),
         exportError: new Error("Boat API request failed (HTTP 502, sandbox_direct_failed)"),
       },
     );
 
+    await saveSettled;
     expect(sandbox.exportWorkspace).toHaveBeenCalled();
+    expect(finalizeRun).toHaveBeenCalledOnce();
+    expect(enqueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "computer.checkpoint",
+        replaceKey: `computer.checkpoint:${run.id}`,
+      }),
+    );
+    expect(cancel).not.toHaveBeenCalled();
     expect(finalizeRun).toHaveBeenCalledWith(expect.objectContaining({ outcome: "completed" }));
     expect(sink.events).toContainEqual(
       expect.objectContaining({ level: "warn", message: "computer.checkpoint_deferred" }),
@@ -1135,6 +1206,23 @@ describe("run computer provisioning", () => {
     expect(finalizeRun).toHaveBeenCalledWith(expect.objectContaining({ outcome: "failed" }));
     expect(run.status).not.toBe("queued");
     expect(continueJobs(enqueue)).toEqual([]);
+  });
+
+  it("keeps a successor's sleep schedule when a routine loses its lease after waking", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      provisionComputer.mockResolvedValue({ ...COMPUTER, started: true });
+      const { sleepJobs, finalizeRun, sandbox } = await runRoutine(
+        [{ name: "list_files", args: { path: "" } }],
+        { replacedAfterTools: true },
+      );
+      expect(sandbox.listFiles).toHaveBeenCalledOnce();
+      expect(finalizeRun).not.toHaveBeenCalled();
+      // The original wake scheduled a fallback. Stale cleanup must not replace a later job.
+      expect(sleepJobs).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("leaves a user-stopped run cancelled", async () => {

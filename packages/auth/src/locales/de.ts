@@ -62,12 +62,10 @@ export const DE_MESSAGES: Record<string, string> = {
   "Join {organization}": "{organization} beitreten",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Diese Einladung läuft in 7 Tagen ab. Melde dich mit dieser E-Mail-Adresse an, um sie anzunehmen.",
-  "{inviter} invited you to {space} on ALMA": "{inviter} hat dich zu {space} auf ALMA eingeladen",
+  "{inviter} invited you to {space} on ALMA":
+    "{inviter} hat dich zu {space} auf ALMA eingeladen",
   "{inviter} invited you to join {space} on ALMA.":
     "{inviter} hat dich eingeladen, {space} auf ALMA beizutreten.",
   "Join {space}": "{space} beitreten",
   "This invitation expires in 7 days.": "Diese Einladung läuft in 7 Tagen ab.",
-  "Join the community": "Join the community",
-  "See what others are building, get help fast, and tell us what to build next on {discord}.":
-    "See what others are building, get help fast, and tell us what to build next on {discord}.",
 };

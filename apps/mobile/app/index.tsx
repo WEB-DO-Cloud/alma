@@ -17,7 +17,6 @@ import {
   Pressable,
   RefreshControl,
   Text,
-  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -113,7 +112,6 @@ import {
   subscribeOrganizationSwitch,
 } from "../lib/spaces/organizations";
 import { confirmUnsentSendLoss } from "../lib/thread/send/unsent-send-warning";
-import { trialUsageLabel } from "../lib/trial-usage";
 
 /** A row counts as on screen as soon as any of it shows. */
 const AVATAR_VIEWABILITY = { itemVisiblePercentThreshold: 1 };
@@ -190,6 +188,7 @@ function Home({
   });
   const {
     bots,
+    unreadOverrides,
     setBots,
     groups,
     setGroups,
@@ -199,13 +198,11 @@ function Home({
     setSpaces,
     me,
     setMe,
-    trialBanner,
     error,
     setError,
     inboxLoading,
     loadFailure,
     refreshing,
-    billingReady,
     badgeLoad,
     inboxRequestId,
     inboxLoaded,
@@ -234,7 +231,7 @@ function Home({
     });
   }, []);
 
-  useInboxPrompts(paneVisible, userId, billingReady);
+  useInboxPrompts(paneVisible, userId);
 
   const toggleActivityMode = useCallback(() => {
     hapticSelection();
@@ -295,7 +292,6 @@ function Home({
 
   const hasPinnedPages = usePinnedPages(hasSession && !onShareSelect).length > 0;
   const {
-    unreadOverrides,
     archiving,
     updateChat,
     botAction,
@@ -435,12 +431,12 @@ function Home({
   const insets = useSafeAreaInsets();
   const contentBottomInset = useContentBottomInset();
   // An unfolded or tablet window keeps the inbox in a centred column.
-  const windowWidth = useWindowDimensions().width;
-  const { inboxWidth } = useSplitView();
-  const compactRows = embedded && inboxWidth < COMPACT_LIST_WIDTH;
+  const { inboxWidth, windowWidth } = useSplitView();
   const inboxInsets = { left: insets.left, right: embedded ? 0 : insets.right };
   const inboxLayoutWidth = embedded ? inboxWidth : windowWidth;
   const columnInsets = readableGutters(inboxLayoutWidth, inboxInsets);
+  const compactRows =
+    embedded && inboxLayoutWidth - columnInsets.left - columnInsets.right < COMPACT_LIST_WIDTH;
   // Liquid Glass uses the native bar: glass bar items and a native menu.
   // The list beside a chat and the share picker have no navigation bar of their own.
   const nativeHeader = iosAtLeast(26) && !embedded && !onShareSelect;
@@ -762,7 +758,7 @@ function Home({
 
   const checklist = useOnboardingChecklist({
     userId,
-    enabled: Boolean(ready && hasSession && !onShareSelect && !creatingFirstBot && billingReady),
+    enabled: Boolean(ready && hasSession && !onShareSelect && !creatingFirstBot),
   });
 
   if (!ready) {
@@ -777,9 +773,6 @@ function Home({
   // Headings of empty saved Spaces are not chats, so they do not hide the failure.
   const showLoadFailure = Boolean(loadFailure) && inboxHasNoChats(listData);
   const inlineError = error ?? (showLoadFailure ? null : (loadFailure?.message ?? null));
-  const trialLabel = trialBanner
-    ? trialUsageLabel(trialBanner.daysLeft, trialBanner.messagesLeft)
-    : null;
 
   // Folds are saved per account, so wait for it before offering them.
   const activityView = !onShareSelect && activityMode && Boolean(userId);
@@ -790,7 +783,7 @@ function Home({
   const rows = activityView || showLoadFailure ? [] : listData;
   const showFilter = !onShareSelect && !activityView && inbox.options.length > 1;
   const hasListHeader = Boolean(
-    showFilter || inlineError || spaceRecoveryId || showActivity || showPins || showOnboarding || trialLabel,
+    showFilter || inlineError || spaceRecoveryId || showActivity || showPins || showOnboarding,
   );
   const openFirstBotRoutines = () => {
     const first = visible[0];
@@ -803,15 +796,6 @@ function Home({
     <>
       {showFilter ? <InboxOrganizationFilter inbox={inbox} setFilter={setFilter} /> : null}
       {inlineError ? <Text style={styles.error}>{inlineError}</Text> : null}
-      {trialLabel ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push("/paywall")}
-          style={styles.recoveryAction}
-        >
-          <Text style={styles.spaceTitle}>{trialLabel}</Text>
-        </Pressable>
-      ) : null}
       {spaceRecoveryId ? (
         <Pressable
           accessibilityRole="button"

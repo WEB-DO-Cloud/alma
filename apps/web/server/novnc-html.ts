@@ -167,6 +167,16 @@ export function injectNovncStorageShim(
       window.ReactNativeWebView?.postMessage(JSON.stringify({ rakazoScreen }));
     } catch {}
   };
+  // Only signal activity. Neither keystrokes nor coordinates leave the screen.
+  if (!${viewOnly}) {
+    let nextPulse = 0;
+    const input = () => {
+      if (Date.now() < nextPulse) return;
+      nextPulse = Date.now() + 5000;
+      report("input");
+    };
+    for (const event of ["keydown", "pointerdown", "wheel"]) window.addEventListener(event, input, true);
+  }
   // A reconnected screen takes the keyboard back when the app asks; nothing else is accepted.
   window.addEventListener("message", (event) => {
     const data = event.data;
@@ -184,7 +194,7 @@ export function injectNovncStorageShim(
     } catch {}
   });
   // The mobile app types through window.rakazoComputerKeyboard and treats its presence as "ready".
-  // Rakazo's own embed page installs that bridge itself, in the same run that builds the canvas; a
+  // ALMA's own embed page installs that bridge itself, in the same run that builds the canvas; a
   // stock noVNC page has none, so the app's keys would wait for it forever. This one hands keys to
   // noVNC's canvas, where its keyboard handler sends them. noVNC builds the canvas before it
   // connects and ignores keys until then, so on a page that sets noVNC's connection classes the

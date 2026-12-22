@@ -15,14 +15,19 @@ concurrency:
 
 jobs:
   release:
+    env:
+      RELEASE_TAG: android
+      RAKAZO_EXPO_PROJECT_ID: ${{ vars.ALMA_EXPO_PROJECT_ID }}
+      ALMA_COUNTER_REVIEW: ${{ vars.ALMA_ANDROID_COUNTER_REVIEW }}
+      RAKAZO_EXPO_OWNER: ${{ vars.ALMA_EXPO_OWNER }}
     name: Build and publish the Android APK
-    if: github.ref == 'refs/heads/main'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: github.ref == 'refs/heads/main' && vars.ALMA_MOBILE_RELEASE_ENABLED == 'true' && vars.ALMA_EXPO_PROJECT_ID != '' && vars.ALMA_EXPO_OWNER == 'damiencals-team' && vars.ALMA_NATIVE_CUTOVER_VERIFIED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: write
-    env:
-      RELEASE_TAG: android
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -33,7 +38,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           if [[ -z "$EXPO_TOKEN" ]]; then
-            echo "Add an EXPO_TOKEN repository secret with access to the inbox-zero/rakazo Expo project." >&2
+            echo "Add an EXPO_TOKEN repository secret with access to the configured ALMA Expo project." >&2
             exit 1
           fi
 
@@ -69,7 +74,9 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           set -euo pipefail
+          node scripts/check-release-identity.cjs android android-apk
           pnpm exec eas build --platform android --profile android-apk --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+          node scripts/check-release-identity.cjs android android-apk "$RUNNER_TEMP/build.json"
           url="$(jq -r '.[0].artifacts.applicationArchiveUrl // .[0].artifacts.buildUrl' "$RUNNER_TEMP/build.json")"
           version="$(jq -r '.[0].appVersion' "$RUNNER_TEMP/build.json")"
           version_code="$(jq -r '.[0].appBuildVersion' "$RUNNER_TEMP/build.json")"
@@ -77,8 +84,8 @@ jobs:
             echo "EAS did not return an APK download URL." >&2
             exit 1
           fi
-          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/rakazo.apk" "$url"
-          if [[ "$(head -c 2 "$RUNNER_TEMP/rakazo.apk")" != "PK" ]]; then
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/alma.apk" "$url"
+          if [[ "$(head -c 2 "$RUNNER_TEMP/alma.apk")" != "PK" ]]; then
             echo "The downloaded artifact is not an APK." >&2
             exit 1
           fi
@@ -86,7 +93,7 @@ jobs:
           echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
 
       # One rolling release keeps a stable download URL:
-      # https://github.com/<owner>/<repo>/releases/download/android/rakazo.apk
+      # https://github.com/<owner>/<repo>/releases/download/android/alma.apk
       # It never becomes GitHub's "latest" release, which the desktop updater reads. An existing
       # release is updated in place: the new APK is uploaded under a temporary name before the old
       # one is removed, so a failed run leaves the previous download working.
@@ -103,20 +110,20 @@ jobs:
               cat "$RUNNER_TEMP/view.err" >&2
               exit 1
             fi
-            gh release create "$RELEASE_TAG" "$RUNNER_TEMP/rakazo.apk" \
+            gh release create "$RELEASE_TAG" "$RUNNER_TEMP/alma.apk" \
               --target "$GITHUB_SHA" \
               --title "$title" \
-              --notes "Install rakazo.apk on your Android phone. It updates itself over the air." \
+              --notes "Install alma.apk on your Android phone. It updates itself over the air." \
               --latest=false
             exit 0
           fi
 
-          staged="rakazo-$VERSION_CODE.apk"
-          cp "$RUNNER_TEMP/rakazo.apk" "$RUNNER_TEMP/$staged"
+          staged="alma-$VERSION_CODE.apk"
+          cp "$RUNNER_TEMP/alma.apk" "$RUNNER_TEMP/$staged"
           gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/$staged" --clobber
           assets="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq '.assets')"
           staged_id="$(jq -r --arg name "$staged" '.[] | select(.name == $name) | .id' <<< "$assets")"
-          old_id="$(jq -r '.[] | select(.name == "rakazo.apk") | .id' <<< "$assets")"
+          old_id="$(jq -r '.[] | select(.name == "alma.apk") | .id' <<< "$assets")"
           if [[ -z "$staged_id" ]]; then
             echo "The uploaded $staged is missing from the release; leaving the previous APK in place." >&2
             exit 1
@@ -125,11 +132,11 @@ jobs:
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old_id"
           fi
           for attempt in 1 2 3; do
-            if gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/assets/$staged_id" -f name=rakazo.apk > /dev/null; then
+            if gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/assets/$staged_id" -f name=alma.apk > /dev/null; then
               break
             fi
             if [[ "$attempt" == 3 ]]; then
-              echo "Could not rename $staged to rakazo.apk; rename it on the release page." >&2
+              echo "Could not rename $staged to alma.apk; rename it on the release page." >&2
               exit 1
             fi
             sleep 5

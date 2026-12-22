@@ -1,6 +1,5 @@
 import { hostname } from "node:os";
 import type {
-  AdapterContext,
   AgentRuntime,
   ArtifactStore,
   BackgroundJobPayloads,
@@ -38,10 +37,6 @@ import { reconcileCloudAgents } from "../../cloud-agents/cloud-agent-service.js"
 import { browserEgressRouteIssuer } from "../../computers/browser-egress-run.js";
 import { createIdleComputerSweeper } from "../../computers/computer-idle.js";
 import { reconcileComputerUpdates } from "../../computers/computer-update.js";
-import { EmailImapConnector } from "../../email-imap-connector.js";
-import { deploymentGoogleClientId, googleRunAuthConfigs } from "../../google-oauth.js";
-import { readGooglePickerEnv, readGoogleScopeMode } from "../../google-scope-mode.js";
-import { GoogleWorkspaceConnector, googleWorkspaceClient } from "../../google-workspace.js";
 import { createConnectorStack } from "../../integrations/connector-registry.js";
 import type { RemoteConnectorDependencies } from "../../integrations/installed-connectors.js";
 import { InstalledConnectorProvider } from "../../integrations/installed-connectors.js";
@@ -55,8 +50,6 @@ import {
   McpOAuthDefaultClientSettings,
   parseMcpOAuthDefaultClients,
 } from "../../mcp/oauth/mcp-oauth-default-clients.js";
-import type { McpOAuthPreset } from "../../mcp-oauth-presets.js";
-import { parseMcpOAuthPresetClients } from "../../mcp-oauth-presets.js";
 import { reconcileMediaVideos } from "../../media/media-video-poll.js";
 import { createMessagingContextLoader } from "../../messaging/messaging-context.js";
 import { MessagingDelivery } from "../../messaging/messaging-delivery.js";
@@ -83,6 +76,7 @@ import {
 import type { DigitalOceanEnvironmentValues } from "../../providers/integration/digitalocean/digitalocean-connector.js";
 import {
   DigitalOceanConnector,
+  digitalOceanActionGatewayTokenFromEnv,
   digitalOceanConfigFromEnv,
   isDigitalOceanEnabled,
 } from "../../providers/integration/digitalocean/digitalocean-connector.js";
@@ -114,18 +108,6 @@ import { createJobReconciler } from "../wakeups/job-reconciler.js";
 export interface RunRuntimeEnv extends PipedreamEnvironmentValues, DigitalOceanEnvironmentValues {
   dataDir: string;
   composioApiKey: string | undefined;
-  /** ALMA_GOOGLE_BYO_OAUTH is exactly true. Off leaves Google sign-in unchanged. */
-  googleByoOauth?: boolean;
-  /** ALMA_COMPOSIO_INTEGRATIONS is exactly true. Off keeps ALMA's Google connector. */
-  composioIntegrations?: boolean;
-  /** ALMA_EMAIL_IMAP_CONNECTOR is exactly true. Off hides the mailbox connector. */
-  emailImapConnector?: boolean;
-  /** ALMA_GOOGLE_OAUTH_CLIENT_ID when it is a Google client id. */
-  googleOAuthClientId?: string;
-  /** Exactly `restricted`, or `limited` for every other value. */
-  googleScopeMode: "limited" | "restricted";
-  /** Browser key and Cloud project number for choosing Drive files. Null when unset. */
-  googlePicker: { apiKey: string; appId: string } | null;
   cursorApiKey: string | undefined;
   deploymentModelKey: string | undefined;
   deploymentModelConfigured: boolean;
@@ -138,7 +120,6 @@ export interface RunRuntimeEnv extends PipedreamEnvironmentValues, DigitalOceanE
   mcpStdioAllowedCommands: string[];
   mcpStdio: ReturnType<typeof mcpStdioOptionsFromEnv>;
   mcpAllowPrivateEndpoint: boolean;
-  mcpOAuthPresets?: readonly McpOAuthPreset[];
   /** Clients registered for every user, keyed by authorization server (MCP_OAUTH_DEFAULT_CLIENTS). */
   mcpOAuthDefaultClients: McpOAuthDefaultClients;
   deploymentLabs: LabFeature[];
@@ -165,12 +146,6 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
     dataDir: source.DATA_DIR ?? "./data",
     encryptionKey: resolveEncryptionKey(source),
     composioApiKey: source.COMPOSIO_API_KEY,
-    googleByoOauth: source.ALMA_GOOGLE_BYO_OAUTH === "true",
-    composioIntegrations: source.ALMA_COMPOSIO_INTEGRATIONS === "true",
-    emailImapConnector: source.ALMA_EMAIL_IMAP_CONNECTOR === "true",
-    googleOAuthClientId: deploymentGoogleClientId(source.ALMA_GOOGLE_OAUTH_CLIENT_ID) ?? undefined,
-    googleScopeMode: readGoogleScopeMode(source),
-    googlePicker: readGooglePickerEnv(source),
     cursorApiKey: source.CURSOR_API_KEY,
     deploymentModelKey: deploymentModel.key,
     deploymentModelConfigured: deploymentModel.configured,
@@ -185,13 +160,12 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
       .filter(Boolean),
     mcpStdio: mcpStdioOptionsFromEnv(source),
     mcpAllowPrivateEndpoint: source.MCP_ALLOW_PRIVATE_ENDPOINT === "true",
-    mcpOAuthPresets: parseMcpOAuthPresetClients(source.MCP_OAUTH_PRESET_CLIENTS),
     mcpOAuthDefaultClients: parseMcpOAuthDefaultClients(source.MCP_OAUTH_DEFAULT_CLIENTS),
     pipedreamClientId: source.PIPEDREAM_CLIENT_ID,
     pipedreamClientSecret: source.PIPEDREAM_CLIENT_SECRET,
     pipedreamProjectId: source.PIPEDREAM_PROJECT_ID,
     pipedreamEnvironment: source.PIPEDREAM_ENVIRONMENT,
-    digitaloceanActionGatewayToken: source.DIGITALOCEAN_ACTION_GATEWAY_TOKEN,
+    digitaloceanActionGatewayToken: digitalOceanActionGatewayTokenFromEnv(source),
     deploymentLabs: deploymentLabsFromEnv(source),
     ...phoneCallSettings(source),
     maxUploadSizeBytes: uploadSizeFromEnv(source),
@@ -212,14 +186,6 @@ export interface ConnectorRuntimeOverrides {
   connectors?: ConnectorProvider[];
 }
 
-/** Gmail, Calendar, and Drive leave the Composio catalog only while ALMA's Google connector is registered. */
-export function omitWorkspaceFromComposioCatalog(
-  env: Pick<RunRuntimeEnv, "composioIntegrations">,
-  googleRegistered: boolean,
-): boolean {
-  return env.composioIntegrations === true ? false : googleRegistered;
-}
-
 /** MCP, installed and integration connectors, in the one registry runs use. */
 export function createConnectorRuntime(
   env: RunRuntimeEnv,
@@ -238,42 +204,11 @@ export function createConnectorRuntime(
     secrets,
     env.mcpOAuthDefaultClients,
   );
-  // Exactly ALMA_COMPOSIO_INTEGRATIONS=true uses upstream's Composio catalog for every app.
-  const composioCatalog = env.composioIntegrations === true;
-  const workspace = composioCatalog
-    ? null
-    : googleWorkspaceClient({
-        clientId: env.googleOAuthClientId,
-        presets: env.mcpOAuthPresets ?? [],
-        webOrigin: env.webOrigin,
-      });
-  const google = workspace
-    ? new GoogleWorkspaceConnector(prisma, secrets, workspace, {
-        mode: env.googleScopeMode,
-        picker: env.googlePicker,
-        signingKey: env.encryptionKey,
-      })
-    : undefined;
-  const authConfigIdsFor =
-    composioCatalog || !env.googleByoOauth
-      ? undefined
-      : (context: AdapterContext, toolkits: string[]) =>
-          googleRunAuthConfigs(prisma, secrets, context, toolkits);
-  const composioConnector =
-    composio ??
-    (isComposioEnabled(env.composioApiKey)
-      ? new ComposioConnector({
-          apiKey: env.composioApiKey,
-          authConfigIdsFor,
-          omitWorkspaceCatalog: omitWorkspaceFromComposioCatalog(env, Boolean(google)),
-        })
-      : undefined);
   const mcpOAuth = new McpOAuthBroker(
     prisma,
     secrets,
     network,
     env.mcpAllowPrivateEndpoint,
-    env.mcpOAuthPresets,
     deps.jobs,
     mcpOAuthDefaults,
   );
@@ -287,7 +222,6 @@ export function createConnectorRuntime(
       network,
       events: deps.events,
       allowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
-      blockWorkspacePreview: Boolean(google),
     },
     mcpOAuth,
   );
@@ -312,22 +246,16 @@ export function createConnectorRuntime(
     network,
     env.mcpAllowPrivateEndpoint,
   );
-  const integrationSettings = new IntegrationProviderSettings(
-    prisma,
-    secrets,
-    env.encryptionKey,
-    {
-      composio: composioConnector,
-      pipedream,
-      digitalocean,
-    },
-    undefined,
-    authConfigIdsFor,
-  );
-  const emailImap = env.emailImapConnector ? new EmailImapConnector(prisma, secrets) : undefined;
+  const integrationSettings = new IntegrationProviderSettings(prisma, secrets, env.encryptionKey, {
+    composio:
+      composio ??
+      (isComposioEnabled(env.composioApiKey)
+        ? new ComposioConnector({ apiKey: env.composioApiKey })
+        : undefined),
+    pipedream,
+    digitalocean,
+  });
   const stack = createConnectorStack(composio, [
-    ...(google ? [google] : []),
-    ...(emailImap ? [emailImap] : []),
     installed,
     ...integrationSettings
       .providers()
@@ -350,7 +278,6 @@ export function createConnectorRuntime(
     installed,
     integrationSettings,
     stack,
-    google,
     userCloudAgents,
     networkFetch: network?.fetch,
   };
@@ -554,6 +481,7 @@ type JobReconcilerDeps = Parameters<typeof createJobReconciler>[0];
 export function createRunReconciler(
   deps: Pick<
     ExecutorDeps,
+    | "analytics"
     | "phoneCalls"
     | "prisma"
     | "jobs"
@@ -597,6 +525,7 @@ export function createRunReconciler(
           }
         : undefined,
     reconcileModelCredits: createModelCreditReconciler({
+      analytics: deps.analytics,
       prisma,
       lookup: deploymentModelUsageLookup(),
       lookupForOffering: (offering) => modelCreditUsageLookup(prisma, deps.secretStore, offering),
@@ -616,12 +545,9 @@ export function createRunReconciler(
       securityEventRetentionDays(),
     ),
     reconcileAuditLog: createAuditLogReconciler(prisma, auditLogConfig()),
-    reconcileChatHistoryRetention:
-      chatHistoryDays === null
-        ? undefined
-        : createChatHistoryPruner(prisma, chatHistoryDays, {
-            onPinsRemoved: (spaceId) => deps.events.publishSpaceChange?.(spaceId, "messagePins"),
-          }),
+    reconcileChatHistoryRetention: createChatHistoryPruner(prisma, chatHistoryDays, {
+      onChange: (spaceId, kind) => deps.events.publishSpaceChange?.(spaceId, kind),
+    }),
     reconcileNativeCalendarRetention: createRetentionPruner(
       "native_calendar_requests",
       (now) => pruneExpiredNativeCalendarRequests(prisma, now),

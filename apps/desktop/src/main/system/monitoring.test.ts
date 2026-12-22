@@ -75,6 +75,8 @@ describe("desktop monitoring", () => {
 
   it("reports only from packaged release-workflow builds", async () => {
     const { desktopReportsErrors } = await import("./monitoring.js");
+    expect(desktopReportsErrors(true, "1")).toBe(false);
+    vi.stubEnv("ALMA_ENABLE_MONITORING", "1");
     expect(desktopReportsErrors(true, "1")).toBe(true);
     expect(desktopReportsErrors(true, "")).toBe(false);
     expect(desktopReportsErrors(false, "1")).toBe(false);

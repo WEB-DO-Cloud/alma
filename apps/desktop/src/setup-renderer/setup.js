@@ -86,8 +86,6 @@
 
   let defaultLocalUrl = "";
   let cloudUrl = "";
-  /** Packaged ALMA hides This computer. Missing means show it, so an old bridge still works. */
-  let localServer = true;
   /** Bumped on user edits, mode switches, and new async runs; a run left behind is stale. */
   let requestGeneration = 0;
   /** Generation of the check in flight; an edit or mode switch retires it and releases its lock. */
@@ -107,7 +105,7 @@
 
   function selectedMode() {
     const checked = form.querySelector('input[name="mode"]:checked');
-    return checked === null ? "cloud" : checked.value;
+    return checked === null ? "existing" : checked.value;
   }
 
   function setStatus(message, tone, fromCheck = false) {
@@ -129,20 +127,9 @@
     serverHeaders.disabled = locked;
   }
 
-  function applyLocalServer() {
-    const choice = document.querySelector('label[for="mode-new"]');
-    const input = document.getElementById("mode-new");
-    if (choice) choice.hidden = !localServer;
-    if (input) input.disabled = !localServer;
-    if (!localServer && selectedMode() === "new") {
-      const cloud = document.getElementById("mode-cloud");
-      if (cloud) cloud.checked = true;
-    }
-  }
-
   function syncPanels() {
     const mode = selectedMode();
-    panelNew.hidden = !localServer || mode !== "new";
+    panelNew.hidden = mode !== "new";
     panelExisting.hidden = mode !== "existing";
     checkButton.hidden = mode !== "existing";
     // Only This computer can be waiting on Docker, where setup looks again on its own.
@@ -502,12 +489,10 @@
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const mode = selectedMode();
-    if (mode === "new") {
-      if (!localServer) return;
-      // Without Docker the main button is the download; setup keeps looking for Docker meanwhile.
-      if (lastStack?.phase === "docker-missing") void bridge.openLink("docker-download");
-      else void runStack();
-    }
+    // Without Docker the main button is the download; setup keeps looking for Docker meanwhile.
+    if (mode === "new" && lastStack?.phase === "docker-missing")
+      void bridge.openLink("docker-download");
+    else if (mode === "new") void runStack();
     // Cloud is an existing server at a fixed address.
     else if (mode === "cloud") void save("existing", cloudUrl);
     else {
@@ -523,7 +508,7 @@
       wakePoll?.();
       // A follow that ended on an error restarts here instead of leaving the panel frozen;
       // hold the controls until it has rendered the state it is restarting on.
-      if (localServer && !stackPolling && selectedMode() === "new") {
+      if (!stackPolling && selectedMode() === "new") {
         // A background look for Docker keeps the download button usable.
         if (!dockerRechecking) setBusy(true);
         void followStack();
@@ -546,9 +531,7 @@
       if (state === null) throw new Error("Setup is not active");
       defaultLocalUrl = state.defaultLocalUrl;
       cloudUrl = state.cloudUrl;
-      localServer = state.localServer !== false;
-      applyLocalServer();
-      if (state.saved !== null && (localServer || state.saved.mode !== "new")) {
+      if (state.saved !== null) {
         const savedCloud = state.saved.mode === "existing" && state.saved.serverUrl === cloudUrl;
         const mode = savedCloud ? "cloud" : state.saved.mode;
         const modeInput = document.querySelector(`input[name="mode"][value="${mode}"]`);
@@ -561,16 +544,10 @@
           serverHeadersSection.open = true;
         }
       }
-      // No saved server of their own: the field offers ALMA Cloud, which they can replace.
-      const savedOwnServer =
-        state.saved !== null &&
-        state.saved.mode === "existing" &&
-        state.saved.serverUrl !== cloudUrl;
-      if (!savedOwnServer) serverUrl.value = cloudUrl;
       // Only resume a local start for local setup or onboarding. A running stack
       // can belong to another server window.
       const stack = state.saved?.mode === "existing" ? null : await bridge.stack.state();
-      const attached = localServer && stack !== null && stack.phase !== "idle";
+      const attached = stack !== null && stack.phase !== "idle";
       if (attached) document.getElementById("mode-new").checked = true;
       syncPanels();
       setBusy(false);

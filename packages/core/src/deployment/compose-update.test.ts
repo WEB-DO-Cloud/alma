@@ -636,13 +636,10 @@ describe("managed env assignments", () => {
 describe("sidecar boundary validation", () => {
   it("normalizes a request the API already validated", () => {
     expect(
-      validateUpdateRequest({
-        repoUrl: "https://github.com/WEB-DO-Cloud/alma.git",
-        branch: " main ",
-      }),
+      validateUpdateRequest({ repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean.git", branch: " main " }),
     ).toEqual({
       request: {
-        repoUrl: "https://github.com/WEB-DO-Cloud/alma.git",
+        repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean.git",
         branch: "main",
         official: true,
         channel: "stable",
@@ -650,13 +647,13 @@ describe("sidecar boundary validation", () => {
     });
     expect(
       validateUpdateRequest({
-        repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+        repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
         branch: "main",
         channel: "main",
       }),
     ).toEqual({
       request: {
-        repoUrl: "https://github.com/WEB-DO-Cloud/alma",
+        repoUrl: "https://github.com/WEB-DO-Cloud/alma-clean",
         branch: "main",
         official: true,
         channel: "main",

@@ -79,7 +79,6 @@ function BotProfileScreen() {
             color={bot.color}
             avatarSet={bot.avatarSet}
             identity={bot.id}
-            kind={bot.kind}
             size={96}
             status={bot.status}
           />

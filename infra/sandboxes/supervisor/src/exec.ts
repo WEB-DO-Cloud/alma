@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { COMPUTER_HOME } from "@rakazo/core/computer-home";
 import { BoundedCommandOutput } from "@rakazo/core/node/sandbox-command";
 import type Docker from "dockerode";
 import type { z } from "zod";
@@ -63,10 +62,10 @@ async function execContainerCommand(
     AttachStdout: true,
     AttachStderr: true,
     ...(options.signal ? { AttachStdin: true } : {}),
-    WorkingDir: options.workingDir ?? COMPUTER_HOME,
+    WorkingDir: options.workingDir ?? "/home/rakazo",
     Env: options.env ?? [
       "DISPLAY=:1",
-      `HOME=${COMPUTER_HOME}`,
+      "HOME=/home/rakazo",
       "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     ],
   });
@@ -214,8 +213,8 @@ async function writeFileInContainer(
     AttachStdin: true,
     AttachStdout: true,
     AttachStderr: true,
-    WorkingDir: COMPUTER_HOME,
-    Env: [`HOME=${COMPUTER_HOME}`],
+    WorkingDir: "/home/rakazo",
+    Env: ["HOME=/home/rakazo"],
   });
   const stream = await exec.start({ hijack: true, stdin: true });
   const chunks: Buffer[] = [];

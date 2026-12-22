@@ -25,7 +25,7 @@ import { fetchFresh, writeSaved } from "@rakazo/core/query";
 import { includedVoiceOption } from "@rakazo/i18n/voice";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import { isCancelledError } from "@tanstack/react-query";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 import { DisclosureRow } from "../../components/models/model-connection-fields";
@@ -55,6 +55,7 @@ import { queryClient, rpcQuery } from "../../lib/query/query";
 import type { SettingsTarget } from "../../lib/query/settings-target";
 import { settingsRpc, settingsTarget } from "../../lib/query/settings-target";
 import { loadDeviceVoiceEnabled, saveDeviceVoiceEnabled } from "../../lib/voice/device-voice";
+import { VoiceIdLookupSection } from "../../lib/voice/VoiceIdLookupSection";
 import { speakText } from "../../lib/voice/voice";
 import { createVoiceStyles } from "../../lib/voice/voice-settings-styles";
 
@@ -102,10 +103,6 @@ export default function VoiceSettings() {
   const deviceSettings = scope === "account";
   const styles = useThemedStyles(createVoiceStyles);
   const { t } = useLingui();
-  const router = useRouter();
-  useEffect(() => {
-    if (typeof router.replace === "function") router.replace("/account");
-  }, [router]);
   const [cached] = useState(() => cachedVoiceSettings(target));
   const [catalog, setCatalog] = useState<VoiceCatalogEntry[]>(cached?.catalog ?? []);
   const [credentials, setCredentials] = useState<VoiceCredential[]>(cached?.credentials ?? []);
@@ -118,6 +115,7 @@ export default function VoiceSettings() {
   const [provider, setProvider] = useState(cached?.provider ?? "");
   const [apiKey, setApiKey] = useState("");
   const [voiceId, setVoiceId] = useState(cached?.credential?.voiceId ?? "");
+  const [resolvedVoices, setResolvedVoices] = useState<Record<string, VoiceInfo>>({});
   const [speechModel, setSpeechModel] = useState(cached?.credential?.speechModel ?? "");
   const [baseUrl, setBaseUrl] = useState(cached?.credential?.endpoint ?? "");
   const [ttsModel, setTtsModel] = useState(cached?.credential?.ttsModel ?? "");
@@ -405,6 +403,15 @@ export default function VoiceSettings() {
   const selfHosted = voiceUsesServerEndpoint(selected);
   const listsSpeechModels = Boolean(selected?.speechModels && credential);
   const speechModelChoices = modelList.provider === provider ? modelList.models : [];
+  const defaultSpeechModelLabel = selected?.defaultSpeechModel
+    ? (speechModelChoices.find((model) => model.id === selected.defaultSpeechModel)?.label ??
+      selected.defaultSpeechModel)
+    : null;
+  const voiceChoices = useMemo(() => {
+    if (!voiceId || voices.some((voice) => voice.id === voiceId)) return voices;
+    const resolved = resolvedVoices[`${provider}:${voiceId}`];
+    return [resolved ?? { id: voiceId, label: voiceId }, ...voices];
+  }, [voices, voiceId, resolvedVoices, provider]);
   useEffect(() => {
     if (!listsSpeechModels || !provider) return;
     let current = true;
@@ -562,8 +569,8 @@ export default function VoiceSettings() {
     }
   }
 
-  async function chooseVoice(nextVoiceId: string) {
-    if (pending !== null) return;
+  async function chooseVoice(nextVoiceId: string): Promise<boolean> {
+    if (pending !== null) return false;
     loadRevision.current++;
     setVoiceId(nextVoiceId);
     setPending("voice");
@@ -591,11 +598,19 @@ export default function VoiceSettings() {
       await load(selected?.id, { keepForm: true }).catch((err: unknown) =>
         setError(errorText(err, t`Could not load voice settings`)),
       );
+      return true;
     } catch (err) {
       setError(errorText(err, t`Could not save that voice`));
+      return false;
     } finally {
       setPending(null);
     }
+  }
+
+  async function confirmLookedUpVoice(voice: VoiceInfo): Promise<boolean> {
+    if (!selected) return false;
+    setResolvedVoices((current) => ({ ...current, [`${selected.id}:${voice.id}`]: voice }));
+    return chooseVoice(voice.id);
   }
 
   async function testVoice() {
@@ -851,7 +866,12 @@ export default function VoiceSettings() {
                     label={t`Speech model`}
                     disabled={pending !== null}
                     choices={[
-                      { key: "", label: t`Default` },
+                      {
+                        key: "",
+                        label: defaultSpeechModelLabel
+                          ? t`Default (${defaultSpeechModelLabel})`
+                          : t`Default`,
+                      },
                       ...(speechModel &&
                       !speechModelChoices.some((model) => model.id === speechModel)
                         ? [{ key: speechModel, label: speechModel }]
@@ -878,19 +898,21 @@ export default function VoiceSettings() {
                   onChangeText={edit("speechModel", setSpeechModel)}
                   onBlur={() => void saveSpeechModel()}
                   onSubmitEditing={() => void saveSpeechModel()}
-                  placeholder={t`Optional`}
+                  placeholder={
+                    defaultSpeechModelLabel ? t`Default (${defaultSpeechModelLabel})` : t`Optional`
+                  }
                   placeholderTextColor={native.tertiaryLabel}
                   style={styles.input}
                 />
               )}
             </>
           ) : null}
-          {voices.length ? (
+          {voices.length || (voiceChoices.length && !selected.freeformVoice) ? (
             <View style={styles.group}>
               <MenuPicker
                 label={t`Voice`}
                 disabled={pending !== null}
-                choices={voices.map((voice) => ({ key: voice.id, label: voice.label }))}
+                choices={voiceChoices.map((voice) => ({ key: voice.id, label: voice.label }))}
                 value={voiceId}
                 onChange={(key) => void chooseVoice(key)}
               />
@@ -917,6 +939,16 @@ export default function VoiceSettings() {
                 style={styles.input}
               />
             </>
+          ) : null}
+          {credential && selected.voiceLookup ? (
+            <VoiceIdLookupSection
+              key={selected.id}
+              provider={selected.id}
+              target={target}
+              disabled={pending !== null}
+              onConfirm={confirmLookedUpVoice}
+              onError={setError}
+            />
           ) : null}
         </>
       ) : null}

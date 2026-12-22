@@ -25,7 +25,6 @@ import {
   parseSetupInput,
   RAKAZO_CLOUD_URL,
   serversAfterSwitch,
-  showLocalServerChoice,
 } from "./setup-config.js";
 import { clearSetup, readSavedSetup, writeSetup } from "./setup-store.js";
 
@@ -246,7 +245,7 @@ type SetupIpcDeps = {
   applyPendingLinks: () => void;
 };
 
-/** The setup window's IPC. The channel map keeps a connected Rakazo server from calling any of it. */
+/** The setup window's IPC. The channel map keeps a connected ALMA server from calling any of it. */
 export function registerSetupIpc({
   userDataDir,
   appOpener,
@@ -281,10 +280,6 @@ export function registerSetupIpc({
     return {
       defaultLocalUrl: desktop.localStack.webUrl(),
       cloudUrl: RAKAZO_CLOUD_URL,
-      localServer: showLocalServerChoice({
-        packaged: app.isPackaged,
-        localServerEnv: process.env.ALMA_DESKTOP_LOCAL_SERVER,
-      }),
       saved: resuming ? null : (context?.saved ?? null),
       error: desktop.setupError ?? undefined,
     };

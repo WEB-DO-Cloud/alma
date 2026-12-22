@@ -10,8 +10,14 @@ import {
   isCancelledTrial,
   MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
+  offeredCreditAmounts,
 } from "@rakazo/contracts";
-import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
+import {
+  formatComputerHoursLeft,
+  ownKeySubscriptionCents,
+  subscribedTier,
+  tierPriceCents,
+} from "@rakazo/core";
 import {
   billingDateLabel,
   formatBillingAmount,
@@ -34,7 +40,6 @@ import { useState } from "react";
 import { analyticsSurface } from "../../lib/platform/desktop";
 import { useSave } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
-import { PlanClarityCopy } from "../activation";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { SettingsCard } from "../settings/SettingsRows";
 import { ComputerUsage } from "./ComputerUsage";
@@ -156,27 +161,26 @@ export function ModelCreditsSettings({
   const freeUntil = status.byokFreeUntil
     ? formatBillingDate(status.byokFreeUntil, i18n.locale || "en")
     : null;
-  const price = status.byokPriceCents
-    ? formatBillingAmount(status.byokPriceCents, "usd", i18n.locale)
-    : null;
+  const price =
+    !status.storeManaged && status.byokPriceCents
+      ? formatBillingAmount(status.byokPriceCents, "usd", i18n.locale)
+      : null;
   const annualPrice = status.byokAnnualPriceCents
     ? formatBillingAmount(status.byokAnnualPriceCents, "usd", i18n.locale)
     : null;
   // A live subscription without monthly credits is the own-key plan, at the price it was bought at.
   const ownKeyCents = ownKeySubscriptionCents(status);
-  const ownKeyPlan = ownKeyCents
-    ? {
-        price: formatBillingPrice(
-          {
-            amount: ownKeyCents,
-            currency: "usd",
-            interval: status.byokInterval ?? "month",
-            intervalCount: 1,
-          },
-          i18n.locale,
-        ),
-        date: billingDateLabel(status, i18n.locale || "en"),
-      }
+  const ownKeyDate = billingDateLabel(status, i18n.locale || "en");
+  const ownKeyPrice = ownKeyCents
+    ? formatBillingPrice(
+        {
+          amount: ownKeyCents,
+          currency: "usd",
+          interval: status.byokInterval ?? "month",
+          intervalCount: 1,
+        },
+        i18n.locale,
+      )
     : null;
   const yearlySavings = byokYearlySwitchSavings(status);
   const tiers = status.byokTiers ?? [];
@@ -210,16 +214,15 @@ export function ModelCreditsSettings({
     : null;
   return (
     <div data-testid="model-credits" className="space-y-5">
-      <PlanClarityCopy status={status} />
-      {ownKeyPlan ? (
+      {ownKeyPrice || status.storeManaged ? (
         <SettingsCard data-testid="own-key-plan">
           <SectionHeading variant="label">
             <Trans>Your subscription or API key</Trans>
           </SectionHeading>
-          <p className="mt-2 text-display font-medium tabular-nums">{ownKeyPlan.price}</p>
-          {ownKeyPlan.date ? (
-            <p className="mt-2 text-body text-muted-foreground">{ownKeyPlan.date}</p>
+          {ownKeyPrice ? (
+            <p className="mt-2 text-display font-medium tabular-nums">{ownKeyPrice}</p>
           ) : null}
+          {ownKeyDate ? <p className="mt-2 text-body text-muted-foreground">{ownKeyDate}</p> : null}
           {currentTier ? (
             <p className="mt-2 text-body text-muted-foreground">
               {tierChange
@@ -336,7 +339,9 @@ export function ModelCreditsSettings({
           <SectionHeading variant="label">
             <Trans>Computer hours left</Trans>
           </SectionHeading>
-          <p className="mt-2 text-display font-medium tabular-nums">{status.computerHoursLeft}</p>
+          <p className="mt-2 text-display font-medium tabular-nums">
+            {formatComputerHoursLeft(status.computerHoursLeft, i18n.locale || "en")}
+          </p>
           {status.computerHoursResetAt ? (
             <p className="mt-2 text-body text-muted-foreground">
               <Trans>
@@ -347,7 +352,10 @@ export function ModelCreditsSettings({
           {status.canManage ? (
             <ComputerUsage standardHours={status.standardComputerHours === true} />
           ) : null}
-          {status.canManage && status.state === "trialing" && !status.cancelAtPeriodEnd ? (
+          {status.canManage &&
+          !status.storeManaged &&
+          status.state === "trialing" &&
+          !status.cancelAtPeriodEnd ? (
             <>
               <p className="mt-2 text-body text-muted-foreground">
                 <Trans>Trials get fewer hours to prevent abuse.</Trans>
@@ -477,6 +485,7 @@ export function ModelCreditsSettings({
             <CreditAmountSelect
               monthly
               compact
+              offered={offeredCreditAmounts(status)}
               value={amount}
               held={
                 recurring
@@ -587,6 +596,7 @@ export function ModelCreditsSettings({
             </DialogDescription>
           </DialogHeader>
           <CreditAmountSelect
+            offered={offeredCreditAmounts(status)}
             value={topupAmount}
             onChange={(next) => setTopupAmount(ModelCreditAmountSchema.parse(next))}
           />

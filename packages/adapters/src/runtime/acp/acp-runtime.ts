@@ -46,16 +46,18 @@ import {
   claimSession,
   findSession,
   forgetSession,
+  isMissingSession,
   keepSession,
   noteReplyElsewhere,
   releaseSession,
   sessionKey,
   takeReplyElsewhere,
+  trackCompactSupport,
 } from "./acp-sessions.js";
-import { contentHash, turnText } from "./acp-turn.js";
+import { contentHash, prepareTurn } from "./acp-turn.js";
 import { unknownToolText } from "./acp-turn.prompt.js";
 
-/** The MCP server name the CLI sees Rakazo's tools under. */
+/** The MCP server name the CLI sees ALMA's tools under. */
 export const ACP_TOOL_SERVER = "rakazo";
 
 /**
@@ -67,8 +69,6 @@ const SCREEN_TOOLS = new Set([...COMPUTER_MODE_TOOLS, ...MODE_SWITCH_TOOLS]);
 
 /** The Agent Client Protocol's error code for a request that needs the agent signed in. */
 const AUTH_REQUIRED = -32000;
-/** JSON-RPC's invalid-params code, which agents answer an unknown session id with. */
-const INVALID_PARAMS = -32602;
 /** The ACP protocol version this client speaks. */
 const PROTOCOL_VERSION = 1;
 /** How many of its own replies a session remembers, to tell them from replies written elsewhere. */
@@ -93,9 +93,9 @@ interface AcpAgentRuntimeOptions {
 /**
  * Runs the turns of the deployment model `descriptor` names through that agent CLI over the Agent
  * Client Protocol; every other model keeps running on `fallback`. The CLI runs the bot's loop with
- * its own tools off: it gets Rakazo's instructions as its system prompt and Rakazo's tools through
- * a loopback MCP endpoint, where each call runs the way any Rakazo tool call runs, approvals and
- * pauses included. Rakazo stores and shows the chat as it does for any bot.
+ * its own tools off: it gets ALMA's instructions as its system prompt and ALMA's tools through
+ * a loopback MCP endpoint, where each call runs the way any ALMA tool call runs, approvals and
+ * pauses included. ALMA stores and shows the chat as it does for any bot.
  */
 export function acpAgentRuntime(
   fallback: AgentRuntime,
@@ -145,6 +145,7 @@ export function acpAgentRuntime(
       // model failure.
       const [backup, ...rest] = request.fallbackModels ?? [];
       if (
+        request.compactSession ||
         started ||
         context?.signal?.aborted ||
         failure instanceof OwnToolUseError ||
@@ -169,7 +170,7 @@ export function acpAgentRuntime(
   return runtime;
 }
 
-/** The CLI used a tool of its own, which Rakazo keeps off. */
+/** The CLI used a tool of its own, which ALMA keeps off. */
 class OwnToolUseError extends Error {}
 
 class TurnAborted extends Error {}
@@ -262,8 +263,10 @@ async function runAcpTurn(
     let afterTool = false;
     let thinking = false;
     let replaying = false;
+    // The CLI may advertise commands before session/new returns its id.
+    const compactSupport = new Map<string, boolean>();
 
-    // One call at a time, as Rakazo's tools expect where one call can change what the next acts on
+    // One call at a time, as ALMA's tools expect where one call can change what the next acts on
     // or pause the turn.
     let toolsDone: Promise<unknown> = Promise.resolve();
     const callTool = (name: string, args: Record<string, unknown>): Promise<CallToolResult> => {
@@ -355,7 +358,7 @@ async function runAcpTurn(
             : typeof update.name === "string"
               ? update.name
               : undefined;
-          // Every call the CLI reports must be one of Rakazo's; anything else means its own
+          // Every call the CLI reports must be one of ALMA's; anything else means its own
           // tools were not off after all.
           if (update.sessionUpdate === "tool_call" || name !== undefined) {
             if (!name || !ownToolCalls.has(name)) refuse(name ?? "an unnamed tool");
@@ -381,6 +384,7 @@ async function runAcpTurn(
     const mcpServers = toolServer ? [toolServer.entry] : [];
 
     const launch = await descriptor.launch({
+      cwd,
       files,
       instructions: request.instructions || fallbackSystemPrompt(false),
       toolServer: ACP_TOOL_SERVER,
@@ -393,10 +397,15 @@ async function runAcpTurn(
       { cwd, env: launch.env },
       {
         onNotification(method, params) {
-          if (method === "session/update" && params.sessionId === sessionId) {
+          if (method !== "session/update") return;
+          const update = params.update as Update | undefined;
+          if (update?.sessionUpdate === "available_commands_update") {
+            trackCompactSupport(compactSupport, params.sessionId, update.availableCommands);
+            return;
+          }
+          if (params.sessionId === sessionId) {
             if (turnState.inFlight) turnState.progress = "acknowledged";
-            const update = params.update;
-            if (update && typeof update === "object") onUpdate(update as Update);
+            if (update && typeof update === "object") onUpdate(update);
           }
         },
         async onRequest(method, params) {
@@ -487,7 +496,7 @@ async function runAcpTurn(
         if (sessionCapabilities.resume) {
           opened = await step(agent.request<Update>("session/resume", resume));
         } else {
-          // Loading replays the session's history as updates; Rakazo already shows it.
+          // Loading replays the session's history as updates; ALMA already shows it.
           replaying = true;
           opened = await step(agent.request<Update>("session/load", resume));
         }
@@ -544,8 +553,16 @@ async function runAcpTurn(
       usedAt: Date.now(),
     };
     const takesImages = Boolean((capabilities.promptCapabilities as Update | undefined)?.image);
-    // A routine resumed after approval has not seen what the bot replied in the chat meanwhile.
-    const turn = turnText(
+    const compact = request.compactSession;
+    current.canCompact = compactSupport.get(activeSessionId) ?? current.canCompact;
+    if (compact && (owner !== "chat" || fresh || !current.canCompact)) {
+      const text = "This session doesn’t offer compaction.";
+      push({ type: "text", text });
+      push({ type: "done", text });
+      return;
+    }
+    if (compact && includeOwnReplies) noteReplyElsewhere(key);
+    const turn = await prepareTurn(
       request,
       current,
       fresh,
@@ -612,7 +629,7 @@ async function runAcpTurn(
         `${descriptor.label} reached its limit of steps in one turn before it finished.`,
       );
     }
-    // Only a finished turn, or one Rakazo cancelled itself, is complete.
+    // Only a finished turn, or one ALMA cancelled itself, is complete.
     if (stopReason !== "end_turn" && !(stopReason === "cancelled" && cancelled)) {
       throw new Error(`${descriptor.label} stopped the turn before it finished.`);
     }
@@ -632,13 +649,16 @@ async function runAcpTurn(
       : !host.pausePending && terminatedReply
         ? terminatedReply
         : !host.pausePending && !replyText.trim() && !request.allowSilentEmpty
-          ? request.emptyResponseText?.trim() || "No response. Try again."
+          ? compact
+            ? "Compaction finished."
+            : request.emptyResponseText?.trim() || "No response. Try again."
           : undefined;
     if (ending) {
       const text = replyText.trim() ? `\n\n${ending}` : ending;
       push({ type: "text", text });
       replyText += text;
     }
+    current.canCompact = compactSupport.get(activeSessionId) ?? current.canCompact;
     turnState.progress = "completed";
     // So the chat's session can tell its own replies from those written elsewhere.
     if (replyText.trim()) {
@@ -656,6 +676,7 @@ async function runAcpTurn(
     // confirms it received the message, so that session can still continue.
     if (
       claimed &&
+      !request.compactSession &&
       turnState.progress !== "preparing" &&
       (!aborted || turnState.progress === "sent")
     ) {
@@ -961,20 +982,4 @@ function toolResult(result: AgentToolResult<unknown>, finishedShells?: string): 
     content: content.length ? content : [{ type: "text", text: "ok" }],
     ...(details?.error != null || details?.isError === true ? { isError: true } : {}),
   };
-}
-
-/**
- * Whether the CLI refused a resume because it has no such session: the protocol's invalid-params
- * answer, or a message saying so. Any other error is not a reason to drop the session.
- */
-function isMissingSession(
-  error: unknown,
-  descriptor: AcpAgentDescriptor,
-): error is AcpRequestError {
-  return (
-    error instanceof AcpRequestError &&
-    (error.code === INVALID_PARAMS ||
-      /not\s*found|no such session|unknown session/i.test(error.message) ||
-      descriptor.isMissingSession?.(error) === true)
-  );
 }

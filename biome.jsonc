@@ -22,9 +22,9 @@
       "!**/verify-report",
       "!**/data",
       "!**/*.astro",
-      "!**/apps/www",
-      "!**/packages/adapters/src/builtin-skills",
-      "!**/packages/adapters/src/builtin-skill-assets.ts"
+      "!**/apps/www/.astro",
+      "!**/apps/www/.vercel",
+      "!**/apps/www/**/*.{css,json,mjs}"
     ]
   },
   "plugins": [

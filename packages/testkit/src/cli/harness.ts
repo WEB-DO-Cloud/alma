@@ -19,12 +19,14 @@ if (!process.env.VERIFY_PROVIDERS) pinLocalSecretStore();
 const integration = process.argv.includes("--integration");
 const e2e = process.argv.includes("--e2e");
 const sandboxArg = process.argv.find((arg) => arg.startsWith("--sandbox="));
-const specArg = process.argv.find((arg) => arg.startsWith("--spec="));
+const specs = process.argv
+  .filter((arg) => arg.startsWith("--spec="))
+  .map((arg) => arg.slice("--spec=".length));
 const grepArg = process.argv.find((arg) => arg.startsWith("--grep="));
 const shardArg = process.argv.find((arg) => arg.startsWith("--shard="));
 const runtimeArg = process.argv.find((arg) => arg.startsWith("--runtime="));
 const sandboxProvider = sandboxArg?.slice("--sandbox=".length) ?? "fake";
-const e2eSpec = specArg?.slice("--spec=".length);
+const [e2eSpec] = specs;
 const e2eGrep = grepArg?.slice("--grep=".length);
 const shard = shardArg?.slice("--shard=".length);
 const agentRuntime = runtimeArg?.slice("--runtime=".length) ?? "scripted";
@@ -88,10 +90,6 @@ async function main() {
     process.env.WAKEUP_DRIVER = "memory";
     process.env.SANDBOX_PROVIDER = sandboxProvider;
     process.env.AGENT_RUNTIME = agentRuntime;
-    // The managed model defaults on, and a deployment xAI key speaks for every
-    // account. These suites still exercise the model and voice screens, so both stay off.
-    process.env.ALMA_MANAGED_MODEL = "0";
-    delete process.env.XAI_API_KEY;
     process.env.RAKAZO_LIVE_MODEL_CATALOG = "off";
     if (!integration) {
       process.env.PHONE_CALLS_ENABLED = "true";
@@ -150,9 +148,13 @@ async function main() {
         "packages/testkit/src/product/connections.test.ts",
         "packages/testkit/src/product/bot-secrets.test.ts",
       ];
-      // --spec=<part of a path> runs only the matching suites.
-      const selected = e2eSpec ? suites.filter((suite) => suite.includes(e2eSpec)) : suites;
-      if (!selected.length) throw new Error(`No integration suite matches ${e2eSpec}`);
+      // Share one database migration across filters, but never silently skip a missing suite.
+      const selected = new Set(specs.length ? [] : suites);
+      for (const spec of specs) {
+        const matches = suites.filter((suite) => suite.includes(spec));
+        if (!matches.length) throw new Error(`No integration suite matches ${spec}`);
+        for (const suite of matches) selected.add(suite);
+      }
       // Files run in parallel, each on its own copy of the migrated database (pin-test-env.ts).
       await runProcess(
         "pnpm",
@@ -283,12 +285,10 @@ async function main() {
           },
         );
       } catch (error) {
-        const failedRuns = await runAsSystem("list failed agent runs after an E2E failure", () =>
-          handles.prisma.run.findMany({
-            where: { status: "failed" },
-            select: { id: true, error: true },
-          }),
-        );
+        const failedRuns = await handles.prisma.run.findMany({
+          where: { status: "failed" },
+          select: { id: true, error: true },
+        });
         if (failedRuns.length) console.error("Failed agent runs:", failedRuns);
         throw error;
       }

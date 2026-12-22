@@ -101,7 +101,7 @@ class RakazoCallService : Service() {
 
   private fun openApp(): PendingIntent {
     val intent = packageManager.getLaunchIntentForPackage(packageName)
-      ?: Intent(Intent.ACTION_VIEW, android.net.Uri.parse("rakazo://"))
+      ?: Intent(Intent.ACTION_VIEW, android.net.Uri.parse("alma://"))
     intent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
     return PendingIntent.getActivity(
       this,
@@ -130,19 +130,6 @@ class RakazoCallService : Service() {
 
     fun start(context: Context, title: String, onResult: (Boolean) -> Unit) {
       if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-        onResult(false)
-        return
-      }
-      // Without the microphone foreground permission and type (stripped from the
-      // ALMA Play build), the service could never reach the foreground and Android
-      // would crash the app. The call then stays in the app with the screen kept on.
-      if (!ForegroundServiceGate.canStart(
-          context,
-          RakazoCallService::class.java,
-          ForegroundServiceGate.TYPE_MICROPHONE,
-          ForegroundServiceGate.FOREGROUND_SERVICE_MICROPHONE,
-        )
-      ) {
         onResult(false)
         return
       }

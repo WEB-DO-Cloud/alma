@@ -134,7 +134,7 @@ describe("IncusSandboxProvider", () => {
     const fake = new FakeIncus();
     await providerFor(fake).provision({ botId: "bot-a", homePath: "/unused" }, context);
     expect(fake.requests.find((entry) => entry.method === "POST")?.body).toMatchObject({
-      source: { server: "https://ghcr.io", alias: "elie222/rakazo/computer:edge" },
+      source: { server: "https://ghcr.io", alias: "WEB-DO-Cloud/alma-clean/computer:edge" },
       config: { "limits.cpu": "2", "limits.memory": "2GiB", "limits.processes": "2048" },
     });
   });
@@ -150,7 +150,7 @@ describe("IncusSandboxProvider", () => {
     });
     await providerFor(fake).provision({ botId: "bot-a", homePath: "/unused" }, context);
     expect(probes).toBe(2);
-    expect(fake.execs[0]?.body).toMatchObject({ user: 1000, group: 1000, cwd: "/home/alma" });
+    expect(fake.execs[0]?.body).toMatchObject({ user: 1000, group: 1000, cwd: "/home/rakazo" });
   });
 
   it("reconnects to a running instance of the same bot without creating one", async () => {
@@ -593,7 +593,7 @@ describe("IncusSandboxProvider", () => {
     // Setuid programs in the image cannot raise a bot command's privileges.
     expect(exec.command.slice(0, 3)).toEqual(["setpriv", "--no-new-privs", "--"]);
     expect(exec.command).toEqual(
-      expect.arrayContaining(["/home/alma/nested", "TEST_VALUE=value", "printf", "done"]),
+      expect.arrayContaining(["/home/rakazo/nested", "TEST_VALUE=value", "printf", "done"]),
     );
     // The input stream is closed so commands that read stdin see its end.
     expect(exec.inputClosed).toBe(true);
@@ -879,7 +879,7 @@ describe("IncusSandboxProvider", () => {
 
 describe("ociImageSource", () => {
   it.each([
-    ["ghcr.io/elie222/rakazo/computer:edge", "https://ghcr.io", "elie222/rakazo/computer:edge"],
+    ["ghcr.io/web-do-cloud/alma-clean/computer:edge", "https://ghcr.io", "WEB-DO-Cloud/alma-clean/computer:edge"],
     [
       "registry.example.test:5000/computer@sha256:abc",
       "https://registry.example.test:5000",

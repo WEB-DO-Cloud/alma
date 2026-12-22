@@ -138,9 +138,9 @@ describe("desktop release workflow", () => {
       'cp "$RUNNER_TEMP/server-bundle/server-bundle.json" apps/desktop/build/server-bundle.json',
     );
     expect(workflow).toContain("Contents/Resources/server-bundle.json");
-    expect(workflow).toContain("apps/desktop/out/rakazo-server-*.tar.xz");
+    expect(workflow).toContain("apps/desktop/out/alma-server-*.tar.xz");
     expect(workflow).toContain(
-      'test -s "release-artifacts/rakazo-server-darwin-arm64-$RELEASE_VERSION.tar.xz"',
+      'test -s "release-artifacts/alma-server-darwin-arm64-$RELEASE_VERSION.tar.xz"',
     );
     // The previous release finds the next bundle through this asset, beside the archive.
     expect(workflow).toContain("apps/desktop/out/server-bundle.json");
@@ -157,12 +157,6 @@ describe("desktop release workflow", () => {
     expect(releaseScript).toContain("const STABLE_TAG = /^v(\\d+)\\.(\\d+)\\.(\\d+)$/;");
     expect(releaseScript).toContain("must be newer than published release");
     expect(workflow).toContain("group: release-desktop-stable");
-    expect(workflow).toContain("desktop_publish:");
-    const publishGate = [
-      "(github.event_name == 'workflow_dispatch' && inputs.desktop_publish)",
-      " || vars.DESKTOP_PUBLISH == 'true'",
-    ].join("");
-    expect(workflow).toContain(publishGate);
     expect(workflow).toContain("latest.yml");
     expect(workflow).toContain("latest-mac.yml");
     expect(workflow).toContain("latest-linux.yml");
@@ -171,8 +165,5 @@ describe("desktop release workflow", () => {
     );
     expect(workflow).toContain("CHANGELOG.md has no [$version] section");
     expect(workflow).toContain("--draft=false --latest");
-    expect(workflow).toContain('--title "ALMA $RELEASE_TAG"');
-    expect(workflow).toContain('if [[ "$app_id" != "do.alma.desktop" ]]; then');
-    expect(workflow).not.toContain("Rakazo $RELEASE_TAG");
   });
 });

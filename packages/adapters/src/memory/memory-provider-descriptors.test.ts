@@ -255,7 +255,7 @@ describe("memory provider descriptors", () => {
     expect(editing.fill({ endpoint: "https://other.example.test/mcp" }).ready()).toBe(false);
   });
 
-  it("offers a user peer only inside a named workspace, and never one of Rakazo's own", () => {
+  it("offers a user peer only inside a named workspace, and never one of ALMA's own", () => {
     const connecting = form("honcho");
     expect(connecting.shown("apiKey")).toMatchObject({ label: "API key", placeholder: "hch-…" });
     expect(connecting.shown("workspaceId")).toMatchObject({

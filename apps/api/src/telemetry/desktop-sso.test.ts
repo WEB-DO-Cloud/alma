@@ -18,7 +18,7 @@ it("records anonymous desktop stages with the installed version even when servin
       headers: {
         "content-type": "application/json",
         "user-agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Rakazo/0.28.1 Chrome/148 Electron/45.2.3",
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ALMA/0.28.1 Chrome/148 Electron/45.2.3",
         [CLIENT_BUILD_HEADER]: "web/20261213000100",
       },
       body: JSON.stringify(data),
@@ -76,7 +76,7 @@ it("distinguishes the native version from a mobile bundle and falls back to web 
   for (const version of ["0.2.0-beta.1", "unknown"]) {
     await app.request("/", {
       headers: {
-        "user-agent": `Rakazo/${version} Electron/45.2.3`,
+        "user-agent": `ALMA/${version} Electron/45.2.3`,
         [CLIENT_BUILD_HEADER]: "web/20261213000100",
       },
     });

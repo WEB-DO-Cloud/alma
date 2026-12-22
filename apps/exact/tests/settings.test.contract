@@ -47,7 +47,7 @@ test "settings rename the account, and say why when the server refuses" on web, 
   expect text "account-name" == "Ada Lovelace"
   expect disabled "account-save"
 
-test "Account imports a picked Rakazo backup as a ZIP"
+test "Account imports a picked ALMA backup as a ZIP"
   answer fetch "https://rakazo.test/api/account/import" method POST with 200 {"spaces":[{"id":"restored","name":"Saved Space"}]}
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
@@ -567,7 +567,7 @@ test "AI data sharing allows a service after asking, and withdraws them all" on 
   expect tree has "ai-group-model"
   expect tree has "ai-group-memory"
   expect tree missing "ai-group-voice"
-  // Only web addresses become links: Acme's policy and Rakazo's.
+  // Only web addresses become links: Acme's policy and ALMA's.
   expect tree has "ai-privacy-1"
   expect tree missing "ai-privacy-2"
   tap "ai-model:acme"

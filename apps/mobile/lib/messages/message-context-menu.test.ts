@@ -5,7 +5,6 @@ import { buildMessageContextMenu, messageMenuReaction } from "./message-context-
 const labels = {
   reply: "Reply",
   copy: "Copy",
-  report: "Report response",
   copyId: "Copy id",
   react: "React",
   quote: "Quote",

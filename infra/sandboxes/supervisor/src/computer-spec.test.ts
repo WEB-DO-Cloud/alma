@@ -27,7 +27,6 @@ import {
   computerBrowserProxyPacMatches,
   computerComputeGpusMatch,
   computerDnsMatches,
-  computerHomeCurrent,
   computerHomeStorage,
   computerMountsMatch,
   computerNetworkCreateOptions,
@@ -101,15 +100,15 @@ describe("graphical computer spec", () => {
     // Explicit "" stands for unset, so exported RAKAZO_COMPUTER_IMAGE* values cannot leak in.
     expect(resolveComputerImage("", "")).toBe("rakazo/computer:local");
     expect(resolveComputerImage("", "edge")).toBe("rakazo/computer:local");
-    expect(resolveComputerImage("ghcr.io/elie222/rakazo/computer", "edge")).toBe(
-      "ghcr.io/elie222/rakazo/computer:edge",
+    expect(resolveComputerImage("ghcr.io/web-do-cloud/alma-clean/computer", "edge")).toBe(
+      "ghcr.io/web-do-cloud/alma-clean/computer:edge",
     );
-    expect(resolveComputerImage("ghcr.io/elie222/rakazo/computer", "")).toBe(
-      "ghcr.io/elie222/rakazo/computer",
+    expect(resolveComputerImage("ghcr.io/web-do-cloud/alma-clean/computer", "")).toBe(
+      "ghcr.io/web-do-cloud/alma-clean/computer",
     );
     // Compose already appends the tag, so a tagged or pinned image is never tagged twice.
-    expect(resolveComputerImage("ghcr.io/elie222/rakazo/computer:edge", "edge")).toBe(
-      "ghcr.io/elie222/rakazo/computer:edge",
+    expect(resolveComputerImage("ghcr.io/web-do-cloud/alma-clean/computer:edge", "edge")).toBe(
+      "ghcr.io/web-do-cloud/alma-clean/computer:edge",
     );
     expect(resolveComputerImage("registry.example.com:5000/rakazo/computer", "v1.2.3")).toBe(
       "registry.example.com:5000/rakazo/computer:v1.2.3",
@@ -144,17 +143,11 @@ describe("graphical computer spec", () => {
     expect(options.Image).not.toMatch(/alpine/);
     expect(options).not.toHaveProperty("Entrypoint");
     expect(JSON.stringify(options)).not.toMatch(/sleep/);
-    expect(options.Hostname).toBe("alma");
-    expect(options.WorkingDir).toBe("/home/alma");
-    expect(options.HostConfig.Binds).toEqual([
-      "/var/rakazo/homes/abc:/home/alma",
-      "/var/rakazo/homes/abc:/home/rakazo",
-    ]);
+    expect(options.HostConfig.Binds).toEqual(["/var/rakazo/homes/abc:/home/rakazo"]);
     expect(options.Env).toContain(
-      "PATH=/home/alma/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "PATH=/home/rakazo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     );
-    expect(options.Env).toContain("NPM_CONFIG_PREFIX=/home/alma/.local");
-    expect(options.Env).toContain("HOME=/home/alma");
+    expect(options.Env).toContain("NPM_CONFIG_PREFIX=/home/rakazo/.local");
     expect(options.Env?.join("\n")).not.toMatch(/AXIOM_|LOG_LEVEL|LOG_FORMAT/);
     expect(options.ExposedPorts).toEqual({ "6080/tcp": {} });
     // Browser debugging stays inside the computer trust boundary.
@@ -352,7 +345,6 @@ describe("graphical computer spec", () => {
       "srv/docs:/mnt/docs",
       "/srv/docs:mnt/docs",
       "/:/mnt/host",
-      "/srv/docs:/home/alma/docs",
       "/srv/docs:/home/rakazo/docs",
       "/srv/docs:/mnt",
       "/srv/docs:/usr/local/bin",
@@ -388,16 +380,15 @@ describe("graphical computer spec", () => {
     ];
     expect(containerCreateOptions(base).HostConfig.Mounts).toBeUndefined();
     const bound = containerCreateOptions({ ...base, mounts }).HostConfig;
-    expect(bound.Binds).toEqual(["/data/x:/home/alma", "/data/x:/home/rakazo"]);
+    expect(bound.Binds).toEqual(["/data/x:/home/rakazo"]);
     expect(bound.Mounts).toEqual(expected);
     const volume = containerCreateOptions({
       ...base,
       homeVolume: { name: "appdata", subpath: "homes/x" },
       mounts,
     }).HostConfig;
-    expect(volume.Mounts?.[0]).toMatchObject({ Type: "volume", Target: "/home/alma" });
-    expect(volume.Mounts?.[1]).toMatchObject({ Type: "volume", Target: "/home/rakazo" });
-    expect(volume.Mounts?.slice(2)).toEqual(expected);
+    expect(volume.Mounts?.[0]).toMatchObject({ Type: "volume", Target: "/home/rakazo" });
+    expect(volume.Mounts?.slice(1)).toEqual(expected);
   });
 
   it("matches a computer's host mounts to the configured ones", () => {
@@ -644,7 +635,7 @@ describe("graphical computer spec", () => {
   });
 
   it("pulls a missing computer image only from a registry the name spells out", () => {
-    expect(isRegistryQualifiedImage("ghcr.io/elie222/rakazo/computer:edge")).toBe(true);
+    expect(isRegistryQualifiedImage("ghcr.io/web-do-cloud/alma-clean/computer:edge")).toBe(true);
     expect(isRegistryQualifiedImage("registry.test/rakazo/computer@sha256:0123")).toBe(true);
     expect(isRegistryQualifiedImage("localhost:5000/rakazo/computer")).toBe(true);
     expect(isRegistryQualifiedImage("localhost/rakazo/computer:local")).toBe(true);
@@ -953,6 +944,15 @@ describe("graphical computer spec", () => {
     expect(dockerfile).toMatch(/fd --version/);
     expect(dockerfile).toMatch(/file --version/);
     expect(dockerfile).toMatch(/sqlite3 --version/);
+  });
+
+  it("ships network diagnostics that work without privileges", () => {
+    const root = path.resolve(import.meta.dirname, "../../computer");
+    const dockerfile = readFileSync(path.join(root, "Dockerfile"), "utf8");
+    expect(dockerfile).toMatch(/\biputils-ping\b/);
+    expect(dockerfile).toMatch(/\biproute2\b/);
+    expect(dockerfile).toMatch(/ip -V/);
+    expect(dockerfile).toMatch(/ping -V/);
   });
 
   it.skipIf(process.platform === "win32")(
@@ -2731,23 +2731,6 @@ describe("computer resource limits", () => {
   });
 });
 
-describe("computer home mount", () => {
-  it("replaces a computer that only reports the previous home", () => {
-    expect(computerHomeCurrent({})).toBe(true);
-    expect(computerHomeCurrent({ Binds: ["/data/bot:/home/rakazo"] })).toBe(false);
-    expect(
-      computerHomeCurrent({
-        Binds: ["/data/bot:/home/alma", "/data/bot:/home/rakazo"],
-      }),
-    ).toBe(true);
-    expect(
-      computerHomeCurrent({
-        Mounts: [{ Target: "/home/alma" }, { Target: "/home/rakazo" }, { Target: "/mnt/docs" }],
-      }),
-    ).toBe(true);
-  });
-});
-
 describe("computer home storage", () => {
   const runtime = (mount: object) => ({ Mounts: [mount] }) as Docker.ContainerInspectInfo;
   const api = (version: string) => async () => version;
@@ -2772,12 +2755,6 @@ describe("computer home storage", () => {
     });
     expect(options.HostConfig.Binds).toBeUndefined();
     expect(options.HostConfig.Mounts).toEqual([
-      {
-        Type: "volume",
-        Source: "example_appdata",
-        Target: "/home/alma",
-        VolumeOptions: { NoCopy: true, Subpath: "homes/bot" },
-      },
       {
         Type: "volume",
         Source: "example_appdata",

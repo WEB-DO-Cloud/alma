@@ -69,7 +69,7 @@ export function ConversationRow({
   preview: string;
   time: string;
   avatar: ReactNode;
-  unread?: boolean;
+  unread: boolean;
   onPress: () => void;
   onLongPress?: () => void;
   actions?: InboxRowAction[];
@@ -113,7 +113,11 @@ export function ConversationRow({
       <View style={styles.rowBody}>
         <View style={styles.rowTop}>
           <View style={styles.titleRow}>
-            <Text style={styles.name} numberOfLines={1} ellipsizeMode="tail">
+            <Text
+              style={[styles.name, unread && styles.unreadName]}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
               {title}
             </Text>
             {origin ? (
@@ -123,7 +127,11 @@ export function ConversationRow({
             ) : null}
           </View>
           <View style={styles.rowMeta}>
-            {time ? <Text style={styles.time}>{time}</Text> : null}
+            {time ? (
+              <Text style={styles.time} numberOfLines={1}>
+                {time}
+              </Text>
+            ) : null}
             {unread ? <View accessibilityElementsHidden style={styles.unreadDot} /> : null}
           </View>
         </View>
@@ -289,7 +297,6 @@ export const PinnedTiles = memo(function PinnedTiles({
                       color={chat.bot.color || FALLBACK_COLOR}
                       avatarSet={chat.bot.avatarSet}
                       identity={chat.bot.id}
-                      kind={chat.bot.kind}
                       size={32}
                     />
                   ) : (
@@ -332,7 +339,6 @@ export const PinnedTiles = memo(function PinnedTiles({
                     color={chat.bot.color || FALLBACK_COLOR}
                     avatarSet={chat.bot.avatarSet}
                     identity={chat.bot.id}
-                    kind={chat.bot.kind}
                     size={avatarSize}
                     status={chat.bot.status}
                     muted={chat.bot.notifyOnFinish === false}
@@ -343,10 +349,7 @@ export const PinnedTiles = memo(function PinnedTiles({
                 )}
                 <View style={styles.pinnedNameRow}>
                   {unread ? <View accessibilityElementsHidden style={styles.unreadDot} /> : null}
-                  <Text
-                    style={[styles.pinnedName, unread && styles.pinnedUnread]}
-                    numberOfLines={1}
-                  >
+                  <Text style={[styles.pinnedName, unread && styles.unreadName]} numberOfLines={1}>
                     {name}
                   </Text>
                 </View>
@@ -450,7 +453,6 @@ export function ChatSwipe({
               color={target.chat.color || FALLBACK_COLOR}
               avatarSet={target.chat.avatarSet}
               identity={target.chat.id}
-              kind={target.chat.kind}
               size={32}
             />
           ) : (
@@ -498,9 +500,8 @@ export const BotRow = memo(function BotRow({
   const working = isRunWorking(bot.status);
   const waiting = useWaitingOnYou(bot);
   // Spelled out because an explicit label replaces the one built from the row's children.
-  const title = bot.kind === "support" ? t`Support` : bot.name;
   const label = [
-    title,
+    bot.name,
     origin,
     working ? t`Working…` : null,
     waiting ? t`Needs attention` : null,
@@ -516,7 +517,7 @@ export const BotRow = memo(function BotRow({
     <ConversationRow
       origin={origin}
       chatId={bot.id}
-      title={title}
+      title={bot.name}
       preview={preview}
       time={time}
       unread={bot.unread}
@@ -525,16 +526,8 @@ export const BotRow = memo(function BotRow({
         onLongPress || onAction ? t`Long press to pin, move, or silence notifications` : undefined
       }
       onPress={() => onPress(bot)}
-      onLongPress={
-        bot.kind === "support"
-          ? undefined
-          : onLongPress
-            ? () => onLongPress(bot)
-            : onAction
-              ? holdForMenu
-              : undefined
-      }
-      actions={onAction && bot.kind !== "support" ? inboxRowActionList(bot) : undefined}
+      onLongPress={onLongPress ? () => onLongPress(bot) : onAction ? holdForMenu : undefined}
+      actions={onAction ? inboxRowActionList(bot) : undefined}
       onAction={runAction}
       avatar={
         <AvatarRow id={bot.id}>
@@ -542,7 +535,6 @@ export const BotRow = memo(function BotRow({
             color={bot.color || FALLBACK_COLOR}
             avatarSet={bot.avatarSet}
             identity={bot.id}
-            kind={bot.kind}
             size={INBOX_ROW.avatarSize}
             status={bot.status}
             muted={bot.notifyOnFinish === false}
@@ -552,7 +544,7 @@ export const BotRow = memo(function BotRow({
       }
     />
   );
-  return onAction && bot.kind !== "support" ? (
+  return onAction ? (
     <ChatSwipe
       target={{ kind: "bot", chat: bot }}
       onAction={runAction}

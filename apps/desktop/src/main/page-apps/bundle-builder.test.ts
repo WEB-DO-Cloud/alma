@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { helperInfo, pageAppInfo } from "./bundle-builder.js";
 
 describe("pageAppInfo", () => {
-  it("gives the app its own name, identity and icon, and drops Rakazo's links and asset icon", () => {
+  it("gives the app its own name, identity and icon, and drops ALMA's links and asset icon", () => {
     const info = pageAppInfo(
       {
-        CFBundleExecutable: "Rakazo",
-        CFBundleName: "Rakazo",
-        CFBundleIdentifier: "dev.rakazo.desktop",
+        CFBundleExecutable: "ALMA",
+        CFBundleName: "ALMA",
+        CFBundleIdentifier: "do.alma.desktop",
         CFBundleIconName: "Icon",
         CFBundleIconFile: "icon.icns",
-        CFBundleURLTypes: [{ CFBundleURLSchemes: ["alma"] }],
+        CFBundleURLTypes: [{ CFBundleURLSchemes: ["rakazo"] }],
         CFBundleShortVersionString: "0.16.0",
         ElectronAsarIntegrity: { "Resources/app.asar": { hash: "abc" } },
       },
@@ -34,11 +34,11 @@ describe("helperInfo", () => {
     expect(
       helperInfo(
         {
-          CFBundleExecutable: "Rakazo Helper (GPU)",
-          CFBundleIdentifier: "dev.rakazo.desktop.helper.GPU",
+          CFBundleExecutable: "ALMA Helper (GPU)",
+          CFBundleIdentifier: "do.alma.desktop.helper.GPU",
         },
         "Deal Tracker Helper (GPU)",
-        "dev.rakazo.desktop",
+        "do.alma.desktop",
         "dev.rakazo.page-app.app1",
       ),
     ).toEqual({

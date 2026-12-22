@@ -3,7 +3,6 @@ import {
   captureScreenshot,
   completeOnboarding,
   openUserSettings,
-  readRouteJson,
   signup,
 } from "../helpers/helpers";
 
@@ -45,17 +44,12 @@ for (const platform of ["darwin", "linux"]) {
     }, platform);
     let chosen: "this-mac" | null = null;
     await page.route(/\/rpc\/(me|bootstrap)$/, async (route) => {
-      try {
-        const response = await route.fetch();
-        const body = await response.json();
-        const me = route.request().url().endsWith("/me") ? body.json : body.json.me;
-        me.canChooseHostComputer = true;
-        me.computerHost = chosen;
-        await route.fulfill({ response, json: body });
-      } catch {
-        // Reload aborts a request this handler has already started.
-        await route.abort().catch(() => undefined);
-      }
+      const response = await route.fetch();
+      const body = await response.json();
+      const me = route.request().url().endsWith("/me") ? body.json : body.json.me;
+      me.canChooseHostComputer = true;
+      me.computerHost = chosen;
+      await route.fulfill({ response, json: body });
     });
     await page.reload();
     const dialog = page.getByRole("dialog", { name: "Where should bots run?" });
@@ -224,10 +218,8 @@ test("a saved host choice closes when refreshing the profile fails", async ({ pa
       });
       return;
     }
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const body = fetched.body;
+    const response = await route.fetch();
+    const body = await response.json();
     const me = url.endsWith("/me") ? body.json : body.json.me;
     me.canChooseHostComputer = true;
     me.computerHost = null;

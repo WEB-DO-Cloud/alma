@@ -1,13 +1,11 @@
 import { ORPCError } from "@orpc/server";
-import { loadSupportChatwootConfig, supportBotActive } from "@rakazo/adapters";
 import type { Actor, Bot } from "@rakazo/contracts";
 import {
   signupSurveyAnalyticsText,
   signupSurveyAsksTeamSize,
   signupSurveyPersonProperties,
 } from "@rakazo/contracts";
-import { assertThreadVisible, ensureSupportBot } from "@rakazo/db";
-import { getLogger } from "@rakazo/logging";
+import { assertThreadVisible } from "@rakazo/db";
 import { ensureFirstBot } from "../account/first-bot.js";
 import {
   chooseFocus,
@@ -17,15 +15,14 @@ import {
   startOnboarding,
 } from "../account/onboarding.js";
 import { getOnboardingChecklist } from "../account/onboarding-checklist.js";
-import { almaOnboarding } from "../alma-onboarding.js";
 import { enqueueBotIntroRun } from "./bots.js";
 import type { RouterContext } from "./context.js";
 
 export function onboardingRoutes(ctx: RouterContext) {
   const { deps, onboardingDeps, repos, authed } = ctx;
-  const alma = almaOnboarding({ prisma: deps.prisma });
   const firstBotDeps = {
     prisma: deps.prisma,
+    experiments: deps.experiments,
     createBot: repos.createBot,
     introduce: (actor: Actor, bot: Bot) => enqueueBotIntroRun(deps, actor, bot),
     promptFocus: (actor: Actor, botId: string) => promptFocus(onboardingDeps, actor, botId),
@@ -65,20 +62,19 @@ export function onboardingRoutes(ctx: RouterContext) {
         }
         return { ok: true as const };
       }),
-      firstBot: authed.onboarding.firstBot.handler(async ({ context }) => {
-        const created = await ensureFirstBot(firstBotDeps, context.actor);
-        // Chief is created here, not through bots.create, which is the other place the
-        // support bot is ensured. A later open of an existing Chief fills one that is missing.
-        if (supportBotActive(loadSupportChatwootConfig(), context.actor.userId)) {
-          await ensureSupportBot(deps.prisma, {
-            userId: context.actor.userId,
-            spaceId: context.actor.spaceId,
-          }).catch((error) => {
-            getLogger().error("support bot ensure", error);
-          });
-        }
-        return created;
-      }),
+      checklist: authed.onboarding.checklist.handler(({ context }) =>
+        getOnboardingChecklist(
+          {
+            prisma: deps.prisma,
+            billingEnabled: Boolean(deps.billing),
+            analytics: deps.analytics,
+          },
+          context.actor,
+        ),
+      ),
+      firstBot: authed.onboarding.firstBot.handler(async ({ context }) =>
+        ensureFirstBot(firstBotDeps, context.actor),
+      ),
       start: authed.onboarding.start.handler(async ({ context, input }) => ({
         ok: true as const,
         ...(await startOnboarding(onboardingDeps, context.actor, input.botId)),
@@ -115,29 +111,6 @@ export function onboardingRoutes(ctx: RouterContext) {
         }
         return { ok: true as const };
       }),
-      sector: authed.onboarding.sector.handler(async ({ context, input }) =>
-        alma.sector(context.actor, input),
-      ),
-      checklist: authed.onboarding.checklist.handler(({ context }) =>
-        getOnboardingChecklist(
-          {
-            prisma: deps.prisma,
-            billingEnabled: Boolean(deps.billing),
-            analytics: deps.analytics,
-          },
-          context.actor,
-        ),
-      ),
-      almaChecklist: authed.onboarding.almaChecklist.handler(async ({ context }) =>
-        alma.checklist(context.actor),
-      ),
-      checklistDismiss: authed.onboarding.checklistDismiss.handler(async ({ context }) =>
-        alma.checklistDismiss(context.actor),
-      ),
-      checklistReopen: authed.onboarding.checklistReopen.handler(async ({ context }) =>
-        alma.checklistReopen(context.actor),
-      ),
-      event: authed.onboarding.event.handler(async ({ context }) => alma.event(context.actor)),
       appConnected: authed.onboarding.appConnected.handler(async ({ context, input }) => {
         if (input.threadId) await assertThreadVisible(deps.prisma, context.actor, input.threadId);
         await markAppConnected(

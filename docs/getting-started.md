@@ -1,11 +1,11 @@
 # Getting started
 
-ALMA gives you persistent AI bots. Each one has its own conversations, memory, routines, and
-computer, and keeps working on the web, desktop, and mobile apps.
+ALMA gives you AI bots that each do a job for you. Each one has its own conversations, memory,
+routines, and computer, and you can reach it from the web, desktop, and mobile apps.
 
 ## Start with your first bot
 
-1. Sign in at [app.alma.com.do](https://app.alma.com.do), or run your own instance with the
+1. Sign in at [app.alma.invalid](https://app.alma.invalid), or run your own instance with the
    [self-hosting guide](./self-host.md).
 2. When you set up a new account, ALMA creates your first bot, **Chief**. On the web and
    desktop, Chief's chat opens automatically. On mobile, tap **Chief** in the bot list. If

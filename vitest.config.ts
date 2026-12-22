@@ -63,8 +63,6 @@ const isolated = isolatedTestFiles(
 );
 
 export default defineConfig({
-  // React Native and Expo read this flag. Node tests are not a dev bundle.
-  define: { __DEV__: "false" },
   // Mobile imports its translation catalogs as `.po` files.
   // Some runs start outside the repo, so the config is named rather than searched for.
   plugins: [lingui({ configPath: path.join(root, "lingui.config.ts") })],

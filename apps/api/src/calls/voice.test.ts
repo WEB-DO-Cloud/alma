@@ -10,10 +10,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { isVoiceProviderFailure } from "../voice/http-errors.js";
 import type { VoiceDeps } from "./voice.js";
 import {
-  currentVoiceStatus,
   disconnectVoiceCredential,
   MAX_SPEAK_REQUEST_BYTES,
   MAX_TRANSCRIBE_REQUEST_BYTES,
+  mountVoiceHttpRoutes,
   persistVoiceCredential,
   prepareVoice,
   resolveVoiceTarget,
@@ -27,7 +27,6 @@ import {
   voiceCredentialPlaintext,
   voiceCredentialServer,
 } from "./voice.js";
-import { mountVoiceHttpRoutes } from "./voice-http.js";
 
 describe("toVoiceStatus", () => {
   it("treats a saved key without a voice as configured but not ready", () => {
@@ -39,6 +38,13 @@ describe("toVoiceStatus", () => {
       provider: "elevenlabs",
       voiceId: "",
     });
+  });
+
+  it("keeps calls on a sign-in of their own from going on with the voice provider's key", () => {
+    const openai = (realtimeModel: string) =>
+      toVoiceStatus({ provider: "openai", voiceId: "cove", realtimeModel }).realtimeOnly;
+    expect(openai("gpt-live-chatgpt")).toBe(true);
+    expect(openai("gpt-live")).toBeUndefined();
   });
 
   it("is ready once a voice is chosen", () => {
@@ -980,119 +986,6 @@ it("refuses a private speech server for a user who is not the deployment owner",
   }
 });
 
-describe("managed xAI transcription", () => {
-  const actor = { userId: "user", spaceId: "space" } as Actor;
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  });
-
-  it("transcribes through the operator key without a user credential", async () => {
-    vi.stubEnv("XAI_API_KEY", "xai-test-key");
-    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
-      expect(String(url)).toBe("https://api.x.ai/v1/stt");
-      const form = init.body as FormData;
-      expect([...form.keys()].at(-1)).toBe("file");
-      expect(form.get("format")).toBe("true");
-      expect(form.get("language")).toBe("es");
-      expect((init.headers as Record<string, string>).authorization).toBe("Bearer xai-test-key");
-      return new Response(JSON.stringify({ text: "El saldo es $100." }), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      });
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    const app = new Hono();
-    mountVoiceHttpRoutes(app, {} as VoiceDeps, async () => actor, voiceOriginEnv);
-    const response = await app.request("/api/voice/transcribe", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        audioBase64: Buffer.from([1, 2, 3]).toString("base64"),
-        mimeType: "audio/webm",
-        language: "es-DO",
-      }),
-    });
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ text: "El saldo es $100." });
-    expect(fetchMock).toHaveBeenCalledOnce();
-  });
-
-  it("does not call xAI when the deployment key is unset", async () => {
-    vi.stubEnv("XAI_API_KEY", "");
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    const app = new Hono();
-    mountVoiceHttpRoutes(
-      app,
-      {
-        prisma: {
-          spaceSettingOverride: { findUnique: vi.fn().mockResolvedValue(null) },
-          userVoicePreference: { findFirst: vi.fn().mockResolvedValue(null) },
-        },
-      } as unknown as VoiceDeps,
-      async () => actor,
-      voiceOriginEnv,
-    );
-    const response = await app.request("/api/voice/transcribe", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ audioBase64: Buffer.from([1]).toString("base64") }),
-    });
-    expect(response.status).toBe(409);
-    await expect(response.json()).resolves.toEqual({
-      error: "Connect a voice provider in Voice settings.",
-    });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("refuses a voice connection and hides the saved provider", async () => {
-    vi.stubEnv("XAI_API_KEY", "xai-test-key");
-    await expect(
-      persistVoiceCredential({} as VoiceDeps, actor, {
-        provider: "elevenlabs",
-        plaintext: "secret-key-value",
-      }),
-    ).rejects.toThrow("Esta opción no está disponible.");
-    expect(currentVoiceStatus({ provider: "elevenlabs", voiceId: "rachel" })).toEqual({
-      configured: true,
-      ready: true,
-      transcribe: true,
-      provider: null,
-      voiceId: "eve",
-    });
-  });
-
-  it("speaks through the operator voice without a user credential", async () => {
-    vi.stubEnv("XAI_API_KEY", "xai-test-key");
-    const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
-      expect(String(url)).toBe("https://api.x.ai/v1/tts");
-      expect(JSON.parse(String(init.body))).toEqual({
-        text: "Hola.",
-        voice_id: "eve",
-        language: "auto",
-      });
-      return new Response(new Uint8Array([9]), {
-        status: 200,
-        headers: { "content-type": "audio/mpeg" },
-      });
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    const app = new Hono();
-    mountVoiceHttpRoutes(app, {} as VoiceDeps, async () => actor, voiceOriginEnv);
-    const response = await app.request("/api/voice/speak", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: "Hola.", language: "es" }),
-    });
-    expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe("audio/mpeg");
-    expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([9]);
-    expect(fetchMock).toHaveBeenCalledOnce();
-  });
-});
-
 it.each([
   "http://169.254.169.254",
   "http://169.254.1.2",
@@ -1124,17 +1017,10 @@ describe("voice transcription", () => {
 
   function deps(
     provider: string,
-    overrides: { preference?: unknown | null; load?: () => string; consent?: boolean } = {},
+    overrides: { preference?: unknown | null; load?: () => string } = {},
   ) {
     return {
       prisma: {
-        aiDataConsent: {
-          findFirst: vi
-            .fn()
-            .mockImplementation(async ({ where }) =>
-              overrides.consent ? { recipientKey: where.recipientKey } : null,
-            ),
-        },
         spaceSettingOverride: { findUnique: vi.fn().mockResolvedValue(null) },
         userVoicePreference: {
           findFirst: vi.fn().mockResolvedValue(
@@ -1164,73 +1050,16 @@ describe("voice transcription", () => {
     } as unknown as VoiceDeps;
   }
 
-  it("checks synthesis consent before each clip using the speech endpoint", async () => {
-    const baseUrl = "https://speak.example.test/v1";
-    const sttBaseUrl = "https://transcribe.example.test/v1";
-    const provider = "openai-compatible";
-    const settings = { consent: true, load: () => serializeAsOwner({ baseUrl, sttBaseUrl }) };
-    const speech = deps(provider, settings);
-    const synthesize = vi
-      .fn()
-      .mockResolvedValue({ bytes: new Uint8Array(), mimeType: "audio/wav" });
-    vi.spyOn(adapters, "createVoiceProvider").mockReturnValue({ synthesize } as never);
-
-    await synthesizeVoice(speech, actor, { text: "First sentence." });
-    settings.consent = false;
-    await expect(
-      synthesizeVoice(speech, actor, { text: "Second sentence." }),
-    ).rejects.toMatchObject({
-      kind: "FORBIDDEN",
-      code: "AI_CONSENT_REQUIRED",
-    });
-
-    const recipient = adapters.aiRecipient({ provider, use: "voice", baseUrl });
-    expect(speech.prisma.aiDataConsent.findFirst).toHaveBeenLastCalledWith(
-      expect.objectContaining({ where: expect.objectContaining({ recipientKey: recipient?.key }) }),
-    );
-    expect(synthesize).toHaveBeenCalledTimes(1);
-  });
-
-  it("refuses to send a recording after consent for the transcription server is withdrawn", async () => {
-    const provider = "openai-compatible";
-    const sttBaseUrl = "https://transcribe.example.test/v1";
-    const speech = deps(provider, {
-      load: () => serializeAsOwner({ baseUrl: "https://speak.example.test/v1", sttBaseUrl }),
-    });
-    const createProvider = vi.spyOn(adapters, "createVoiceProvider");
-
-    await expect(
-      transcribeVoice(speech, actor, { audio: new Uint8Array([1, 2]), mimeType: "audio/ogg" }),
-    ).rejects.toMatchObject({ kind: "FORBIDDEN", code: "AI_CONSENT_REQUIRED" });
-    expect(speech.prisma.aiDataConsent.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          userId: actor.userId,
-          spaceId: actor.spaceId,
-          recipientKey: adapters.aiRecipient({ provider, use: "voice", baseUrl: sttBaseUrl })?.key,
-        }),
-      }),
-    );
-    expect(createProvider).not.toHaveBeenCalled();
-  });
-
-  it("uses the primary endpoint's consent when one server handles both speech operations", async () => {
+  it("sends speech on the person's own connection without asking again", async () => {
     const provider = "openai-compatible";
     const baseUrl = "https://speech.example.test/v1";
-    const speech = deps(provider, { consent: true, load: () => serializeAsOwner({ baseUrl }) });
+    const speech = deps(provider, { load: () => serializeAsOwner({ baseUrl }) });
     const transcribe = vi.fn().mockResolvedValue({ text: "spoken words" });
     vi.spyOn(adapters, "createVoiceProvider").mockReturnValue({ transcribe } as never);
 
     await expect(
       transcribeVoice(speech, actor, { audio: new Uint8Array([1, 2]), mimeType: "audio/ogg" }),
     ).resolves.toEqual({ text: "spoken words" });
-    expect(speech.prisma.aiDataConsent.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          recipientKey: adapters.aiRecipient({ provider, use: "voice", baseUrl })?.key,
-        }),
-      }),
-    );
   });
 
   it("returns the transcript from the owner's default voice provider", async () => {
@@ -1238,7 +1067,7 @@ describe("voice transcription", () => {
     vi.spyOn(adapters, "createVoiceProvider").mockReturnValue({ transcribe } as never);
 
     await expect(
-      transcribeInboundVoice(deps("openai", { consent: true }), owner, {
+      transcribeInboundVoice(deps("openai"), owner, {
         audio: new Uint8Array([1, 2]),
         mimeType: "audio/ogg",
       }),
@@ -1258,7 +1087,7 @@ describe("voice transcription", () => {
     vi.spyOn(adapters, "createVoiceProvider").mockReturnValue({ transcribe } as never);
     const controller = new AbortController();
 
-    await transcribeInboundVoice(deps("openai", { consent: true }), owner, {
+    await transcribeInboundVoice(deps("openai"), owner, {
       audio: new Uint8Array([1, 2]),
       mimeType: "audio/ogg",
       signal: controller.signal,
@@ -1267,19 +1096,6 @@ describe("voice transcription", () => {
       expect.anything(),
       expect.objectContaining({ signal: controller.signal }),
     );
-  });
-
-  it("keeps inbound audio as an attachment without transcription consent", async () => {
-    const transcribe = vi.fn();
-    vi.spyOn(adapters, "createVoiceProvider").mockReturnValue({ transcribe } as never);
-
-    await expect(
-      transcribeInboundVoice(deps("openai"), owner, {
-        audio: new Uint8Array([1]),
-        mimeType: "audio/ogg",
-      }),
-    ).resolves.toBeNull();
-    expect(transcribe).not.toHaveBeenCalled();
   });
 
   it("returns null when the owner has no default voice credential", async () => {

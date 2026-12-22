@@ -71,6 +71,28 @@ describe("APNs VoIP", () => {
     expect(await push.send("fake", call)).toBe("invalid");
     expect(await push.send("fake", call)).toBe("invalid");
   });
+  it("routes a native app call to its own topic and verifies tokens per topic", async () => {
+    const appId = "test.other";
+    const transport = vi.fn<ApnsTransport>().mockResolvedValueOnce({ status: 200 });
+    const push = new ApnsVoipProvider({ ...config, additionalBundleIds: [appId] }, transport);
+    expect(await push.send("default-token", call)).toBe("sent");
+    transport.mockResolvedValueOnce({ status: 400, reason: "DeviceTokenNotForTopic" });
+    expect(await push.send("other-token", { ...call, spaceId: "space-1" }, appId)).toBe(
+      "unavailable",
+    );
+    const [, headers, body] = transport.mock.calls[1]!;
+    expect(headers["apns-topic"]).toBe("test.other.voip");
+    expect(JSON.parse(body)).toMatchObject({
+      "exact-call": {
+        id: call.callId,
+        handle: call.botId,
+        displayName: call.botName,
+        data: { spaceId: "space-1", expiresAt: call.expiresAt },
+      },
+    });
+    expect(await push.send("unknown-token", call, "test.unknown")).toBe("unavailable");
+    expect(transport).toHaveBeenCalledTimes(2);
+  });
   it("stops trusting an old delivery to drop rejected tokens", async () => {
     vi.useFakeTimers();
     try {
@@ -105,6 +127,6 @@ describe("APNs VoIP", () => {
         APNS_VOIP_TEAM_ID: "test-team",
         APNS_VOIP_PRIVATE_KEY: "test-key-contents",
       }),
-    ).toMatchObject({ environment: "production", bundleId: "com.rakazo.app" });
+    ).toMatchObject({ environment: "production", bundleId: "do.alma.app" });
   });
 });

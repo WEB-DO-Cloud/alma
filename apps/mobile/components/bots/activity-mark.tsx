@@ -25,7 +25,6 @@ export type ActivityMarkBot = {
   avatarSet?: BotAvatarSet;
   status?: string;
   composing?: boolean;
-  kind?: "standard" | "support";
 };
 
 /** The mark is the bot's 28 pt avatar. */
@@ -99,7 +98,6 @@ export function ActivityMark({
               color={bot.color}
               avatarSet={bot.avatarSet}
               identity={bot.id}
-              kind={bot.kind}
               size={MARK_SIZE}
               status={bot.status}
               motion="running"

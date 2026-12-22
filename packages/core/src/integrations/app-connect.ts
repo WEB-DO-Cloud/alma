@@ -4,11 +4,9 @@ import type {
   McpSourcePreset,
   MessageBlock,
 } from "@rakazo/contracts";
-import type { MailConnectorTarget } from "../alma/mail-connector-aliases.js";
-import { itemMatchesMailTarget, mailTargetsForQuery } from "../alma/mail-connector-aliases.js";
 import { sliceWellFormed } from "../primitives/utf8.js";
 import { connectionLabelFrom } from "./connection-catalog.js";
-import { featuredConnectorProvidersMatch } from "./featured-connectors.js";
+import { featuredConnectorProvidersMatch, normalizeConnectorKey } from "./featured-connectors.js";
 import { presetAuth } from "./integration-catalog.js";
 import { MCP_SOURCE_PRESETS } from "./mcp-source-presets.js";
 
@@ -99,7 +97,6 @@ export function mcpPresetCatalogItem(
 const APP_DESCRIPTIONS: Record<string, string> = {
   slack: "Search, read, and send messages.",
   gmail: "Search, read, draft, and send email.",
-  outlook: "Search, read, draft, and send email.",
   googlecalendar: "Search events and schedule meetings.",
   notion: "Search and edit pages and databases.",
   googledocs: "Draft and edit documents.",
@@ -115,31 +112,6 @@ export function matchAppCatalog(catalog: ConnectionCatalogItem[], app: string) {
   );
 }
 
-/** Every catalog app a phrase names. A mail alias can name Gmail and Outlook together. */
-export function matchAppCatalogEntries(catalog: ConnectionCatalogItem[], app: string) {
-  const targets = mailTargetsForQuery(app);
-  if (targets) {
-    const found: ConnectionCatalogItem[] = [];
-    for (const target of targets) found.push(...pickMailTarget(catalog, target));
-    if (found.length > 0) return found;
-  }
-  const one =
-    matchAppCatalog(
-      catalog.filter((entry) => entry.connected),
-      app,
-    ) ?? matchAppCatalog(catalog, app);
-  return one ? [one] : [];
-}
-
-function pickMailTarget(
-  catalog: ConnectionCatalogItem[],
-  target: MailConnectorTarget,
-): ConnectionCatalogItem[] {
-  const hits = catalog.filter((entry) => itemMatchesMailTarget(entry, target));
-  const chosen = hits.find((entry) => entry.connected) ?? hits[0];
-  return chosen ? [chosen] : [];
-}
-
 /** Like `matchAppCatalog`, but an entry some provider reports connected wins. */
 export function matchConnectedAppCatalog(catalog: ConnectionCatalogItem[], app: string) {
   return (
@@ -148,6 +120,25 @@ export function matchConnectedAppCatalog(catalog: ConnectionCatalogItem[], app: 
       app,
     ) ?? matchAppCatalog(catalog, app)
   );
+}
+
+/** Match a built-in MCP preset to a managed connector catalog entry, preferring a connected one. */
+export function matchManagedCatalogPreset(
+  catalog: readonly ConnectionCatalogItem[],
+  preset: Pick<McpSourcePreset, "id" | "name">,
+): ConnectionCatalogItem | undefined {
+  const idKey = normalizeConnectorKey(preset.id);
+  const nameKey = normalizeConnectorKey(preset.name);
+  const matches = (entry: ConnectionCatalogItem) => {
+    const slugKey = normalizeConnectorKey(entry.slug);
+    return (
+      slugKey === idKey ||
+      slugKey === nameKey ||
+      featuredConnectorProvidersMatch(entry.slug, preset.id) ||
+      featuredConnectorProvidersMatch(entry.slug, preset.name)
+    );
+  };
+  return catalog.find((entry) => entry.connected && matches(entry)) ?? catalog.find(matches);
 }
 
 export function appConnectCard(entry: ConnectionCatalogItem): AppConnectBlock {
@@ -161,7 +152,6 @@ export function appConnectCard(entry: ConnectionCatalogItem): AppConnectBlock {
     (catalogDescription.length > 200
       ? `${sliceWellFormed(catalogDescription, 199).trimEnd()}…`
       : catalogDescription);
-  const notice = entry.notice?.trim();
   return {
     kind: "app_connect",
     connectorId: entry.connectorId,
@@ -170,8 +160,6 @@ export function appConnectCard(entry: ConnectionCatalogItem): AppConnectBlock {
     description,
     logo: entry.logo ?? null,
     status: entry.connected ? "connected" : "pending",
-    ...(notice ? { notice } : {}),
-    ...(entry.filePicker ? { filePicker: true } : {}),
   };
 }
 

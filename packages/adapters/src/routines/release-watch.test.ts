@@ -59,7 +59,7 @@ describe("release-watch diagnosis", () => {
       availableToolNames: [...RELEASE_WATCH_GITHUB_TOOL_NAMES],
       calledToolNames: ["GITHUB_LIST_RELEASES"],
       routinePrompt:
-        "Call GITHUB_LIST_RELEASES for elie222/rakazo and summarize new releases and capabilities.",
+        "Call GITHUB_LIST_RELEASES for WEB-DO-Cloud/alma-clean and summarize new releases and capabilities.",
       resultText: "GitHub returned no releases.",
       seededReleaseTags: ["v0.4.2"],
     });
@@ -70,7 +70,7 @@ describe("release-watch diagnosis", () => {
       availableToolNames: [...RELEASE_WATCH_GITHUB_TOOL_NAMES],
       calledToolNames: ["GITHUB_LIST_RELEASES"],
       routinePrompt:
-        "Call GITHUB_LIST_RELEASES for elie222/rakazo and summarize new releases and capabilities.",
+        "Call GITHUB_LIST_RELEASES for WEB-DO-Cloud/alma-clean and summarize new releases and capabilities.",
       resultText: "Latest is v0.4.2 with routine tools + connector emulators.",
       seededReleaseTags: ["v0.4.2"],
     });
@@ -84,7 +84,7 @@ describe("release-watch diagnosis", () => {
       availableToolNames: [...RELEASE_WATCH_GITHUB_TOOL_NAMES],
       calledToolNames: ["GITHUB_LIST_RELEASES"],
       routinePrompt:
-        "Call GITHUB_LIST_RELEASES for elie222/rakazo and summarize new releases and capabilities.",
+        "Call GITHUB_LIST_RELEASES for WEB-DO-Cloud/alma-clean and summarize new releases and capabilities.",
       resultText: "Tool finished without useful output.",
       seededReleaseTags: ["v0.4.2"],
       githubToolResults: [{ ok: false, tool: "GITHUB_LIST_RELEASES", error: "upstream failed" }],
@@ -96,7 +96,7 @@ describe("release-watch diagnosis", () => {
       availableToolNames: [...RELEASE_WATCH_GITHUB_TOOL_NAMES],
       calledToolNames: ["GITHUB_LIST_RELEASES"],
       routinePrompt:
-        "Call GITHUB_LIST_RELEASES for elie222/rakazo and summarize new releases and capabilities.",
+        "Call GITHUB_LIST_RELEASES for WEB-DO-Cloud/alma-clean and summarize new releases and capabilities.",
       resultText: "Tool finished without useful output.",
       seededReleaseTags: ["v0.4.2"],
       githubToolResults: [{ ok: true, tool: "GITHUB_LIST_RELEASES", releases: [] }],
@@ -126,7 +126,7 @@ describe("release-watch diagnosis", () => {
       availableToolNames: [...RELEASE_WATCH_GITHUB_TOOL_NAMES],
       calledToolNames: ["GITHUB_LIST_RELEASES"],
       routinePrompt:
-        "Call GITHUB_LIST_RELEASES for elie222/rakazo and summarize new releases and capabilities.",
+        "Call GITHUB_LIST_RELEASES for WEB-DO-Cloud/alma-clean and summarize new releases and capabilities.",
       resultText: "Latest is v0.4.2 with routine tools + connector emulators.",
       seededReleaseTags: ["v0.4.2"],
       githubToolResults: [{ ok: false, tool: "GITHUB_LIST_RELEASES", error: "upstream failed" }],
@@ -138,7 +138,7 @@ describe("release-watch diagnosis", () => {
       availableToolNames: [...RELEASE_WATCH_GITHUB_TOOL_NAMES],
       calledToolNames: ["GITHUB_LIST_RELEASES"],
       routinePrompt:
-        "Call GITHUB_LIST_RELEASES for elie222/rakazo and summarize new releases and capabilities.",
+        "Call GITHUB_LIST_RELEASES for WEB-DO-Cloud/alma-clean and summarize new releases and capabilities.",
       resultText: "Checked GitHub releases.",
       seededReleaseTags: ["v0.4.2"],
       githubToolResults: [

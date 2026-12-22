@@ -11,53 +11,25 @@ function source(path: string) {
   return readFileSync(resolve(nativeRoot, path), "utf8");
 }
 
-describe("Android call service", () => {
-  it("declares microphone and remote-messaging foreground services", () => {
+describe("Android call foreground service", () => {
+  it("declares a microphone foreground service and wake lock", () => {
     const manifest = source("AndroidManifest.xml");
-    expect(manifest).toContain('android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"');
-    expect(manifest).toContain(
-      'android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING"',
-    );
-    expect(manifest).toContain('android:name="android.permission.FOREGROUND_SERVICE"');
-    expect(manifest).not.toMatch(
-      /android:name="android\.permission\.FOREGROUND_SERVICE"[^/]*tools:node="remove"/,
-    );
-    expect(manifest).toContain(
-      'android:name="expo.modules.notifications.service.ExpoFirebaseMessagingService" tools:node="remove"',
-    );
+    expect(manifest).toContain("android.permission.FOREGROUND_SERVICE_MICROPHONE");
     expect(manifest).toContain("android.permission.WAKE_LOCK");
     expect(manifest).toContain('android:name=".RakazoCallService"');
     expect(manifest).toContain('android:foregroundServiceType="microphone"');
-    expect(manifest).toContain('android:name=".RakazoNotificationService"');
-    expect(manifest).toContain('android:foregroundServiceType="remoteMessaging"');
   });
 
-  it("starts a microphone foreground service for a call", () => {
+  it("starts immediately as a foreground service and holds a partial wake lock", () => {
     const service = source("java/com/rakazo/notifications/RakazoCallService.kt");
     expect(service).toContain("startForeground");
     expect(service).toContain("FOREGROUND_SERVICE_TYPE_MICROPHONE");
-    expect(service).toContain("startForegroundService");
-  });
-
-  // The ALMA Play build strips the foreground-service permissions and types
-  // (plugins/with-strip-foreground-services.js). Starting a foreground service
-  // there throws, and Android then crashes the app as soon as a call opens.
-  it("checks the foreground-service permission and type before starting a call service", () => {
-    const service = source("java/com/rakazo/notifications/RakazoCallService.kt");
-    const gate = source("java/com/rakazo/notifications/ForegroundServiceGate.kt");
-    const guard = service.indexOf("ForegroundServiceGate.canStart(");
-    expect(guard).toBeGreaterThan(-1);
-    expect(guard).toBeLessThan(service.indexOf("context.startForegroundService(intent)"));
-    expect(service).toContain("ForegroundServiceGate.TYPE_MICROPHONE");
-    expect(service).toContain("ForegroundServiceGate.FOREGROUND_SERVICE_MICROPHONE");
-    expect(gate).toContain('"android.permission.FOREGROUND_SERVICE"');
-    expect(gate).toContain("foregroundServiceType");
-  });
-
-  it("posts the live notification normally when the foreground service is unavailable", () => {
-    const service = source("java/com/rakazo/notifications/RakazoNotificationService.kt");
-    expect(service).toContain("ForegroundServiceGate.TYPE_REMOTE_MESSAGING");
-    expect(service).toContain("if (!promoted) manager.notify(LIVE_NOTIFICATION_ID, notification)");
+    expect(service).toContain("PowerManager.PARTIAL_WAKE_LOCK");
+    expect(service).toContain("context.startForegroundService(intent)");
+    expect(service).toContain("context.stopService");
+    expect(service).toContain("Manifest.permission.RECORD_AUDIO");
+    expect(service).toContain("try {");
+    expect(service).toMatch(/catch \(_: Exception\)/);
   });
 
   it("uses the saved app locale for the incoming-call notification and call screen", () => {
@@ -94,7 +66,6 @@ describe("Android call service", () => {
 
   it("provides call strings in every shipped mobile locale", () => {
     const directories = {
-      es: "values-es",
       en: "values",
       "zh-CN": "values-zh-rCN",
       "zh-TW": "values-zh-rTW",
@@ -102,6 +73,7 @@ describe("Android call service", () => {
       de: "values-de",
       nl: "values-nl",
       ja: "values-ja",
+      es: "values-es",
       pl: "values-pl",
       fr: "values-fr",
       ar: "values-ar",

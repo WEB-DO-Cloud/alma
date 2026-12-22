@@ -86,11 +86,17 @@ describe("desktop preload bridge", () => {
       "state",
       "toggleMaximize",
     ]);
-    expect(Object.keys(bridge.update).sort()).toEqual(["check", "download", "install", "state"]);
+    expect(Object.keys(bridge.update).sort()).toEqual([
+      "check",
+      "download",
+      "install",
+      "onChange",
+      "state",
+    ]);
 
     await bridge.appIcon!.get();
-    await bridge.appIcon!.set("sales");
-    expect(invoke).toHaveBeenCalledWith("desktop.appIcon.set", "sales");
+    await bridge.appIcon!.set("cap");
+    expect(invoke).toHaveBeenCalledWith("desktop.appIcon.set", "cap");
     await bridge.appearance!.set("dark");
     expect(invoke).toHaveBeenCalledWith("desktop.appearance.set", "dark");
 
@@ -273,7 +279,7 @@ describe("desktop preload bridge", () => {
     expect(invoke).toHaveBeenCalledWith("desktop.pageApps.open", "app-1");
   });
 
-  it("offers browser single sign-on only to a window main started where rakazo:// returns reach it", async () => {
+  it("offers browser single sign-on only to a window main started where alma:// returns reach it", async () => {
     const plain = runPreload("preload.cjs");
     expect((plain.exposeInMainWorld.mock.calls[0] as [string, RakazoDesktop])[1].sso).toBe(
       undefined,

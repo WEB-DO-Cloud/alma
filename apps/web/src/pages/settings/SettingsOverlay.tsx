@@ -47,6 +47,7 @@ import { MessagingSettingsPanel } from "./MessagingSettingsPanel";
 import type { OrganizationPage } from "./OrganizationSettingsPanel";
 import { OrganizationOptionsMenu, OrganizationSettingsPanel } from "./OrganizationSettingsPanel";
 import { PaymentWalletSettingsPanel } from "./PaymentWalletSettingsPanel";
+import { PointAskSettings } from "./PointAskSettings";
 import { SpaceSettingsPanel } from "./SpaceSettingsPanel";
 import { SpacesSettingsPanel } from "./SpacesSettingsPanel";
 import { useSettingsNavItems } from "./settings-nav";
@@ -79,6 +80,7 @@ export function SettingsOverlay({
   labsAvailable,
   onLabToggle,
   billingEnabled = false,
+  showServerAdmin = false,
   sandboxProvider,
   onSandboxProviderChange,
   computerSettingsEnabled = false,
@@ -116,6 +118,7 @@ export function SettingsOverlay({
   labsAvailable: readonly LabFeature[];
   onLabToggle: (feature: LabFeature, enabled: boolean, client: RpcClient) => Promise<void>;
   billingEnabled?: boolean;
+  showServerAdmin?: boolean;
   sandboxProvider?: string | null;
   onSandboxProviderChange?: (sandboxProvider: string) => void;
   /** Admins choose where new computers run. */
@@ -162,8 +165,6 @@ export function SettingsOverlay({
     thisComputer !== null ||
     plainHttp;
   const showUpdates = Boolean(desktopBridge()?.update);
-  const hideModels: boolean = true;
-  const hideVoice: boolean = true;
   const { navItems, hasPhoneAccess } = useSettingsNavItems({
     messaging: messagingEnabled,
     wallet: Boolean(paymentWalletProvider),
@@ -176,17 +177,22 @@ export function SettingsOverlay({
   const computerTab = navItems.find((item) => item.id === "computer");
   // A section that isn't available yet (billing before its flag loads) shows General until it is.
   const section =
+    (requestedSection === "live" && !desktopBridge()?.pointAskSettings) ||
     (requestedSection === "computer" && !computerTab) ||
     (requestedSection === "billing" && !billingEnabled) ||
     (requestedSection === "messaging" && !messagingEnabled) ||
     (requestedSection === "wallet" && !paymentWalletProvider) ||
     (requestedSection === "updates" && !showUpdates) ||
-    (requestedSection === "models" && hideModels) ||
-    (requestedSection === "voice" && hideVoice) ||
     (requestedSection === "labs" && labsAvailable.length === 0)
       ? "general"
       : requestedSection;
-  const search = useSettingsSearch(navItems, labsAvailable, Boolean(thisComputer), section);
+  const search = useSettingsSearch(
+    navItems,
+    labsAvailable,
+    Boolean(thisComputer),
+    section,
+    showServerAdmin,
+  );
   const panelBusy = memoryBusy || voiceBusy;
   // Settings are the account's, so they name no Space and the server reads the default one. Only
   // a Space's own page names its Space; billing and the organization follow the one open.
@@ -485,9 +491,11 @@ export function SettingsOverlay({
                       : SETTINGS_CONTENT_WIDTH
                   }
                 >
+                  {section === "live" ? (
+                    <PointAskSettings onSectionChange={onSectionChange} />
+                  ) : null}
                   {section === "general" ? (
                     <GeneralSettingsPanels
-                      onSectionChange={onSectionChange}
                       email={email}
                       name={name}
                       onNameSaved={onNameSaved}
@@ -536,7 +544,11 @@ export function SettingsOverlay({
                   ) : null}
                   {section === "confirmations" ? <ApprovalRulesSettings scope="account" /> : null}
                   {section === "vault" ? <VaultSettings scope="account" /> : null}
-                  {section === "messaging" && messagingEnabled ? <MessagingSettingsPanel /> : null}
+                  {section === "messaging" && messagingEnabled ? (
+                    <MessagingSettingsPanel
+                      onAdminSetup={showServerAdmin ? () => onSectionChange("general") : undefined}
+                    />
+                  ) : null}
                   {section === "wallet" && paymentWalletProvider ? (
                     <PaymentWalletSettingsPanel provider={paymentWalletProvider} />
                   ) : null}

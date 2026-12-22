@@ -62,7 +62,7 @@ import {
   modelSupportsRole,
   OPENAI_COMPATIBLE_PROVIDER_ID,
 } from "@rakazo/contracts";
-import { ClientError, sameModelId } from "@rakazo/core";
+import { ClientError } from "@rakazo/core";
 import {
   createGroupRepos,
   createRepos,
@@ -126,6 +126,7 @@ export function createRouterContext(deps: RouterDeps) {
     /** The signed-in session, so a push token ends with the session that registered it. */
     sessionId?: string;
     browserSessionCookie?: string;
+    desktopDevice?: boolean;
     nativeSessionId?: string;
     signal?: AbortSignal;
     /** Re-runs the request's auth so a long-lived stream notices sign-out and revocation. */
@@ -592,8 +593,7 @@ export function createRouterContext(deps: RouterDeps) {
       }
       const entry = catalog.find(
         (entry) =>
-          entry.provider === canonicalPiProviderId(choice.provider) &&
-          sameModelId(choice.provider, entry.id, choice.modelId),
+          entry.provider === canonicalPiProviderId(choice.provider) && entry.id === choice.modelId,
       );
       if (choice.creditOfferingId) {
         if (
@@ -621,14 +621,13 @@ export function createRouterContext(deps: RouterDeps) {
         continue;
       }
       // A row pinned to a connection runs only there, never on the deployment's.
-      const modelId = choice.modelId;
       const resolution = { credentialId: choice.credentialId };
       const credential = await findConnectedModelCredential(
         deps.prisma,
         deps.secrets,
         actor,
         choice.provider,
-        modelId,
+        choice.modelId,
         resolution,
       );
       // Computer mode runs only on the member's own connections.
@@ -656,7 +655,7 @@ export function createRouterContext(deps: RouterDeps) {
           { prisma: deps.prisma, secretStore: deps.secrets },
           actor.userId,
           choice.provider,
-          modelId,
+          choice.modelId,
           credential,
           entry?.images,
         ))
@@ -667,7 +666,7 @@ export function createRouterContext(deps: RouterDeps) {
           deps,
           actor,
           choice.provider,
-          modelId,
+          choice.modelId,
           resolution,
         );
         if (allowed && !allowed.includes(choice.thinkingLevel))
@@ -682,7 +681,7 @@ export function createRouterContext(deps: RouterDeps) {
         deps.secrets,
         actor,
         choice.provider,
-        modelId,
+        choice.modelId,
         resolution,
       );
       if (error || (choice.provider !== OPENAI_COMPATIBLE_PROVIDER_ID && !isPersonalCli))

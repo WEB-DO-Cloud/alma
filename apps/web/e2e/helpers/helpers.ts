@@ -1,12 +1,4 @@
-import type {
-  APIResponse,
-  Locator,
-  Page,
-  Request,
-  Response,
-  Route,
-  TestInfo,
-} from "@playwright/test";
+import type { Locator, Page, Request, Response, Route, TestInfo } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { signupRequiresEmailVerification } from "@rakazo/core";
 
@@ -30,29 +22,6 @@ export function activeBotId(page: Page) {
   const id = new URL(page.url()).pathname.split("/").filter(Boolean).at(-1);
   if (!id || id === "app") throw new Error(`missing bot id in ${page.url()}`);
   return id;
-}
-
-/**
- * The real response for a routed call, or null when the page already aborted it.
- * Reading a disposed body fails the test even though a later request replaced it.
- */
-export async function readRouteJson(route: Route): Promise<{
-  response: APIResponse;
-  // Callers spread this JSON; its shape belongs to the route they stubbed.
-  // biome-ignore lint/suspicious/noExplicitAny: route body is caller-shaped
-  body: any;
-} | null> {
-  try {
-    const response = await route.fetch();
-    return { response, body: await response.json() };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    if (!/disposed|aborted|already handled|Target closed|Failed to find context/i.test(message)) {
-      throw error;
-    }
-    await route.abort().catch(() => undefined);
-    return null;
-  }
 }
 
 export async function rpc<T>(page: Page, procedure: string, body: unknown): Promise<T> {
@@ -172,6 +141,11 @@ export async function refocus(page: Page) {
 /** Opens Integrations' add menu and picks one of its custom sources. */
 export async function openIntegrationsAdd(page: Page, item: string) {
   const dialog = page.getByRole("dialog", { name: "Integrations", exact: true });
+  if (item === "Manage MCP servers") {
+    await dialog.getByRole("button", { name: /^\d+ connected$/ }).click();
+    await dialog.getByRole("button", { name: item, exact: true }).click();
+    return;
+  }
   await dialog.getByRole("button", { name: "Add custom", exact: true }).click();
   await page.getByRole("menuitem", { name: item, exact: true }).click();
 }
@@ -442,10 +416,8 @@ export async function clickAndWaitForRpc(page: Page, button: Locator, path: stri
 }
 
 export async function makeAdmin(route: Route, path: "me" | "bootstrap") {
-  const fetched = await readRouteJson(route);
-  if (!fetched) return;
-  const response = fetched.response;
-  const body = fetched.body as { json?: Record<string, unknown> };
+  const response = await route.fetch();
+  const body = (await response.json()) as { json?: Record<string, unknown> };
   const me = path === "me" ? body.json : (body.json?.me as Record<string, unknown> | undefined);
   if (me) me.isAdmin = true;
   await route.fulfill({ response, json: body });

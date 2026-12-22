@@ -53,7 +53,10 @@ const ChartBlock = z
 export const ProductItemSchema = z.strictObject({
   title: z.string().trim().min(1).max(200),
   href: z.string().max(2_048).optional(),
-  images: z.array(z.string().max(2_048)).min(1).max(5),
+  /** The store's page for the order this item is in, once it is bought. */
+  orderHref: z.string().max(2_048).optional(),
+  images: z.array(z.string().max(2_048)).max(5),
+  isHotel: z.boolean().optional(),
   price: z.string().max(80).optional(),
   badge: z.string().max(80).optional(),
   store: z.string().max(120).optional(),
@@ -124,6 +127,7 @@ export const RoutineApprovalField = z.enum([
   "schedule",
   "timezone",
   "nextRun",
+  "sendToMessagingApp",
   "inChat",
   "prompt",
 ]);
@@ -147,9 +151,6 @@ export const MessageBlock = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("text"),
     text: z.string(),
-    source: z.literal("chatwoot").optional(),
-    agentName: z.string().max(80).optional(),
-    supportDelivery: z.enum(["pending", "sent", "failed"]).optional(),
     /** A peer turn's reply the person needs to see in their own chat. */
     peerInline: z.literal(true).optional(),
   }),
@@ -177,6 +178,8 @@ export const MessageBlock = z.discriminatedUnion("kind", [
       .optional(),
     detail: z.string().optional(),
     detailFormat: z.enum(["text", "code"]).optional(),
+    /** Older clients keep showing the text literally. */
+    detailMarkdown: z.literal(true).optional(),
     /** A proposed routine edit. The detail remains readable by clients using the plain card. */
     routineUpdate: RoutineUpdateApproval.optional(),
     /** On a payment card, the order as the page shows it, drawn as a receipt in place of `detail`. */
@@ -243,10 +246,6 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     description: z.string(),
     logo: z.string().nullable(),
     status: z.enum(["pending", "connected"]),
-    /** Shown above Connect while the card is pending. */
-    notice: z.string().max(2000).optional(),
-    /** After connect, the card can open the file chooser. */
-    filePicker: z.boolean().optional(),
   }),
   z.object({
     kind: z.literal("connect"),
@@ -337,6 +336,8 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     /** Provider-generated tool status rather than assistant-authored narration. */
     activity: z.literal(true).optional(),
     modelRetry: z.literal(true).optional(),
+    /** Scheduled resumption after a provider usage limit. Epoch milliseconds. */
+    quotaRetryAt: z.number().int().positive().optional(),
     /** The person sees this text as the reply while it is written, so a call can say it then. */
     shown: z.literal(true).optional(),
     pendingToolNames: z.array(z.string()).optional(),
@@ -352,6 +353,7 @@ export const MessageBlock = z.discriminatedUnion("kind", [
       z.object({
         label: z.string(),
         count: z.number().int().positive(),
+        viaCodeMode: z.literal(true).optional(),
         /** What the bot wrote just before this step, kept out of its reply. */
         note: z.string().optional(),
         /** How many of this step's calls succeeded, failed, or were stopped before finishing. */
@@ -375,6 +377,10 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     agentId: z.string(),
     name: z.string(),
     task: z.string(),
+    activity: z
+      .array(z.object({ label: z.string(), count: z.number().int().positive() }))
+      .optional(),
+    filesMessageId: Id.optional(),
     status: z.enum(["running", "completed", "failed"]),
     progress: z.string().optional(),
     result: z.string().optional(),
@@ -442,9 +448,6 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     artifactId: Id,
     mimeType: z.string(),
     name: z.string(),
-    source: z.literal("chatwoot").optional(),
-    agentName: z.string().max(80).optional(),
-    supportDelivery: z.enum(["pending", "sent", "failed"]).optional(),
   }),
   z.object({
     kind: z.literal("file"),
@@ -452,9 +455,6 @@ export const MessageBlock = z.discriminatedUnion("kind", [
     mimeType: z.string(),
     name: z.string(),
     size: z.number().int().nonnegative(),
-    source: z.literal("chatwoot").optional(),
-    agentName: z.string().max(80).optional(),
-    supportDelivery: z.enum(["pending", "sent", "failed"]).optional(),
   }),
   z.object({
     /**
@@ -555,6 +555,7 @@ export function peerReceiptMarksUnread(blocks: unknown): boolean {
 
 /** One call a reply kept for the bot's later turns: what it was sent and what came back. */
 export const ToolStepCallSchema = z.object({
+  viaCodeMode: z.literal(true).optional(),
   /** The call's arguments as JSON. */
   arguments: z.string().optional(),
   result: z.string().optional(),
@@ -613,18 +614,4 @@ export function consecutiveImageRun<T extends { kind: string }>(
     pictures.push(item);
   }
   return pictures;
-}
-
-/** A person can report a finished assistant reply, not a live progress row or a support transcript. */
-export function canReportAssistantMessage(message: {
-  id: string;
-  role: string;
-  blocks?: readonly object[];
-}): boolean {
-  return (
-    message.role === "bot" &&
-    !message.blocks?.some((block) => "source" in block && block.source === "chatwoot") &&
-    !message.id.startsWith("progress:") &&
-    !message.id.startsWith("subagent:")
-  );
 }

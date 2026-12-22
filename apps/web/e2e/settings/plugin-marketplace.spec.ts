@@ -13,7 +13,6 @@ import {
   captureScreenshot,
   completeOnboarding,
   openIntegrationsAdd,
-  readRouteJson,
   rpc,
   signup,
 } from "../helpers/helpers";
@@ -199,7 +198,7 @@ test("shows directly registered MCP servers in Integrations without catalog conn
   await page.goto("/app");
   await page.waitForURL(/\/app\/[^/]+$/);
   await page.getByRole("button", { name: "Connect apps", exact: true }).click();
-  await openIntegrationsAdd(page, "Manage MCP servers");
+  await openIntegrationsAdd(page, "MCP server");
   await expect(page.getByRole("textbox", { name: "Server name", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Close MCP servers", exact: true }).click();
   for (const name of ["Dropbox", "GitHub"])
@@ -240,10 +239,8 @@ test("shows directly registered MCP servers in Integrations without catalog conn
     Slack: ["Disabled", (s) => ({ ...s, enabled: false })],
   };
   await page.route("**/rpc/mcp/servers/list", async (route) => {
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const body = fetched.body as { json: McpServer[] };
+    const response = await route.fetch();
+    const body = (await response.json()) as { json: McpServer[] };
     const [first] = body.json;
     const copies = Object.keys(states)
       .filter((name) => !body.json.some((server) => server.name === name))
@@ -267,10 +264,8 @@ test("shows directly registered MCP servers in Integrations without catalog conn
     await route.fulfill({ response, json: { ...body, json: [...json, ...plugins] } });
   });
   await page.route("**/rpc/capabilities/list", async (route) => {
-    const fetched = await readRouteJson(route);
-    if (!fetched) return;
-    const response = fetched.response;
-    const body = fetched.body as { json: CapabilityInstall[] };
+    const response = await route.fetch();
+    const body = (await response.json()) as { json: CapabilityInstall[] };
     const plugins = ["notes", "docs", "empty"].map(
       (name): CapabilityInstall => ({
         id: `install-${name}`,

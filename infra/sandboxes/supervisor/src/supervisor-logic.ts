@@ -1,4 +1,3 @@
-import { COMPUTER_HOME, computerHomeEnvironment } from "@rakazo/core/computer-home";
 import type { DesktopEnvironment } from "@rakazo/core/node/desktop-runtime";
 import {
   ensureScreenCommand as coreEnsureScreenCommand,
@@ -614,7 +613,7 @@ export function normalizeWorkspaceRelative(value: string) {
 }
 
 export function workspaceTarget(relative: string) {
-  return relative ? path.posix.join(COMPUTER_HOME, relative) : COMPUTER_HOME;
+  return relative ? path.posix.join("/home/rakazo", relative) : "/home/rakazo";
 }
 
 export function sandboxTimeoutCommand(argv: string[], timeoutMs: number, completionMarker: string) {
@@ -796,7 +795,10 @@ export function computerCommandEnv(
     ...(layout
       ? [`DISPLAY=${layout.display}`, `RAKAZO_CDP_PORT=${layout.debugPort}`]
       : ["DISPLAY="]),
-    ...computerHomeEnvironment(),
+    "HOME=/home/rakazo",
+    "PATH=/home/rakazo/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "NPM_CONFIG_PREFIX=/home/rakazo/.local",
+    "PIP_USER=1",
   ];
 }
 

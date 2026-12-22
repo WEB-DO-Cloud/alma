@@ -35,7 +35,14 @@ describe("optional Keenable web provider", () => {
     expect(
       await webSearchFromTool(provider, context, { query: "current question", maxResults: 1 }),
     ).toEqual({
-      results: [{ title: "Source", url: "https://example.test/page", snippet: "Useful evidence" }],
+      results: [
+        {
+          title: "Source",
+          url: "https://example.test/page",
+          snippet: "Useful evidence",
+          published: "2026-07-28",
+        },
+      ],
     });
     expect(peer.calls[0]).toEqual({
       name: "search_web_pages",
@@ -44,8 +51,10 @@ describe("optional Keenable web provider", () => {
     expect(peer.requests.length).toBeGreaterThan(1);
     for (const request of peer.requests) {
       expect(request.url).toBe("https://api.keenable.ai/mcp");
-      expect(request.headers.get("x-keenable-title")).toBe("ALMA");
-      expect(request.headers.get("user-agent")).toBe("ALMA/0.1 (+https://alma.com.do; web tools)");
+      expect(request.headers.get("x-keenable-title")).toBe("rakazo");
+      expect(request.headers.get("user-agent")).toBe(
+        "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma-clean; web tools)",
+      );
       expect(request.headers.has("x-api-key")).toBe(false);
       expect(request.headers.has("authorization")).toBe(false);
     }
@@ -60,7 +69,7 @@ describe("optional Keenable web provider", () => {
     for (const request of peer.requests) {
       expect(request.url).toBe("https://api.keenable.ai/mcp");
       expect(request.headers.get("x-api-key")).toBe("synthetic-key");
-      expect(request.headers.get("x-keenable-title")).toBe("ALMA");
+      expect(request.headers.get("x-keenable-title")).toBe("rakazo");
     }
   });
 
@@ -90,7 +99,14 @@ describe("optional Keenable web provider", () => {
         maxResults: 1,
       }),
     ).toEqual({
-      results: [{ title: "Source", url: "https://example.test/page", snippet: "Useful evidence" }],
+      results: [
+        {
+          title: "Source",
+          url: "https://example.test/page",
+          snippet: "Useful evidence",
+          published: "2026-07-28",
+        },
+      ],
     });
   });
 

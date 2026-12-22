@@ -33,13 +33,22 @@ export const MeSchema = z.object({
   spaceId: Id,
   /** Deprecated: app accounts never have server administrator privileges. Always false. */
   isDeploymentOwner: z.boolean(),
-  /** Listed in RAKAZO_ADMIN_EMAILS with a verified email: reviews plugins, adds stdio MCP servers, grants access. */
+  /** Self-hosted server access for the current account only. */
+  serverAdminSetup: z
+    .discriminatedUnion("role", [
+      z.object({ role: z.literal("admin") }),
+      z.object({ role: z.literal("verify") }),
+      z.object({
+        role: z.enum(["member", "unconfigured"]),
+        needsVerification: z.boolean(),
+        standalone: z.boolean(),
+      }),
+    ])
+    .optional(),
   isAdmin: z.boolean().default(false),
   needsModel: z.boolean(),
-  /** The operator model is on. Clients hide model, provider, and key setup. */
-  managedModel: z.boolean().optional(),
-  /** Operator speech-to-text is on. Clients hide voice-provider setup. */
-  managedVoice: z.boolean().optional(),
+  classicModelPicker: z.boolean().optional(),
+  starterCredits: z.boolean().optional(),
   defaultProvider: z.string().nullable(),
   defaultModel: z.string().nullable(),
   /** The member's own connection the default model runs on. Absent from older servers. */
@@ -75,33 +84,6 @@ export const MeSchema = z.object({
   billingEnabled: z.boolean(),
   /** True until a user of a billing deployment answers or skips the signup survey. Absent from older servers. */
   needsSignupSurvey: z.boolean().optional(),
-  /** Phase 1 onboarding. Absent from older servers. */
-  onboardingV2: z.boolean().optional(),
-  /** Phase 2A queue. Absent from older servers, false when the switch is off. */
-  phase2aEnabled: z.boolean().optional(),
-  /** Organization Google client settings. Present only for an owner or admin when that switch is on. */
-  googleByoOauth: z.boolean().optional(),
-  /** Lock-screen notification policy. Absent from older servers, false when the switch is off. */
-  notifyPolicyEnabled: z.boolean().optional(),
-  /** Cancel window before an external send. Absent means off. */
-  sendUndoEnabled: z.boolean().optional(),
-  /** Sends an approved draft when the undo window ends. Absent means off. */
-  undoDispatchEnabled: z.boolean().optional(),
-  /** Editable transcripts of uploaded audio. Absent means off. */
-  voiceNotesEnabled: z.boolean().optional(),
-  /** Morning and Monday counts. Absent means off. */
-  digestEnabled: z.boolean().optional(),
-  /** Monthly counts page. Absent means off. */
-  monthlyReportEnabled: z.boolean().optional(),
-  /** Post-win share prompt. Absent means off. */
-  referralPromptEnabled: z.boolean().optional(),
-  /** Phone quick actions. Absent means off. */
-  mobileActionsEnabled: z.boolean().optional(),
-  needsSectorChoice: z.boolean().optional(),
-  almaUse: z.enum(["personal", "work", "skip"]).nullable().optional(),
-  almaSector: z.string().nullable().optional(),
-  almaProfileSource: z.enum(["choice", "existing"]).nullable().optional(),
-  signupSurveyBeforePayment: z.boolean().optional(),
   /** True when the user is in the walkthrough variant of the onboarding-walkthrough A/B test. */
   onboardingWalkthrough: z.boolean().optional(),
   /** The wallet bots can spend from, when this deployment offers one. Absent from older servers. */

@@ -13,7 +13,7 @@ export const MOBILE_PASSKEY_SIGN_IN_PATH = "/api/auth/mobile-passkey";
 const CHALLENGE_HEADER = "x-mobile-passkey-challenge";
 const CODE_HEADER = "x-mobile-passkey-code";
 const CHALLENGE_PATTERN = /^[A-Za-z0-9_-]{43}$/;
-const MOBILE_CALLBACK_URL = "rakazo://sign-in";
+const MOBILE_CALLBACK_URL = "alma://sign-in";
 const CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'";
 
@@ -169,7 +169,7 @@ const MOBILE_PASSKEY_JS = `(() => {
 /**
  * Browser passkey sign-in for mobile apps on custom servers. Native passkey APIs only work for
  * domains baked into the binary's associated domains, so unassociated servers run WebAuthn in an
- * auth browser session and hand back a PKCE-bound one-time code to `rakazo://sign-in`.
+ * auth browser session and hand back a PKCE-bound one-time code to `alma://sign-in`.
  */
 export function mobilePasskeySignIn(webOrigin: string): BetterAuthPlugin {
   return {
@@ -247,7 +247,10 @@ export function mobilePasskeySignIn(webOrigin: string): BetterAuthPlugin {
         });
       }),
       mobilePasskeyJs: createAuthEndpoint("/mobile-passkey.js", { method: "GET" }, async () => {
-        return new Response(MOBILE_PASSKEY_JS, {
+        const script = webOrigin === "https://app.alma.com.do"
+          ? MOBILE_PASSKEY_JS.replace(MOBILE_CALLBACK_URL, "rakazo://sign-in")
+          : MOBILE_PASSKEY_JS;
+        return new Response(script, {
           status: 200,
           headers: {
             "content-type": "application/javascript; charset=utf-8",

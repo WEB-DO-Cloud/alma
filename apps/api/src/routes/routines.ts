@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/server";
 import { routineJobKey, routineWakeupJob } from "@rakazo/adapter-kit";
 import {
   botsWithEventRoutines,
+  captureRoutineCreated,
   eventFiltersAfterUpdate,
   firstWatchCheck,
   hasRoutineEvents,
@@ -9,7 +10,6 @@ import {
   listAgentSkillRecords,
   lockOwnerComputerApproval,
   McpEventRequestError,
-  managedModelActive,
   ownerComputerRefusal,
   parseRoutineWatch,
   postRoutineNotice,
@@ -23,6 +23,7 @@ import {
   routineNoticeTarget,
   runBeforeEnd,
   stableStringify,
+  stopThreadRuns,
   TRANSFERRED_WATCH_ERROR,
   transferredToolWatch,
   validateMcpRoutineEvent,
@@ -42,8 +43,6 @@ import {
   ClientError,
   hasMixedOneShotSchedule,
   isOneShotRoutineCrons,
-  presentModelId,
-  resolveModelId,
 } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
@@ -81,16 +80,7 @@ import {
   routineView,
   routineViews,
 } from "../routines/routines.js";
-import { stopThreadRuns } from "../threads/thread-stop.js";
 import type { RouterContext } from "./context.js";
-
-function presentRoutine<T extends { modelProvider: string | null; modelId: string | null }>(
-  routine: T,
-): T {
-  if (!routine.modelProvider || !routine.modelId) return routine;
-  const modelId = presentModelId(routine.modelProvider, routine.modelId);
-  return modelId === routine.modelId ? routine : { ...routine, modelId };
-}
 
 /** A watch the caller wrote that cannot be checked is theirs to fix; anything else is a fault. */
 async function assertRoutineWatch(
@@ -305,9 +295,12 @@ export function routinesRoutes(ctx: RouterContext) {
       list: authed.routines.list.handler(async ({ context, input }) => {
         const { actor } = context;
         const bot = await repos.getBot(actor, input.botId);
-        const routines = (
-          await listRoutinesDto(deps, actor, input.botId, new Map([[bot.id, bot.userId]]))
-        ).map(presentRoutine);
+        const routines = await listRoutinesDto(
+          deps,
+          actor,
+          input.botId,
+          new Map([[bot.id, bot.userId]]),
+        );
         if (!input.includeActiveRuns || routines.length === 0) return routines;
         const running = await deps.prisma.run.findMany({
           where: {
@@ -342,7 +335,7 @@ export function routinesRoutes(ctx: RouterContext) {
           await stopThreadRuns(
             deps,
             actor,
-            { kind: "bot", botId: bot.id, threadId: run.threadId, bot },
+            { kind: "bot", botId: bot.id, threadId: run.threadId },
             input,
           );
         }
@@ -385,6 +378,7 @@ export function routinesRoutes(ctx: RouterContext) {
         if (binding && input.watch)
           data.watch = { ...input.watch, ...binding } as Prisma.InputJsonValue;
         const row = await deps.prisma.routine.create({ data });
+        captureRoutineCreated(deps.analytics, context.actor.userId, row, "page");
         await announceRoutine(context.actor, bot, row);
         await postRoutineNotice(deps, {
           ...routineNoticeTarget(row),
@@ -457,31 +451,17 @@ export function routinesRoutes(ctx: RouterContext) {
           triggers,
           input.watch !== undefined,
         );
-        const ignoreModel = managedModelActive();
-        const modelProvider = ignoreModel
-          ? existing.modelProvider
-          : input.modelProvider === undefined
-            ? existing.modelProvider
-            : input.modelProvider;
-        const modelId = ignoreModel
-          ? existing.modelId
-          : input.modelId === undefined
-            ? existing.modelId
-            : input.modelId
-              ? resolveModelId(modelProvider, input.modelId)
-              : null;
+        const modelProvider =
+          input.modelProvider === undefined ? existing.modelProvider : input.modelProvider;
+        const modelId = input.modelId === undefined ? existing.modelId : input.modelId;
         const hasModel = Boolean(modelProvider && modelId);
-        const storedModelId = existing.modelId
-          ? resolveModelId(existing.modelProvider, existing.modelId)
-          : existing.modelId;
         const modelChanged =
           canonicalPiProviderId(modelProvider ?? "") !==
-            canonicalPiProviderId(existing.modelProvider ?? "") || modelId !== storedModelId;
+            canonicalPiProviderId(existing.modelProvider ?? "") || modelId !== existing.modelId;
         const touchesModel =
-          !ignoreModel &&
-          (input.modelProvider !== undefined ||
-            input.modelId !== undefined ||
-            input.thinkingLevel !== undefined);
+          input.modelProvider !== undefined ||
+          input.modelId !== undefined ||
+          input.thinkingLevel !== undefined;
         if (Boolean(modelProvider) !== Boolean(modelId)) {
           throw new ORPCError("BAD_REQUEST", {
             message: "Model provider and model id must both be set or both cleared",
@@ -690,6 +670,7 @@ export function routinesRoutes(ctx: RouterContext) {
               ...(input.active !== undefined ? { resumeOnRestore: false } : {}),
               notify: input.notify,
               inChat,
+              sendToMessagingApp: input.sendToMessagingApp,
               rememberItems: input.rememberItems,
               // Changing the prompt without this clears it (see the routines table's trigger).
               ...(computerPromptHash === undefined ? {} : { computerPromptHash }),
@@ -769,6 +750,12 @@ export function routinesRoutes(ctx: RouterContext) {
             await deps.jobs.cancel(routineJobKey(row.id));
           }
         }
+        if (existing.active !== row.active) {
+          deps.analytics?.capture(context.actor.userId, {
+            name: "routine_toggled",
+            active: row.active,
+          });
+        }
         if (routineEdited(existing, row)) {
           await postRoutineNotice(deps, {
             ...routineNoticeTarget(existing),
@@ -795,6 +782,7 @@ export function routinesRoutes(ctx: RouterContext) {
           await assertCanChangeBot(deps.prisma, context.actor, bot, { ignorePrivateMode: true });
         }
         await deps.prisma.routine.delete({ where: { id: existing.id } });
+        deps.analytics?.capture(context.actor.userId, { name: "routine_deleted" });
         await deps.jobs.cancel(routineJobKey(existing.id));
         await postRoutineNotice(deps, {
           ...routineNoticeTarget(existing),

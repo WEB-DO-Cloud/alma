@@ -51,6 +51,7 @@ export const AR_MESSAGES: Record<string, string> = {
   "Checking for Updates…": "جارٍ التحقق من وجود تحديثات…",
   "Downloading Update…": "جارٍ تنزيل التحديث…",
   "Restart to Update…": "إعادة التشغيل للتحديث…",
+  "Installing Update…": "جارٍ تثبيت التحديث…",
   "Downloading ALMA {version}…": "جارٍ تنزيل ALMA {version}…",
   "ALMA {version} is ready to install.": "ALMA {version} جاهز للتثبيت.",
   Restart: "إعادة التشغيل",
@@ -64,7 +65,8 @@ export const AR_MESSAGES: Record<string, string> = {
     "لا تعمل التحديثات التلقائية إلا في نسخة مثبّتة.",
   "No desktop releases are published for this build yet.":
     "لم يُنشر أي إصدار لسطح المكتب لهذه النسخة بعد.",
-  "Move ALMA to Applications to install updates.": "انقل ALMA إلى Applications لتثبيت التحديثات.",
+  "Move ALMA to Applications to install updates.":
+    "انقل ALMA إلى Applications لتثبيت التحديثات.",
   "Free up disk space to install updates.": "حرّر مساحة على القرص لتثبيت التحديثات.",
   "This update could not be verified. Reinstall ALMA from a trusted download.":
     "تعذّر التحقق من هذا التحديث. أعد تثبيت ALMA من مصدر تنزيل موثوق.",
@@ -76,6 +78,23 @@ export const AR_MESSAGES: Record<string, string> = {
     "هل تسمح لمزوّد الخدمة الصوتية بقراءة محتوى {app} والتحكم فيه أثناء حديثك؟",
   "It will receive your audio and window text, and may see images of the whole app window.":
     "سيتلقى المزوّد صوتك ونص النافذة، وقد يرى صورًا لنافذة التطبيق بأكملها.",
+  "Allow hands-free Live on this device": "السماح باستخدام Live دون استخدام اليدين على هذا الجهاز",
+  "Hands-free Live can switch apps, click and fill empty fields without asking. Nearby voices or misleading screens could trigger actions.":
+    "يمكن لوضع Live دون استخدام اليدين التبديل بين التطبيقات والنقر وملء الحقول الفارغة دون طلب إذنك. قد تؤدي أصوات قريبة أو معلومات مضللة على الشاشة إلى تنفيذ إجراءات.",
+  "Allow and start Live": "السماح وبدء Live",
+  "Allow {provider} to control apps when you start Live?":
+    "هل تسمح لـ {provider} بالتحكم في التطبيقات عند بدء Live؟",
+  "Live starts with {app} and can switch apps. {provider} receives your audio, window text and images of app windows. This applies to future Live sessions on this device. You can forget this approval in Live control settings.":
+    "يبدأ Live بتطبيق {app} ويمكنه التبديل بين التطبيقات. يتلقى {provider} صوتك ونصوص النوافذ وصور نوافذ التطبيقات. يسري هذا الإذن على جلسات Live المستقبلية على هذا الجهاز. يمكنك إلغاء هذا الإذن في إعدادات التحكم المباشر.",
+  "your voice provider": "مزوّد الصوت لديك",
+  "{provider} receives your audio and can read and control apps you ask Live to open, including seeing images of their windows. You can forget this approval in Live control settings.":
+    "يتلقى {provider} صوتك ويمكنه قراءة محتوى التطبيقات التي تطلب من Live فتحها والتحكم فيها، بما في ذلك رؤية صور نوافذها. يمكنك إلغاء هذا الإذن في إعدادات التحكم المباشر.",
+  "{provider} receives your commands as text and can read and control apps, including seeing images of their windows. Audio stays on this Mac unless you turn off local transcription. You can forget this approval in Live control settings.":
+    "يتلقى {provider} أوامرك كنص ويمكنه قراءة محتوى التطبيقات والتحكم فيها ورؤية صور نوافذها. يبقى الصوت على جهاز Mac هذا ما لم توقف تحويل الصوت إلى نص محليًا. يمكنك إلغاء هذا الإذن في إعدادات التحكم المباشر.",
+  "Allow your voice provider to read and control apps you switch to during this session, starting with {app}?":
+    "هل تسمح لمزوّد الصوت بقراءة التطبيقات التي تنتقل إليها والتحكم فيها خلال هذه الجلسة، بدءًا من {app}؟",
+  "Live control": "التحكم المباشر",
+  "Click the app you want to control by voice.": "انقر على التطبيق الذي تريد التحكم فيه بصوتك.",
   "Start live control": "بدء التحكم المباشر",
   "Allow local computer access?": "هل تسمح بالوصول إلى الحاسوب المحلي؟",
   "Allow bots to use this computer?": "هل تسمح للبوتات باستخدام هذا الحاسوب؟",
@@ -98,7 +117,8 @@ export const AR_MESSAGES: Record<string, string> = {
     "تعذّر فتح تسجيل الدخول عبر المتصفح. أغلق محاولات تسجيل الدخول الأخرى وأعد المحاولة.",
   "Sign-in callback rejected. Return to ALMA to retry.":
     "رُفض رد تسجيل الدخول. عُد إلى ALMA لإعادة المحاولة.",
-  "You can close this tab and return to ALMA.": "يمكنك إغلاق علامة التبويب هذه والعودة إلى ALMA.",
+  "You can close this tab and return to ALMA.":
+    "يمكنك إغلاق علامة التبويب هذه والعودة إلى ALMA.",
 
   // Setup window
   "Set up ALMA": "إعداد ALMA",
@@ -133,7 +153,8 @@ export const AR_MESSAGES: Record<string, string> = {
   "Could not start the local stack. Try again.": "تعذّر تشغيل المكدس المحلي. حاول مرة أخرى.",
   "Could not run the connection check. Try again.": "تعذّر إجراء التحقق من الاتصال. حاول مرة أخرى.",
   "Setup bridge unavailable.": "جسر الإعداد غير متاح.",
-  "Setup could not start. Quit ALMA and try again.": "تعذّر بدء الإعداد. أنهِ ALMA وحاول مرة أخرى.",
+  "Setup could not start. Quit ALMA and try again.":
+    "تعذّر بدء الإعداد. أنهِ ALMA وحاول مرة أخرى.",
 
   // Connecting to a server
   "Enter a server address.": "أدخل عنوان خادم.",
@@ -265,7 +286,42 @@ export const AR_MESSAGES: Record<string, string> = {
   "Allow {name} to show notifications?": "هل تسمح لـ {name} بعرض الإشعارات؟",
   "{name} was removed.": "تمت إزالة {name}.",
   "Move to Trash": "نقل إلى سلة المهملات",
+  Add: "إضافة",
+  "Add calendar event?": "إضافة حدث إلى التقويم؟",
+  "Add note?": "إضافة ملاحظة؟",
+  "Add reminder?": "إضافة تذكير؟",
+  "All conversations": "كل المحادثات",
+  "All day": "طوال اليوم",
+  Complete: "إكمال",
+  "Complete reminder?": "إكمال التذكير؟",
+  Create: "إنشاء",
+  "To: {addresses}": "إلى: {addresses}",
+  "Cc: {addresses}": "نسخة: {addresses}",
+  "Create email draft?": "إنشاء مسودة بريد إلكتروني؟",
+  "Read calendar events?": "قراءة أحداث التقويم؟",
+  Inbox: "الوارد",
+  Sent: "المرسلة",
+  "Read email?": "قراءة البريد الإلكتروني؟",
+  "Read note?": "قراءة الملاحظة؟",
+  "Read reminders?": "قراءة التذكيرات؟",
+  "Read your messages?": "قراءة رسائلك؟",
+  "Repeats every {interval} day(s)": "يتكرر كل {interval} يوم",
+  "Repeats every {interval} week(s)": "يتكرر كل {interval} أسبوع",
+  "Search Mail?": "البحث في البريد؟",
+  "Search contacts?": "البحث في جهات الاتصال؟",
+  "Search notes?": "البحث في الملاحظات؟",
+  Send: "إرسال",
+  "Send this message?": "إرسال هذه الرسالة؟",
+  Share: "مشاركة",
+  "Share calendar names?": "مشاركة أسماء التقويمات؟",
+  "Share reminder list names?": "مشاركة أسماء قوائم التذكيرات؟",
+  "Share your location?": "مشاركة موقعك؟",
+  "{count} occurrences": "عدد المرات: {count}",
   "Can't read this part of the screen.": "تتعذر قراءة هذا الجزء من الشاشة.",
+  "Click something to ask about it, or drag to select an area.":
+    "انقر على عنصر للسؤال عنه، أو اسحب لتحديد منطقة.",
+  "Drag the app into the list and turn it on.": "اسحب التطبيق إلى القائمة ثم فعّله.",
+  "Return to ALMA": "العودة إلى ALMA",
   "Point and Ask works in other apps. Move ALMA out of the way.":
     "تعمل ميزة «أشِر واسأل» في التطبيقات الأخرى. حرّك نافذة ALMA جانبًا.",
   "Can't tell which window is on top here.": "يتعذر معرفة النافذة التي في المقدمة هنا.",

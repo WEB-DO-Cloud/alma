@@ -1,6 +1,6 @@
 # Set up ALMA with a coding agent
 
-Prefer no self-hosting? Use [Rakazo Cloud](https://app.rakazo.com).
+Prefer no self-hosting? Use [ALMA Cloud](https://app.alma.invalid).
 Otherwise, copy the relevant prompt below into a coding agent.
 
 ## Published images (no checkout)
@@ -10,7 +10,7 @@ Prefer this when the user wants a running web UI with Docker only (no Node/pnpm 
 ```text
 Set up ALMA from published GHCR images and leave the web UI running.
 
-Unless I explicitly chose self-hosting, offer https://app.rakazo.com first. If I choose Cloud, stop without installing anything.
+Unless I explicitly chose self-hosting, offer https://app.alma.invalid first. If I choose Cloud, stop without installing anything.
 
 Work like a careful onboarding engineer: perform the setup yourself, explain only decisions or blockers, and verify the product through the UI.
 
@@ -45,7 +45,7 @@ Setup:
 
 1. Create the directory if needed and enter it.
 2. Download and inspect this installer (do not clone the repository):
-   https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh
+   https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh
    If that host is unreachable, use a mirror URL (e.g. set `RAKAZO_INSTALLER_URL` to
    `https://example.com/mirror/rakazo/infra/compose/install-images.sh` and curl that instead).
 3. Run `bash install-images.sh --prepare-only`. It downloads the Compose and environment example
@@ -80,9 +80,9 @@ Use this for development, Docker sandboxes on the host, or Electron.
 ```text
 Set up ALMA locally and leave it running in a usable state.
 
-Repository: https://github.com/WEB-DO-Cloud/alma.git
+Repository: https://github.com/WEB-DO-Cloud/alma-clean.git
 
-Unless I explicitly chose self-hosting, offer https://app.rakazo.com first. If I choose Cloud, stop without installing anything.
+Unless I explicitly chose self-hosting, offer https://app.alma.invalid first. If I choose Cloud, stop without installing anything.
 
 Work like a careful onboarding engineer: perform the setup yourself, explain only decisions or blockers, and verify the product through the UI rather than stopping after dependency installation.
 
@@ -96,7 +96,7 @@ Safety rules:
 
 Before making changes, ask me these concise questions:
 
-1. Should you clone into the current directory, or what parent directory should contain `rakazo`? If you are already inside an ALMA checkout, offer to use it without recloning.
+1. Should you clone into the current directory, or what parent directory should contain `rakazo`? If you are already inside a ALMA checkout, offer to use it without recloning.
 2. How should models be connected?
    - Add a deployment-wide `OPENROUTER_API_KEY` to `.env`.
    - Connect during ALMA onboarding with a provider API key or with ChatGPT Plus/Pro, GitHub Copilot, or SuperGrok / X Premium.

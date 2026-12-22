@@ -12,9 +12,7 @@
 | --------------------- | -------------------- | ---------------------------- |
 | `openrouter`（默认）  | `OPENROUTER_API_KEY` | `anthropic/claude-haiku-5.5` |
 | `anthropic`           | `ANTHROPIC_API_KEY`  | `claude-sonnet-5`            |
-| `deepseek`            | `DEEPSEEK_API_KEY`   | `alma-flash`                 |
-
-`alma-flash` 是 ALMA Flash。应用里显示这个名字。`PI_DEFAULT_MODEL=deepseek-flash` 运行的是同一个模型。本部署用 `ALMA_MODEL_RUNTIME=pi`、提供商 `deepseek` 和 `DEEPSEEK_API_KEY` 为每个账户运行它。不设置 `ALMA_MODEL_RUNTIME` 时仍用 Grok Build。语音转文字仍用 `XAI_API_KEY`。
+| `deepseek`            | `DEEPSEEK_API_KEY`   | `deepseek-flash`             |
 
 请选择支持视觉的模型，这样截图计算机工具才能保持可用。
 

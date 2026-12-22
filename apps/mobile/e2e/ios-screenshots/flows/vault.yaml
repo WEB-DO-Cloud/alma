@@ -1,17 +1,17 @@
-appId: com.rakazo.app
+appId: do.alma.app
 name: Vault logins
 ---
 - runFlow:
     file: ../subflows/sign-in.yaml
     env:
       RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
-- openLink: "rakazo:///vault"
+- openLink: "alma:///vault"
 - extendedWaitUntil:
     visible: ".*Help desk.*"
     timeout: 15000
-- tapOn: "Help desk"
+- tapOn: ".*Help desk.*"
 - extendedWaitUntil:
-    visible: "Also on"
+    visible: ".*Also on.*"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 3000

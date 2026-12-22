@@ -2,6 +2,8 @@ import type { SkillRecord, SkillSource } from "@rakazo/core";
 import {
   buildSkillMd,
   ClientError,
+  curatedSkillDescription,
+  editCuratedSkillFiles,
   findSkillByName,
   isSkillReadOnly,
   mergeBuiltinSkills,
@@ -20,6 +22,7 @@ import {
   runAsSystemInTransaction,
   spaceAvailability,
 } from "@rakazo/db";
+import { getLogger } from "@rakazo/logging";
 import { BUILTIN_AGENT_SKILLS } from "./builtin-skills.prompt.js";
 
 export const SKILL_TOOL_NAMES = new Set([
@@ -46,6 +49,7 @@ type AgentSkillRow = {
   content: string;
   source: string;
   organizationId?: string | null;
+  install?: { source: string } | null;
 };
 
 function asSource(value: string): SkillSource {
@@ -58,7 +62,7 @@ function toRecord(row: AgentSkillRow): SkillRecord & { id: string } {
   return {
     id: row.id,
     name: row.name,
-    description: row.description,
+    description: curatedSkillDescription(row.install?.source) ?? row.description,
     content: row.content,
     source,
     ...(row.organizationId ? { organization: true } : {}),
@@ -214,6 +218,7 @@ async function listVisibleSkillRecords(
       ...(await visibleSkillListQuery(prisma, owner)),
       // Reference files are read one at a time through skill_read, never with the catalog.
       omit: { files: true },
+      include: { install: { select: { source: true } } },
     }),
     hiddenBuiltinSkillNames(prisma, owner.userId),
   ]);
@@ -273,37 +278,6 @@ async function findPersonalSkillName(prisma: PrismaClient, owner: SkillOwner, na
   );
 }
 
-/**
- * Published HyperFrames links point at a sibling skill (`../hyperframes/references/…`,
- * sometimes with an extra `../` and a `#anchor` because the link was written from a
- * nested reference). Built-in skills resolve those to the other built-in's stored
- * file. Anything else with `..` stays unresolved, so a path cannot leave the catalog.
- */
-function resolveBuiltinSkillFile(
-  files: Readonly<Record<string, string>>,
-  wanted: string,
-): { file: string; content: string } | undefined {
-  const hash = wanted.indexOf("#");
-  const bare = hash === -1 ? wanted : wanted.slice(0, hash);
-  if (Object.hasOwn(files, bare)) return { file: bare, content: files[bare]! };
-  const match = /^(?:\.\.\/)+([^/]+)\/(.+)$/.exec(bare);
-  const otherName = match?.[1];
-  const rest = match?.[2];
-  if (!otherName || !rest) return undefined;
-  if (rest.split("/").some((part) => part === "" || part === "." || part === ".."))
-    return undefined;
-  const other = BUILTIN_AGENT_SKILLS.find((skill) => skill.name === otherName);
-  const content = other?.files?.[rest];
-  if (content === undefined) return undefined;
-  return { file: bare, content };
-}
-
-function filesForBuiltin(name: string): Readonly<Record<string, string>> {
-  const skill = BUILTIN_AGENT_SKILLS.find((item) => item.name === name);
-  if (!skill?.files) return {};
-  return skill.files;
-}
-
 /** The text files stored beside a skill's SKILL.md, keyed by relative path. */
 export function skillFiles(value: unknown): Record<string, string> {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
@@ -314,10 +288,28 @@ export function skillFiles(value: unknown): Record<string, string> {
   );
 }
 
+/** What a skill with scripts puts on the bot's computer. */
+export type SkillOnComputer = {
+  id: string;
+  name: string;
+  content: string;
+  files: Record<string, string>;
+};
+
+/** Agent Skills keep runnable code under scripts/; a skill with none needs no computer. */
+function hasScripts(files: Record<string, string>): boolean {
+  return Object.keys(files).some((file) => file.startsWith("scripts/"));
+}
+
+/**
+ * Reads a skill, or one of its files. `install` copies a skill with scripts to the run's
+ * computer and returns the folder it is in there; without a computer the skill is only read.
+ */
 export async function skillReadFromTool(
   prisma: PrismaClient,
   owner: SkillOwner,
   input: { name?: string; skillId?: string; file?: string },
+  install?: (skill: SkillOnComputer) => Promise<string>,
 ): Promise<Record<string, unknown>> {
   const [keys, hidden] = await Promise.all([
     prisma.agentSkill.findMany({
@@ -351,27 +343,23 @@ export async function skillReadFromTool(
           organizationId: true,
           content: true,
           files: true,
+          install: { select: { source: true } },
         },
       });
   const skill = builtin ?? (row && toRecord(row));
   if (!skill) return { error: "Skill not found." };
-  const files = builtin ? filesForBuiltin(skill.name) : skillFiles(row?.files);
+  const { files, missed } = editCuratedSkillFiles(row?.install?.source, skillFiles(row?.files));
+  if (missed.length)
+    getLogger().warn("skill.curated_edit_missed", { skill: skill.name, files: missed });
   const paths = Object.keys(files).sort();
   const wanted = input.file?.trim().replace(/^\.\//, "");
   if (wanted) {
-    // User skills resolve only an exact stored path. Built-ins also accept a
-    // published sibling link; see resolveBuiltinSkillFile.
-    if (builtin) {
-      const resolved = resolveBuiltinSkillFile(files, wanted);
-      if (!resolved) return { error: `No file "${wanted}" in this skill.`, files: paths };
-      return { name: skill.name, file: resolved.file, content: resolved.content };
-    }
-    if (!Object.hasOwn(files, wanted)) {
-      return { error: `No file "${wanted}" in this skill.`, files: paths };
-    }
-    return { name: skill.name, file: wanted, content: files[wanted]! };
+    // Only exact stored paths resolve, so no path can reach outside the skill.
+    const text = Object.hasOwn(files, wanted) ? files[wanted] : undefined;
+    if (text === undefined) return { error: `No file "${wanted}" in this skill.`, files: paths };
+    return { name: skill.name, file: wanted, content: text };
   }
-  return {
+  const result = {
     name: skill.name,
     description: skill.description,
     source: skill.source,
@@ -379,6 +367,14 @@ export async function skillReadFromTool(
     content: skill.content,
     ...(paths.length ? { files: paths } : {}),
   };
+  if (!install || !hasScripts(files)) return result;
+  try {
+    const folder = await install({ id: skill.id, name: skill.name, content: skill.content, files });
+    return { ...result, folder };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "unknown error";
+    return { ...result, folderError: `Could not copy the skill to your computer: ${reason}` };
+  }
 }
 
 export async function skillCreateFromTool(

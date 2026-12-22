@@ -5,7 +5,6 @@ import {
   captureScreenshot,
   completeOnboarding,
   openIntegrationsAdd,
-  readRouteJson,
   signup,
 } from "../helpers/helpers";
 
@@ -18,10 +17,8 @@ const credentialsTemplate = `{
 
 // Only admins add stdio servers; the create below is stubbed, so the account only needs to read as one.
 async function asAdmin(route: Route, path: "me" | "bootstrap") {
-  const fetched = await readRouteJson(route);
-  if (!fetched) return;
-  const response = fetched.response;
-  const body = fetched.body as { json?: Record<string, unknown> };
+  const response = await route.fetch();
+  const body = (await response.json()) as { json?: Record<string, unknown> };
   const me = path === "me" ? body.json : (body.json?.me as Record<string, unknown> | undefined);
   if (me) Object.assign(me, { isAdmin: true, mcpStdioEnabled: true });
   await route.fulfill({ response, json: body });
@@ -41,8 +38,9 @@ test("adds a stdio MCP server with encrypted environment variables", async ({ pa
       body: JSON.stringify({ json: servers }),
     });
   });
-  await page.context().route("**/rpc/mcp/servers/create", async (route) => {
-    const { json } = route.request().postDataJSON() as { json: Record<string, unknown> };
+  await page.context().route("**/rpc/mcp/servers/create*", async (route) => {
+    const body = route.request().postDataJSON().json;
+    const json = body.config ?? body;
     expect(json).toMatchObject({
       transport: "stdio",
       command: "npx",
@@ -93,7 +91,7 @@ test("adds a stdio MCP server with encrypted environment variables", async ({ pa
   });
 
   await page.getByRole("button", { name: "Connect apps", exact: true }).click();
-  await openIntegrationsAdd(page, "Manage MCP servers");
+  await openIntegrationsAdd(page, "MCP server");
 
   await page.getByLabel("Server name").fill("Invoices");
   await page.getByRole("tab", { name: "STDIO", exact: true }).click();

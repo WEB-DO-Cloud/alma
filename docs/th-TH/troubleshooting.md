@@ -12,7 +12,7 @@
 
 ```text
 Help me troubleshoot ALMA using this guide:
-https://alma.com.do/docs/troubleshooting/
+https://alma.invalid/docs/troubleshooting/
 
 Error code: <code from the relevant section below>
 App version: <version>
@@ -26,7 +26,7 @@ settings needed. Do not disable authentication or URL validation to bypass the e
 ```
 
 ตรวจคำสั่งที่เสนอก่อนรัน ถ้าคู่มือนี้แก้ข้อผิดพลาดไม่ได้
-[รายงาน bug](https://github.com/WEB-DO-Cloud/alma/issues) พร้อมรหัสข้อผิดพลาด เวอร์ชัน
+[รายงาน bug](https://github.com/WEB-DO-Cloud/alma-clean/issues) พร้อมรหัสข้อผิดพลาด เวอร์ชัน
 วิธีติดตั้ง และขั้นตอนทำซ้ำ ลบ secret และข้อมูลส่วนตัวออกก่อน
 
 ## MCP OAuth redirect ไม่ตรง
@@ -41,7 +41,8 @@ settings needed. Do not disable authentication or URL validation to bypass the e
 และเกิดขึ้นก่อนที่ขั้นตอนลงชื่อเข้าใช้ของบริการภายนอกจะเริ่ม
 
 1. คัดลอก origin จากแถบที่อยู่ของเบราว์เซอร์: scheme, hostname และ port โดยไม่มี path
-   เช่น `https://app.example.com` หรือ `http://127.0.0.1:5173`
+   สำหรับ ALMA Cloud ใช้ `https://app.alma.invalid` หากโฮสต์เอง ให้ใช้ origin ของเซิร์ฟเวอร์ของคุณ
+   สำหรับการพัฒนาในเครื่อง อาจเป็น `http://127.0.0.1:5173`
 2. ตรวจ `WEB_ORIGIN` ที่ API ใช้งานจริง ถ้าเป็นที่อยู่สาธารณะที่ตั้งใจไว้ ให้เปิด ALMA
    ที่ที่อยู่นั้นแทน `localhost` กับ `127.0.0.1` ถือว่าต่างกันสำหรับการตรวจนี้ เช่นเดียวกับ
    HTTP กับ HTTPS หรือพอร์ตที่ต่างกัน

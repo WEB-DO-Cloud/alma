@@ -34,7 +34,7 @@ import type { MediaKind } from "./media-models.js";
 
 /**
  * What made a generation, saved on its job: the run owner's own model connection, which costs
- * them nothing on Rakazo's side, or the deployment's hosted provider, which metering charges.
+ * them nothing on ALMA's side, or the deployment's hosted provider, which metering charges.
  */
 export const mediaSourceSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -364,20 +364,17 @@ export async function imageConnectionProvider(
   )?.connection.provider;
 }
 
-/** Whether this member declined the service a saved media source sends their pictures to. */
+/**
+ * Whether this member declined the hosted service a media source sends their pictures to. Their
+ * own connection is never declined: connecting it was their consent.
+ */
 export async function mediaRecipientDeclined(
   prisma: PrismaClient,
   scope: { userId: string; spaceId: string },
   source: MediaSourceRecord,
   hostedProvider: string,
 ): Promise<boolean> {
-  const connection =
-    source.kind === "connection"
-      ? await prisma.userModelCredential.findFirst({
-          where: { id: source.connectionId, userId: scope.userId },
-          select: { provider: true },
-        })
-      : { provider: hostedProvider };
-  const recipient = connection && aiRecipient({ provider: connection.provider, use: "model" });
+  if (source.kind === "connection") return false;
+  const recipient = aiRecipient({ provider: hostedProvider, use: "model" });
   return recipient ? (await declinedAiRecipientKeys(prisma, scope)).has(recipient.key) : false;
 }

@@ -122,9 +122,8 @@ export const pluginShareImagePath = (id: string) => `${pluginSharePath(id)}.jpg`
 export const INTEGRATION_CLAIMS_PATH = "/api/v1/integration-claims";
 /** Opened from the email that proves a claimant reads mail at the app's domain. */
 export const INTEGRATION_CLAIM_CONFIRM_PATH = "/api/v1/integration-claims/confirm";
-/** Integrations shows "Submit a plugin" only when this is set. */
-export const SUBMIT_PLUGIN_URL: string | null = null;
-export const INTEGRATIONS_DIRECTORY_URL = "https://alma.com.do/integrations/";
+export const SUBMIT_PLUGIN_URL = "https://alma.invalid/plugins/submit/";
+export const INTEGRATIONS_DIRECTORY_URL = "https://alma.invalid/integrations/";
 export const integrationPageUrl = (slug: string) => `${INTEGRATIONS_DIRECTORY_URL}${slug}/`;
 
 /** People type a bare domain like `acme.com`, so a URL without a scheme gets `https://`. */
@@ -156,9 +155,25 @@ export const PluginSubmissionPreviewSchema = z.object({
   logo: HttpsUrlSchema.nullable().optional(),
 });
 
+export const PLUGIN_CATEGORIES = [
+  "productivity",
+  "communication",
+  "sales",
+  "marketing",
+  "finance",
+  "people",
+  "design",
+  "code",
+  "data",
+  "ops",
+] as const;
+
+export const PluginCategorySchema = z.enum(PLUGIN_CATEGORIES);
+
 export const PluginSubmissionInputSchema = z.object({
   email: z.string().trim().max(254).email(),
   name: SubmissionNameSchema,
+  category: PluginCategorySchema.optional(),
   website: HttpsUrlSchema.optional(),
   logo: HttpsUrlSchema.optional(),
   source: HttpsUrlSchema,

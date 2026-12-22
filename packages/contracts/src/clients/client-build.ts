@@ -23,30 +23,13 @@ export const CLIENT_KINDS = ["web", "mobile"] as const;
 export type ClientKind = (typeof CLIENT_KINDS)[number];
 export type MinimumClientBuilds = Partial<Record<ClientKind, string>>;
 
-/** Store listings for the ALMA apps. */
-export const MOBILE_APP_STORES = {
-  ios: "https://apps.apple.com/app/id6829162072",
-  android: "https://play.google.com/store/apps/details?id=do.alma.app",
-} as const;
-export const IOS_APP_STORE_URL = MOBILE_APP_STORES.ios;
-export const ANDROID_APP_STORE_URL = MOBILE_APP_STORES.android;
+export const IOS_APP_STORE_URL = "https://github.com/WEB-DO-Cloud/alma/releases";
 export const ANDROID_APK_URL =
   "https://github.com/WEB-DO-Cloud/alma/releases/download/android/alma.apk";
-export const CHANGELOG_URL = "https://alma.com.do/changelog/";
+export const ANDROID_APP_STORE_URL = "https://github.com/WEB-DO-Cloud/alma/releases";
+export const CHANGELOG_URL = "https://alma.invalid/changelog/";
 export const FEEDBACK_ISSUE_URL = "https://github.com/WEB-DO-Cloud/alma/issues/new";
-export const SUPPORT_EMAIL = "support@alma.com.do";
-
-/**
- * ALMA Desktop installers, served as static files from app.alma.com.do/downloads. macOS is one
- * universal app (Intel and Apple Silicon), signed and notarized. There is no Windows build yet,
- * so Windows visitors get the downloads page.
- */
-const DESKTOP_DOWNLOADS_URL = "https://app.alma.com.do/downloads/";
-export const DESKTOP_DOWNLOADS = {
-  mac: `${DESKTOP_DOWNLOADS_URL}ALMA-mac.dmg`,
-  linux: `${DESKTOP_DOWNLOADS_URL}ALMA-linux.AppImage`,
-  windows: DESKTOP_DOWNLOADS_URL,
-} as const;
+export const SUPPORT_EMAIL = "support@alma.invalid";
 
 const BUILD_ID = /^\d{14}$/;
 

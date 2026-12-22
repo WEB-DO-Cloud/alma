@@ -73,7 +73,6 @@ describe("Stripe billing HTTP boundary", () => {
       "line_items[0][price]": wire.priceId,
       "line_items[0][quantity]": "4",
       payment_method_collection: "always",
-      "adaptive_pricing[enabled]": "false",
       allow_promotion_codes: "true",
       success_url: urls.successUrl,
       cancel_url: urls.cancelUrl,
@@ -473,6 +472,19 @@ describe("Stripe billing HTTP boundary", () => {
       failures: [{ status: 429, message: "Too many requests" }],
       attempts: 2,
       sleeps: [500],
+      ok: true,
+    },
+    {
+      name: "caps a Retry-After HTTP date at the same limit as seconds",
+      failures: [
+        {
+          status: 429,
+          message: "slow",
+          headers: { "Retry-After": "Thu, 01 Jan 2099 00:00:00 GMT" },
+        },
+      ],
+      attempts: 2,
+      sleeps: [5000],
       ok: true,
     },
     {

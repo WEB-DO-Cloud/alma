@@ -8,6 +8,7 @@ import type {
   NotificationProvider,
   PaymentWalletProvider,
   ProductAnalytics,
+  RealtimeFanout,
   SandboxProvider,
   SecretStore,
   TransactionalEmailProvider,
@@ -71,6 +72,7 @@ import { botAvatarRoutes } from "./routes/bot-avatars.js";
 import { botsRoutes } from "./routes/bots.js";
 import { calendarRoutes } from "./routes/calendar.js";
 import { capabilitiesRoutes } from "./routes/capabilities.js";
+import { cloudAccountRoutes } from "./routes/cloud-accounts.js";
 import { collectionsRoutes } from "./routes/collections.js";
 import { computerRoutes } from "./routes/computer.js";
 import { computerProviderRoutes } from "./routes/computer-provider.js";
@@ -79,25 +81,17 @@ import { contentRoutes } from "./routes/content.js";
 import { createRouterContext } from "./routes/context.js";
 import { credentialProviderRoutes } from "./routes/credential-providers.js";
 import { devicesRoutes } from "./routes/devices.js";
-import { digestRoutes } from "./routes/digest.js";
-import { emailImapRoutes } from "./routes/email-imap.js";
-import { googleOAuthRoutes } from "./routes/google-oauth.js";
 import { mailRoutes } from "./routes/mail.js";
 import { mcpRoutes } from "./routes/mcp.js";
 import { memoryRoutes } from "./routes/memory.js";
 import { messagingRoutes } from "./routes/messaging.js";
 import { modelsRoutes } from "./routes/models.js";
-import { monthlyReportRoutes } from "./routes/monthly-report.js";
-import { notifyPolicyRoutes } from "./routes/notify-policy.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
 import { organizationsRoutes } from "./routes/organizations.js";
 import { pagesRoutes } from "./routes/pages.js";
 import { paymentWalletRoutes } from "./routes/payment-wallet.js";
-import { phase2aRoutes } from "./routes/phase2a.js";
 import { pinsRoutes } from "./routes/pins.js";
-import { referralShareRoutes } from "./routes/referral-share.js";
 import { routinesRoutes } from "./routes/routines.js";
-import { sendUndoRoutes } from "./routes/send-undo.js";
 import { spacesRoutes } from "./routes/spaces.js";
 import { spendingLimitRoutes } from "./routes/spending-limit.js";
 import { threadsRoutes } from "./routes/threads.js";
@@ -130,6 +124,7 @@ export interface RouterDeps {
   browserEgressEnabled?: boolean;
   prisma: PrismaClient;
   events: ThreadEvents;
+  realtime?: RealtimeFanout;
   boardEvents: BoardEvents;
   ticketChanges: TicketChangeNotifier;
   auth: Auth;
@@ -244,7 +239,6 @@ export interface RouterDeps {
     integrationsCatalogUrl?: string;
     pluginShareCardsUrl?: string;
     mcpAllowPrivateEndpoint?: boolean;
-    deploymentMemory?: { defaultScope: "isolated" | "shared" } | null;
     desktopHostChoiceEnabled?: boolean;
     computerSettingsEnabled?: boolean;
     /** The apps this deployment registered with computer providers, so accounts sign in to them. */
@@ -254,22 +248,6 @@ export interface RouterDeps {
     /** Signs computer sign-in state, so only the person who started one can finish it. */
     computerSignInKey?: string;
     mcpStdioEnabled?: boolean;
-    phase2aEnabled?: boolean;
-    googleByoOauth?: boolean;
-    /** Exactly ALMA_COMPOSIO_INTEGRATIONS=true. Hides ALMA's Google connector. */
-    composioIntegrations?: boolean;
-    /** Exactly ALMA_EMAIL_IMAP_CONNECTOR=true. */
-    emailImapConnector?: boolean;
-    /** ALMA's Google OAuth client ID. Not the organization's. Absent when unset. */
-    googleOAuthClientId?: string;
-    notifyPolicyEnabled?: boolean;
-    sendUndoEnabled?: boolean;
-    undoDispatchEnabled?: boolean;
-    voiceNotesEnabled?: boolean;
-    digestEnabled?: boolean;
-    monthlyReportEnabled?: boolean;
-    referralPromptEnabled?: boolean;
-    mobileActionsEnabled?: boolean;
     mcpStdioAllowedCommands?: string[];
   };
 }
@@ -286,13 +264,13 @@ export function createRouter(deps: RouterDeps) {
     ...meetingCalendarRoutes(ctx),
     ...spacesRoutes(ctx),
     ...organizationsRoutes(ctx),
-    ...googleOAuthRoutes(ctx),
     ...modelsRoutes(ctx),
     ...botsRoutes(ctx),
     ...botAvatarRoutes(ctx),
     ...threadsRoutes(ctx),
     ...computerRoutes(ctx),
     ...computerProviderRoutes(ctx),
+    ...cloudAccountRoutes(ctx),
     ...memoryRoutes(ctx),
     ...routinesRoutes(ctx),
     ...boardsRoutes(ctx),
@@ -301,7 +279,6 @@ export function createRouter(deps: RouterDeps) {
     ...onboardingRoutes(ctx),
     ...availabilityRoutes(ctx),
     ...devicesRoutes(ctx),
-    ...emailImapRoutes(ctx),
     ...connectionsRoutes(ctx),
     ...messagingRoutes(ctx),
     ...contentRoutes(ctx),
@@ -311,12 +288,6 @@ export function createRouter(deps: RouterDeps) {
     ...calendarRoutes(ctx),
     ...mailRoutes(ctx),
     ...paymentWalletRoutes(ctx),
-    ...notifyPolicyRoutes(ctx),
-    ...digestRoutes(ctx),
-    ...monthlyReportRoutes(ctx),
-    ...phase2aRoutes(ctx),
-    ...referralShareRoutes(ctx),
-    ...sendUndoRoutes(ctx),
     ...spendingLimitRoutes(ctx),
     ...credentialProviderRoutes(ctx),
   });
@@ -370,19 +341,5 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     deviceFlowKey: createHmac("sha256", env.authSecret).update("mcp-device-flow").digest("hex"),
     mcpStdioEnabled: env.mcpStdioEnabled,
     mcpStdioAllowedCommands: env.mcpStdioAllowedCommands,
-    deploymentMemory: env.deploymentMemory,
-    phase2aEnabled: env.phase2aEnabled,
-    googleByoOauth: env.googleByoOauth,
-    composioIntegrations: env.composioIntegrations,
-    emailImapConnector: env.emailImapConnector,
-    googleOAuthClientId: env.googleOAuthClientId,
-    notifyPolicyEnabled: env.notifyPolicyEnabled,
-    sendUndoEnabled: env.sendUndoEnabled,
-    undoDispatchEnabled: env.undoDispatchEnabled,
-    voiceNotesEnabled: env.voiceNotesEnabled,
-    digestEnabled: env.digestEnabled,
-    monthlyReportEnabled: env.monthlyReportEnabled,
-    referralPromptEnabled: env.referralPromptEnabled,
-    mobileActionsEnabled: env.mobileActionsEnabled,
   };
 }

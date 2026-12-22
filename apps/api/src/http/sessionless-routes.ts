@@ -12,8 +12,9 @@ export const INBOUND_DELIVERY_ROUTES = {
   "ALL /api/v1/messaging/webhook/:provider/:installationId":
     "the platform's signature, checked by its adapter",
   "POST /api/v1/phone/webhook": "the platform's signature, checked by its adapter",
+  "POST /api/v1/billing/store/webhook":
+    "the store push identity and audience, verified by its adapter",
   "POST /api/v1/billing/webhook": "the billing provider's signature, checked by its adapter",
-  "POST /api/support/chatwoot/webhook/:secret": "the support desk's shared secret in the path",
   "POST /api/phone-calls/events": "the telephony provider's signature over the URL and body",
   "POST /api/phone-calls/inbound": "the telephony provider's signature over the URL and body",
 } as const satisfies Readonly<Record<string, string>>;
@@ -93,9 +94,6 @@ export const SESSIONLESS_ROUTES: Readonly<Record<string, string>> = {
   "GET /api/devices/connect":
     "none: only says to upgrade; the socket is upgraded before the app, by the device's token",
   "GET /api/dev/emails": "public in development only: mail the loopback-only emulator captured",
-  "GET /docs": "public: the documentation index, the same for every caller",
-  "GET /docs.md": "public: the documentation index as markdown, the same for every caller",
-  "GET /docs/:file": "public: one documentation page, the same for every caller",
   "GET /health": "public: liveness, a constant body",
   "GET /ready": "public: readiness, no deployment details",
   "GET /internal/health":

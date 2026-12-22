@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import { createRefreshCoalescer, isRetryableError, reportUiLocale } from "@rakazo/core";
 import { needsFirstBot } from "@rakazo/core/first-bot";
 import { bestEffort } from "@rakazo/logging/best-effort";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentApiBase, currentSpaceSelectionGeneration, rpc, selectedSpaceId } from "../api/api";
@@ -19,7 +19,7 @@ import type { LoadFailureKind } from "../api/user-error";
 import { errorText, loadFailureKind } from "../api/user-error";
 import { offerPasskeyOnce } from "../auth/passkey";
 import { isPaywallShown } from "../billing/billing";
-import { forgetReferrals, rememberReferral } from "../billing/referral";
+
 import { offerSelfHostedSupportOnce } from "../billing/self-hosted-support";
 import { checkDeviceTimezone } from "../i18n/device-timezone";
 import { getActiveUiLocale } from "../i18n/i18n";
@@ -27,8 +27,8 @@ import { appBadgeGeneration } from "../notifications/app-badge";
 import { askForReviewIfDue } from "../platform/store-review";
 import { accountRpcQuery, queryClient, rpcQuery } from "../query/query";
 import { ensureOrganizations, organizationSwitchEpoch } from "../spaces/organizations";
-import { subscribeDelivered } from "../thread/send/thread-feedback";
 import { askFirstBot } from "./first-bot";
+import { useInboxReads } from "./inbox-reads";
 import { retainInboxValue } from "./inbox-retention";
 import { beginHomeBotsRead } from "./publish-home-bots";
 import { saveInbox } from "./saved-chats";
@@ -37,14 +37,10 @@ import { saveInbox } from "./saved-chats";
 let localeReportedFor: string | null = null;
 
 /** Runs one-time passkey, support, and rating prompts only while the inbox is visible and ready. */
-export function useInboxPrompts(
-  visible: boolean,
-  userId: string | undefined,
-  billingReady: boolean,
-) {
+export function useInboxPrompts(visible: boolean, userId: string | undefined) {
   useFocusEffect(
     useCallback(() => {
-      if (!visible || !userId || !billingReady || isPaywallShown()) return;
+      if (!visible || !userId || isPaywallShown()) return;
       let active = true;
       void bestEffort(
         "inbox prompts",
@@ -57,7 +53,7 @@ export function useInboxPrompts(
       return () => {
         active = false;
       };
-    }, [visible, userId, billingReady]),
+    }, [visible, userId]),
   );
 }
 
@@ -67,9 +63,6 @@ export function useInbox(
   visible = true,
 ) {
   const { t } = useLingui();
-  const router = useRouter();
-  const visibleRef = useRef(visible);
-  visibleRef.current = visible;
   const [bots, setBots] = useState<MobileBot[]>([]);
   const [groups, setGroups] = useState<MobileGroup[]>([]);
   const [botSections, setBotSections] = useState<MobileBotSection[]>([]);
@@ -82,10 +75,6 @@ export function useInbox(
         >)
     | null
   >(null);
-  const [trialBanner, setTrialBanner] = useState<{ daysLeft: number; messagesLeft: number } | null>(
-    null,
-  );
-  const billingEnabled = useRef(false);
   const [error, setError] = useState<string | null>(null);
   // Kept apart from action errors so a failed action never borrows the load's title.
   const [inboxLoading, setInboxLoading] = useState(false);
@@ -93,7 +82,7 @@ export function useInbox(
     null,
   );
   const [refreshing, setRefreshing] = useState(false);
-  const [billingReady, setBillingReady] = useState(false);
+
   // While the server makes a new account's first bot, the empty inbox offers no New bot.
   const [creatingFirstBot, setCreatingFirstBot] = useState(false);
   const [badgeLoad, setBadgeLoad] = useState<{ generation: number } | null>(null);
@@ -103,10 +92,12 @@ export function useInbox(
   const coalescerRef = useRef<ReturnType<typeof createRefreshCoalescer> | null>(null);
   const fetchBotsRef = useRef<() => Promise<boolean | undefined>>(async () => undefined);
 
+  const { unreadOverrides, dispatch } = useInboxReads();
   const fetchBots = useCallback(async () => {
     const badgeGeneration = appBadgeGeneration();
     if (spaceActionRef.current.busy || spaceActionRef.current.recoveryId) return;
     const requestId = ++inboxRequestId.current;
+    dispatch({ type: "refreshStarted" });
     const apiBase = currentApiBase();
     const generation = currentSessionGeneration();
     const organization = organizationSwitchEpoch();
@@ -132,49 +123,13 @@ export function useInbox(
         return;
       }
       if (!isCurrent() || navigation.current.id !== selectedSpaceId()) return;
-      billingEnabled.current = Boolean(nextMe.billingEnabled);
-      if (!nextMe.billingEnabled) {
-        forgetReferrals();
-        setBillingReady(true);
-      } else {
-        // Filed under the Space it was fetched for, so a late answer never shows in another.
-        const spaceId = selectedSpaceId();
-        void bestEffort(
-          "read billing for the inbox",
-          rpc("billing/status").then((billing) => {
-            const current = isCurrent();
-            // Only while this session is still the live one: a reply after sign-out must not
-            // restore the previous owner's link.
-            if (current) {
-              rememberReferral(spaceId, billing.referral);
-              setBillingReady(Boolean(billing.access));
-              setTrialBanner(
-                billing.access && billing.almaTrial
-                  ? {
-                      daysLeft: billing.almaTrial.daysLeft,
-                      messagesLeft: billing.almaTrial.messagesLeft,
-                    }
-                  : null,
-              );
-            }
-            if (
-              current &&
-              visibleRef.current &&
-              billing.funding !== undefined &&
-              !billing.access &&
-              !isPaywallShown()
-            )
-              router.push("/paywall");
-          }),
-        );
-      }
+      dispatch({ type: "refreshed" });
       publish(navigation);
       setBots((current) => retainInboxValue(current, navigation.current.bots));
       setBotSections((current) => retainInboxValue(current, navigation.current.botSections));
       setGroups((current) => retainInboxValue(current, navigation.current.groups));
       setSpaces((current) => retainInboxValue(current, navigation.spaces));
       setMe((current) => retainInboxValue(current, nextMe));
-      if (nextMe.needsSectorChoice) router.push("/sector");
       // Seed shared React Query caches so opening chats or settings avoids redundant fetches.
       queryClient.setQueryData(rpcQuery("me").queryKey, nextMe);
       queryClient.setQueryData(accountRpcQuery("me").queryKey, nextMe);
@@ -237,24 +192,6 @@ export function useInbox(
 
   fetchBotsRef.current = fetchBots;
 
-  const refreshTrialBanner = useCallback(() => {
-    if (!billingEnabled.current) return;
-    void rpc("billing/status")
-      .then((billing) => {
-        setTrialBanner(
-          billing.access && billing.almaTrial
-            ? {
-                daysLeft: billing.almaTrial.daysLeft,
-                messagesLeft: billing.almaTrial.messagesLeft,
-              }
-            : null,
-        );
-      })
-      .catch(() => undefined);
-  }, []);
-
-  useEffect(() => subscribeDelivered(() => refreshTrialBanner()), [refreshTrialBanner]);
-
   useEffect(() => {
     return () => {
       inboxRequestId.current += 1;
@@ -291,6 +228,7 @@ export function useInbox(
 
   return {
     bots,
+    unreadOverrides,
     setBots,
     groups,
     setGroups,
@@ -300,13 +238,11 @@ export function useInbox(
     setSpaces,
     me,
     setMe,
-    trialBanner,
     error,
     setError,
     inboxLoading,
     loadFailure,
     refreshing,
-    billingReady,
     creatingFirstBot,
     badgeLoad,
     inboxRequestId,

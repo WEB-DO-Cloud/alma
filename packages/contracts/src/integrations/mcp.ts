@@ -271,7 +271,7 @@ export type McpDefaultOAuthClientInput = z.infer<typeof McpDefaultOAuthClientInp
  * authorization server, so the client is bound to it on first use. */
 const McpOAuthClientInput = z.object(McpOAuthClientFields).nullable().optional();
 /** A stdio server has no URL to discover from, so its client names the
- * authorization server (its issuer, e.g. https://accounts.google.com). Rakazo
+ * authorization server (its issuer, e.g. https://accounts.google.com). ALMA
  * runs the OAuth flow and passes the grant through `{{oauth.*}}` env references. */
 const McpStdioOAuthClientInput = z
   .object({ ...McpOAuthClientFields, authorizationServer: McpRemoteEndpointSchema })
@@ -369,8 +369,6 @@ export const McpServerSchema = z.object({
   oauthStatus: z.enum(["none", "connected", "reconnect"]),
   /** The pre-registered OAuth client, when one is configured. Its secret is never returned. */
   oauthClientId: z.string().nullable(),
-  /** The deployment has a preset OAuth client for this server. The secret is never returned. */
-  oauthPreset: z.boolean().optional(),
   /** The authorization server that client is bound to, once it is. */
   oauthAuthorizationServer: z.string().nullable().optional(),
   /** The canonical OAuth callback URL this deployment accepts for pre-registered clients. */
@@ -405,14 +403,10 @@ export type McpServerConnection =
 
 /** The one state every client shows for a saved server. */
 export function mcpServerConnection(
-  server: Pick<McpServer, "enabled" | "health" | "oauthClientId" | "oauthPreset" | "oauthStatus">,
+  server: Pick<McpServer, "enabled" | "health" | "oauthClientId" | "oauthStatus">,
 ): McpServerConnection {
   if (!server.enabled) return "disabled";
-  if (
-    server.health.code === MCP_OAUTH_CLIENT_REQUIRED &&
-    !server.oauthClientId &&
-    !server.oauthPreset
-  )
+  if (server.health.code === MCP_OAUTH_CLIENT_REQUIRED && !server.oauthClientId)
     return "needs_client";
   if (server.oauthStatus === "reconnect") return "needs_sign_in";
   if (server.health.status === "error") return "not_working";

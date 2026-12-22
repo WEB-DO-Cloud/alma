@@ -1,6 +1,6 @@
-# ALMA (Exact alpha)
+# ALMA Exact (alpha)
 
-ALMA's Exact client is an alpha ALMA client built with [Exact](https://github.com/expo/exact), Expo's
+ALMA Exact is an alpha ALMA client built with [Exact](https://github.com/expo/exact), Expo's
 framework with a Rust engine. The screens are written in its Contract language and the data code in
 TypeScript.
 One source builds a native iOS app, a native macOS app and a web app. It talks to the same API as
@@ -56,7 +56,7 @@ kanban columns side by side on a window and sections on a phone, or a table. A t
 to another column; a ticket opens with its title, description, owner, status, priority and comments,
 and a new one is created from the board. A run's alert shows as the system's notification unless its
 chat is open in front, and opens that chat when tapped. The app's icon counts the unread chats of
-every Space that are not snoozed. A `rakazo-exact://` link in the web's shape (`/app/<bot>`,
+every Space that are not snoozed. A `alma-exact-alpha://` link in the web's shape (`/app/<bot>`,
 `/app/g/<group>`, `/app?settings=<section>`, each with an optional `space`) opens that chat or
 settings pane.
 
@@ -122,7 +122,7 @@ To share more of core, export it from one of those entries, or add an entry to
 
 ## Where Exact stands
 
-`scripts/feature-map/feature-map.mjs` lists what a person can do in Rakazo, where web, mobile and Exact each have
+`scripts/feature-map/feature-map.mjs` lists what a person can do in ALMA, where web, mobile and Exact each have
 it, and Exact's status. To print Exact's gaps, missing first, from the repository root:
 
 ```sh
@@ -136,10 +136,10 @@ fails on it. Mark a feature `done` or `partial` only after reading the Exact scr
 ## Build a macOS alpha download
 
 The `release-exact` workflow on `main` takes a version such as `0.1.0-alpha.1`. It builds
-`Rakazo Exact.app` for Apple silicon, signs it with Developer ID, notarizes the app and disk
+`ALMA Exact.app` for Apple silicon, signs it with Developer ID, notarizes the app and disk
 image, and drafts a separate GitHub prerelease. Publish the draft after testing the disk image
-on a Mac. The installer keeps Rakazo Exact beside the standard Rakazo app and defaults to
-Rakazo Cloud. The sign-in screen can also use a self-hosted Rakazo server.
+on a Mac. The installer keeps ALMA Exact beside the standard ALMA app and defaults to
+ALMA Cloud. The sign-in screen can also use a self-hosted ALMA server.
 
 The workflow uses the desktop release environment's Developer ID certificate and Apple
 notarization credentials. The iOS and web alpha still use their own build and distribution paths.
@@ -148,7 +148,7 @@ notarization credentials. The iOS and web alpha still use their own build and di
 
 Use an Apple silicon Mac with Xcode, Rust and Bun 1.4.2. See the
 [Exact prerequisites](https://github.com/expo/exact/blob/dd58f7527a7c7357dba3a450870738cd4c41bb30/README.md#quick-start)
-for the SDKs and toolchain. The local demo API also needs Docker and Rakazo's Node and pnpm
+for the SDKs and toolchain. The local demo API also needs Docker and ALMA's Node and pnpm
 toolchain.
 
 Set up Exact once. Use the tested revision below, since Exact is still changing quickly.
@@ -160,7 +160,7 @@ git checkout dd58f7527a7c7357dba3a450870738cd4c41bb30
 bun scripts/exact.mjs setup
 ```
 
-From the Rakazo repository root, start the demo API and leave it running:
+From the ALMA repository root, start the demo API and leave it running:
 
 ```sh
 pnpm install
@@ -168,7 +168,7 @@ pnpm db:generate
 apps/exact/tools/dev-backend.sh --connectors
 ```
 
-In a second terminal, from the Rakazo repository root:
+In a second terminal, from the ALMA repository root:
 
 ```sh
 cd apps/exact
@@ -192,7 +192,7 @@ bun exact.mjs test web          # or test macos, test ios
 bun run build:web && bun run start  # build locally, then serve the static output
 ```
 
-The Exact alpha builds with its own toolchain and is outside Rakazo's production build.
+The Exact alpha builds with its own toolchain and is outside ALMA's production build.
 
 ## Platform limits
 

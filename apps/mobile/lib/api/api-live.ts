@@ -1,3 +1,4 @@
+import { nativeOrigin } from "./native-origin";
 import type { IncomingBotCall, PageAskEvent, PageSourceTick } from "@rakazo/contracts";
 import {
   IncomingBotCallSchema,
@@ -39,7 +40,7 @@ type ThreadEvent = {
   payload?: Record<string, unknown>;
 };
 export async function subscribeThread(
-  target: { botId: string } | { groupId: string },
+  target: { botId: string; sideThreadId?: string } | { groupId: string },
   cursor: number,
   onEvent: (event: ThreadEvent) => void,
   signal: AbortSignal,
@@ -205,7 +206,7 @@ async function subscribeRpcEvents<Event = ThreadEvent>(
       headers: {
         "content-type": "application/json",
         accept: "text/event-stream",
-        origin: "rakazo://",
+        origin: nativeOrigin(context.apiBase),
         ...context.headers,
       },
       body: JSON.stringify({ json: input }),
@@ -321,6 +322,7 @@ async function subscribeRpcEvents<Event = ThreadEvent>(
             appendFrameBytes(frame);
             frame = scratch!.subarray(0, used);
           }
+          if (signal.aborted) return;
           emitFrame(frame);
           used = 0;
           previousLf = false;

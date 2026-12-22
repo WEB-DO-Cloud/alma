@@ -12,11 +12,11 @@ const AGENT_INSTRUCTIONS_INTRO = `# ALMA
 
 ## Canonical resources
 
-- [AI Catalog](https://alma.com.do/.well-known/ai-catalog.json): machine-readable index of the public agent resources.
-- [Website](https://alma.com.do/): product overview, supported models, and common questions.
-- [Website Markdown](https://alma.com.do/index.md): the English product overview as Markdown.
-- [Docs](https://alma.com.do/docs/): getting started, using ALMA, and self-hosting. Each page has a Markdown version.
-- [Source](https://github.com/WEB-DO-Cloud/alma)
+- [AI Catalog](https://alma.invalid/.well-known/ai-catalog.json): machine-readable index of the public agent resources.
+- [Website](https://alma.invalid/): product overview, supported models, and common questions.
+- [Website Markdown](https://alma.invalid/index.md): the English product overview as Markdown.
+- [Docs](https://alma.invalid/docs/): getting started, using ALMA, and self-hosting. Each page has a Markdown version.
+- [Source](https://github.com/WEB-DO-Cloud/alma-clean)
 `;
 
 function markdownPath(path: string): string {
@@ -70,14 +70,14 @@ export function aiCatalog(groups: readonly AgentResourceGroup[]) {
     },
     entries: [
       {
-        identifier: "urn:air:alma.com.do:docs:llms",
+        identifier: "urn:air:alma.invalid:docs:llms",
         displayName: "ALMA agent guide",
         type: "text/plain",
         url: `${SITE_URL}/llms.txt`,
         description: "Product overview, agent-assisted setup guidance, and canonical resources.",
       },
       {
-        identifier: "urn:air:alma.com.do:docs:overview",
+        identifier: "urn:air:alma.invalid:docs:overview",
         displayName: "ALMA overview",
         type: "text/markdown",
         url: `${SITE_URL}/index.md`,
@@ -87,7 +87,7 @@ export function aiCatalog(groups: readonly AgentResourceGroup[]) {
       ...marketing.agentCatalogEntries,
       ...groups.flatMap((group) =>
         group.resources.map((resource) => ({
-          identifier: `urn:air:alma.com.do:${group.id}:${resource.id}`,
+          identifier: `urn:air:alma.invalid:${group.id}:${resource.id}`,
           displayName: resource.name,
           type: "text/markdown",
           url: `${SITE_URL}${markdownPath(resource.path)}`,

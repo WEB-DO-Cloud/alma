@@ -240,6 +240,7 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   mcp_server_spaces: {
     space: `${IN_SPACES} AND "serverId" IN (${sharedItemIds("mcp_servers")})`,
   },
+  organization_mcp_server_spaces: bySpace,
   agent_skills: SHARED_ITEM,
   agent_skill_spaces: {
     space: `${IN_SPACES} AND "skillId" IN (${sharedItemIds("agent_skills")})`,
@@ -274,33 +275,6 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   },
   meeting_calendar_bookings: {
     space: `"connectionId" IN (SELECT mcc.id FROM meeting_calendar_connections mcc WHERE mcc."spaceId" = ANY($1))`,
-  },
-
-  // ALMA product rows that travel with the Space, the member, or the organization.
-  message_reports: bySpace,
-  support_links: bySpace,
-  support_inbound_messages: bySpace,
-  voice_transcripts: bySpace,
-  report_run_marks: bySpace,
-  work_contexts: bySpace,
-  work_context_roles: bySpace,
-  work_records: bySpace,
-  work_links: bySpace,
-  outbound_drafts: bySpace,
-  work_approval_events: bySpace,
-  google_workspace_grants: {
-    space: IN_SPACES,
-    secrets: [{ column: "ciphertext", recordId: rowId }],
-  },
-  user_notification_policies: byUser,
-  send_undo_settings: byUser,
-  digest_subscriptions: byUser,
-  digest_issues: byUser,
-  alma_profiles: { organization: `"organizationId" = ANY($3)` },
-  activation_events: { organization: `"organizationId" = ANY($3)` },
-  organization_google_oauth_clients: {
-    organization: `"organizationId" = ANY($3)`,
-    secrets: [{ column: "secretCiphertext", recordId: (row) => String(row.organizationId) }],
   },
 
   // Left behind
@@ -388,15 +362,6 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   audit_events: { skip: AUDIT },
   audit_event_forwarding: { skip: AUDIT },
   security_events: { skip: AUDIT },
-  alma_trials: { skip: BILLING },
-  organization_profiles: { skip: "firm profile stays with the source install" },
-  organization_lawyers: { skip: "firm profile stays with the source install" },
-  organization_logos: { skip: "firm profile stays with the source install" },
-  organization_settings_audits: { skip: AUDIT },
-  review_drafts: { skip: "review drafts stay with the source install" },
-  draft_approval_logs: { skip: AUDIT },
-  support_webhook_deliveries: { skip: "webhook delivery ids stay with the source" },
-  notification_batches: { skip: QUEUED, count: OWN },
   deployment_settings: { skip: INSTALL },
   integration_provider_configs: { skip: INSTALL },
   plugin_submissions: { skip: INSTALL },

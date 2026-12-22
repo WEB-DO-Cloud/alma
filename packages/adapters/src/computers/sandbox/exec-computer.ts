@@ -10,12 +10,12 @@ import type {
   ProcessEvent,
 } from "@rakazo/adapter-kit";
 import { SandboxFileTooLargeError } from "@rakazo/adapter-kit";
-import { COMPUTER_HOME } from "@rakazo/core/computer-home";
 import { COMPUTER_CACHE_ENV } from "@rakazo/core/node/desktop-runtime";
 import { boundedSandboxCommandTimeoutMs } from "@rakazo/core/node/sandbox-command";
 import {
   shouldSkipPortableWorkspaceFile,
   workspaceSaveFindCommand,
+  workspaceTarOptions,
 } from "../../storage/workspace-save-policy.js";
 import {
   normalizeWorkspacePath,
@@ -29,7 +29,7 @@ import { abortedCommandEvents } from "./sandbox-command-events.js";
 import { FIND_ENTRY_FORMAT, parseFindEntries } from "./workspace-shell.js";
 
 /** The published computer image's user home, which is also the portable workspace. */
-export const COMPUTER_IMAGE_WORKSPACE = COMPUTER_HOME;
+export const COMPUTER_IMAGE_WORKSPACE = "/home/rakazo";
 const WORKSPACE = COMPUTER_IMAGE_WORKSPACE;
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
 /** How long the `timeout` wrapper waits after SIGTERM before it kills the command's process group. */
@@ -439,8 +439,7 @@ export class ExecComputer {
         withTimeout(
           [
             "tar",
-            "--format=pax",
-            "--hard-dereference",
+            ...workspaceTarOptions,
             "-c",
             "-C",
             WORKSPACE,

@@ -1,19 +1,11 @@
 import type { Route } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { deferred } from "@rakazo/core/test-async";
-import {
-  captureScreenshot,
-  completeOnboarding,
-  openBotPanel,
-  readRouteJson,
-  signup,
-} from "../helpers/helpers";
+import { captureScreenshot, completeOnboarding, openBotPanel, signup } from "../helpers/helpers";
 
 async function patchJson(route: Route, patch: (body: { json?: Record<string, unknown> }) => void) {
-  const fetched = await readRouteJson(route);
-  if (!fetched) return;
-  const response = fetched.response;
-  const body = fetched.body as { json?: Record<string, unknown> };
+  const response = await route.fetch();
+  const body = (await response.json()) as { json?: Record<string, unknown> };
   patch(body);
   await route.fulfill({ response, json: body });
 }
@@ -79,7 +71,7 @@ test("unavailable computers say so plainly and link setup help", async ({ page }
   await expect(hint.getByRole("button", { name: "Open computer settings" })).toBeVisible();
   await expect(hint.getByRole("link", { name: "Setup help" })).toHaveAttribute(
     "href",
-    "https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host-sandbox-providers.md",
+    "https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host-sandbox-providers.md",
   );
   await expect(preview.getByTestId("computer-preview-open")).toHaveCount(0);
   await captureScreenshot(page, testInfo, "computers-unavailable-preview");

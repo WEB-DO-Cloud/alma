@@ -29,8 +29,6 @@ export type OAuthMaterial = {
    * configuration, not SDK state, so it outlives disconnects and replaces
    * dynamic client registration for servers that do not offer it. */
   oauthClient?: PreRegisteredClient;
-  /** Authorization server a deployment preset was first sent to. No credential. */
-  presetAuthorizationServer?: string;
   oauth?: OAuthState;
   /** Raised whenever the stored OAuth state is discarded, so a write from a flow that
    * began before the discard cannot bring its tokens back. */
@@ -121,8 +119,6 @@ export function conflictsWithBinding(stored: PreRegisteredClient | undefined, fl
 export type McpOAuthSummary = {
   status: "none" | "connected" | "reconnect";
   clientId: string | null;
-  /** A deployment preset can sign this server in. The secret is not included. */
-  preset?: boolean;
   authorizationServer: string | null;
   /** Whether the stored material holds a credential; a lone generation marker holds none. */
   credential: boolean;
@@ -141,8 +137,7 @@ export function hasCredential(material: OAuthMaterial): boolean {
       Object.keys(material.files ?? {}).length ||
       Object.keys(material.headers ?? {}).length ||
       material.oauthClient ||
-      material.oauth ||
-      material.presetAuthorizationServer,
+      material.oauth,
   );
 }
 

@@ -17,7 +17,8 @@ export interface BackgroundJobPayloads {
   "routine.wakeup": { routineId: string; scheduledFor: string };
   /** Run a failed routine run once more; the payload names the failed run. */
   "routine.retry": { runId: string };
-  "computer.sleep": { computerId: string };
+  "computer.checkpoint": { computerId: string; target: string };
+  "computer.sleep": { computerId: string; renewHold?: boolean };
   /** Tell an API caller's callback address that its task settled; rechecks until it does. */
   "task.callback": { taskId: string };
   "computer.update": { updateId: string };
@@ -189,8 +190,6 @@ export interface BackgroundJobPayloads {
   "media.poll": { jobId: string };
   /** Read an Expo push receipt; the token is identified by its digest, never stored. */
   "push.receipt": { userId: string; ticketId: string; tokenDigest: string };
-  /** Deliver one support-chat message to the human support inbox. */
-  "support.forward": { messageId: string };
   /**
    * One lifecycle mail to an organization's owner, re-checked when it fires. The API writes the
    * message when it schedules: only it holds the templates and the key that signs the
@@ -298,7 +297,11 @@ const payloadSchemas = {
   }),
   "routine.retry": z.object({ runId: z.string().min(1) }),
   "computer.update": z.object({ updateId: z.string().min(1) }),
-  "computer.sleep": z.object({ computerId: z.string().min(1) }),
+  "computer.checkpoint": z.object({
+    computerId: z.string().min(1),
+    target: z.string().regex(/^[a-f0-9]{64}$/),
+  }),
+  "computer.sleep": z.object({ computerId: z.string().min(1), renewHold: z.boolean().optional() }),
   "task.callback": z.object({ taskId: z.string().min(1) }),
   "computer.control-expire": z.object({
     computerId: z.string().min(1),
@@ -474,7 +477,6 @@ const payloadSchemas = {
     ticketId: z.string().min(1),
     tokenDigest: z.string().min(1),
   }),
-  "support.forward": z.object({ messageId: z.string().min(1) }),
   "email.lifecycle": lifecycleEmailPayload,
 } satisfies { [Name in BackgroundJobName]: z.ZodType<BackgroundJobPayloads[Name]> };
 

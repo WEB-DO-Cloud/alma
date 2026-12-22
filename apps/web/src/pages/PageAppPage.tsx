@@ -99,7 +99,7 @@ function PageApp({
     useReviewedPageContent(pageId, data),
     "card",
     false,
-    0,
+    undefined,
     false,
     undefined,
     savedState,
@@ -193,7 +193,7 @@ function PageApp({
 }
 
 /**
- * Points the document at this page's own manifest and icons in place of Rakazo's, so the browser
+ * Points the document at this page's own manifest and icons in place of ALMA's, so the browser
  * installs the page rather than the whole app, and puts them back when the page closes.
  */
 function usePageAppHead(

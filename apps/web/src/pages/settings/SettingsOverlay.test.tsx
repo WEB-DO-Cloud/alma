@@ -279,21 +279,21 @@ it("opens a linked billing section once billing turns out to be on", async () =>
   }
 });
 
-it("edits the account's confirmations and vault, and keeps models and voice off the nav", async () => {
+it("edits the account's models, voice, confirmations, and vault", async () => {
   scopes.length = 0;
   const props = { space: acme, spaces };
   const { container, rerender, cleanup } = await render({ ...props, section: "models" });
   try {
-    expect(container.querySelector('[data-testid="settings-nav-models"]')).toBeNull();
-    expect(container.querySelector('[data-testid="settings-nav-voice"]')).toBeNull();
-    for (const section of ["confirmations", "vault"] as const) {
+    for (const section of ["models", "voice", "confirmations", "vault"] as const) {
       await rerender({ ...props, section });
     }
     const vaultNav = container.querySelector('[data-testid="settings-nav-vault"]');
     expect(vaultNav?.textContent).toBe("Vault");
     expect(vaultNav?.getAttribute("aria-current")).toBe("page");
     expect(container.querySelector("h2")?.textContent).toBe("Vault");
-    expect(new Set(scopes)).toEqual(new Set(["confirmations:account", "vault:account"]));
+    expect(new Set(scopes)).toEqual(
+      new Set(["models:account", "voice:account", "confirmations:account", "vault:account"]),
+    );
   } finally {
     await cleanup();
   }
@@ -370,9 +370,11 @@ it("says what a page is for only where its name does not", async () => {
   } finally {
     await general.cleanup();
   }
-  const voice = await render({ section: "vault" });
+  const voice = await render({ section: "voice" });
   try {
-    expect(voice.container.querySelector("h2")?.textContent).toBe("Vault");
+    expect(voice.container.querySelector("h2 + p")?.textContent).toBe(
+      "Calls, dictation, and replies read aloud.",
+    );
   } finally {
     await voice.cleanup();
   }
@@ -469,7 +471,7 @@ it("finds a desktop shortcut from a different section and clears search on selec
     await act(async () => {
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     });
-    expect(onSectionChange).toHaveBeenCalledWith("general");
+    expect(onSectionChange).toHaveBeenCalledWith("live");
     expect(input.value).toBe("");
     expect(nav.querySelectorAll("button").length).toBeGreaterThan(1);
   } finally {

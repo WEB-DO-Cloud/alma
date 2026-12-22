@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import type { ComputerAction, ComputerObservation, ComputerRef } from "@rakazo/adapter-kit";
 import type { ComputerMode } from "@rakazo/contracts";
-import { COMPUTER_HOME, COMPUTER_HOME_LEGACY } from "@rakazo/core/computer-home";
 
 export function toComputerRef(computer: {
   homeKey: string;
@@ -101,11 +100,8 @@ export function workspacePath(root: string, relative: string): string {
   return tail ? path.posix.join(root, tail) : root;
 }
 
-/** Workspace paths a bot may say. The legacy home is the account from before the rename. */
-const VIRTUAL_HOMES = [COMPUTER_HOME, COMPUTER_HOME_LEGACY];
-const VIRTUAL_HOME_PATTERN = new RegExp(
-  `^(?:~|[\\\\/]home[\\\\/](?:${VIRTUAL_HOMES.map((home) => home.slice(home.lastIndexOf("/") + 1)).join("|")}))([\\\\/]|$)`,
-);
+/** The workspace path bots see on every computer. */
+const VIRTUAL_HOME = "/home/rakazo";
 
 /**
  * The directory a command runs in. Empty, ".", "/", the workspace root and any home alias
@@ -118,7 +114,7 @@ export function workspaceCwd(
   homes: readonly string[] = [],
 ): string {
   if (!cwd || cwd === "." || cwd === "/") return root;
-  for (const prefix of [root, ...VIRTUAL_HOMES, ...homes]) {
+  for (const prefix of [root, VIRTUAL_HOME, ...homes]) {
     if (cwd === prefix) return root;
     if (cwd.startsWith(`${prefix}/`)) return workspacePath(root, cwd.slice(prefix.length + 1));
   }
@@ -137,9 +133,14 @@ export function resolveBotWorkspacePath(
   const requestedPath = expandHomePrefix(rawPath);
   if (scope !== "team") return requestedPath;
   const explicitRootPath = stripVirtualWorkspaceRoot(requestedPath);
-  const normalized = normalizeWorkspacePath(explicitRootPath ?? requestedPath);
-  if (explicitRootPath !== null || isTeamRootPath(normalized)) return normalized;
-  return path.posix.join(teamBotWorkspaceDirectory(botId), normalized);
+  if (explicitRootPath !== null) return normalizeWorkspacePath(explicitRootPath);
+  const home = teamBotWorkspaceDirectory(botId);
+  const portable = requestedPath.replace(/\\/g, "/");
+  // ".." climbs from the bot's home, as in its shell, so ../../shared is shared/; leaving the Team root still throws.
+  if (portable.split("/").includes(".."))
+    return normalizeWorkspacePath(path.posix.join(home, portable));
+  const normalized = normalizeWorkspacePath(portable);
+  return isTeamRootPath(normalized) ? normalized : path.posix.join(home, normalized);
 }
 
 export function resolveBotWorkspaceCwd(
@@ -197,7 +198,8 @@ export function displayBotWorkspacePath(
 
 function isBotRelativeRequest(value: string): boolean {
   if (stripVirtualWorkspaceRoot(expandHomePrefix(value)) !== null) return false;
-  return !isTeamRootPath(normalizeWorkspacePath(value));
+  const portable = value.replace(/\\/g, "/");
+  return portable.split("/").includes("..") || !isTeamRootPath(normalizeWorkspacePath(portable));
 }
 
 function isTeamRootPath(value: string): boolean {
@@ -214,9 +216,12 @@ export function outsideWorkspaceHome(value: string): boolean {
   return /^[\\/]/.test(value) && expandHomePrefix(value) === value;
 }
 
-// A leading ~ or either computer home means the workspace root, the same as a leading /.
+// A leading ~ or /home/rakazo means the workspace root, the same as a leading /.
 function expandHomePrefix(value: string): string {
-  return value.replace(VIRTUAL_HOME_PATTERN, (_, separator: string) => separator || "/");
+  return value.replace(
+    /^(?:~|[\\/]home[\\/]rakazo)([\\/]|$)/,
+    (_, separator: string) => separator || "/",
+  );
 }
 
 function stripVirtualWorkspaceRoot(value: string): string | null {

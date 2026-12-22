@@ -16,7 +16,7 @@ import {
 } from "./computer-disk.js";
 
 const DF = `Filesystem     1024-blocks     Used Available Capacity Mounted on
-/dev/vda1         82045336 75000000   7045336      92% /home/alma
+/dev/vda1         82045336 75000000   7045336      92% /home/rakazo
 `;
 const GiB = 1024n ** 3n;
 const context = { signal: new AbortController().signal } as AdapterContext;
@@ -67,6 +67,33 @@ describe("computer disk", () => {
     expect(await measureComputerDisk(refused.provider, { ...ref, kind: "docker" }, context)).toBe(
       undefined,
     );
+  });
+
+  it("reports a provider's storage cap once it is fuller than the disk df shows", async () => {
+    const ref = { id: "c", botId: "b", providerRef: "p", kind: "kubernetes" } as const;
+    const measure = (storageCap: SandboxProvider["storageCap"]) => {
+      const { provider } = sandbox([
+        { type: "stdout", data: DF },
+        { type: "exit", code: 0 },
+      ]);
+      return measureComputerDisk({ ...provider, storageCap }, ref, context);
+    };
+    const limitBytes = 100n * GiB;
+    expect(await measure(async () => ({ usedBytes: 95n * GiB, limitBytes }))).toEqual({
+      diskUsedBytes: 95n * GiB,
+      diskFreeBytes: 5n * GiB,
+    });
+    expect(await measure(async () => ({ usedBytes: 101n * GiB, limitBytes }))).toEqual({
+      diskUsedBytes: 101n * GiB,
+      diskFreeBytes: 0n,
+    });
+    expect(await measure(async () => ({ usedBytes: 1n * GiB, limitBytes }))).toEqual(parseDf(DF));
+    expect(await measure(async () => undefined)).toEqual(parseDf(DF));
+    expect(
+      await measure(async () => {
+        throw new Error("API unavailable");
+      }),
+    ).toEqual(parseDf(DF));
   });
 
   it("tells the bot only once the disk is 85% full", () => {

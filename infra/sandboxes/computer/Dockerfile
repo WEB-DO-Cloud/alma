@@ -58,7 +58,7 @@ RUN /tmp/apt-security.sh
 # deployment passes one in (SANDBOX_COMPUTER_GPU); vulkaninfo tells whether that
 # GPU works. Without a node nothing loads them.
 # Debian names fd-find's binary fdfind, so the image links it as fd.
-# ffmpeg comes from Trixie (ffprobe comes with it) for HyperFrames.
+# ping and ip let a bot check the computer's own network, and work without root.
 ARG BROWSER
 # BROWSER=auto resolves here once; /etc/rakazo-browser records the browser the image holds.
 RUN browser="$BROWSER"; \
@@ -111,8 +111,9 @@ RUN browser="$BROWSER"; \
     fd-find \
     file \
     sqlite3 \
-    ffmpeg \
     nftables \
+    iputils-ping \
+    iproute2 \
   && rm -rf /var/lib/apt/lists/* \
   && pdftotext -v \
   && pdfinfo -v \
@@ -123,12 +124,10 @@ RUN browser="$BROWSER"; \
   && fd --version \
   && file --version \
   && sqlite3 --version \
-  && ffmpeg -version \
-  && ffprobe -version \
-  && ffmpeg -hide_banner -encoders | grep -q libx264 \
-  && groupadd --gid 1000 alma \
-  && useradd --uid 1000 --gid alma --create-home --shell /bin/bash alma \
-  && ln -sfn /home/alma /home/rakazo \
+  && ip -V \
+  && ping -V \
+  && groupadd --gid 1000 rakazo \
+  && useradd --uid 1000 --gid rakazo --create-home --shell /bin/bash rakazo \
   && mkdir -p /etc/rakazo/fluxbox /etc/chromium/policies/managed /etc/brave/policies/managed /etc/opt/chrome/policies/managed \
   && printf '%s\n' '#!/bin/sh' 'exec xsetroot -solid "#111113" "$@"' > /usr/bin/fbsetbg \
   && chmod +x /usr/bin/fbsetbg \
@@ -158,8 +157,7 @@ RUN set -eux; \
         apt-get update && apt-get upgrade -y --no-install-recommends; \
         apt-get install -y --no-install-recommends google-chrome-stable; \
         rm -rf /var/lib/apt/lists/*; \
-        google-chrome-stable --version; \
-        ln -sfn /usr/bin/google-chrome-stable /usr/local/bin/hyperframes-browser ;; \
+        google-chrome-stable --version ;; \
       brave) \
         keyring=/usr/share/keyrings/brave-browser-archive-keyring.gpg; \
         curl -fsSLo "$keyring" https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg; \
@@ -176,8 +174,7 @@ RUN set -eux; \
           '  "BraveVPNDisabled": true,' \
           '  "BraveNewsDisabled": true,' \
           '  "BraveTalkDisabled": true' \
-          '}' > /etc/brave/policies/managed/rakazo.json; \
-        ln -sfn /usr/bin/brave-browser /usr/local/bin/hyperframes-browser ;; \
+          '}' > /etc/brave/policies/managed/rakazo.json ;; \
       *) echo "unsupported BROWSER: $BROWSER (use auto, chromium, chrome or brave)" >&2; exit 1 ;; \
     esac
 RUN ln -s "$(dpkg -L libnss-wrapper | grep '/libnss_wrapper.so$')" /usr/local/lib/libnss_wrapper.so
@@ -210,57 +207,21 @@ RUN set -eux; \
   tar -xzf "$archive" -C /usr/local/bin --strip-components=2 "gh_${GH_VERSION}_linux_${gh_arch}/bin/gh"; \
   rm -f "$archive"; \
   gh --version
-# Node.js 22 for HyperFrames (`npx hyperframes`). Bookworm's nodejs package is
-# older. Official tarball, sha256-pinned like uv and gh; npm and npx ship in it.
-# Headers and manuals are dropped so the layer stays the runtime only.
-ARG NODE_VERSION=22.23.5
-RUN set -eux; \
-  case "$TARGETARCH" in \
-    amd64) node_arch=x64; node_sha256=c54118104acc524633b5abe106bbf44a53126ec8b4e5fa105cb92b5d7de8a1a1 ;; \
-    arm64) node_arch=arm64; node_sha256=8bd3dc69eee8f3f226315a80d7d1d4faccf217a4c8fae500168ac2e38f3bdba3 ;; \
-    *) echo "unsupported TARGETARCH: $TARGETARCH" >&2; exit 1 ;; \
-  esac; \
-  archive="$(mktemp)"; \
-  curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${node_arch}.tar.gz" -o "$archive"; \
-  echo "$node_sha256  $archive" | sha256sum -c -; \
-  tar -xzf "$archive" -C /usr/local --strip-components=1; \
-  rm -f "$archive"; \
-  rm -rf /usr/local/include/node /usr/local/share/doc /usr/local/share/man /usr/local/CHANGELOG.md /usr/local/README.md; \
-  node --version; \
-  npm --version; \
-  npx --version; \
-  node -e 'const major = Number(process.versions.node.split(".")[0]); if (!(major >= 22)) process.exit(1)'
-# HyperFrames uses this instead of downloading Chrome. The link is whichever
-# browser the image built (Chromium, Chrome, or Brave). The CLI treats either
-# telemetry variable as an opt-out. NPM_CONFIG_YES lets `npx hyperframes`
-# install without a prompt, which a bot shell cannot answer.
-ENV HYPERFRAMES_BROWSER_PATH=/usr/local/bin/hyperframes-browser \
-    HYPERFRAMES_NO_TELEMETRY=1 \
-    DO_NOT_TRACK=1 \
-    NPM_CONFIG_YES=true \
-    NPM_CONFIG_UPDATE_NOTIFIER=false
-# The computer user has no root. Prove ffmpeg and `npx hyperframes --help` as
-# uid 1000. The download goes to a throwaway cache this layer deletes: the home
-# volume hides /home/alma, and checkpoints skip .npm, so a live computer
-# fetches the CLI again the first time it is used.
-RUN set -eux; \
-  su -s /bin/bash alma -c 'export HOME=/tmp/hf-home NPM_CONFIG_CACHE=/tmp/hf-home/npm NPM_CONFIG_YES=true PATH="/usr/local/bin:$PATH"; mkdir -p "$HOME"; test "$(id -u)" = 1000; node --version; ffmpeg -version; ffprobe -version; test -x "$HYPERFRAMES_BROWSER_PATH"; npx hyperframes --help'; \
-  rm -rf /tmp/hf-home
 # The page browser drives the visible Chromium through agent-browser, pinned and checked by sha256.
 COPY --chmod=755 install-agent-browser.sh /tmp/install-agent-browser.sh
 RUN /tmp/install-agent-browser.sh /usr/local/bin && rm /tmp/install-agent-browser.sh \
   && mkdir -p /usr/local/lib/rakazo
 ENV DISPLAY=:1
-ENV HOME=/home/alma
+ENV HOME=/home/rakazo
 # Keep UTF-8 explicit (an empty LANG broke non-ASCII file handling in the
 # file chooser for CJK-market users) and generate zh_CN.UTF-8 so deployments
 # that override the computer environment can opt in to a Chinese locale.
 RUN sed -i 's/^# zh_CN.UTF-8 UTF-8/zh_CN.UTF-8 UTF-8/' /etc/locale.gen && locale-gen
 ENV LANG=C.UTF-8
-ENV UV_TOOL_DIR=/home/alma/.local/share/uv/tools \
-    UV_TOOL_BIN_DIR=/home/alma/.local/bin \
-    UV_PYTHON_INSTALL_DIR=/home/alma/.local/share/uv/python
-WORKDIR /home/alma
+ENV UV_TOOL_DIR=/home/rakazo/.local/share/uv/tools \
+    UV_TOOL_BIN_DIR=/home/rakazo/.local/bin \
+    UV_PYTHON_INSTALL_DIR=/home/rakazo/.local/share/uv/python
+WORKDIR /home/rakazo
 # --chmod normalizes modes: a restrictive host umask (e.g. 077 on hardened hosts) would
 # otherwise leave these files unreadable to USER 1000 at runtime.
 COPY --chmod=755 start.sh /usr/local/bin/rakazo-computer
