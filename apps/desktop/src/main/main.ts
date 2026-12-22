@@ -599,10 +599,7 @@ const deepLinks = hasSingleInstanceLock
 if (!hasSingleInstanceLock) app.quit();
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return;
-  if (app.isPackaged) {
-    app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
-    app.setAsDefaultProtocolClient("rakazo");
-  }
+  if (app.isPackaged) app.setAsDefaultProtocolClient(DEEP_LINK_SCHEME);
   installPermissions(session.defaultSession);
   const userDataDir = app.getPath("userData");
   startDesktopLocale(

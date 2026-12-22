@@ -135,3 +135,15 @@ describe("streamStillAuthorized", () => {
     expect(streamStillAuthorized(previous, current, actor.spaceId)).toBe(false);
   });
 });
+
+it.each(["rakazo://", "alma://untrusted", "alma://sign-in", "alma:///", "alma://@other"])(
+  "refuses native origin lookalike %s for cookie RPC and device access",
+  (origin) => {
+    expect(crossSiteCookieRequest(rpcRequest({ cookie: "session=fixture", origin }), env)).toBe(
+      true,
+    );
+    expect(nativeDeviceRequest(rpcRequest({ authorization: "Bearer fixture", origin }))).toBe(
+      false,
+    );
+  },
+);

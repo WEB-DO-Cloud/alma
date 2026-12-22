@@ -14,12 +14,6 @@ import {
 } from "./deep-link.js";
 
 describe("parseDeepLink", () => {
-  it("opens legacy app links with the same validation", () => {
-    expect(parseDeepLink("rakazo://app/bot_1?m=id")).toEqual(
-      parseDeepLink("alma://app/bot_1?m=id"),
-    );
-    expect(parseDeepLink("rakazo://app/extra/path")).toBeNull();
-  });
   it("parses valid alma://app/<botId> links with optional query and hash", () => {
     expect(parseDeepLink("alma://app/c000000000000000000000001")).toEqual({
       botId: "c000000000000000000000001",

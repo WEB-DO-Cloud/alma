@@ -90,7 +90,7 @@ export function mountRpcRoute(
         sessionId: session?.sessionId,
         browserSessionCookie: c.req.header("authorization") ? undefined : c.req.header("cookie"),
         desktopDevice: desktopDeviceRequest(c.req.raw),
-        nativeSessionId: nativeDeviceRequest(c.req.raw, env.webOrigin) ? session?.sessionId : undefined,
+        nativeSessionId: nativeDeviceRequest(c.req.raw) ? session?.sessionId : undefined,
         signal: c.req.raw.signal,
         // Same user in the same space, so leaving the space also ends a stream.
         // A database failure rejects this check; only a missing membership is unauthorized.
@@ -142,11 +142,9 @@ export function cookieAuthenticated(request: Request): boolean {
  * its bearer token, or the desktop app's page with its cookie. The device key each request
  * carries, not this check, is what ties a request to one running app.
  */
-export function nativeDeviceRequest(request: Request, webOrigin?: string): boolean {
+export function nativeDeviceRequest(request: Request): boolean {
   const bearer = request.headers.get("authorization")?.startsWith("Bearer ") === true;
-  if (!bearer) return desktopDeviceRequest(request);
-  const origin = request.headers.get("origin");
-  return origin === "alma://" || (webOrigin === "https://app.alma.com.do" && origin === "rakazo://");
+  return bearer ? request.headers.get("origin") === "alma://" : desktopDeviceRequest(request);
 }
 
 function desktopDeviceRequest(request: Request) {

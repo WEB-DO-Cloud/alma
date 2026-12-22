@@ -7,8 +7,8 @@ const { expo } = load("../app.json");
 const project = "11111111-2222-3333-4444-555555555555";
 const commit = "a".repeat(40);
 
-it("retains existing native identifiers, app groups and both launch schemes", () => {
-  expect(expo.scheme).toEqual(["alma", "rakazo"]);
+it("retains existing native identifiers, app groups and the ALMA launch scheme", () => {
+  expect(expo.scheme).toEqual(["alma"]);
   const desktop = load("../../desktop/package.json").build;
   expect(desktop.appId).toBe("do.alma.desktop");
   expect(desktop.protocols[0].schemes).toEqual(expo.scheme);

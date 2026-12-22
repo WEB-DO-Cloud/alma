@@ -1,4 +1,3 @@
-import { nativeOrigin } from "../api/native-origin";
 import { t } from "@lingui/core/macro";
 import type { VoiceTiming } from "@rakazo/contracts";
 import type { LiveVoiceResume } from "@rakazo/contracts/voice-live";
@@ -382,7 +381,7 @@ export function startMobileLiveVoiceSession(
 
     const spaceId = host.requestContext.headers["x-rakazo-space-id"];
     const headers: Record<string, string> = {
-      origin: nativeOrigin(host.requestContext.apiBase),
+      origin: "alma://",
       ...host.requestContext.headers,
     };
 

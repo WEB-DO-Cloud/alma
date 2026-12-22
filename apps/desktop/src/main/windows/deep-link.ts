@@ -7,7 +7,7 @@ import { isOfflineRecovering } from "./offline-recovery.js";
 
 export const DEEP_LINK_SCHEME = "alma";
 
-const BOT_LINK = /^(?:alma|rakazo):\/\/app\/([^/?#]+)(?:[?#].*)?$/i;
+const BOT_LINK = /^alma:\/\/app\/([^/?#]+)(?:[?#].*)?$/i;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: reject raw controls before URL normalization.
 const CONTROL_OR_WHITESPACE = /[\u0000-\u0020\u007f\s]/u;
 
@@ -33,8 +33,8 @@ export type ParsedMcpOAuthLink = {
 };
 
 // Windows can add a root slash when launching the protocol handler.
-const SSO_LINK = /^(?:alma|rakazo):\/\/sso\/?(?:[?#].*)?$/i;
-const MCP_OAUTH_LINK = /^(?:alma|rakazo):\/\/mcp-oauth\/?(?:[?#].*)?$/i;
+const SSO_LINK = /^alma:\/\/sso\/?(?:[?#].*)?$/i;
+const MCP_OAUTH_LINK = /^alma:\/\/mcp-oauth\/?(?:[?#].*)?$/i;
 const SSO_NONCE = /^[a-zA-Z0-9_-]{1,64}$/;
 const SSO_CODE = /^[a-zA-Z0-9_-]{1,128}$/;
 

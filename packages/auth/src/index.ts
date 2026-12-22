@@ -580,6 +580,29 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // A bare custom scheme in Better Auth also matches arbitrary authorities.
+        // Require the exact app origin and the two registered return targets.
+        const origin = ctx.headers?.get("origin");
+        if (origin && /^(alma|rakazo):/i.test(origin) && origin !== APP_SCHEME_ORIGIN) {
+          throw new APIError("FORBIDDEN", { code: "INVALID_ORIGIN", message: "Invalid origin" });
+        }
+        for (const field of [
+          "callbackURL",
+          "errorCallbackURL",
+          "newUserCallbackURL",
+          "redirectTo",
+        ]) {
+          for (const value of [ctx.body?.[field], ctx.query?.[field]]) {
+            if (
+              typeof value === "string" &&
+              /^(alma|rakazo):/i.test(value.trim()) &&
+              value !== "alma://sign-in" &&
+              value !== "alma://account"
+            ) {
+              throw new APIError("FORBIDDEN", { message: "Invalid native callback" });
+            }
+          }
+        }
         const providerId = requestProviderId(ctx);
         if (
           (ctx.path === "/sign-in/social" || ctx.path === "/link-social") &&

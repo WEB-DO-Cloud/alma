@@ -423,7 +423,7 @@ struct RakazoSession {
     guard let url = URL(string: "\(apiBase)\(path)") else { throw MessageBotError.signedOut }
     var request = URLRequest(url: url, timeoutInterval: timeout)
     for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
-    request.setValue((apiBase == "https://app.alma.com.do" || apiBase == "https://app.alma.com.do/") ? "rakazo://" : "alma://", forHTTPHeaderField: "origin")
+    request.setValue("alma://", forHTTPHeaderField: "origin")
     request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
     let (data, response) = try await Self.transport.data(for: request)
     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -536,7 +536,7 @@ struct RakazoSession {
       request.setValue("application/json", forHTTPHeaderField: "content-type")
       request.httpBody = try JSONSerialization.data(withJSONObject: body)
     }
-    request.setValue((apiBase == "https://app.alma.com.do" || apiBase == "https://app.alma.com.do/") ? "rakazo://" : "alma://", forHTTPHeaderField: "origin")
+    request.setValue("alma://", forHTTPHeaderField: "origin")
     request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
     if let spaceId { request.setValue(spaceId, forHTTPHeaderField: "x-rakazo-space-id") }
     return request

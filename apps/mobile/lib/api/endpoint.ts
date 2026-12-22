@@ -1,4 +1,3 @@
-import { nativeOrigin } from "./native-origin";
 import { t } from "@lingui/core/macro";
 import { isPrivateNetworkHost } from "@rakazo/contracts";
 import { cancelResponseBody, readBoundedJsonResponse, withAbort } from "@rakazo/core";
@@ -83,11 +82,7 @@ export async function probeApiBase(
       fetchImpl(`${parsed.url}/rpc/health`, {
         method: "POST",
         ...(Object.keys(headers).length ? { redirect: "error" as const } : {}),
-        headers: {
-          ...headers,
-          "content-type": "application/json",
-          origin: nativeOrigin(parsed.url),
-        },
+        headers: { ...headers, "content-type": "application/json", origin: "alma://" },
         body: JSON.stringify({ json: {} }),
         signal: controller.signal,
       }),

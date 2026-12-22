@@ -1,4 +1,3 @@
-import { nativeOrigin } from "../api/native-origin";
 import { t } from "@lingui/core/macro";
 import type { SettingsScope } from "@rakazo/contracts";
 import type { SpeechFeed } from "@rakazo/core";
@@ -750,7 +749,7 @@ async function renderUtterance(
           method: "POST",
           headers: {
             "content-type": "application/json",
-            origin: nativeOrigin(requestContext.apiBase),
+            origin: "alma://",
             ...requestContext.headers,
           },
           body: JSON.stringify({

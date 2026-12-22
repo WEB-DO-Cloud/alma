@@ -1,4 +1,3 @@
-import { nativeOrigin } from "./native-origin";
 import { t } from "@lingui/core/macro";
 import type { RpcInput, RpcOutput, RpcPath, ThreadSnapshot } from "@rakazo/contracts";
 import { CLIENT_UPDATE_REQUIRED_STATUS, parseServerHeaders } from "@rakazo/contracts";
@@ -243,11 +242,7 @@ export async function fetchAuthenticatedAccountJson<T>(
     `${context.apiBase}${path}`,
     {
       ...init,
-      headers: {
-        ...headerRecord(init.headers),
-        origin: nativeOrigin(context.apiBase),
-        ...context.headers,
-      },
+      headers: { ...headerRecord(init.headers), origin: "alma://", ...context.headers },
     },
     context.apiBase,
     async (response, signal) => {
@@ -555,7 +550,7 @@ export async function sendAsSession(
         credentials: "omit",
         headers: {
           "content-type": "application/json",
-          origin: nativeOrigin(record.apiBase),
+          origin: "alma://",
           authorization: `Bearer ${record.token}`,
           ...clientBuild.headers(),
           ...record.headers,
@@ -759,7 +754,7 @@ async function request(
           method: "POST",
           headers: {
             "content-type": "application/json",
-            origin: nativeOrigin(consentContext?.apiBase ?? currentApiBase()),
+            origin: "alma://",
             ...requestHeaders,
             ...correlation,
           },

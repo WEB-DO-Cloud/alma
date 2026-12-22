@@ -264,7 +264,7 @@ final class IncomingCalls: NSObject, PKPushRegistryDelegate, CXProviderDelegate,
     request.timeoutInterval = 8
     for (name, value) in saved.headers { request.setValue(value, forHTTPHeaderField: name) }
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.setValue((saved.base == "https://app.alma.com.do" || saved.base == "https://app.alma.com.do/") ? "rakazo://" : "alma://", forHTTPHeaderField: "Origin")
+    request.setValue("alma://", forHTTPHeaderField: "Origin")
     request.httpBody = try? JSONSerialization.data(withJSONObject: ["json": input])
     let task = UIApplication.shared.beginBackgroundTask(expirationHandler: nil)
     session.dataTask(with: request) { data, response, _ in

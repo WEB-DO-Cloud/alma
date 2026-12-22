@@ -3,7 +3,7 @@
     "name": "ALMA",
     "slug": "alma",
     "owner": "damiencals-team",
-    "scheme": ["alma", "rakazo"],
+    "scheme": ["alma"],
     "version": "1.0.33",
     "orientation": "default",
     "userInterfaceStyle": "automatic",

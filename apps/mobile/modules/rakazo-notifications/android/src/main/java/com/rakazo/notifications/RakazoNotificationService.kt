@@ -1025,7 +1025,7 @@ internal fun rpc(
     connection.instanceFollowRedirects = false
     serverHeaders(headers).forEach { (name, value) -> connection.setRequestProperty(name, value) }
     connection.setRequestProperty("Content-Type", "application/json")
-    connection.setRequestProperty("Origin", if (endpoint == "https://app.alma.com.do" || endpoint == "https://app.alma.com.do/") "rakazo://" else "alma://")
+    connection.setRequestProperty("Origin", "alma://")
     connection.setRequestProperty("Authorization", "Bearer $token")
     if (spaceId.isNotBlank()) {
       connection.setRequestProperty("x-rakazo-space-id", spaceId)

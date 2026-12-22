@@ -146,7 +146,7 @@ internal object IncomingCalls {
         val custom = runCatching { JSONObject(headers) }.getOrDefault(JSONObject())
         for (key in custom.keys()) connection.setRequestProperty(key, custom.getString(key))
         connection.setRequestProperty("Authorization", "Bearer $token")
-        connection.setRequestProperty("Origin", if (endpoint == "https://app.alma.com.do" || endpoint == "https://app.alma.com.do/") "rakazo://" else "alma://")
+        connection.setRequestProperty("Origin", "alma://")
         connection.setRequestProperty("Content-Type", "application/json")
         try {
           connection.outputStream.use { it.write(JSONObject().put("json", JSONObject().put("callId", call.getString("callId"))).toString().toByteArray()) }

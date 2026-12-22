@@ -1,4 +1,3 @@
-import { nativeOrigin } from "../api/native-origin";
 import { readJsonObjectWithin, requestDeadline, withAbort } from "@rakazo/core";
 import { File, FileMode } from "expo-file-system";
 import type { ApiRequestContext } from "../api/api";
@@ -63,10 +62,7 @@ export async function downloadToFile(
     const response = await wait(
       fetchServer(
         `${context.apiBase}${path}`,
-        {
-          headers: { origin: nativeOrigin(context.apiBase), ...context.headers },
-          signal: request.signal,
-        },
+        { headers: { origin: "alma://", ...context.headers }, signal: request.signal },
         context.apiBase,
       ),
     );

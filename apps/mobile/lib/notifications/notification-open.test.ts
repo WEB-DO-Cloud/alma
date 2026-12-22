@@ -118,9 +118,6 @@ describe("notification tap routing", () => {
     expect(notificationOpenTarget(null)).toBeNull();
     expect(notificationOpenTarget({ kind: "completion" })).toBeNull();
     expect(notificationOpenTargetFromLink("https://example.com/thread?botId=bot-1")).toBeNull();
-    expect(notificationOpenTargetFromLink("rakazo://thread?botId=bot-1")).toEqual(
-      notificationOpenTargetFromLink("alma://thread?botId=bot-1"),
-    );
     expect(notificationOpenTargetFromLink("alma://account")).toBeNull();
     expect(notificationOpenTargetFromLink("not a url")).toBeNull();
   });

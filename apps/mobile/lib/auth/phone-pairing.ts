@@ -1,4 +1,3 @@
-import { nativeOrigin } from "../api/native-origin";
 import { t } from "@lingui/core/macro";
 import { PHONE_PAIRING_CODE_PATTERN } from "@rakazo/contracts";
 import type { PendingSignOut } from "../api/api";
@@ -72,7 +71,7 @@ export async function pairWithDesktopServer(input: {
       headers: {
         ...exchangeHeaders,
         "content-type": "application/json",
-        origin: nativeOrigin(probed.url),
+        origin: "alma://",
       },
       body: JSON.stringify({
         code,

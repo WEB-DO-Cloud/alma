@@ -1,4 +1,3 @@
-import { nativeOrigin } from "../api/native-origin";
 import { t } from "@lingui/core/macro";
 import type { AuthCapabilities } from "@rakazo/contracts";
 import { hostMatchesPasskeyRpId, passkeyOfferDismissedKey, shouldOfferPasskey } from "@rakazo/core";
@@ -151,6 +150,8 @@ async function exclusive<T>(run: () => Promise<T>, idle: T): Promise<T> {
   }
 }
 
+const MOBILE_SIGN_IN_CALLBACK = "alma://sign-in";
+
 async function savePasskeySession(
   flow: ReturnType<typeof captureFlow>,
   token: string,
@@ -172,7 +173,7 @@ async function signInWithBrowserPasskey(
 ): Promise<boolean> {
   const start = await fetchMobileJson<{ url?: string; verifier?: string }>(
     `${flow.apiBase}/api/auth/mobile-passkey/start`,
-    { ...WITHOUT_COOKIE_JAR, method: "POST", headers: { origin: nativeOrigin(flow.apiBase) } },
+    { ...WITHOUT_COOKIE_JAR, method: "POST", headers: { origin: "alma://" } },
     {},
   );
   if (
@@ -188,14 +189,13 @@ async function signInWithBrowserPasskey(
   const { openAuthSessionAsync } = await import("expo-web-browser").catch(() => {
     throw new Error(t`Could not continue`);
   });
-  const callbackURL = nativeOrigin(flow.apiBase) + "sign-in";
-  const result = await openAuthSessionAsync(start.body.url, callbackURL, {
+  const result = await openAuthSessionAsync(start.body.url, MOBILE_SIGN_IN_CALLBACK, {
     preferEphemeralSession: true,
   });
   if (result.type !== "success") return false;
   const callback = new URL(result.url);
   if (
-    callback.protocol !== new URL(callbackURL).protocol ||
+    callback.protocol !== "alma:" ||
     callback.host !== "sign-in" ||
     (callback.pathname && callback.pathname !== "/")
   ) {
@@ -209,7 +209,7 @@ async function signInWithBrowserPasskey(
     {
       ...WITHOUT_COOKIE_JAR,
       method: "POST",
-      headers: { "content-type": "application/json", origin: nativeOrigin(flow.apiBase) },
+      headers: { "content-type": "application/json", origin: "alma://" },
       body: JSON.stringify({ code, verifier: start.body.verifier }),
     },
     {},
@@ -240,7 +240,7 @@ export function signInWithPasskey(
     if (!passkeys) throw new Error(t`Could not continue`);
     const options = await fetchMobileJson<RequestOptions>(
       `${flow.apiBase}/api/auth/passkey/generate-authenticate-options`,
-      { ...WITHOUT_COOKIE_JAR, headers: { origin: nativeOrigin(flow.apiBase) } },
+      { ...WITHOUT_COOKIE_JAR, headers: { origin: "alma://" } },
       {} as RequestOptions,
     );
     if (!options.response.ok || options.invalidJson)
@@ -261,7 +261,7 @@ export function signInWithPasskey(
       {
         ...WITHOUT_COOKIE_JAR,
         method: "POST",
-        headers: { "content-type": "application/json", origin: nativeOrigin(flow.apiBase), cookie },
+        headers: { "content-type": "application/json", origin: "alma://", cookie },
         body: JSON.stringify({ response: credential }),
       },
       {},
@@ -282,7 +282,7 @@ export function addPasskey(): Promise<boolean> {
     flow.requireCurrent();
     const options = await fetchMobileJson<CreationOptions>(
       `${flow.apiBase}/api/auth/passkey/generate-register-options`,
-      { ...WITHOUT_COOKIE_JAR, headers: { origin: nativeOrigin(flow.apiBase), ...headers } },
+      { ...WITHOUT_COOKIE_JAR, headers: { origin: "alma://", ...headers } },
       {} as CreationOptions,
     );
     if (!options.response.ok || options.invalidJson)
@@ -305,7 +305,7 @@ export function addPasskey(): Promise<boolean> {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: nativeOrigin(flow.apiBase),
+          origin: "alma://",
           cookie,
           ...headers,
         },
@@ -325,7 +325,7 @@ async function passkeyRequest<T>(path: string, body?: unknown): Promise<T> {
     {
       method: body === undefined ? "GET" : "POST",
       headers: {
-        origin: nativeOrigin(currentApiBase()),
+        origin: "alma://",
         ...(body === undefined ? {} : { "content-type": "application/json" }),
         ...(await authHeaders()),
       },
@@ -373,7 +373,7 @@ async function passkeyOfferDue(userId: string): Promise<boolean> {
     session?: { createdAt?: string };
   } | null>(
     `${currentApiBase()}/api/auth/get-session`,
-    { headers: { origin: nativeOrigin(currentApiBase()), ...(await authHeaders()) } },
+    { headers: { origin: "alma://", ...(await authHeaders()) } },
     null,
   );
   if (!response.ok || body?.user?.id !== userId || !body.user.createdAt || !body.session?.createdAt)

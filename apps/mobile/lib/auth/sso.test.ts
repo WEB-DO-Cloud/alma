@@ -207,14 +207,3 @@ it("maps a malformed oauth_state cookie to a friendly error instead of URIError"
   await expect(continueWithSso()).rejects.toThrow("Could not continue");
   expect(openAuthSessionAsync).not.toHaveBeenCalled();
 });
-
-it("requires the registered service callback and refuses another registered scheme", async () => {
-  vi.mocked(currentApiBase).mockReturnValue("https://app.alma.com.do");
-  // The default fixture returns alma://sign-in, which is wrong for this request.
-  await expect(continueWithSso()).rejects.toThrow();
-  expect(vi.mocked(fetchMobileJson).mock.calls[0]?.[1]?.headers).toMatchObject({
-    origin: "rakazo://",
-  });
-  expect(vi.mocked(openAuthSessionAsync).mock.calls[0]?.[1]).toBe("rakazo://sign-in");
-  expect(replaceSessionTokenIfCurrent).not.toHaveBeenCalled();
-});

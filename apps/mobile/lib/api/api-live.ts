@@ -1,4 +1,3 @@
-import { nativeOrigin } from "./native-origin";
 import type { IncomingBotCall, PageAskEvent, PageSourceTick } from "@rakazo/contracts";
 import {
   IncomingBotCallSchema,
@@ -206,7 +205,7 @@ async function subscribeRpcEvents<Event = ThreadEvent>(
       headers: {
         "content-type": "application/json",
         accept: "text/event-stream",
-        origin: nativeOrigin(context.apiBase),
+        origin: "alma://",
         ...context.headers,
       },
       body: JSON.stringify({ json: input }),

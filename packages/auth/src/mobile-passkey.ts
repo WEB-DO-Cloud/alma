@@ -247,10 +247,7 @@ export function mobilePasskeySignIn(webOrigin: string): BetterAuthPlugin {
         });
       }),
       mobilePasskeyJs: createAuthEndpoint("/mobile-passkey.js", { method: "GET" }, async () => {
-        const script = webOrigin === "https://app.alma.com.do"
-          ? MOBILE_PASSKEY_JS.replace(MOBILE_CALLBACK_URL, "rakazo://sign-in")
-          : MOBILE_PASSKEY_JS;
-        return new Response(script, {
+        return new Response(MOBILE_PASSKEY_JS, {
           status: 200,
           headers: {
             "content-type": "application/javascript; charset=utf-8",

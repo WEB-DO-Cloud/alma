@@ -1,4 +1,3 @@
-import { nativeOrigin } from "../api/native-origin";
 import { t } from "@lingui/core/macro";
 import type { AccountSecurity, AuthCapabilities } from "@rakazo/contracts";
 import {
@@ -50,7 +49,7 @@ async function postAuth(path: string, input: object, apiBase = currentApiBase())
       // Emails sent before an account has a language follow the one this app shows.
       headers: {
         "content-type": "application/json",
-        origin: nativeOrigin(apiBase),
+        origin: "alma://",
         "accept-language": getActiveUiLocale(),
         [SIGNUP_SURFACE_HEADER]: Platform.OS,
       },
@@ -136,7 +135,7 @@ export type PasswordResetCapabilities = AuthCapabilities;
 export async function passwordResetCapabilities(): Promise<PasswordResetCapabilities> {
   const { response, body } = await fetchMobileJson<unknown>(
     `${currentApiBase()}/api/auth/capabilities`,
-    { headers: { origin: nativeOrigin(currentApiBase()) } },
+    { headers: { origin: "alma://" } },
   );
   if (!response.ok) throw new Error(t`Could not load sign-in options`);
   return authCapabilitiesSchema.or(legacyAuthCapabilitiesSchema).parse(body);
@@ -148,7 +147,7 @@ export async function requestPasswordReset(email: string, redirectTo: string): P
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: nativeOrigin(currentApiBase()),
+        origin: "alma://",
         "accept-language": getActiveUiLocale(),
       },
       body: JSON.stringify({ email, redirectTo }),
@@ -171,7 +170,7 @@ export async function updateAccountName(name: string): Promise<void> {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: nativeOrigin(currentApiBase()),
+        origin: "alma://",
         ...(await authHeaders()),
       },
       body: JSON.stringify({ name: nextName }),
@@ -223,7 +222,7 @@ async function replaceSessionAfterPasswordChange(
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: nativeOrigin(apiBase),
+        origin: "alma://",
         ...headers,
       },
       body: JSON.stringify({ currentPassword, newPassword, revokeOtherSessions: true }),
@@ -322,7 +321,7 @@ export async function deleteAccount(password?: string, token?: string) {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: nativeOrigin(apiBase),
+        origin: "alma://",
         ...(await authHeaders()),
       },
       body: JSON.stringify({ password, token }),
@@ -343,7 +342,7 @@ export async function deleteAccount(password?: string, token?: string) {
 export async function fetchAccountSecurity(): Promise<AccountSecurity> {
   const { response, body } = await fetchMobileJson<unknown>(
     `${currentApiBase()}/api/auth/account-security`,
-    { headers: { origin: nativeOrigin(currentApiBase()), ...(await authHeaders()) } },
+    { headers: { origin: "alma://", ...(await authHeaders()) } },
     null,
   );
   // Older servers support password accounts and the original change/delete endpoints.
@@ -362,7 +361,7 @@ async function postSignedInAuth(path: string, payload: Record<string, string> = 
       method: "POST",
       headers: {
         "content-type": "application/json",
-        origin: nativeOrigin(currentApiBase()),
+        origin: "alma://",
         ...(await authHeaders()),
       },
       body: JSON.stringify(payload),

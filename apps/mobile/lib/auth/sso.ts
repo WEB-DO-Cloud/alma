@@ -1,4 +1,3 @@
-import { nativeOrigin } from "../api/native-origin";
 import { t } from "@lingui/core/macro";
 import { SIGNUP_SURFACE_HEADER } from "@rakazo/contracts";
 import { Platform } from "react-native";
@@ -28,7 +27,7 @@ export async function continueWithSso(
       if (apiBase !== currentApiBase() || generation !== currentSessionGeneration())
         throw new Error(t`Could not continue`);
     };
-    const callbackURL = nativeOrigin(apiBase) + (action === "sign-in" ? "sign-in" : "account");
+    const callbackURL = action === "sign-in" ? "alma://sign-in" : "alma://account";
     const headers = action === "sign-in" ? {} : await authHeaders();
     requireCurrentSession();
     const previous = action === "reauthenticate" ? await sessionUser(apiBase, headers) : undefined;
@@ -42,7 +41,7 @@ export async function continueWithSso(
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: nativeOrigin(apiBase),
+          origin: "alma://",
           "x-skip-oauth-proxy": "true",
           [SIGNUP_SURFACE_HEADER]: Platform.OS,
           ...headers,
@@ -84,7 +83,7 @@ export async function continueWithSso(
     if (result.type !== "success") return false;
     const callback = new URL(result.url);
     if (
-      callback.protocol !== new URL(callbackURL).protocol ||
+      callback.protocol !== "alma:" ||
       callback.host !== new URL(callbackURL).host ||
       (callback.pathname && callback.pathname !== "/")
     )
@@ -122,7 +121,7 @@ export async function continueWithSso(
 async function sessionUser(apiBase: string, headers: Record<string, string>): Promise<string> {
   const { response, body, invalidJson } = await fetchMobileJson<{ user?: { id?: string } }>(
     `${apiBase}/api/auth/get-session`,
-    { headers: { origin: nativeOrigin(apiBase), ...headers } },
+    { headers: { origin: "alma://", ...headers } },
     {},
   );
   if (!response.ok || typeof body?.user?.id !== "string" || invalidJson)

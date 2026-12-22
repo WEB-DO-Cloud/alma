@@ -1,4 +1,3 @@
-import { nativeOrigin } from "./native-origin";
 import { t } from "@lingui/core/macro";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import * as SecureStore from "expo-secure-store";
@@ -90,7 +89,7 @@ export async function checkAccountSession(signal: AbortSignal): Promise<void> {
   const context = await captureApiRequestContext(null);
   const { response, body, invalidJson } = await fetchMobileJson<unknown>(
     `${context.apiBase}/api/auth/get-session`,
-    { signal, headers: { ...context.headers, origin: nativeOrigin(context.apiBase) } },
+    { signal, headers: { ...context.headers, origin: "alma://" } },
     {},
   );
   if (
