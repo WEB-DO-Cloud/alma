@@ -1,0 +1,147 @@
+name: ALMA macOS review artifacts
+on:
+  workflow_dispatch:
+    inputs:
+      signing:
+        description: Developer ID submits to Apple and requires separate operator approval
+        type: choice
+        options: [test-only, developer-id]
+        default: test-only
+        required: true
+permissions:
+  contents: read
+jobs:
+  dmg:
+    if: github.repository == 'WEB-DO-Cloud/alma' && github.ref == 'refs/heads/main' && (inputs.signing == 'test-only' || (inputs.signing == 'developer-id' && vars.ALMA_MAC_REVIEW_SIGNING_APPROVED == 'true'))
+    environment: ${{ inputs.signing == 'developer-id' && 'alma-mac-signing' || 'alma-mac-test' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26-intel
+            cpu: x64
+            mach: x86_64
+          - runner: macos-26
+            cpu: arm64
+            mach: arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      SIGN_MODE: ${{ inputs.signing }}
+      TARGET_CPU: ${{ matrix.cpu }}
+      MACH_CPU: ${{ matrix.mach }}
+      ALMA_ENABLE_UPDATES: "0"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+      - name: Build native remote client
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -m)" = "$MACH_CPU"
+          test "$(node -p process.arch)" = "$TARGET_CPU"
+          grep -Fq 'https://app.alma.com.do' apps/desktop/src/main/setup/setup-config.ts
+          pnpm install --frozen-lockfile
+          DATABASE_URL=postgres://fixture:fixture@127.0.0.1:5433/fixture pnpm db:generate
+          pnpm --filter @rakazo/web build
+          RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/desktop build
+          node apps/desktop/scripts/prepare-mac-review.cjs
+      - name: Build local test DMG with ad hoc signature
+        if: inputs.signing == 'test-only'
+        run: pnpm --filter @rakazo/desktop exec electron-builder --mac dmg "--$TARGET_CPU" --publish never
+      - name: Require macOS signing and notarization credentials
+        if: inputs.signing == 'developer-id'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.DESKTOP_MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.DESKTOP_MAC_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY: ${{ runner.temp }}/apple-api-key.p8
+        run: |
+          set -euo pipefail
+          test -n "$CSC_LINK"
+          test -n "$CSC_KEY_PASSWORD"
+          test -n "$APPLE_API_KEY_ID"
+          test -n "$APPLE_API_ISSUER"
+          test -n "$APPLE_API_KEY_P8"
+          umask 077
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY"
+          chmod 600 "$APPLE_API_KEY"
+      - name: Prepare system passkey association
+        id: passkeys
+        if: inputs.signing == 'developer-id'
+        shell: bash
+        env:
+          # Optional: without it the release still ships and hides passkeys on macOS.
+          PROVISIONING_PROFILE: ${{ secrets.DESKTOP_MAC_PROVISIONING_PROFILE }}
+          PROFILE_PATH: ${{ runner.temp }}/rakazo.provisionprofile
+          ENTITLEMENTS_PATH: ${{ runner.temp }}/entitlements.passkeys.plist
+        run: |
+          set -euo pipefail
+          if [[ -z "$PROVISIONING_PROFILE" ]]; then
+            echo "::notice::Building without system passkeys; DESKTOP_MAC_PROVISIONING_PROFILE is not set."
+            exit 0
+          fi
+          printf '%s' "$PROVISIONING_PROFILE" | base64 --decode > "$PROFILE_PATH"
+          profile="$(mktemp)"
+          security cms -D -i "$PROFILE_PATH" > "$profile"
+          if ! /usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.associated-domains" "$profile" > /dev/null 2>&1; then
+            echo "::error::The provisioning profile's App ID lacks the Associated Domains capability."
+            exit 1
+          fi
+          APPLE_TEAM_ID="$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" "$profile")"
+          app_id="$(/usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.application-identifier" "$profile")"
+          bundle_id="$(node -p "require('./apps/desktop/package.json').build.appId")"
+          rm -f "$profile"
+          # macOS refuses to launch an app whose entitlements its profile does not authorize.
+          if [[ "$app_id" != "$APPLE_TEAM_ID.$bundle_id" ]]; then
+            echo "::error::The provisioning profile is not for $bundle_id."
+            exit 1
+          fi
+          APPLE_TEAM_ID="$APPLE_TEAM_ID" pnpm exec tsx apps/desktop/scripts/passkey-entitlements.ts > "$ENTITLEMENTS_PATH"
+          plutil -lint "$ENTITLEMENTS_PATH"
+          echo "profile=$PROFILE_PATH" >> "$GITHUB_OUTPUT"
+          echo "entitlements=$ENTITLEMENTS_PATH" >> "$GITHUB_OUTPUT"
+      - name: Package signed and notarized native macOS app
+        if: inputs.signing == 'developer-id'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.DESKTOP_MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.DESKTOP_MAC_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ runner.temp }}/apple-api-key.p8
+          PASSKEY_PROFILE: ${{ steps.passkeys.outputs.profile }}
+          PASSKEY_ENTITLEMENTS: ${{ steps.passkeys.outputs.entitlements }}
+        run: |
+          set -eo pipefail
+          passkeys=()
+          if [[ -n "$PASSKEY_ENTITLEMENTS" ]]; then
+            # The main app alone gets the association; helpers keep entitlementsInherit.
+            passkeys=("-c.mac.entitlements=$PASSKEY_ENTITLEMENTS" "-c.mac.provisioningProfile=$PASSKEY_PROFILE")
+          fi
+          pnpm --filter @rakazo/desktop exec electron-builder \
+            --mac dmg "--$TARGET_CPU" --publish never -c.forceCodeSigning=true "${passkeys[@]}"
+          images=(apps/desktop/out/*.dmg)
+          test "${#images[@]}" = 1
+          xcrun notarytool submit "${images[0]}" --key "$APPLE_API_KEY" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" --wait
+          xcrun stapler staple "${images[0]}"
+      - name: Remove ephemeral signing inputs
+        if: always() && inputs.signing == 'developer-id'
+        run: rm -f "$RUNNER_TEMP/apple-api-key.p8" "$RUNNER_TEMP/rakazo.provisionprofile"
+      - name: Check mounted DMG and launch packaged app
+        run: bash apps/desktop/scripts/verify-mac-review.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ALMA-mac-${{ matrix.cpu }}-${{ inputs.signing }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
