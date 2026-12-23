@@ -40,6 +40,7 @@ import {
   attachFileWithScreenshot,
   shellDescription,
 } from "../../tools/builtin-computer.tool-definition.js";
+import { almaManagedToolDefinition } from "../../tools/builtin-fleet.tool-definition.js";
 import {
   EMAIL_ADDRESS_SETUP,
   searchHistoryThisChat,
@@ -239,6 +240,7 @@ export const PRIVATE_CHAT_HIDDEN_TOOLS: ReadonlySet<string> = new Set([
 ]);
 
 export function selectBuiltinToolsForRun(options: {
+  managedAlmaModel?: boolean;
   ticketBoardEnabled?: boolean;
   calendarEnabled?: boolean;
   collectionsEnabled?: boolean;
@@ -339,22 +341,24 @@ export function selectBuiltinToolsForRun(options: {
     !disabled.has("computer_observe") &&
     options.trigger !== BACKGROUND_HELPER_TRIGGER &&
     !isBackgroundRunTrigger(options.trigger);
-  const builtins = builtinAgentTools.map((tool) => {
-    if (
-      (tool.name === "message_bot" || tool.name === "message_user") &&
-      options.onlyRequester &&
-      (options.peerIntent === "request" || options.peerIntent === "question")
-    )
-      return { ...tool, deferred: true };
-    if (tool.name === "send_email" && emailClaimOffered)
-      return { ...tool, description: `${EMAIL_ADDRESS_SETUP} ${tool.description}` };
-    if (tool.name === "search_history" && !options.historyMyChats) return searchHistoryThisChat;
-    if (tool.name === "attach_file" && screenshotAllowed) return attachFileWithScreenshot;
-    if (tool.name === CONNECT_CREDENTIAL_PROXY && options.credentialProxy) {
-      return connectCredentialProxyTool(options.credentialProxy);
-    }
-    return tool;
-  });
+  const builtins = builtinAgentTools
+    .flatMap((tool) => (options.managedAlmaModel ? almaManagedToolDefinition(tool) : [tool]))
+    .map((tool) => {
+      if (
+        (tool.name === "message_bot" || tool.name === "message_user") &&
+        options.onlyRequester &&
+        (options.peerIntent === "request" || options.peerIntent === "question")
+      )
+        return { ...tool, deferred: true };
+      if (tool.name === "send_email" && emailClaimOffered)
+        return { ...tool, description: `${EMAIL_ADDRESS_SETUP} ${tool.description}` };
+      if (tool.name === "search_history" && !options.historyMyChats) return searchHistoryThisChat;
+      if (tool.name === "attach_file" && screenshotAllowed) return attachFileWithScreenshot;
+      if (tool.name === CONNECT_CREDENTIAL_PROXY && options.credentialProxy) {
+        return connectCredentialProxyTool(options.credentialProxy);
+      }
+      return tool;
+    });
   const offered = selectCloudAgentTools(
     selectMemoryTools(
       filterBuiltinToolsForRun(

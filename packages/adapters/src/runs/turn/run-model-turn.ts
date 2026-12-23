@@ -281,6 +281,7 @@ function modelTurnRequest(
     ...(run.trigger === BACKGROUND_HELPER_TRIGGER ? HELPER_RUN_LIMITS : {}),
     recentRoutineHistory: turn.records.historyReach === "recent",
     ...turnInstructions({
+      managedAlmaModel: ctx.managedAlmaModel,
       botInstructions: [
         runIdentityInstruction(bot, run.trigger),
         botEmail

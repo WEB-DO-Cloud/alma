@@ -1,7 +1,7 @@
 import type { AdapterContext, SecretStore } from "@rakazo/adapter-kit";
 import { VoiceAccountError } from "@rakazo/adapter-kit";
 import type { Actor, BotSettingsValues, VoiceInfo } from "@rakazo/contracts";
-import { ThinkingLevelSchema } from "@rakazo/contracts";
+import { ALMA_MODEL_LABEL, ThinkingLevelSchema } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { findDefaultVoiceCredential, ModelLockedError, readSpacePolicy } from "@rakazo/db";
 import {
@@ -48,16 +48,21 @@ export async function readOwnBotSettings(
   scope: Pick<Actor, "userId" | "spaceId">,
   bot: OwnBotSettingsRow,
   instructionsOffset = 0,
+  managedAlmaModel = false,
 ) {
   const modelDeps = { prisma: deps.prisma, ...deps.modelChange };
-  const locked = (await readSpacePolicy(deps.prisma, scope.spaceId)).model;
-  const effective = locked
-    ? { provider: locked.provider, model: locked.modelId }
-    : bot.modelProvider && bot.modelId
-      ? { provider: bot.modelProvider, model: bot.modelId }
-      : await deps.modelChange.defaultModel();
+  const locked = managedAlmaModel
+    ? null
+    : (await readSpacePolicy(deps.prisma, scope.spaceId)).model;
+  const effective = managedAlmaModel
+    ? { provider: null, model: null }
+    : locked
+      ? { provider: locked.provider, model: locked.modelId }
+      : bot.modelProvider && bot.modelId
+        ? { provider: bot.modelProvider, model: bot.modelId }
+        : await deps.modelChange.defaultModel();
   const [choices, levels] = await Promise.all([
-    connectedModelChoices(modelDeps, scope),
+    managedAlmaModel ? [] : connectedModelChoices(modelDeps, scope),
     effective.provider && effective.model
       ? prepareAllowedThinkingLevels(modelDeps, scope, effective.provider, effective.model)
       : undefined,
@@ -102,8 +107,14 @@ export async function readOwnBotSettings(
     avatar: bot.color.startsWith("data:image/") ? "image" : bot.color,
     notifyOnFinish: bot.notifyOnFinish,
     dailyCheckIns: bot.dailyCheckIns,
-    model: locked ? modelLabel(locked.provider, locked.modelId) : botModelLabel(bot, effective),
-    thinkingLevel: bot.thinkingLevel ?? "default",
+    model: managedAlmaModel
+      ? ALMA_MODEL_LABEL
+      : locked
+        ? modelLabel(locked.provider, locked.modelId)
+        : botModelLabel(bot, effective),
+    ...(managedAlmaModel
+      ? { modelManagedByServer: true }
+      : { thinkingLevel: bot.thinkingLevel ?? "default" }),
     readAloud: bot.autoSpeak,
     voice: bot.voiceId ?? "default",
     replyMode: bot.replyMode,
@@ -114,7 +125,7 @@ export async function readOwnBotSettings(
     disabledTools: bot.disabledBuiltinTools,
     models,
     ...(moreProviders ? { moreProviders } : {}),
-    thinkingLevels: levels?.allowed ?? ThinkingLevelSchema.options,
+    thinkingLevels: managedAlmaModel ? [] : (levels?.allowed ?? ThinkingLevelSchema.options),
     ...(paging
       ? {
           instructionsLength: paging.length,

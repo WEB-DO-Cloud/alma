@@ -389,6 +389,7 @@ export interface RunProviders {
  * the turn loop instead of closing over dozens of locals.
  */
 export interface RunContext {
+  managedAlmaModel?: boolean;
   deps: ExecutorDeps;
   providers: RunProviders;
   run: Run;
