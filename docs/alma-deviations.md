@@ -12,6 +12,7 @@ This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b83
 - Mail, Calendar, Board, CRM/Collections and Brief updates are on for every account. `ALMA_LABS_OPT_IN=true` restores the upstream Labs opt-in.
 - The product model is shown as **ALMAv1.0**. Inference uses `deepseek-ai/deepseek-v4.1-flash-1214` at `https://api.eu.munito.ai/inference/v1`. Model ids must not carry an `@eu` suffix. There is no automatic fallback provider or region.
 - Display currency is DOP for a trusted Dominican Republic country signal (`cf-ipcountry` or `ALMA_COUNTRY_HEADER`) and USD otherwise. USD amounts are converted with `ALMA_USD_DOP_RATE`; they are never relabeled as DOP.
+- Model turns carry a Dominican Republic context layer: official-source routing for regulated questions, local conventions when the account time zone or locale is Dominican, and deterministic RNC, cédula, NCF, payroll and holiday helpers. The layer never assumes every user is in the Dominican Republic.
 - Outbound inference, embeddings and Honcho payloads go through the private GLiNER2 privacy gateway. The backend fails closed when the detector is missing, times out or returns invalid output.
 - Honcho workspaces are isolated per organization and Space. A configured workspace id that would cross tenants is ignored.
 - WhatsApp Business accounts are configured under Settings → Messaging, not Integrations. Each account is an official Cloud API connection paired to one bot. Linked-device/Baileys transport stays off until Meta terms are reviewed and recorded.

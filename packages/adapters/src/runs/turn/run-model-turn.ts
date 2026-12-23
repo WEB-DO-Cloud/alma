@@ -15,6 +15,7 @@ import {
   saveRunTurnCheckpoint,
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
+import { dominicanSystemInstruction } from "../../dominican/dominican.prompt.js";
 import { buildAgentMemoryPrompt } from "../../memory/memory-context.prompt.js";
 import { prepareRoutineScript } from "../../routines/routine-script.js";
 import { isStrategicInitiativeRun } from "../../routines/strategic-initiative.js";
@@ -332,6 +333,11 @@ function modelTurnRequest(
       }),
       memoryRecallOffered: tools.some((tool) => tool.name === "recall_memory"),
       userComputer,
+      dominicanInstruction: dominicanSystemInstruction(
+        ["dr_official_sources", "dr_validate", "dr_payroll", "dr_local_context"].some((name) =>
+          tools.some((tool) => tool.name === name),
+        ),
+      ),
     }),
     history: runtimeHistory,
     currentTurnImages,

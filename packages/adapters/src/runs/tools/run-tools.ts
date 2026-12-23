@@ -17,6 +17,7 @@ import {
 } from "../../credential-proxy/credential-proxy-tools.js";
 import { phoneAppUsage } from "../../devices/tools/phone-app-usage.js";
 import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-definition.js";
+import { dominicanToolHandlers } from "../../dominican/dominican-tools.js";
 import { listChatTranscripts, readChatMeeting } from "../../meetings/meeting-chat.js";
 import {
   meetingTranscriptArgs,
@@ -107,6 +108,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
       return call.finish(transcript ?? { error: "The meeting transcript is unavailable." });
     },
   ],
+  ...Object.entries(dominicanToolHandlers),
   ...Object.entries(integrationTools),
   ...Object.entries(taskTools),
   ...Object.entries(collectionTools),

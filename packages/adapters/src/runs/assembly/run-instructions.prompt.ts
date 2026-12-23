@@ -527,10 +527,12 @@ export function userTurnInstructions(parts: {
   backgroundHelpersAllowed?: boolean;
   memoryRecallOffered?: boolean;
   userComputer?: UserComputerState;
+  dominicanInstruction?: string;
 }): (string | undefined)[] {
   return [
     RAKAZO_PLATFORM_INSTRUCTION,
     parts.botInstructions,
+    parts.dominicanInstruction,
     parts.historyRetrievalEnabled &&
     builtinOffered(parts.disabledBuiltinTools, "search_history") &&
     builtinOffered(parts.disabledBuiltinTools, "read_history")

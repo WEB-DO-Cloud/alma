@@ -14,6 +14,7 @@ import { readRoutineItems } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { loadBotGroupDirectory } from "../../bots/group-handoff.js";
 import { parsePlaybook } from "../../bots/teaching-session.js";
+import { dominicanTurnInstruction } from "../../dominican/dominican.prompt.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { shownRecalledMemory } from "../../memory/recalled-memory.js";
 import { firstRoutineOfferOpen } from "../../routines/first-routine-offer.js";
@@ -456,15 +457,15 @@ export async function buildTurnPrompt(
           }),
         )
       : undefined;
-  const [replyContextRow, userTimeZone, routine, sharedSpaceNote, subagents] = await Promise.all([
+  const [replyContextRow, userAccount, routine, sharedSpaceNote, subagents] = await Promise.all([
     loadReplyContext(deps.prisma, thread.id, run.sourceMessageId),
     deps.prisma.user
       .findUnique({
         where: { id: run.userId },
-        select: { timezone: true },
+        select: { timezone: true, locale: true },
       })
       .then(
-        (row) => row?.timezone,
+        (row) => row,
         () => undefined,
       ),
     // Daily check-ins share the routine trigger but belong to no routine.
@@ -516,6 +517,7 @@ export async function buildTurnPrompt(
     if (routine && lateSince)
       lateRoutineNote = lateRoutineRunInstruction(lateSince, executionStartedAt, routine.timezone);
   }
+  const userTimeZone = userAccount?.timezone;
   const previous =
     (run.trigger === "user" || run.trigger === "messaging") && !speakers
       ? history.findLast((m) => m.role === "user" && m.id !== currentTurnMessage?.id)
@@ -557,6 +559,7 @@ export async function buildTurnPrompt(
     ]
       .filter(Boolean)
       .join(" ")}\n</current_time>`,
+    dominicanTurnInstruction({ timeZone: userTimeZone, locale: userAccount?.locale }),
     // Per-turn for the same reason: a desktop connecting must not change the cacheable prefix.
     userComputerConnected === undefined
       ? undefined

@@ -1,4 +1,5 @@
 import { buildSkillMd } from "@rakazo/core";
+import { DOMINICAN_AGENT_SKILLS } from "../dominican/dominican-skills.prompt.js";
 
 const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
   ["Getting started, first bot, what ALMA does", "https://alma.invalid/docs.md"],
@@ -79,8 +80,11 @@ export const BUILTIN_AGENT_SKILLS: Array<{
   name: string;
   description: string;
   content: string;
-}> = SKILLS.map(({ name, description, body }) => ({
-  name,
-  description,
-  content: buildSkillMd({ name, description, body }),
-}));
+}> = [
+  ...SKILLS.map(({ name, description, body }) => ({
+    name,
+    description,
+    content: buildSkillMd({ name, description, body }),
+  })),
+  ...DOMINICAN_AGENT_SKILLS,
+];

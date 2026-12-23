@@ -81,6 +81,10 @@ const OUTSIDE_RUN_SAFE_BUILTIN_TOOLS = new Set([
   "task_catalog",
   "web_fetch",
   "web_search",
+  "dr_official_sources",
+  "dr_validate",
+  "dr_payroll",
+  "dr_local_context",
 ]);
 
 const APPROVAL_REQUIRED_BUILTIN_TOOLS = new Set<string>([

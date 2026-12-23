@@ -8,6 +8,7 @@ import {
 } from "@rakazo/core";
 import { promptSourceVersion } from "@rakazo/core/node/prompt-source-version";
 import { teamWorkspaceInstruction } from "../../computers/screens/computer-support.prompt.js";
+import { dominicanSystemInstruction } from "../../dominican/dominican.prompt.js";
 import { CONTEXT_POLICY_SETTINGS } from "../../runtime/context/runtime-context.js";
 import { HISTORY_FORMAT_VERSION } from "../../runtime/pi/pi-runtime-history.js";
 import { TASK_CATALOG_GUIDANCE } from "../../tasks/task-catalog.prompt.js";
@@ -135,6 +136,7 @@ export function promptVersionParts() {
             followUpsOffered: true,
             backgroundHelpersAllowed: true,
             userComputer,
+            dominicanInstruction: dominicanSystemInstruction(true),
           }),
         ),
       ),
