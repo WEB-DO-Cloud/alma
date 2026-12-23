@@ -181,7 +181,7 @@ tags:
     notVisible: "Hang up"
     timeout: 15000
 
-# A voice call through a connected provider holds the microphone foreground service.
+# A voice call through a connected provider keeps the screen awake while the call is open.
 # Picking the provider in Voice settings turns device speech off for calls.
 - evalScript: ${output.voice = http.get(RAKAZO_DEVICE_CONTROL_URL + '/connect-voice')}
 - assertTrue: ${output.voice.ok}
