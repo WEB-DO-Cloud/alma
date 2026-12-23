@@ -13903,7 +13903,7 @@ msgstr "Aus Speichern abrufen"
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall from this peer; save to ALMA’s own peers."
-msgstr "Aus diesem Peer abrufen; in ALMAs eigenen Peers speichern."
+msgstr "Aus diesem Peer abrufen; in Rakazos eigenen Peers speichern."
 
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 msgid "Recall only"
