@@ -1,6 +1,11 @@
 import type { KeyObject } from "node:crypto";
 import { createSign, generateKeyPairSync, verify } from "node:crypto";
-import { GOOGLE_PLAY_OWN_KEY } from "@rakazo/contracts";
+import {
+  GOOGLE_PLAY_AI_CREDITS,
+  GOOGLE_PLAY_OWN_KEY,
+  googlePlayCreditProductId,
+  isGooglePlaySubscription,
+} from "@rakazo/contracts";
 import type { GooglePlayBillingConfig } from "./google-play-billing.js";
 
 const API_PATH = /^\/androidpublisher\/v3\/applications\/([^/]+)\/(purchases|orders)\/(.+)$/;
@@ -11,6 +16,7 @@ interface GooglePlayRecord {
   accountId?: string;
   linkedPurchaseToken?: string;
   acknowledged: boolean;
+  productId: string;
   basePlanId: string;
   startTime: string;
   servicePeriodStartTime: string;
@@ -48,19 +54,31 @@ export class GooglePlayEmulator {
   /** A purchase the app launched with `accountId`, unacknowledged as Play leaves it. */
   buy(
     token: string,
-    input: { accountId?: string; interval?: "month" | "year"; trial?: boolean } = {},
+    input: {
+      accountId?: string;
+      interval?: "month" | "year";
+      trial?: boolean;
+      amountCents?: number;
+    } = {},
   ) {
     const startTime = new Date(this.now()).toISOString();
+    const creditProduct =
+      input.amountCents === undefined ? null : googlePlayCreditProductId(input.amountCents);
+    if (input.amountCents !== undefined && !creditProduct)
+      throw new Error(`No Play credit product for ${input.amountCents}`);
     this.subscriptions.set(token, {
       subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
       accountId: input.accountId,
       acknowledged: false,
-      basePlanId: GOOGLE_PLAY_OWN_KEY.basePlans[input.interval ?? "month"],
+      productId: creditProduct ?? GOOGLE_PLAY_OWN_KEY.productId,
+      basePlanId: creditProduct
+        ? GOOGLE_PLAY_AI_CREDITS.basePlan
+        : GOOGLE_PLAY_OWN_KEY.basePlans[input.interval ?? "month"],
       startTime,
       servicePeriodStartTime: startTime,
       expiryTime: new Date(this.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       autoRenewEnabled: true,
-      freeTrial: input.trial ?? false,
+      freeTrial: creditProduct ? false : (input.trial ?? false),
     });
   }
 
@@ -120,7 +138,7 @@ export class GooglePlayEmulator {
       return Response.json({
         lineItems: [
           {
-            productId: GOOGLE_PLAY_OWN_KEY.productId,
+            productId: order.productId,
             subscriptionDetails: { servicePeriodStartTime: order.servicePeriodStartTime },
           },
         ],
@@ -156,7 +174,13 @@ export class GooglePlayEmulator {
     }
     const action = /^subscriptions\/([^/]+)\/tokens\/(.+):(acknowledge|cancel)$/.exec(path);
     const record = action && this.subscriptions.get(action[2]!);
-    if (!action || method !== "POST" || action[1] !== GOOGLE_PLAY_OWN_KEY.productId || !record)
+    if (
+      !action ||
+      method !== "POST" ||
+      !isGooglePlaySubscription(action[1]!) ||
+      !record ||
+      record.productId !== action[1]
+    )
       return Response.json({ error: { code: 404 } }, { status: 404 });
     if (action[3] === "acknowledge") record.acknowledged = true;
     else {
@@ -185,7 +209,7 @@ function subscriptionPurchaseV2(record: GooglePlayRecord) {
       : {}),
     lineItems: [
       {
-        productId: GOOGLE_PLAY_OWN_KEY.productId,
+        productId: record.productId,
         latestSuccessfulOrderId: orderId(record),
         expiryTime: record.expiryTime,
         // Play can omit the false flag when a subscriber cancels.

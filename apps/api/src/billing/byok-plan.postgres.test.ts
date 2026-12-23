@@ -129,6 +129,47 @@ dbTests("own-key plan", () => {
     }
   });
 
+  it("fulfills a Play monthly AI credit purchase and keeps Stripe checkout closed", async () => {
+    const play = new GooglePlayEmulator();
+    const billing = createBillingService({
+      prisma,
+      provider,
+      store: new GooglePlayBillingProvider(play.config()),
+      webOrigin: "https://example.test",
+    });
+    try {
+      const { accountId } = await billing.startStorePurchase(actor);
+      play.buy("credits", { accountId, amountCents: 2000 });
+      await billing.verifyStorePurchase(actor, "credits");
+      expect(play.subscriptions.get("credits")?.acknowledged).toBe(true);
+      await expect(billing.status(actor)).resolves.toMatchObject({
+        storeManaged: true,
+        access: true,
+        state: "active",
+        funding: "credits",
+        monthlyAmountCents: 2000,
+        balanceUsd: 20,
+      });
+      await expect(billing.checkout(actor)).rejects.toThrow(/app store/);
+      await expect(
+        billing.purchaseCredits(actor, { amountCents: 2000, monthly: true }),
+      ).rejects.toThrow(/app store/);
+      await expect(billing.portal(actor)).resolves.toMatchObject({
+        url: expect.stringContaining("play.google.com"),
+      });
+      play.update("credits", { subscriptionState: "SUBSCRIPTION_STATE_EXPIRED" });
+      await billing.syncStorePurchase("credits");
+      await expect(billing.status(actor)).resolves.toMatchObject({
+        access: false,
+        state: "canceled",
+        balanceUsd: 0,
+      });
+    } finally {
+      await prisma.billingAccount.deleteMany({ where: { organizationId } });
+      await prisma.modelCreditAccount.deleteMany({ where: { organizationId } });
+    }
+  });
+
   it("reports when free access ends even if the granted tier expires sooner", async () => {
     const tierExpiry = new Date(Date.now() + 86_400_000);
     const accessExpiry = new Date(tierExpiry.getTime() + 86_400_000);

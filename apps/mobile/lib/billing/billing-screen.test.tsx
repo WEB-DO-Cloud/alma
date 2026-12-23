@@ -237,6 +237,7 @@ it.each(["none", "trialing"])("hides web billing on Android with plan state %s",
 
 it.each([
   [googlePlaySubscriptionsUrl("com.example.app"), true],
+  ["https://play.google.com/store/account/subscriptions", true],
   ["https://billing.example.test/portal", false],
 ] as const)("only opens the Play subscription manager on Android (%s)", async (url, opens) => {
   mocks.platform.OS = "android";

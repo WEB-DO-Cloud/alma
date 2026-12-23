@@ -22,7 +22,10 @@ vi.mock("expo-secure-store", () => ({
     store.set(key, value);
   }),
 }));
-vi.mock("react-native", () => ({ Alert: { alert: native.alert } }));
+vi.mock("react-native", () => ({
+  Alert: { alert: native.alert },
+  Platform: { OS: "ios" },
+}));
 vi.mock("../api/api", () => ({ currentApiBase: () => native.apiBase }));
 vi.mock("../api/endpoint", () => ({
   usesCustomApiBase: (url: string) => url !== "https://app.example.test",

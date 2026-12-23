@@ -70,7 +70,11 @@ export function isPaywallShown() {
 export async function openBillingPage(url: string, send: SaveSend): Promise<BillingStatus> {
   if (!allowsWebCheckout()) {
     // The subscription can expire between loading Settings and requesting the portal.
-    if (url.startsWith(`${GOOGLE_PLAY_SUBSCRIPTIONS_URL}?`)) await Linking.openURL(url);
+    if (
+      url === GOOGLE_PLAY_SUBSCRIPTIONS_URL ||
+      url.startsWith(`${GOOGLE_PLAY_SUBSCRIPTIONS_URL}?`)
+    )
+      await Linking.openURL(url);
     return send("billing/refresh", undefined);
   }
   // Defer the native module so billing still opens (in Safari) on older binaries.

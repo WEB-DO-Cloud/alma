@@ -5,6 +5,9 @@ import type { BillingStatus, ByokInterval, ModelCreditAmount } from "@rakazo/con
 import {
   AI_PRIVACY_URL,
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
+  GOOGLE_PLAY_AI_CREDITS,
+  GOOGLE_PLAY_OWN_KEY,
+  googlePlayCreditProductId,
   ModelCreditAmountSchema,
   offeredCreditAmounts,
   paymentOverdue,
@@ -42,6 +45,7 @@ import {
   setPaywallShown,
   subscribedPlan,
 } from "../lib/billing/billing";
+import type { PlayOffer } from "../lib/billing/play-purchase";
 import { buyPlayPlan, playOffers } from "../lib/billing/play-purchase";
 import { allowsWebCheckout, offersPlayPlan } from "../lib/billing/store-billing";
 import { endCallBeforeSessionEnd } from "../lib/calls/call-session";
@@ -154,6 +158,18 @@ export default function Paywall() {
     { enabled: showPlay },
   );
   const store = showPlay ? offers.data : null;
+  const playCredits = store?.credits ?? {};
+  const playOwnKey = Boolean(store?.month && store.year);
+  const playCreditKey = playCreditAmountsKey(store?.credits);
+  useEffect(() => {
+    if (webCheckout || !store) return;
+    const amounts = playCreditKey
+      .split(",")
+      .filter(Boolean)
+      .map((value) => Number(value) as ModelCreditAmount);
+    if (!playOwnKey && amounts.length) setPlan("credits");
+    if (amounts.length && !store.credits[amount]) setAmount(amounts[0]!);
+  }, [webCheckout, store, playOwnKey, playCreditKey, amount]);
   const checkout = useSave({
     save: async (
       input: {
@@ -166,8 +182,18 @@ export default function Paywall() {
     ) => {
       const { before, plan, amount, interval } = input;
       if (!webCheckout) {
-        if (!store) return before;
-        const next = await buyPlayPlan(store[interval].token, send);
+        if (plan === "credits") {
+          const offer = playCredits[amount];
+          const productId = googlePlayCreditProductId(amount);
+          if (!offer || !productId) return before;
+          const next = await buyPlayPlan(productId, offer.token, send);
+          if (!next) return before;
+          await writeSaved(queryClient, statusRead.queryKey, () => next);
+          return next;
+        }
+        const offer = store?.[interval];
+        if (!offer) return before;
+        const next = await buyPlayPlan(GOOGLE_PLAY_OWN_KEY.productId, offer.token, send);
         if (!next) return before;
         await writeSaved(queryClient, statusRead.queryKey, () => next);
         return next;
@@ -406,17 +432,19 @@ export default function Paywall() {
     </View>
   );
 
-  if (!webCheckout && !store && !status.storeManaged)
+  const playCreditAmounts = offeredCreditAmounts(status).filter((value) => playCredits[value]);
+  if (!webCheckout && !playOwnKey && playCreditAmounts.length === 0 && !status.storeManaged)
     return notice(t`No plan yet`, t`Plans can't be bought in this app.`, null);
 
   // A new plan would bill beside the overdue one, so only the billing portal is offered.
   if (status.storeManaged || (paymentOverdue(status) && !dismissible)) {
+    const manageInApp = status.canManage && (webCheckout || status.storeManaged);
     return notice(
       status.storeManaged && !paymentOverdue(status)
         ? t`Your subscription or API key`
         : t`Payment failed`,
       null,
-      status.canManage ? (
+      manageInApp ? (
         <View style={styles.footer}>
           <NativeActionButton
             label={t`Manage billing`}
@@ -428,18 +456,24 @@ export default function Paywall() {
     );
   }
 
-  const offer = store ? (store[interval].trial ? "trial" : "subscribe") : ownKeyOffer(status);
-  const trialDays = store ? 7 : status.trialDays;
+  const ownKeyOfferOnStore = store?.[interval];
+  const offer = ownKeyOfferOnStore
+    ? ownKeyOfferOnStore.trial
+      ? "trial"
+      : "subscribe"
+    : ownKeyOffer(status);
+  const trialDays = playOwnKey ? 7 : status.trialDays;
   // From Billing, the plan already paid for is marked and cannot be bought again.
   const subscribed = dismissible ? subscribedPlan(status) : null;
   const annualCents = status.byokPriceCents ? status.byokAnnualPriceCents : null;
   const yearly = interval === "year" && annualCents;
   const usd = (cents: number) => formatBillingAmount(cents, "usd", dateLocale);
   const monthlyPrice =
-    store?.month.price ?? (status.byokPriceCents ? usd(status.byokPriceCents) : null);
+    store?.month?.price ?? (status.byokPriceCents ? usd(status.byokPriceCents) : null);
   // What the chosen plan bills each period, as the terms and trial timeline state it.
-  const ownKeyPrice = store?.[interval].price ?? (yearly ? usd(yearly) : monthlyPrice);
-  const creditPrice = usd(amount);
+  const ownKeyPrice = store?.[interval]?.price ?? (yearly ? usd(yearly) : monthlyPrice);
+  const creditPrice = playCredits[amount]?.price ?? usd(amount);
+  const creditChoices = webCheckout ? offeredCreditAmounts(status) : playCreditAmounts;
   const features: { label: string; ios: string; android: SymbolName; color: string }[] = [
     {
       label: t`Bots with their own computer`,
@@ -542,48 +576,54 @@ export default function Paywall() {
           ))}
         </View>
         <View accessibilityRole="radiogroup" style={styles.plans}>
-          <PlanCard
-            selected={plan === "byok"}
-            onPress={() => setPlan("byok")}
-            title={t`Your subscription or API key`}
-            price={
-              yearly
-                ? t`${ph({ price: store?.year.price ?? usd(yearly) })} / year`
-                : monthlyPrice
-                  ? t`${ph({ price: monthlyPrice })} / month`
-                  : t`Free`
-            }
-            accessory={
-              monthlyPrice && annualCents && status.byokPriceCents ? (
-                <NativeSegmentedControl
-                  accessibilityLabel={t`Billing period`}
-                  value={interval}
-                  onChange={(next) => {
-                    setByokInterval(next);
-                    setPlan("byok");
-                  }}
-                  options={[
-                    { value: "month", label: t`Monthly` },
-                    {
-                      value: "year",
-                      label: store
-                        ? t`Yearly`
-                        : t`Yearly −${ph({ percent: Math.round((1 - annualCents / (status.byokPriceCents * 12)) * 100) })}%`,
-                    },
-                  ]}
-                />
-              ) : undefined
-            }
-            detail={t`Works with your ChatGPT or Claude plan.`}
-            badge={
-              subscribed === "byok"
-                ? t`Current plan`
-                : offer === "trial"
-                  ? t`${ph({ days: trialDays })} days free`
-                  : undefined
-            }
-          />
-          {store || status.creditPurchasesEnabled === false ? null : (
+          {webCheckout || playOwnKey ? (
+            <PlanCard
+              selected={plan === "byok"}
+              onPress={() => setPlan("byok")}
+              title={t`Your subscription or API key`}
+              price={
+                yearly
+                  ? t`${ph({ price: store?.year?.price ?? usd(yearly) })} / year`
+                  : monthlyPrice
+                    ? t`${ph({ price: monthlyPrice })} / month`
+                    : t`Free`
+              }
+              accessory={
+                monthlyPrice && annualCents && status.byokPriceCents ? (
+                  <NativeSegmentedControl
+                    accessibilityLabel={t`Billing period`}
+                    value={interval}
+                    onChange={(next) => {
+                      setByokInterval(next);
+                      setPlan("byok");
+                    }}
+                    options={[
+                      { value: "month", label: t`Monthly` },
+                      {
+                        value: "year",
+                        label: playOwnKey
+                          ? t`Yearly`
+                          : t`Yearly −${ph({ percent: Math.round((1 - annualCents / (status.byokPriceCents * 12)) * 100) })}%`,
+                      },
+                    ]}
+                  />
+                ) : undefined
+              }
+              detail={t`Works with your ChatGPT or Claude plan.`}
+              badge={
+                subscribed === "byok"
+                  ? t`Current plan`
+                  : offer === "trial"
+                    ? t`${ph({ days: trialDays })} days free`
+                    : undefined
+              }
+            />
+          ) : null}
+          {(
+            webCheckout
+              ? status.creditPurchasesEnabled === false
+              : creditChoices.length === 0
+          ) ? null : (
             <PlanCard
               selected={plan === "credits"}
               onPress={() => setPlan("credits")}
@@ -593,13 +633,14 @@ export default function Paywall() {
                 label: t`${ph({ price: creditPrice })} / month`,
                 control: (
                   <MenuView
-                    actions={offeredCreditAmounts(status).map((value) => {
+                    actions={creditChoices.map((value) => {
                       const usage = planUsageLabel(value, dateLocale);
+                      const price = playCredits[value]?.price ?? usd(value);
                       return {
                         id: String(value),
                         title: usage
-                          ? t`${ph({ price: usd(value) })} / month, ${ph({ usage })}`
-                          : t`${ph({ price: usd(value) })} / month`,
+                          ? t`${ph({ price })} / month, ${ph({ usage })}`
+                          : t`${ph({ price })} / month`,
                         state: amount === value ? ("on" as const) : ("off" as const),
                       };
                     })}
@@ -670,7 +711,11 @@ export default function Paywall() {
               <NativeActionButton
                 label={cta}
                 busy={pending}
-                disabled={plan === subscribed}
+                disabled={
+                  plan === subscribed ||
+                  (!webCheckout &&
+                    (plan === "credits" ? !playCredits[amount] : !ownKeyOfferOnStore))
+                }
                 onPress={choose}
               />
               {terms && plan !== subscribed ? (
@@ -886,3 +931,10 @@ const styles = StyleSheet.create({
   failed: { alignItems: "center", gap: 14, paddingHorizontal: 32 },
   done: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14, paddingHorizontal: 32 },
 });
+
+function playCreditAmountsKey(credits: Partial<Record<ModelCreditAmount, PlayOffer>> | undefined) {
+  if (!credits) return "";
+  return (Object.keys(GOOGLE_PLAY_AI_CREDITS.products).map(Number) as ModelCreditAmount[])
+    .filter((amount) => credits[amount])
+    .join(",");
+}
