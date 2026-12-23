@@ -187,7 +187,7 @@ export function SettingsOverlay({
       ? "general"
       : requestedSection;
   const search = useSettingsSearch(
-    navItems,
+    navItems.filter(({ id }) => !["models", "memory", "voice", "labs"].includes(id)),
     labsAvailable,
     Boolean(thisComputer),
     section,

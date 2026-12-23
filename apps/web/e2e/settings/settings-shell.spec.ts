@@ -4,7 +4,6 @@ import {
   chooseOption,
   completeOnboarding,
   openUserSettings,
-  rpc,
   signup,
 } from "../helpers/helpers";
 
@@ -96,7 +95,7 @@ test("narrow settings reveals the active section and offers scroll controls", as
   await expect(last).toHaveAttribute("aria-current", "page");
 });
 
-test("settings shell is two-pane and deep-links Models Memory Voice Usage", async ({
+test("settings shell is two-pane and hides optional navigation while preserving Usage", async ({
   page,
 }, testInfo) => {
   const stamp = Date.now();
@@ -121,9 +120,7 @@ test("settings shell is two-pane and deep-links Models Memory Voice Usage", asyn
   await expect(settings.getByRole("heading", { name: "General", exact: true })).toBeVisible();
   await expect(settings.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
   const streamReplies = settings.getByTestId("response-streaming-toggle");
-  await expect(streamReplies).toBeVisible();
-  await expect(streamReplies).not.toBeChecked();
-  await streamReplies.scrollIntoViewIfNeeded();
+  await expect(streamReplies).toHaveCount(0);
   await captureScreenshot(page, testInfo, "settings-shell-general");
   const scroller = settings.getByTestId("settings-scroll");
   await scroller.evaluate((node) => {
@@ -143,21 +140,8 @@ test("settings shell is two-pane and deep-links Models Memory Voice Usage", asyn
   expect(headerEdge.borderStyle).toBe("solid");
   expect(headerEdge.padding).toBeGreaterThanOrEqual(16);
   await captureScreenshot(page, testInfo, "settings-shell-scrolled");
-  await streamReplies.click();
-  await expect(streamReplies).toBeChecked();
-  // The choice is saved on the account, not only on this device.
-  await expect
-    .poll(async () => {
-      const me = await rpc<{ chatPreferences: { streamReplies: boolean | null } }>(
-        page,
-        "me",
-        null,
-      );
-      return me.chatPreferences.streamReplies;
-    })
-    .toBe(true);
   await page.reload();
-  await expect(streamReplies).toBeChecked();
+  await expect(streamReplies).toHaveCount(0);
   const deleteAccount = settings.getByTestId("delete-account");
   await deleteAccount.scrollIntoViewIfNeeded();
   await expect(deleteAccount).toBeVisible();
@@ -167,34 +151,9 @@ test("settings shell is two-pane and deep-links Models Memory Voice Usage", asyn
   await captureScreenshot(page, testInfo, "settings-general-delete-confirmation");
   await deleteAccount.click();
 
-  await settings.getByTestId("settings-nav-models").click();
-  await expect(settings).toHaveAttribute("data-settings-section", "models");
-  await expect(settings.getByTestId("model-settings")).toBeVisible();
-  await expect(settings.getByTestId("model-role-main")).toBeVisible();
-  await expect(settings.getByTestId("model-role-approval")).toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-shell-models");
-
-  await settings.getByTestId("settings-nav-memory").click();
-  await expect(settings).toHaveAttribute("data-settings-section", "memory");
-  await expect(settings.getByTestId("memory-settings")).toBeVisible();
-  const memory = settings.getByTestId("memory-settings");
-  await memory.getByRole("button", { name: "Connect", exact: true }).click();
-  await expect(memory.getByLabel("Provider")).toBeVisible();
-  await chooseOption(memory.getByLabel("Provider"), "Serenity");
-  await expect(memory.getByLabel("MCP endpoint")).toBeVisible();
-  await expect(memory.getByLabel("Bearer token")).toBeVisible();
-  await expect(memory.getByRole("button", { name: "Recall only" })).not.toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-shell-memory-serenity");
-  await memory.getByRole("button", { name: "Advanced", exact: true }).click();
-  await expect(memory.getByRole("button", { name: "Recall only" })).toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-shell-memory-serenity-advanced");
-
-  await settings.getByTestId("settings-nav-voice").click();
-  await expect(settings).toHaveAttribute("data-settings-section", "voice");
-  await expect(settings.getByTestId("voice-settings")).toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-shell-voice");
-
-  await page.getByRole("button", { name: "Close voice settings" }).click();
+  for (const tab of ["models", "memory", "voice", "labs"])
+    await expect(settings.getByTestId(`settings-nav-${tab}`)).toHaveCount(0);
+  await page.getByRole("button", { name: "Close user settings" }).click();
   await expect(page.getByTestId("user-settings")).toHaveCount(0);
 
   await openUserSettings(page, "usage");
@@ -234,9 +193,7 @@ test("Honcho memory settings empty and filled", async ({ page }, testInfo) => {
   await expect(memory.getByRole("button", { name: "Connect", exact: true })).toBeDisabled();
   await captureScreenshot(page, testInfo, "memory-honcho-user-peer-reserved");
   await userPeer.fill("user-alex");
-  await expect(
-    memory.getByText("Recall from this peer; save to ALMA’s own peers."),
-  ).toBeVisible();
+  await expect(memory.getByText("Recall from this peer; save to ALMA’s own peers.")).toBeVisible();
   await expect(memory.getByRole("button", { name: "Connect", exact: true })).toBeEnabled();
   await memory
     .getByText("Recall from this peer; save to ALMA’s own peers.")

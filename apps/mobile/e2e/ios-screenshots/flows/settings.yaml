@@ -28,8 +28,10 @@ name: Settings
     timeout: 15000
 - tapOn: ".*General.*"
 - extendedWaitUntil:
-    visible: "Stream replies"
+    visible: "Dark"
     timeout: 10000
+- assertNotVisible: "Stream replies"
+- assertNotVisible: "Model picker in chat"
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 02-general

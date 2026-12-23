@@ -18089,8 +18089,8 @@ msgid "To do"
 msgstr "К выполнению"
 
 #: apps/mobile/lib/settings/ai-consent.ts
-msgid "To turn this off, use Withdraw all permissions in Account → AI data sharing."
-msgstr "Чтобы отключить это, используйте «Отозвать все разрешения» в разделе Аккаунт → Передача данных ИИ."
+msgid "To turn this off, use Withdraw all permissions in Account → Account settings → AI data sharing."
+msgstr "Чтобы отключить это, используйте «Отозвать все разрешения» в разделе Аккаунт → Настройки аккаунта → Передача данных ИИ."
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/composer/bot-chip-picker.tsx

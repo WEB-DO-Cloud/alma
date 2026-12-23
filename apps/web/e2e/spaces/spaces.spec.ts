@@ -96,7 +96,7 @@ test("a new space starts empty, is renamed in its settings, and is deleted with 
   await captureScreenshot(page, testInfo, "settings-spaces");
 
   // Memory has each Space's shared memory first, then the account's optional memory provider.
-  await settings.getByTestId("settings-nav-memory").click();
+  await openUserSettings(page, "memory");
   const notes = settings.getByTestId("space-memory-documents");
   await expect(notes.getByRole("heading", { name: "Shared memory" })).toBeVisible();
   await expect(notes.getByRole("button", { name: /Temporary/ })).toBeVisible();

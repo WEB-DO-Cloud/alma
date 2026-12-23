@@ -18089,8 +18089,8 @@ msgid "To do"
 msgstr "未着手"
 
 #: apps/mobile/lib/settings/ai-consent.ts
-msgid "To turn this off, use Withdraw all permissions in Account → AI data sharing."
-msgstr "オフにするには、アカウント → AIデータ共有 で「すべての許可を取り消す」を使用してください。"
+msgid "To turn this off, use Withdraw all permissions in Account → Account settings → AI data sharing."
+msgstr "オフにするには、アカウント → アカウント設定 → AIデータ共有 で「すべての許可を取り消す」を使用してください。"
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/composer/bot-chip-picker.tsx

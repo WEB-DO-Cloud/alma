@@ -172,6 +172,12 @@ export default function Profile() {
         <SettingsGroup>
           <SettingsRow
             accessibilityRole="button"
+            chevron="right"
+            onPress={() => router.push("/ai-data-sharing")}
+            title={t`AI data sharing`}
+          />
+          <SettingsRow
+            accessibilityRole="button"
             accessibilityLabel={t`Edit name`}
             accessibilityValue={{
               text:

@@ -30,13 +30,10 @@ export function useSettingsSearch(
         add(t`Appearance`, t`Theme`, t`Dark mode`);
         add(t`Sidebar density`, t`Compact`, t`Comfortable`);
         if (desktop?.appIcon) add(t`App icon`);
-        add(t`Bot style`, t`Avatar`);
         add(t`Language`);
         add(t`Timezone`);
         add(t`Chat`);
         add(t`Send with Enter`);
-        add(t`Model picker in chat`);
-        add(t`Stream replies`);
         add(t`Show tool activity and thinking`);
         add(t`Load web images automatically`);
         if (desktop) add(t`Notifications`, t`Sound for alerts that need attention`);

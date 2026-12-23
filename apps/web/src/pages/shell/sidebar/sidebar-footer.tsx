@@ -5,7 +5,7 @@ import type {
   WorkspaceAppDescriptor,
   WorkspaceAppId,
 } from "@rakazo/contracts";
-import { ANDROID_APP_STORE_URL, CHANGELOG_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
+import { ANDROID_APP_STORE_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
 import { workspaceAppLabel } from "@rakazo/i18n/workspace-apps";
 import {
   AppMarkStack,
@@ -25,8 +25,6 @@ import {
   ExternalLink,
   FolderOpen,
   Gauge,
-  History,
-  LayoutTemplate,
   Link2,
   LogOut,
   Mail,
@@ -34,7 +32,6 @@ import {
   Plug,
   Plus,
   Power,
-  ScrollText,
   Server,
   Settings,
   Smartphone,
@@ -109,8 +106,6 @@ export function SidebarFooter({
   open,
   onOpenChange,
   onIntegrations,
-  onSkills,
-  onTemplates,
   workspaceApps = [],
   onWorkspaceApp,
   links = [],
@@ -249,26 +244,6 @@ export function SidebarFooter({
               variant="ghost"
               size="lg"
               className="w-full justify-start gap-2.5 font-normal"
-              onClick={onSkills}
-            >
-              <ScrollText className="text-muted-foreground" strokeWidth={1.75} />
-              <Trans>Skills</Trans>
-            </Button>
-            {onTemplates ? (
-              <Button
-                variant="ghost"
-                size="lg"
-                className="w-full justify-start gap-2.5 font-normal"
-                onClick={onTemplates}
-              >
-                <LayoutTemplate className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Bot templates</Trans>
-              </Button>
-            ) : null}
-            <Button
-              variant="ghost"
-              size="lg"
-              className="w-full justify-start gap-2.5 font-normal"
               onClick={onArtifacts}
             >
               <FolderOpen className="text-muted-foreground" strokeWidth={1.75} />
@@ -354,15 +329,6 @@ export function SidebarFooter({
             >
               <BookOpen className="text-muted-foreground" strokeWidth={1.75} />
               <Trans>Docs</Trans>
-            </a>
-            <a
-              className={`${buttonVariants({ variant: "ghost", size: "lg" })} w-full justify-start gap-2.5 font-normal`}
-              href={CHANGELOG_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <History className="text-muted-foreground" strokeWidth={1.75} />
-              <Trans>Changelog</Trans>
             </a>
             {onFeedback ? (
               <Button

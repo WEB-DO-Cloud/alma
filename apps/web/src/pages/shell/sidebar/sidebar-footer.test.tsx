@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { DesktopUpdateState, WorkspaceAppDescriptor } from "@rakazo/contracts";
-import { CHANGELOG_URL, WORKSPACE_APPS } from "@rakazo/contracts";
+import { WORKSPACE_APPS } from "@rakazo/contracts";
 import { Toaster } from "@rakazo/ui-web";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -169,7 +169,6 @@ it("opens integrations and keeps the existing account actions and links", async 
   const menu = document.querySelector('[data-slot="popover-content"]')!;
   expect([...menu.querySelectorAll("button, a")].map((row) => row.textContent)).toEqual([
     "Settings",
-    "Skills",
     "Artifacts",
     "Mail",
     "Calendar",
@@ -177,13 +176,8 @@ it("opens integrations and keeps the existing account actions and links", async 
     "CRM",
     "Get the mobile app",
     "Docs",
-    "Changelog",
     "Log out",
   ]);
-  const changelog = [...menu.querySelectorAll("a")].find(
-    (link) => link.textContent === "Changelog",
-  );
-  expect(changelog?.getAttribute("href")).toBe(CHANGELOG_URL);
   expect(host.querySelector('[data-testid="user-menu-trigger"]')?.getAttribute("aria-label")).toBe(
     "Account menu for Demo User",
   );

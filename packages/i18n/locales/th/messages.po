@@ -18083,8 +18083,8 @@ msgid "To do"
 msgstr "ยังไม่เริ่ม"
 
 #: apps/mobile/lib/settings/ai-consent.ts
-msgid "To turn this off, use Withdraw all permissions in Account → AI data sharing."
-msgstr "หากต้องการปิด ให้ใช้ ถอนการอนุญาตทั้งหมด ใน บัญชี → การแบ่งปันข้อมูลกับ AI"
+msgid "To turn this off, use Withdraw all permissions in Account → Account settings → AI data sharing."
+msgstr "หากต้องการปิด ให้ใช้ ถอนการอนุญาตทั้งหมด ใน บัญชี → การตั้งค่าบัญชี → การแบ่งปันข้อมูลกับ AI"
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/composer/bot-chip-picker.tsx

@@ -595,7 +595,7 @@ it("closes the name editor before refresh finishes and ignores a refresh failure
   }
 });
 
-it("keeps bot style available without a saved value and saves an explicit Original choice", async () => {
+it("hides personalisation controls even when an avatar callback is supplied", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const saving = deferred<void>();
   const onChange = vi.fn(() => saving.promise);
@@ -607,17 +607,10 @@ it("keeps bot style available without a saved value and saves an explicit Origin
       root.render(<GeneralSettingsPanels name="Tester" onBotAvatarSetChange={onChange} />);
     });
     const picker = container.querySelector('[data-testid="bot-style-select"]');
-    expect(picker).not.toBeNull();
-    await act(async () => (picker as HTMLButtonElement).click());
-    const original = Array.from(
-      document.querySelectorAll<HTMLButtonElement>('[data-testid="avatar-packs"] button'),
-    ).find((button) => button.textContent === "Original")!;
-    expect(original.getAttribute("aria-pressed")).toBe("false");
-    await act(async () => original.click());
-    expect(onChange).toHaveBeenCalledWith("organic");
-    expect((picker as HTMLButtonElement).disabled).toBe(true);
-    await act(async () => saving.resolve());
-    expect((picker as HTMLButtonElement).disabled).toBe(false);
+    expect(picker).toBeNull();
+    expect(container.querySelector('[data-testid="composer-model-picker-toggle"]')).toBeNull();
+    expect(container.querySelector('[data-testid="response-streaming-toggle"]')).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
   } finally {
     await act(async () => root.unmount());
     container.remove();

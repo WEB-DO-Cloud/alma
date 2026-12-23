@@ -40,7 +40,7 @@ export function promptAiConsent(recipient: AiRecipient): Promise<boolean> {
 }
 
 export function promptPageRevisionConsent(recipient: AiRecipient): Promise<boolean> {
-  const withdrawal = t`To turn this off, use Withdraw all permissions in Account → AI data sharing.`;
+  const withdrawal = t`To turn this off, use Withdraw all permissions in Account → Account settings → AI data sharing.`;
   return promptDataSharing(recipient.name, `${pageRevisionDataDisclosure()}\n\n${withdrawal}`);
 }
 

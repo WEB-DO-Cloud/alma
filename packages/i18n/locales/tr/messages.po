@@ -18089,8 +18089,8 @@ msgid "To do"
 msgstr "Yapılacak"
 
 #: apps/mobile/lib/settings/ai-consent.ts
-msgid "To turn this off, use Withdraw all permissions in Account → AI data sharing."
-msgstr "Bunu kapatmak için Hesap → Yapay zekâ veri paylaşımı bölümünde Tüm izinleri geri çek seçeneğini kullan."
+msgid "To turn this off, use Withdraw all permissions in Account → Account settings → AI data sharing."
+msgstr "Bunu kapatmak için Hesap → Hesap ayarları → Yapay zekâ veri paylaşımı bölümünde Tüm izinleri geri çek seçeneğini kullan."
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/composer/bot-chip-picker.tsx

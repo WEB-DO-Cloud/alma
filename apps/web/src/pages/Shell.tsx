@@ -326,7 +326,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
   const recordingSkill = activeTaughtSkills.find((skill) => skill.status === "recording") ?? null;
   const modelShortcuts = useComposerModelShortcuts({
     botId: inGroup ? undefined : active?.id,
-    enabled: chatPreferences.composerModelPicker && !recordingSkill,
+    enabled: false,
   });
   const {
     chatPanelOpen,
@@ -652,7 +652,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
     running: composerRunning,
     enterToSend,
     sendColors: userBubble,
-    modelPicker: chatPreferences.composerModelPicker ? modelShortcuts.pickerProps : null,
+    modelPicker: null,
     onBotSaved: (updated) =>
       setBots((current) => current.map((bot) => (bot.id === updated.id ? updated : bot))),
     phoneCallsEnabled: bootstrapMe?.phoneCallsEnabled === true,
@@ -965,7 +965,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
         onOpenChange={setShortcutsOpen}
         host={{ desktop: Boolean(desktopBridge()), apple: isApplePlatform() }}
         dictation={Boolean(bootstrapMe?.phoneCallsEnabled)}
-        modelPicker={chatPreferences.composerModelPicker}
+        modelPicker={false}
       />
       {computerOpen && computerBot ? (
         <ComputerOverlay

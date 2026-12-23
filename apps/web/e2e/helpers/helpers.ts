@@ -282,6 +282,15 @@ export async function openUserSettings(
   }
   const settings = page.getByTestId("user-settings");
   await expect(settings).toBeVisible();
+  if (section && ["models", "memory", "voice", "labs"].includes(section)) {
+    await expect(settings.getByTestId(`settings-nav-${section}`)).toHaveCount(0);
+    const url = new URL(page.url());
+    url.searchParams.set("settings", section);
+    await page.goto(url.href);
+    await expect(settings).toHaveAttribute("data-settings-section", section);
+    await waitForTransitions(settings);
+    return settings;
+  }
   if (section && section !== "general") {
     await settings.getByTestId(`settings-nav-${section}`).click();
   }

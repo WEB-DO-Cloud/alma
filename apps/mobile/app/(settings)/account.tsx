@@ -8,12 +8,10 @@ import type {
   WorkspaceAppId,
 } from "@rakazo/contracts";
 import {
-  CHANGELOG_URL,
   enabledWorkspaceApps,
   FEEDBACK_ISSUE_URL,
   modelCreditsUsd,
   OPENAI_COMPATIBLE_PROVIDER_ID,
-  parseLabs,
   planWindowRemainingPercent,
   SELF_HOST_URL,
   SUPPORT_EMAIL,
@@ -33,7 +31,6 @@ import type { ComponentProps } from "react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BOT_TEMPLATES_SYMBOL } from "../../components/bots/bot-template-icon";
 import { useAccountSwitching } from "../../components/inbox/account-switching";
 import { OrganizationRowMenu } from "../../components/inbox/organization-menu";
 import { ServerRowMenu } from "../../components/inbox/server-menu";
@@ -392,16 +389,6 @@ export default function Account() {
       icon: { ios: "puzzlepiece.extension", android: "extension-puzzle-outline" },
     },
     {
-      title: t`Skills`,
-      href: "/skills",
-      icon: { ios: "scroll", android: "document-text-outline" },
-    },
-    {
-      title: t`Bot templates`,
-      href: "/bot-templates",
-      icon: BOT_TEMPLATES_SYMBOL,
-    },
-    {
       title: t`Artifacts`,
       href: "/artifacts",
       icon: { ios: "folder", android: "folder-outline" },
@@ -490,11 +477,6 @@ export default function Account() {
               title: t`General`,
               href: "/general",
               icon: { ios: "gearshape", android: "settings-outline" },
-            } as const,
-            {
-              title: t`Models`,
-              href: "/models",
-              icon: { ios: "cpu", android: "hardware-chip-outline" },
             } as const,
           ].map(settingsLink)}
           <ApprovalModeRow
@@ -599,29 +581,15 @@ export default function Account() {
           ) : null}
         </SettingsGroup>
 
-        <SettingsGroup>
-          {[
-            {
-              title: t`Memory`,
-              href: "/memory",
-              icon: { ios: "brain", android: { material: "brain" } },
-            } as const,
-            {
-              title: t`Voice`,
-              href: "/voice",
-              icon: { ios: "speaker.wave.2", android: "volume-high-outline" },
-            } as const,
-            ...(messagingEnabled
-              ? [
-                  {
-                    title: t`Messaging`,
-                    href: "/messaging",
-                    icon: { ios: "message", android: "chatbubble-outline" },
-                  } as const,
-                ]
-              : []),
-          ].map(settingsLink)}
-        </SettingsGroup>
+        {messagingEnabled ? (
+          <SettingsGroup>
+            {settingsLink({
+              title: t`Messaging`,
+              href: "/messaging",
+              icon: { ios: "message", android: "chatbubble-outline" },
+            })}
+          </SettingsGroup>
+        ) : null}
 
         <SettingsGroup>{shortcuts.map(settingsLink)}</SettingsGroup>
 
@@ -635,32 +603,17 @@ export default function Account() {
           </>
         ) : null}
 
-        {me?.billingEnabled || parseLabs(me?.labsAvailable).length ? (
+        {me?.billingEnabled ? (
           <SettingsGroup>
-            {me?.billingEnabled
-              ? settingsLink({
-                  title: t`Billing`,
-                  href: "/billing",
-                  icon: { ios: "creditcard", android: "card-outline" },
-                })
-              : null}
-            {parseLabs(me?.labsAvailable).length
-              ? settingsLink({
-                  title: t`Labs`,
-                  href: "/labs",
-                  icon: { ios: "flask", android: "flask-outline" },
-                })
-              : null}
+            {settingsLink({
+              title: t`Billing`,
+              href: "/billing",
+              icon: { ios: "creditcard", android: "card-outline" },
+            })}
           </SettingsGroup>
         ) : null}
 
         <SettingsGroup>
-          <SettingsRow
-            accessibilityRole="button"
-            leading={icon({ ios: "clock.arrow.circlepath", android: "time-outline" })}
-            title={t`Changelog`}
-            onPress={() => void openExternalUrl(CHANGELOG_URL)}
-          />
           {me ? (
             <SettingsRow
               accessibilityRole="button"

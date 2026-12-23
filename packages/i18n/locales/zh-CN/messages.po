@@ -18089,8 +18089,8 @@ msgid "To do"
 msgstr "待办"
 
 #: apps/mobile/lib/settings/ai-consent.ts
-msgid "To turn this off, use Withdraw all permissions in Account → AI data sharing."
-msgstr "如需关闭，请前往“账户 → AI 数据共享”，使用“撤销所有权限”。"
+msgid "To turn this off, use Withdraw all permissions in Account → Account settings → AI data sharing."
+msgstr "如需关闭，请前往“账户 → 账户设置 → AI 数据共享”，使用“撤销所有权限”。"
 
 #: apps/mobile/app/mail/index.tsx
 #: apps/mobile/components/composer/bot-chip-picker.tsx

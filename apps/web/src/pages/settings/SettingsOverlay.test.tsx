@@ -348,7 +348,7 @@ it("offers Wallet only when the deployment has a wallet provider", async () => {
   }
 });
 
-it("hides Labs when the deployment turns every feature on", async () => {
+it("hides Labs navigation independently of feature flags", async () => {
   const { container, rerender, cleanup } = await render({ section: "labs", labsAvailable: [] });
   const shown = () =>
     container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section");
@@ -356,7 +356,7 @@ it("hides Labs when the deployment turns every feature on", async () => {
     expect(container.querySelector('[data-testid="settings-nav-labs"]')).toBeNull();
     expect(shown()).toBe("general");
     await rerender({ section: "labs", labsAvailable: ["board"] });
-    expect(container.querySelector('[data-testid="settings-nav-labs"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="settings-nav-labs"]')).toBeNull();
     expect(shown()).toBe("labs");
   } finally {
     await cleanup();
@@ -479,9 +479,9 @@ it("finds a desktop shortcut from a different section and clears search on selec
   }
 });
 
-it("moves focus to the matching setting after its page mounts", async () => {
+it("does not expose hidden sections through search", async () => {
   const onSectionChange = vi.fn();
-  const { container, rerender, cleanup } = await render({ section: "general", onSectionChange });
+  const { container, cleanup } = await render({ section: "general", onSectionChange });
   try {
     const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
     await act(async () => {
@@ -491,12 +491,8 @@ it("moves focus to the matching setting after its page mounts", async () => {
       );
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await act(async () => container.querySelector<HTMLButtonElement>("nav button")!.click());
-    expect(onSectionChange).toHaveBeenCalledWith("labs");
-    await rerender({ section: "labs" });
-    const toggle = container.querySelector('[data-testid="lab-board-toggle"]');
-    expect(toggle).not.toBeNull();
-    expect(document.activeElement).toBe(toggle);
+    expect(container.querySelector("nav button")).toBeNull();
+    expect(onSectionChange).not.toHaveBeenCalled();
   } finally {
     await cleanup();
   }
