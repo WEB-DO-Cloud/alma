@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { webTestSource } from "../../apps/exact/tools/test-web.mjs";
+import { webTestSource } from "./exact-web-tests.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(path.join(root, "infra/updater/package.json"));
@@ -84,7 +84,9 @@ test("Exact review uses upstream web-only setup and preserves pinned revision", 
   assert.ok(setup.indexOf("bun exact.mjs --help") < setup.indexOf("bun run shared"));
   assert.doesNotMatch(setup, /setup\s*$/m);
   assert.match(setup, /git -C "\$RUNNER_TEMP\/exact" rev-parse HEAD/);
-  const tests = job.steps.find(({ run }) => run?.includes("bun tools/test-web.mjs"));
+  const tests = job.steps.find(({ run }) =>
+    run?.includes("bun ../../scripts/checks/exact-web-tests.mjs"),
+  );
   const build = job.steps.find(({ run }) => run?.includes("bun run build:web"));
   const upload = job.steps.find(({ uses }) => uses?.includes("upload-artifact"));
   assert.ok(tests && build && upload);

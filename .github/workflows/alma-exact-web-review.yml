@@ -51,11 +51,16 @@ jobs:
           tar -C dist -czf "$RUNNER_TEMP/alma-exact-web-alpha.tar.gz" .
           (cd "$RUNNER_TEMP" && sha256sum alma-exact-web-alpha.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
           printf "%s Exact alpha web only; no deployment.\n" "$GITHUB_SHA" > "$RUNNER_TEMP/verification.txt"
+      - name: Check the incoming-call regression before the full suite
+        working-directory: apps/exact
+        env:
+          EXACT: ${{ runner.temp }}/exact
+        run: RAKAZO_API_URL=http://127.0.0.1:3140 bun exact.mjs test web tests/incoming-call.test.contract
       - name: Run every offline Exact web contract test
         working-directory: apps/exact
         env:
           EXACT: ${{ runner.temp }}/exact
-        run: RAKAZO_API_URL=http://127.0.0.1:3140 bun tools/test-web.mjs
+        run: RAKAZO_API_URL=http://127.0.0.1:3140 bun ../../scripts/checks/exact-web-tests.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ALMA-Exact-alpha-web-${{ github.sha }}

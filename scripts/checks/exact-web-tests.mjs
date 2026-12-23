@@ -6,7 +6,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const app = fileURLToPath(new URL("..", import.meta.url));
+const app = fileURLToPath(new URL("../../apps/exact/", import.meta.url));
 const primary = new Set([
   "k",
   "shift+arrowdown",
