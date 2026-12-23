@@ -26,7 +26,13 @@ describe("composerSlashOptions", () => {
     expect(
       composerSlashOptions({ start: 0, end: 4, query: "konf" }, skills, () => "Konfiguration")
         .actions,
-    ).toHaveLength(5);
+    ).toHaveLength(4);
+  });
+
+  it("keeps the hidden Usage setting out of slash suggestions and offers reply diagnostics", () => {
+    const actions = composerSlashOptions({ start: 0, end: 1, query: "" }, skills, label).actions;
+    expect(actions.map((a) => a.id)).not.toContain("settings-usage");
+    expect(actions.map((a) => a.id)).toContain("diagnose");
   });
 
   it("finds the side chat by /btw and leaves out hidden actions", () => {

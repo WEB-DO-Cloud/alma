@@ -315,8 +315,7 @@ export function ThreadComposer({
         return t`Chat Settings`;
       case "settings-general":
         return t`Settings: General`;
-      case "settings-usage":
-        return t`Settings: Usage`;
+
       case "diagnose":
         return t`Diagnose reply`;
       case "side-chat":
