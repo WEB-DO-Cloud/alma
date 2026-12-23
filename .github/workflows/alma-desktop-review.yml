@@ -75,20 +75,18 @@ jobs:
           path: artifacts/
           if-no-files-found: error
           retention-days: 7
-      - name: Check Linux first-run window
+      - name: Check installed Linux first-run window
         if: runner.os == 'Linux'
         shell: bash
-        run: |
-          xvfb-run -a bash -euc '
-            app=apps/desktop/out/linux-unpacked/alma
-            if [[ ! -x "$app" ]]; then app=apps/desktop/out/linux-arm64-unpacked/alma; fi
-            profile=$(mktemp -d)
-            "$app" --user-data-dir="$profile" >"$RUNNER_TEMP/alma-launch.log" 2>&1 &
-            pid=$!
-            trap "kill $pid 2>/dev/null || true" EXIT
-            timeout 60 xdotool search --sync --onlyvisible --pid "$pid" >/dev/null
-            kill -0 "$pid"
-          '
+        run: bash apps/desktop/scripts/smoke-linux-review.sh
+      - name: Preserve Linux launch diagnostics
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ALMA-Linux-${{ matrix.cpu }}-startup-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/alma-launch-${{ matrix.cpu }}.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Check Windows first-run window
         if: runner.os == 'Windows'
         shell: pwsh

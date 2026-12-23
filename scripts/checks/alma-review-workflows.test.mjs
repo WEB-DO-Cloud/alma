@@ -53,3 +53,22 @@ test("existing managed signing is operator-gated and verifies the existing ident
   assert.ok(job.steps.some(({ run }) => run?.includes("check-release-identity.cjs")));
   assert.ok(job.steps.every(({ uses }) => !uses?.includes("upload-artifact")));
 });
+
+test("Linux first-run check installs the real package without weakening sandboxing", () => {
+  const job = workflow("alma-desktop-review.yml").jobs.package;
+  assert.ok(job.steps.some(({ run }) => run === "bash apps/desktop/scripts/smoke-linux-review.sh"));
+  assert.ok(
+    job.steps.some(
+      ({ name, if: condition }) =>
+        name === "Preserve Linux launch diagnostics" && condition.includes("failure()"),
+    ),
+  );
+  const script = readFileSync(
+    path.join(root, "apps/desktop/scripts/smoke-linux-review.sh"),
+    "utf8",
+  );
+  assert.match(script, /sudo apt-get install -y/);
+  assert.match(script, /dpkg-query -L/);
+  assert.match(script, /xdotool search --onlyvisible --pid/);
+  assert.doesNotMatch(script.replace(/^#.*$/gm, ""), /--no-sandbox|sysctl|apparmor_parser/);
+});
