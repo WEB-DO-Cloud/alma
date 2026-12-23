@@ -1,9 +1,17 @@
-import type { ByokInterval } from "@rakazo/contracts";
-import { GOOGLE_PLAY_OWN_KEY } from "@rakazo/contracts";
+import type { ByokInterval, ModelCreditAmount } from "@rakazo/contracts";
+import {
+  GOOGLE_PLAY_AI_CREDITS,
+  GOOGLE_PLAY_OWN_KEY,
+  GOOGLE_PLAY_PRODUCT_IDS,
+  googlePlayCreditProductId,
+  isGooglePlaySubscription,
+} from "@rakazo/contracts";
 import type { SubscriptionOffer } from "expo-iap";
 import type { SaveSend } from "../query/query";
 
-const { productId, basePlans, trialOfferId } = GOOGLE_PLAY_OWN_KEY;
+const { productId: ownKeyProductId, basePlans, trialOfferId } = GOOGLE_PLAY_OWN_KEY;
+
+export type PlayOffer = { token: string; price: string; trial: boolean };
 
 export function playOffer(
   offers: SubscriptionOffer[],
@@ -14,7 +22,7 @@ export function playOffer(
   const matches = offers.filter(
     (o) => o.basePlanIdAndroid === basePlans[interval] && o.offerTokenAndroid,
   );
-  let base = null;
+  let base: PlayOffer | null = null;
   for (const offer of matches) {
     const phases = offer.pricingPhasesAndroid?.pricingPhaseList;
     const price = phases?.at(-1);
@@ -41,20 +49,59 @@ export function playOffer(
   return base;
 }
 
-export async function playOffers(trialAvailable: boolean) {
+export function playCreditOffer(offers: SubscriptionOffer[]) {
+  const matches = offers.filter(
+    (o) => o.basePlanIdAndroid === GOOGLE_PLAY_AI_CREDITS.basePlan && o.offerTokenAndroid,
+  );
+  for (const offer of matches) {
+    const phases = offer.pricingPhasesAndroid?.pricingPhaseList;
+    const price = phases?.at(-1);
+    if (
+      phases?.length !== 1 ||
+      !price ||
+      price.billingPeriod !== "P1M" ||
+      !price.formattedPrice ||
+      price.recurrenceMode !== 1 ||
+      !(Number(price.priceAmountMicros) > 0)
+    )
+      continue;
+    return { token: offer.offerTokenAndroid!, price: price.formattedPrice, trial: false };
+  }
+  return null;
+}
+
+async function playConnection() {
   const { requireOptionalNativeModule } = await import("expo-modules-core");
   if (!requireOptionalNativeModule("ExpoIap")) return null;
   const iap = await import("expo-iap");
   if (!(await iap.initConnection())) return null;
-  const products = await iap.fetchProducts({ skus: [productId], type: "subs" });
-  const product = products?.find((p) => p.id === productId && p.platform === "android");
-  const offers = product?.subscriptionOffers ?? [];
-  const month = playOffer(offers, "month", trialAvailable);
-  const year = playOffer(offers, "year", trialAvailable);
-  return month && year ? { month, year } : null;
+  return iap;
 }
 
-export async function buyPlayPlan(offerToken: string, send: SaveSend) {
+export async function playOffers(trialAvailable: boolean) {
+  const iap = await playConnection();
+  if (!iap) return null;
+  const products = await iap.fetchProducts({ skus: [...GOOGLE_PLAY_PRODUCT_IDS], type: "subs" });
+  const ownKey = products?.find((p) => p.id === ownKeyProductId && p.platform === "android");
+  const ownKeyOffers = ownKey?.subscriptionOffers ?? [];
+  const month = playOffer(ownKeyOffers, "month", trialAvailable);
+  const year = playOffer(ownKeyOffers, "year", trialAvailable);
+  const credits: Partial<Record<ModelCreditAmount, PlayOffer>> = {};
+  for (const amount of Object.keys(GOOGLE_PLAY_AI_CREDITS.products).map(
+    Number,
+  ) as ModelCreditAmount[]) {
+    const sku = googlePlayCreditProductId(amount);
+    const product = products?.find((p) => p.id === sku && p.platform === "android");
+    const offer = product ? playCreditOffer(product.subscriptionOffers ?? []) : null;
+    if (offer) credits[amount] = offer;
+  }
+  if (!month || !year)
+    return Object.keys(credits).length ? { month: null, year: null, credits } : null;
+  return { month, year, credits };
+}
+
+export async function buyPlayPlan(productId: string, offerToken: string, send: SaveSend) {
+  if (!isGooglePlaySubscription(productId)) throw new Error("Unknown Play product");
   const iap = await import("expo-iap");
   const owned = (await iap.getAvailablePurchases()).find((p) => p.productId === productId);
   // Send pending tokens too. The server holds checkout until Play confirms or cancels.

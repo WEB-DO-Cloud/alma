@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import * as SecureStore from "expo-secure-store";
-import { Alert } from "react-native";
+import { Alert, Platform } from "react-native";
 import { currentApiBase } from "../api/api";
 import { usesCustomApiBase } from "../api/endpoint";
 import { openExternalUrl } from "../platform/open-url";
@@ -18,15 +18,24 @@ export function selfHosted(): boolean {
 }
 
 export function showSelfHostedSupport(): void {
+  // Play policy: Android must not open an external payment page for in-app support.
+  const payments = Platform.OS !== "android";
   Alert.alert(
     t`Support ALMA`,
     t`ALMA is free to self-host. If you'd like to support it, subscribers can email support@alma.invalid for help.`,
     [
-      { text: t`Support for $25 / month`, onPress: () => void openExternalUrl(SUPPORTER_URL) },
-      {
-        text: t`Priority support for $100 / month`,
-        onPress: () => void openExternalUrl(PRIORITY_SUPPORT_URL),
-      },
+      ...(payments
+        ? [
+            {
+              text: t`Support for $25 / month`,
+              onPress: () => void openExternalUrl(SUPPORTER_URL),
+            },
+            {
+              text: t`Priority support for $100 / month`,
+              onPress: () => void openExternalUrl(PRIORITY_SUPPORT_URL),
+            },
+          ]
+        : []),
       { text: t`Not now`, style: "cancel" },
     ],
   );

@@ -184,10 +184,13 @@ are outside this limit. Reopen Members to refresh usage.
 
 ## Android subscriptions
 
-To offer the Standard own-key plan alongside web billing, upload an Android build with
-Play Billing support. In Play Console, create the subscription `own_key` with auto-renewing
-base plans `monthly` and `yearly`. Add a seven-day new-customer offer named `trial` to each.
-The app displays the recurring price returned by Play.
+To offer the Standard own-key plan and monthly AI credits alongside web billing, upload an
+Android build with Play Billing support. In Play Console, create the subscription `own_key`
+with auto-renewing base plans `monthly` and `yearly`. Add a seven-day new-customer offer
+named `trial` to each. Also create monthly subscriptions `ai_credits_20`, `ai_credits_50`,
+`ai_credits_100` and `ai_credits_200`, each with base plan `monthly`. The app displays the
+recurring price returned by Play. Android never opens Stripe checkout or the Stripe billing
+portal; subscription management goes to Google Play.
 
 Enable the Android Publisher API and grant a dedicated service account access to view
 financial data and manage subscriptions for this app. Configure Play to publish subscription

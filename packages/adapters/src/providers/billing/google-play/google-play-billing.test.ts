@@ -31,6 +31,30 @@ describe("GooglePlayBillingProvider", () => {
     });
     expect(purchase?.snapshot?.trialEndsAt).toEqual(purchase?.snapshot?.currentPeriodEndsAt);
     expect(purchase?.snapshot?.paidAt).toBeUndefined();
+    expect(purchase?.creditPurchase).toBeNull();
+  });
+
+  it("reads a monthly AI credit purchase as a credit plan bound to its account", async () => {
+    const { play, provider } = setup();
+    play.buy("token-credits", { accountId: "org-1", amountCents: 5000 });
+
+    const purchase = await provider.readPurchase("token-credits");
+
+    expect(purchase).toMatchObject({
+      accountId: "org-1",
+      acknowledged: false,
+      productId: "ai_credits_50",
+    });
+    expect(purchase?.snapshot).toMatchObject({
+      status: "active",
+      creditAmountCents: 5000,
+      priceId: "ai_credits_50:monthly",
+    });
+    expect(purchase?.snapshot?.byokPlan).toBeUndefined();
+    expect(purchase?.creditPurchase).toMatchObject({
+      amountCents: 5000,
+      id: expect.stringMatching(/^play:/),
+    });
   });
 
   it.each(["month", "year"] as const)(
@@ -95,10 +119,24 @@ describe("GooglePlayBillingProvider", () => {
     });
   });
 
+  it("acknowledges and cancels a monthly AI credit purchase", async () => {
+    const { play, provider } = setup();
+    play.buy("token-credits", { accountId: "org-1", amountCents: 2000 });
+
+    await provider.acknowledge("token-credits");
+    await provider.cancel("token-credits");
+
+    expect(await provider.readPurchase("token-credits")).toMatchObject({
+      acknowledged: true,
+      productId: "ai_credits_20",
+      snapshot: { status: "active", cancelAtPeriodEnd: true, creditAmountCents: 2000 },
+    });
+  });
+
   it("links to Play's subscription page for the app", () => {
     const { provider } = setup();
     expect(provider.manageUrl()).toBe(
-      "https://play.google.com/store/account/subscriptions?sku=own_key&package=com.example.app",
+      "https://play.google.com/store/account/subscriptions?package=com.example.app",
     );
   });
 

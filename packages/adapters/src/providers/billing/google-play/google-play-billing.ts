@@ -1,6 +1,7 @@
 import type { KeyObject } from "node:crypto";
 import { createHash, createPublicKey, createSign, verify } from "node:crypto";
 import type {
+  BillingCreditPurchase,
   BillingSubscriptionSnapshot,
   BillingSubscriptionStatus,
   StoreBillingProvider,
@@ -10,8 +11,11 @@ import { BILLING_REQUEST_TIMEOUT_MS } from "@rakazo/adapter-kit";
 import type { ByokInterval } from "@rakazo/contracts";
 import {
   byokTierPriceCents,
+  GOOGLE_PLAY_AI_CREDITS,
   GOOGLE_PLAY_OWN_KEY,
+  googlePlayCreditAmountCents,
   googlePlaySubscriptionsUrl,
+  isGooglePlaySubscription,
 } from "@rakazo/contracts";
 import { readBoundedJsonResponse } from "@rakazo/core";
 import { z } from "zod";
@@ -82,7 +86,7 @@ const pushClaimsSchema = z.object({
   email_verified: z.boolean(),
 });
 
-/** The own-key plan sold through Google Play, read with the Play Developer API. */
+/** Plans sold through Google Play, read with the Play Developer API. */
 export class GooglePlayBillingProvider implements StoreBillingProvider {
   private readonly fetch: typeof fetch;
   private readonly now: () => number;
@@ -118,13 +122,19 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
       return null;
     }
     const subscription = subscriptionSchema.parse(await this.json(response));
+    const item = playLineItem(subscription);
+    const snapshot = item
+      ? await playSnapshot(purchaseToken, subscription, item, this.now(), (id) =>
+          this.orderStart(id),
+        )
+      : null;
     return {
       accountId: subscription.externalAccountIdentifiers?.obfuscatedExternalAccountId ?? null,
       linkedPurchaseToken: subscription.linkedPurchaseToken ?? null,
       acknowledged: subscription.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
-      snapshot: await ownKeySnapshot(purchaseToken, subscription, this.now(), (id) =>
-        this.orderStart(id),
-      ),
+      productId: item?.productId ?? null,
+      snapshot,
+      creditPurchase: creditPurchase(item, snapshot),
     };
   }
 
@@ -140,7 +150,7 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
         ),
       })
       .parse(await this.json(response));
-    const item = order.lineItems.find((line) => line.productId === GOOGLE_PLAY_OWN_KEY.productId);
+    const item = order.lineItems.find((line) => isGooglePlaySubscription(line.productId));
     return z.coerce.date().parse(item?.subscriptionDetails?.servicePeriodStartTime);
   }
 
@@ -170,7 +180,9 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
   }
 
   private async subscriptionAction(purchaseToken: string, action: "acknowledge" | "cancel") {
-    const path = `purchases/subscriptions/${GOOGLE_PLAY_OWN_KEY.productId}/tokens/${encodeURIComponent(purchaseToken)}:${action}`;
+    const purchase = await this.readPurchase(purchaseToken);
+    if (!purchase?.productId) return;
+    const path = `purchases/subscriptions/${purchase.productId}/tokens/${encodeURIComponent(purchaseToken)}:${action}`;
     const response = await this.api("POST", path, "{}");
     await response.body?.cancel();
   }
@@ -291,22 +303,31 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
   }
 }
 
-/** The own-key plan in a Play subscription, or null when it holds none. */
-async function ownKeySnapshot(
+type PlayLineItem = GoogleSubscription["lineItems"][number];
+
+function playLineItem(subscription: GoogleSubscription): PlayLineItem | undefined {
+  return subscription.lineItems.find((line) => isGooglePlaySubscription(line.productId));
+}
+
+/** The Play subscription's plan, or null when it holds none this server sells. */
+async function playSnapshot(
   purchaseToken: string,
   subscription: GoogleSubscription,
+  item: PlayLineItem,
   now: number,
   orderStart: (orderId: string) => Promise<Date>,
 ): Promise<BillingSubscriptionSnapshot | null> {
-  const item = subscription.lineItems.find(
-    (line) => line.productId === GOOGLE_PLAY_OWN_KEY.productId,
-  );
-  const interval = item && basePlanInterval(item.offerDetails?.basePlanId);
-  if (!item || !interval) return null;
+  const creditAmountCents = googlePlayCreditAmountCents(item.productId);
+  const interval = creditAmountCents
+    ? item.offerDetails?.basePlanId === GOOGLE_PLAY_AI_CREDITS.basePlan
+      ? "month"
+      : null
+    : basePlanInterval(item.offerDetails?.basePlanId);
+  if (!interval) return null;
   const expiresAt = item.expiryTime ? new Date(item.expiryTime) : null;
   if (expiresAt && !Number.isFinite(expiresAt.getTime())) return null;
   const unexpired = expiresAt !== null && expiresAt.getTime() > now;
-  const trial = item.offerPhase?.freeTrial !== undefined;
+  const trial = !creditAmountCents && item.offerPhase?.freeTrial !== undefined;
   const status = playStatus(subscription.subscriptionState, unexpired, trial);
   if (!status) return null;
   const access = status === "active" || status === "trialing";
@@ -334,11 +355,31 @@ async function ownKeySnapshot(
         item.autoRenewingPlan?.autoRenewEnabled === false),
     endedAt: status === "canceled" ? expiresAt : null,
     ...(paid && currentPeriodStartsAt ? { paidAt: currentPeriodStartsAt } : {}),
-    byokPlan: true,
-    // The USD tier price determines allowances only. Play sets the local charge.
-    byokPriceCents: byokTierPriceCents("standard", interval) ?? undefined,
-    byokInterval: interval,
-    byokTier: "standard",
+    ...(creditAmountCents
+      ? { creditAmountCents }
+      : {
+          byokPlan: true,
+          // The USD tier price determines allowances only. Play sets the local charge.
+          byokPriceCents: byokTierPriceCents("standard", interval) ?? undefined,
+          byokInterval: interval,
+          byokTier: "standard" as const,
+        }),
+  };
+}
+
+function creditPurchase(
+  item: PlayLineItem | undefined,
+  snapshot: BillingSubscriptionSnapshot | null,
+): BillingCreditPurchase | null {
+  const amountCents = item ? googlePlayCreditAmountCents(item.productId) : null;
+  if (!item?.latestSuccessfulOrderId || !amountCents || !snapshot) return null;
+  const access = snapshot.status === "active" || snapshot.status === "trialing";
+  return {
+    id: `play:${item.latestSuccessfulOrderId}`,
+    amountCents: access ? amountCents : 0,
+    ...(snapshot.currentPeriodEndsAt
+      ? { expiresAt: snapshot.currentPeriodEndsAt.toISOString() }
+      : {}),
   };
 }
 

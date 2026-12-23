@@ -14,6 +14,7 @@ import {
   needsBillingPortal,
   publishOrganizationChange,
   releaseByokTrialCheckouts,
+  syncCreditPurchases,
 } from "@rakazo/db";
 import { withCheckoutLease } from "./checkout-lease.js";
 
@@ -96,8 +97,20 @@ export function createStoreBilling(deps: {
         return;
       }
       await deps.reportSync(result.previous, current.snapshot);
+      if (current.creditPurchase)
+        await syncCreditPurchases(prisma, account.organizationId, async () => [
+          current.creditPurchase!,
+        ]);
       if (hasBillingAccess(current.snapshot.status)) {
         await deps.activatePlan(result.previous, current.snapshot);
+        if (current.snapshot.creditAmountCents) {
+          const credits = await creditAccount(prisma, account.organizationId);
+          if (credits.balanceMicros > 0n)
+            await prisma.modelCreditAccount.updateMany({
+              where: { organizationId: account.organizationId },
+              data: { mode: "credits", pendingCreditCheckout: false },
+            });
+        }
         if (!current.acknowledged) await store.acknowledge(token);
       }
       await publishOrganizationChange(prisma, deps.realtime, account.organizationId);

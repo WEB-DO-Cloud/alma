@@ -101,7 +101,7 @@ export const billingRpc = {
       .output(z.object({ url: z.string().url() })),
     /** Owners only: the account id an app store purchase must carry, after checking none conflicts. */
     startStorePurchase: oc.output(z.object({ accountId: z.string() })),
-    /** Owners only: records an app store purchase of the own-key plan made with that account id. */
+    /** Owners only: records an app store subscription purchase made with that account id. */
     verifyStorePurchase: oc
       .input(z.object({ purchaseToken: z.string().min(1).max(4096) }))
       .output(BillingStatusSchema),
