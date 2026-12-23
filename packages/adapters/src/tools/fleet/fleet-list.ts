@@ -1,4 +1,4 @@
-import { canonicalPiProviderId, GROUP_MEMBER_MIN } from "@rakazo/contracts";
+import { ALMA_MODEL_LABEL, canonicalPiProviderId, GROUP_MEMBER_MIN } from "@rakazo/contracts";
 import type { PrismaClient } from "@rakazo/db";
 import { createdByWhere } from "../../bots/child-bots.js";
 import { listPiCatalog, scriptedCatalogEntry } from "../../runtime/pi/models/pi-models.js";
@@ -59,6 +59,7 @@ export async function listFleet(
   deps: FleetPrepareDeps,
   run: FleetRun,
   args: { bot_id?: unknown },
+  managedAlmaModel = false,
 ): Promise<FleetListing | { error: string }> {
   const { prisma } = deps;
   let detail: FleetListing["bot"];
@@ -80,8 +81,9 @@ export async function listFleet(
         instructionHistory: true,
       },
     });
-    const model =
-      row.modelProvider && row.modelId
+    const model = managedAlmaModel
+      ? ALMA_MODEL_LABEL
+      : row.modelProvider && row.modelId
         ? modelLabel(row.modelProvider, row.modelId)
         : botModelLabel(row, await deps.modelChange.defaultModel());
     detail = {
@@ -122,7 +124,7 @@ export async function listFleet(
       orderBy: { position: "asc" },
       take: FLEET_SECTION_LIMIT + 1,
     }),
-    deps.modelChange.defaultModel(),
+    managedAlmaModel ? { provider: null, model: null } : deps.modelChange.defaultModel(),
   ]);
   const listedBots = bots.slice(0, FLEET_BOT_LIMIT);
   // Only the listed bots need the creator flag, so this read is bounded by the bot cap.
@@ -144,7 +146,7 @@ export async function listFleet(
       pinned: bot.pinned,
       createdByMe: childIds.has(bot.id),
       // Everyone's model in one read, so nobody has to ask each bot to inspect itself.
-      model: botModelLabel(bot, fallback),
+      model: managedAlmaModel ? ALMA_MODEL_LABEL : botModelLabel(bot, fallback),
       thinkingLevel: bot.thinkingLevel ?? "default",
     })),
     groups: groups.slice(0, FLEET_GROUP_LIMIT),

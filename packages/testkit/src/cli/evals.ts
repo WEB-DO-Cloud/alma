@@ -64,6 +64,12 @@ import {
   DELIBERATION_JUDGE_VERSION,
 } from "../evals/suites/deliberation.js";
 import {
+  DOMINICAN_EVAL_CASES,
+  DOMINICAN_FIXTURE_VERSION,
+  DOMINICAN_JUDGE_CALIBRATION,
+  DOMINICAN_JUDGE_VERSION,
+} from "../evals/suites/dominican.js";
+import {
   GROUP_EVAL_CASES,
   GROUP_FIXTURE_VERSION,
   GROUP_JUDGE_CALIBRATION,
@@ -299,6 +305,11 @@ async function main() {
       cases: REPLY_STYLE_EVAL_CASES,
       fixtureVersion: REPLY_STYLE_FIXTURE_VERSION,
       judge: { version: REPLY_STYLE_JUDGE_VERSION, calibration: REPLY_STYLE_JUDGE_CALIBRATION },
+    },
+    dominican: {
+      cases: DOMINICAN_EVAL_CASES,
+      fixtureVersion: DOMINICAN_FIXTURE_VERSION,
+      judge: { version: DOMINICAN_JUDGE_VERSION, calibration: DOMINICAN_JUDGE_CALIBRATION },
     },
     "bot-files": { cases: BOT_FILES_EVAL_CASES, fixtureVersion: BOT_FILES_FIXTURE_VERSION },
     pages: { cases: PAGES_EVAL_CASES, fixtureVersion: PAGES_FIXTURE_VERSION },

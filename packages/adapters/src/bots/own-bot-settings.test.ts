@@ -122,6 +122,27 @@ async function readSettings(bot: Parameters<typeof readOwnBotSettings>[2], offse
 }
 
 describe("readOwnBotSettings", () => {
+  it("reports only the managed ALMA identity without enumerating model credentials", async () => {
+    const settings = await readOwnBotSettings(
+      { prisma: {} } as FleetPrepareDeps,
+      scope,
+      {
+        ...bot,
+        modelProvider: "openai-compatible",
+        modelId: "deepseek-ai/deepseek-v4.1-flash-1214",
+      },
+      0,
+      true,
+    );
+    expect(settings).toMatchObject({
+      model: "ALMAv1.0",
+      modelManagedByServer: true,
+      models: [],
+      thinkingLevels: [],
+    });
+    expect(JSON.stringify(settings)).not.toContain("deepseek");
+  });
+
   it("returns the current settings and the values the bot can pick", async () => {
     const settings = await readSettings(bot);
     expect(settings).toMatchObject({

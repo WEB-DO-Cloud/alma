@@ -34,6 +34,11 @@ import {
   parseBotSettingsPatch,
 } from "../../bots/update-bot-patch.js";
 import {
+  ALMA_MODEL_MANAGED_MESSAGE,
+  almaManagedModel,
+  almaModelChangeRequested,
+} from "../../models/deployment-model.js";
+import {
   createChildRoutine,
   createFleetGroup,
   listFleet,
@@ -259,7 +264,14 @@ export const fleetTools: ToolHandlers = {
   async list_fleet(ctx, call) {
     const { deps } = ctx;
     const { args } = call;
-    return call.finish(await listFleet(await fleetPrepareDeps(deps, ctx.run), ctx.fleetRun, args));
+    return call.finish(
+      await listFleet(
+        await fleetPrepareDeps(deps, ctx.run),
+        ctx.fleetRun,
+        args,
+        Boolean(ctx.managedAlmaModel || almaManagedModel(ctx.run.modelId)),
+      ),
+    );
   },
   async organize_bot(ctx, call) {
     const { deps } = ctx;
@@ -284,6 +296,8 @@ export const fleetTools: ToolHandlers = {
   },
   async set_child_bot_model(ctx, call) {
     const { deps, run } = ctx;
+    if (ctx.managedAlmaModel || almaManagedModel(run.modelId))
+      return call.finish({ error: ALMA_MODEL_MANAGED_MESSAGE });
     const { args } = call;
     const modelDeps = { ...(await fleetPrepareDeps(deps, run)), events: deps.events };
     return call.finish(await setChildBotModel(modelDeps, ctx.fleetRun, args));
@@ -296,6 +310,9 @@ export const fleetTools: ToolHandlers = {
   async update_bot(ctx, call) {
     const { deps, run, bot, thread, context } = ctx;
     const { args } = call;
+    const managedAlmaModel = Boolean(ctx.managedAlmaModel || almaManagedModel(run.modelId));
+    if (managedAlmaModel && almaModelChangeRequested(call.name, args))
+      return call.finish({ error: ALMA_MODEL_MANAGED_MESSAGE });
     // A private bot's instructions and settings reach every member: only its creator or a Space
     // owner changes them, from a private chat or a group chat alike.
     const member = ctx.privateMemberUserId;
@@ -399,7 +416,7 @@ export const fleetTools: ToolHandlers = {
       // generation yet, and a truncated read would guard on text the model never saw.
       if (readOffset > 0 && readOffset >= live.instructions.length)
         return call.finish({ error: "instructions_offset is past the end of your instructions." });
-      const settings = await readOwnBotSettings(modelDeps, run, live, readOffset);
+      const settings = await readOwnBotSettings(modelDeps, run, live, readOffset, managedAlmaModel);
       return call.finish(
         ignored && settings && typeof settings === "object" && !("error" in settings)
           ? { ...settings, ignoredFields: ignored }

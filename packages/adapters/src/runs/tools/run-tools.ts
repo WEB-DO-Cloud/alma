@@ -17,6 +17,7 @@ import {
 } from "../../credential-proxy/credential-proxy-tools.js";
 import { phoneAppUsage } from "../../devices/tools/phone-app-usage.js";
 import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-definition.js";
+import { dominicanToolHandlers } from "../../dominican/dominican-tools.js";
 import { listChatTranscripts, readChatMeeting } from "../../meetings/meeting-chat.js";
 import {
   meetingTranscriptArgs,
@@ -24,6 +25,11 @@ import {
 } from "../../meetings/meeting-chat.tool-definition.js";
 import { teamChatTools } from "../../messaging/team-chat/team-chat-tools.js";
 import { BROADCAST_TEAM_CHAT_REPLY } from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
+import {
+  ALMA_MODEL_MANAGED_MESSAGE,
+  almaManagedModel,
+  almaModelChangeRequested,
+} from "../../models/deployment-model.js";
 import { IMAGE_RETURNING_COMPUTER_TOOLS } from "../../models/model-vision.js";
 import { MODEL_CANNOT_SEE_MESSAGE } from "../../models/model-vision.prompt.js";
 import { personalCalendarTools } from "../../personal-calendar/personal-calendar.tool-definition.js";
@@ -107,6 +113,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
       return call.finish(transcript ?? { error: "The meeting transcript is unavailable." });
     },
   ],
+  ...Object.entries(dominicanToolHandlers),
   ...Object.entries(integrationTools),
   ...Object.entries(taskTools),
   ...Object.entries(collectionTools),
@@ -405,6 +412,11 @@ async function dispatchTool(
   ) {
     return { sent: false, next: EMAIL_ADDRESS_SETUP };
   }
+  if (
+    almaModelChangeRequested(request.name, request.args) &&
+    (ctx.managedAlmaModel || almaManagedModel(ctx.run.modelId))
+  )
+    return refuse(refusal("model_server_managed", ALMA_MODEL_MANAGED_MESSAGE), request.name);
   const refused = await prepareToolRequest(ctx, request);
   if (refused) return refuse(refused, request.name);
   if (await credentialProxySignUpHeld(ctx, request)) {

@@ -14,8 +14,10 @@ import { readRoutineItems } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { loadBotGroupDirectory } from "../../bots/group-handoff.js";
 import { parsePlaybook } from "../../bots/teaching-session.js";
+import { dominicanTurnInstruction } from "../../dominican/dominican.prompt.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { shownRecalledMemory } from "../../memory/recalled-memory.js";
+import { almaManagedModel } from "../../models/deployment-model.js";
 import { firstRoutineOfferOpen } from "../../routines/first-routine-offer.js";
 import { FIRST_ROUTINE_OFFER_NOTE } from "../../routines/first-routine-offer.prompt.js";
 import { routineItemsPrompt } from "../../routines/items/routine-items.prompt.js";
@@ -206,6 +208,7 @@ export async function createRunContext(
   };
 
   const ctx: RunContext = {
+    managedAlmaModel: almaManagedModel(parts.model.runModelId),
     deps,
     providers: {
       web,
@@ -495,7 +498,7 @@ export async function buildTurnPrompt(
   const [
     { resumeHistory, historyWithImages },
     groupDirectory,
-    [replyContextRow, userTimeZone, routine, sharedSpaceNote, subagents, items, offer],
+    [replyContextRow, userAccount, routine, sharedSpaceNote, subagents, items, offer],
   ] = await Promise.all([
     loadHistory(),
     conversationThread.groupId || ownerComputerRoutine
@@ -512,10 +515,10 @@ export async function buildTurnPrompt(
         deps.prisma.user
           .findUnique({
             where: { id: run.userId },
-            select: { timezone: true },
+            select: { timezone: true, locale: true },
           })
           .then(
-            (row) => row?.timezone,
+            (row) => row,
             () => undefined,
           ),
         // Daily check-ins share the routine trigger but belong to no routine.
@@ -580,6 +583,7 @@ export async function buildTurnPrompt(
     if (routine && lateSince)
       lateRoutineNote = lateRoutineRunInstruction(lateSince, executionStartedAt, routine.timezone);
   }
+  const userTimeZone = userAccount?.timezone;
   const previous =
     (run.trigger === "user" || run.trigger === "messaging") && !speakers
       ? history.findLast((m) => m.role === "user" && m.id !== currentTurnMessage?.id)
@@ -621,6 +625,7 @@ export async function buildTurnPrompt(
     ]
       .filter(Boolean)
       .join(" ")}\n</current_time>`,
+    dominicanTurnInstruction({ timeZone: userTimeZone, locale: userAccount?.locale }),
     // Per-turn for the same reason: a desktop connecting must not change the cacheable prefix.
     userComputerConnected === undefined
       ? undefined

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { listPiCatalog } from "../runtime/pi/models/pi-models.js";
 import {
   adminDeploymentModel,
+  almaManagedModel,
   deploymentModelProviders,
   matchingAdminDeploymentModel,
   resolveDeploymentModel,
@@ -18,6 +19,16 @@ const HOST_CREDENTIAL_ENV = [
   "AWS_CONTAINER_CREDENTIALS_FULL_URI",
   "AWS_WEB_IDENTITY_TOKEN_FILE",
 ];
+
+describe("ALMA managed model detection", () => {
+  it("recognizes the deployment and saved model without changing other self-hosted runtimes", () => {
+    expect(
+      almaManagedModel(undefined, { ALMA_INFERENCE_BASE_URL: "https://example.test/v1" }),
+    ).toBe(true);
+    expect(almaManagedModel("deepseek-ai/deepseek-v4.1-flash-1214", {})).toBe(true);
+    expect(almaManagedModel("scripted", {})).toBe(false);
+  });
+});
 
 describe("resolveDeploymentModel", () => {
   beforeEach(() => {

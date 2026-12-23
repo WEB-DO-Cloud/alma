@@ -1,5 +1,6 @@
 import { escapePromptData } from "@rakazo/core";
 import { localDateTime } from "../runs/assembly/current-time.prompt.js";
+import { ALMA_PUBLIC_IDENTITY_INSTRUCTION } from "../runs/assembly/run-instructions.prompt.js";
 
 interface LiveVoicePromptInput {
   botName: string;
@@ -83,6 +84,7 @@ export function liveVoiceInstructions({
 function withPersona(parts: string[], { botName, botInstructions }: LiveVoicePromptInput): string {
   const custom = botInstructions?.trim();
   return [
+    ALMA_PUBLIC_IDENTITY_INSTRUCTION,
     ...parts,
     ...(custom ? [`Persona and instructions for ${botName}:\n${custom}`] : []),
   ].join("\n\n");

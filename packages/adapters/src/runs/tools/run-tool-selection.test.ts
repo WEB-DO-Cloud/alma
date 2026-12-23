@@ -199,6 +199,26 @@ describe("unavailableBuiltinToolReasons", () => {
 });
 
 describe("selectBuiltinToolsForRun", () => {
+  it("keeps profile management but hides all model switching controls for ALMA", () => {
+    const offered = selectBuiltinToolsForRun({
+      managedAlmaModel: true,
+      graphicalToolsAllowed: true,
+      groupId: null,
+      trigger: "user",
+      semanticMemoryEnabled: false,
+      messagingChannelRun: false,
+      fleetManagement: true,
+    });
+    expect(offered.some((tool) => tool.name === "set_child_bot_model")).toBe(false);
+    const update = offered.find((tool) => tool.name === "update_bot")!;
+    expect(update.inputSchema.properties).toHaveProperty("instructions");
+    expect(update.inputSchema.properties).not.toHaveProperty("model");
+    expect(update.inputSchema.properties).not.toHaveProperty("thinkingLevel");
+    expect(
+      offered.find((tool) => tool.name === "update_preferences")?.inputSchema.properties,
+    ).not.toHaveProperty("composerModelPicker");
+  });
+
   const shellFor = (graphicalToolsAllowed: boolean, pageBrowserAllowed: boolean) =>
     selectBuiltinToolsForRun({
       graphicalToolsAllowed,

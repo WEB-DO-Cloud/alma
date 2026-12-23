@@ -1,4 +1,5 @@
 import { buildSkillMd, parseSkillMd } from "@rakazo/core";
+import { DOMINICAN_AGENT_SKILLS } from "../dominican/dominican-skills.prompt.js";
 import { SEO_AEO_GEO_AUDIT_SKILL_MD } from "./seo-aeo-geo-audit.prompt.js";
 
 const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
@@ -96,4 +97,5 @@ export const BUILTIN_AGENT_SKILLS: Array<{
     description: seoAeoGeoAudit.description,
     content: SEO_AEO_GEO_AUDIT_SKILL_MD,
   },
+  ...DOMINICAN_AGENT_SKILLS,
 ];

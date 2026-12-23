@@ -41,6 +41,7 @@ import {
   shellDescription,
 } from "../../tools/builtin-computer.tool-definition.js";
 import { messageUserFromDelegatedTurn } from "../../tools/builtin-conversation.tool-definition.js";
+import { almaManagedToolDefinition } from "../../tools/builtin-fleet.tool-definition.js";
 import {
   EMAIL_ADDRESS_SETUP,
   searchHistoryThisChat,
@@ -102,6 +103,10 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "skill_read",
   "web_search",
   "web_fetch",
+  "dr_official_sources",
+  "dr_validate",
+  "dr_payroll",
+  "dr_local_context",
   "browser_snapshot",
   "list_secrets",
   "cloud_agent_status",
@@ -237,6 +242,7 @@ export const PRIVATE_CHAT_HIDDEN_TOOLS: ReadonlySet<string> = new Set([
 ]);
 
 export function selectBuiltinToolsForRun(options: {
+  managedAlmaModel?: boolean;
   ticketBoardEnabled?: boolean;
   calendarEnabled?: boolean;
   collectionsEnabled?: boolean;
@@ -337,20 +343,23 @@ export function selectBuiltinToolsForRun(options: {
     !disabled.has("computer_observe") &&
     options.trigger !== BACKGROUND_HELPER_TRIGGER &&
     !isBackgroundRunTrigger(options.trigger);
-  const builtins = builtinAgentTools.map((tool) => {
-    if (options.peerIntent === "request" || options.peerIntent === "question") {
-      if (tool.name === "message_bot" && options.onlyRequester) return { ...tool, deferred: true };
-      if (tool.name === "message_user") return messageUserFromDelegatedTurn;
-    }
-    if (tool.name === "send_email" && emailClaimOffered)
-      return { ...tool, description: `${EMAIL_ADDRESS_SETUP} ${tool.description}` };
-    if (tool.name === "search_history" && !options.historyMyChats) return searchHistoryThisChat;
-    if (tool.name === "attach_file" && screenshotAllowed) return attachFileWithScreenshot;
-    if (tool.name === CONNECT_CREDENTIAL_PROXY && options.credentialProxy) {
-      return connectCredentialProxyTool(options.credentialProxy);
-    }
-    return tool;
-  });
+  const builtins = builtinAgentTools
+    .flatMap((tool) => (options.managedAlmaModel ? almaManagedToolDefinition(tool) : [tool]))
+    .map((tool) => {
+      if (options.peerIntent === "request" || options.peerIntent === "question") {
+        if (tool.name === "message_bot" && options.onlyRequester)
+          return { ...tool, deferred: true };
+        if (tool.name === "message_user") return messageUserFromDelegatedTurn;
+      }
+      if (tool.name === "send_email" && emailClaimOffered)
+        return { ...tool, description: `${EMAIL_ADDRESS_SETUP} ${tool.description}` };
+      if (tool.name === "search_history" && !options.historyMyChats) return searchHistoryThisChat;
+      if (tool.name === "attach_file" && screenshotAllowed) return attachFileWithScreenshot;
+      if (tool.name === CONNECT_CREDENTIAL_PROXY && options.credentialProxy) {
+        return connectCredentialProxyTool(options.credentialProxy);
+      }
+      return tool;
+    });
   const offered = selectCloudAgentTools(
     selectMemoryTools(
       filterBuiltinToolsForRun(
