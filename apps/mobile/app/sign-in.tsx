@@ -37,6 +37,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { NativeActionButton } from "../components/native/native-action-button";
 import { SocialSignInButtons } from "../components/settings/social-sign-in-buttons";
+import { AppMark } from "../components/ui/app-mark";
 import { currentApiBase } from "../lib/api/api";
 import { switchAccount } from "../lib/api/api-server";
 import { displayApiHost, usesCustomApiBase } from "../lib/api/endpoint";
@@ -377,6 +378,7 @@ export default function SignIn() {
                     </Text>
                   </Pressable>
                 ) : null}
+                <AppMark />
                 <Text
                   accessibilityRole="header"
                   style={{
@@ -384,6 +386,7 @@ export default function SignIn() {
                     fontSize: 32,
                     fontWeight: "500",
                     textAlign: "center",
+                    marginTop: 16,
                   }}
                 >
                   {resetSent || codeStep
