@@ -43,6 +43,13 @@ it("requires every selected platform and rejects feeds naming absent assets", ()
       });
     expect(validate(["macos"]).status).toBe(0);
     expect(validate(["macos", "windows"]).status).not.toBe(0);
+    writeFileSync(path.join(root, "release-artifacts/ALMA-Setup.exe"), "fixture");
+    writeFileSync(path.join(root, "release-artifacts/ALMA-Setup.exe.blockmap"), "fixture");
+    writeFileSync(
+      path.join(root, "release-artifacts/latest.yml"),
+      "version: 1.2.3\npath: ALMA-Setup.exe\n",
+    );
+    expect(validate(["macos", "windows"]).status).toBe(0);
     expect(validate([]).status).not.toBe(0);
     writeFileSync(feed, "version: 1.2.3\n");
     expect(validate(["macos"]).status).not.toBe(0);
