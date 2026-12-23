@@ -78,6 +78,9 @@ test("Exact review uses upstream web-only setup and preserves pinned revision", 
   const setup = job.steps.find(({ name }) => name === "Set up pinned Expo Exact toolchain").run;
   assert.match(setup, /setup --platform web/);
   assert.match(setup, /setup --check --platform web/);
+  assert.match(setup, /bun exact\.mjs --help/);
+  assert.match(setup, /realpath \.exact\/checkout/);
+  assert.ok(setup.indexOf("bun exact.mjs --help") < setup.indexOf("bun run shared"));
   assert.doesNotMatch(setup, /setup\s*$/m);
   assert.match(setup, /git -C "\$RUNNER_TEMP\/exact" rev-parse HEAD/);
   assert.ok(job.steps.some(({ run }) => run?.includes("bun exact.mjs test web")));

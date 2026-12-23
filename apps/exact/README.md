@@ -173,6 +173,7 @@ In a second terminal, from the ALMA repository root:
 ```sh
 cd apps/exact
 export EXACT=/absolute/path/to/exact
+bun exact.mjs --help > /dev/null  # bootstrap the app checkout link
 bun run shared
 printf '%s\n' 'RAKAZO_API_URL=http://127.0.0.1:3140' > .env.local
 EXACT_IDENTITY=- bun exact.mjs mac --run

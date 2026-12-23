@@ -35,6 +35,9 @@ jobs:
           # Web builds use the browser JavaScript engine; native Hermes is not required.
           bun "$EXACT/scripts/exact.mjs" setup --platform web
           bun "$EXACT/scripts/exact.mjs" setup --check --platform web
+          # Bootstrap this app’s .exact/checkout link, as the upstream release workflow does.
+          bun exact.mjs --help > /dev/null
+          test "$(realpath .exact/checkout)" = "$(realpath "$EXACT")"
           bun run shared
       - name: Run offline Exact contract checks and build alpha web
         working-directory: apps/exact
