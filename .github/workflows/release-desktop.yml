@@ -373,6 +373,7 @@ jobs:
         shell: pwsh
         env:
           SIGNING_PUBLISHER: ${{ vars.DESKTOP_WIN_PUBLISHER }}
+          RELEASE_VERSION: ${{ needs.validate.outputs.version }}
         run: |
           $ErrorActionPreference = "Stop"
           $executables = @(
@@ -380,6 +381,16 @@ jobs:
             Get-ChildItem "apps/desktop/out/win-unpacked/*.exe"
           )
           if ($executables.Count -lt 2) { throw "Windows installer or application was not created." }
+          $blockmaps = @(Get-ChildItem "apps/desktop/out/*.exe.blockmap")
+          if ($blockmaps.Count -lt 1) { throw "Windows installer blockmap was not created." }
+          if (-not (Test-Path "apps/desktop/out/latest.yml")) { throw "Windows latest.yml was not created." }
+          $updateFeed = Get-Content -Raw "apps/desktop/out/latest.yml"
+          if ($updateFeed -notmatch "(?m)^version: $([regex]::Escape($env:RELEASE_VERSION))\r?$") {
+            throw "Windows latest.yml does not name version $($env:RELEASE_VERSION)."
+          }
+          if ($updateFeed -notmatch "(?m)^(?:path|url): .+\.exe\r?$") {
+            throw "Windows latest.yml does not name the installer."
+          }
           $config = "apps/desktop/out/win-unpacked/resources/app-update.yml"
           $feed = Get-Content -Raw $config
           foreach ($expected in @("provider: github", "owner: WEB-DO-Cloud", "repo: alma")) {
@@ -548,6 +559,7 @@ jobs:
               windows)
                 test -f release-artifacts/latest.yml
                 compgen -G 'release-artifacts/*.exe' >/dev/null
+                compgen -G 'release-artifacts/*.exe.blockmap' >/dev/null
                 feeds+=(release-artifacts/latest.yml)
                 ;;
               *) echo 'Unknown release platform.' >&2; exit 1 ;;
