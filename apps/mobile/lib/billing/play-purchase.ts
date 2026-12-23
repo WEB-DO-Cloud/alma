@@ -10,7 +10,7 @@ import type { StoreOffer, StoreOffers } from "./store-purchase";
 
 const { productId: ownKeyProductId, basePlans, trialOfferId } = GOOGLE_PLAY_OWN_KEY;
 
-export type PlayOffer = { token: string; price: string; trial: boolean };
+type PlayOffer = { token: string; price: string; trial: boolean };
 
 export function playOffer(
   offers: SubscriptionOffer[],

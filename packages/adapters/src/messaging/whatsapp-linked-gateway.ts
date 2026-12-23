@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { deadlineSignal } from "@rakazo/core";
 import { z } from "zod";
 
 export const LINKED_PROVIDER = "whatsapp-linked";
@@ -43,13 +44,13 @@ const eligiblePrefixes = [
   "423",
 ];
 
-export function eligiblePhone(phone: string): boolean {
+function eligiblePhone(phone: string): boolean {
   return (
     phonePattern.test(phone) && eligiblePrefixes.some((prefix) => phone.startsWith(`+${prefix}`))
   );
 }
 
-export const LinkedStatus = z.object({
+const LinkedStatus = z.object({
   state: z.enum(["pairing", "connected", "disconnected", "expired"]),
   qr: z.string().max(4096).optional(),
   qrPng: z
@@ -70,8 +71,8 @@ export const LinkedIncoming = z
   })
   .strict();
 
-export type LinkedPair = { business: string; recipient: string; userId: string; spaceId: string };
-export type LinkedGatewaySettings = {
+type LinkedPair = { business: string; recipient: string; userId: string; spaceId: string };
+type LinkedGatewaySettings = {
   origin: string;
   token: string;
   webhookSecret: string;
@@ -187,9 +188,7 @@ export class WhatsAppLinkedGateway {
         },
         body: JSON.stringify(data ?? {}),
         redirect: "error",
-        signal: signal
-          ? AbortSignal.any([signal, AbortSignal.timeout(10_000)])
-          : AbortSignal.timeout(10_000),
+        signal: deadlineSignal(10_000, signal),
       },
     );
     if (!response.ok) throw new Error("WhatsApp linked gateway unavailable");

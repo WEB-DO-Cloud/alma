@@ -72,7 +72,6 @@ import {
   revokeAccessGrant,
 } from "../auth/access-grants.js";
 import { requireAdmin } from "../auth/admins.js";
-import type { BillingService } from "../billing/billing.js";
 import { incomingCallStream } from "../calls/incoming-call-stream.js";
 import { selectVoice } from "../calls/select-voice.js";
 import {
@@ -98,6 +97,7 @@ import {
 import { recordCreditsChoice, startModelConnect } from "../models/model-connect-analytics.js";
 import type { RouterDeps } from "../router.js";
 import { updaterRoutes } from "../updater/updater-routes.js";
+import { requireBilling, requireGrantAdmin } from "./account-route-guards.js";
 import type { RouterContext } from "./context.js";
 import {
   HEARTBEAT,
@@ -988,15 +988,4 @@ async function loadAutoReviewSettings(deps: RouterDeps, actor: Actor, scope?: Se
     ).some(Boolean) ||
     (await mainProviderReviewerAvailable());
   return { ...settings, checkerAvailable };
-}
-
-function requireBilling(deps: RouterDeps): BillingService {
-  if (!deps.billing) throw new ORPCError("NOT_FOUND", { message: "Billing is not enabled" });
-  return deps.billing;
-}
-
-async function requireGrantAdmin(deps: RouterDeps, actor: Actor) {
-  await requireAdmin(deps, actor.userId);
-  if (!deps.billing?.modelCreditsEnabled)
-    throw new ORPCError("NOT_FOUND", { message: "Model credits are not enabled" });
 }

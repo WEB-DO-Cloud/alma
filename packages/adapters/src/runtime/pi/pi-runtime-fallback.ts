@@ -203,11 +203,18 @@ export function appendContinuation(
  * How much of the start of a continuation to drop: its repeat of the end of the cut reply, and
  * an ellipsis before that repeat. An ellipsis that doesn't lead into a repeat is kept.
  */
+function lastNonSpaceRun(cut: string): number {
+  let i = cut.length;
+  while (i > 0 && cut.charCodeAt(i - 1) > 32) i -= 1;
+  return cut.length - i;
+}
+
 export function continuationRepeat(cut: string, continuation: string, requested = false): number {
   if (requested) cut = cut.trimEnd();
   // Short requested repeats must cover the whole final word or cut fragment.
+  const lastWord = lastNonSpaceRun(cut);
   const minimum = requested
-    ? Math.min(MIN_CONTINUATION_OVERLAP, /\S+$/.exec(cut)?.[0].length ?? MIN_CONTINUATION_OVERLAP)
+    ? Math.min(MIN_CONTINUATION_OVERLAP, lastWord || MIN_CONTINUATION_OVERLAP)
     : MIN_CONTINUATION_OVERLAP;
   const marker = CONTINUATION_MARKER.exec(continuation)?.[0] ?? "";
   const afterMarker = marker

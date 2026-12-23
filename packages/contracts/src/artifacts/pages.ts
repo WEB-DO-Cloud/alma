@@ -173,14 +173,30 @@ export const SHARED_PAGE_PATH_PREFIX = "/api/v1/pages/shared/";
 
 /** `<web origin>/p/<title slug>-<token>`; the token is the last 43 characters. */
 export function pageShareUrl(webOrigin: string, title: string, token: string): string {
-  const slug = title
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60)
-    .replace(/-+$/, "");
-  return new URL(`/p/${slug ? `${slug}-` : ""}${token}`, webOrigin).href;
+  const slug = trimDashes(
+    title
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-"),
+  ).slice(0, 60);
+  const clipped = trimTrailingDashes(slug);
+  return new URL(`/p/${clipped ? `${clipped}-` : ""}${token}`, webOrigin).href;
+}
+
+function trimDashes(value: string): string {
+  return trimTrailingDashes(trimLeadingDashes(value));
+}
+
+function trimLeadingDashes(value: string): string {
+  let start = 0;
+  while (start < value.length && value.charCodeAt(start) === 45) start += 1;
+  return value.slice(start);
+}
+
+function trimTrailingDashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 45) end -= 1;
+  return value.slice(0, end);
 }
 
 /** The token at the end of a share URL path segment, or null when it cannot hold one. */

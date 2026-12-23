@@ -412,7 +412,38 @@ function resolveLocalRef(root: JsonObject, ref: string): unknown {
 }
 
 const PLAIN_INTEGER = /^-?\d+$/;
-const PLAIN_NUMBER = /^-?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+
+function isPlainNumber(text: string): boolean {
+  let i = 0;
+  if (text.charCodeAt(i) === 45) i += 1;
+  let digits = 0;
+  while (i < text.length && text.charCodeAt(i) >= 48 && text.charCodeAt(i) <= 57) {
+    i += 1;
+    digits += 1;
+  }
+  if (text[i] === ".") {
+    i += 1;
+    let fraction = 0;
+    while (i < text.length && text.charCodeAt(i) >= 48 && text.charCodeAt(i) <= 57) {
+      i += 1;
+      fraction += 1;
+    }
+    if (digits === 0 && fraction === 0) return false;
+  } else if (digits === 0) {
+    return false;
+  }
+  if (text[i] === "e" || text[i] === "E") {
+    i += 1;
+    if (text[i] === "+" || text[i] === "-") i += 1;
+    let exponent = 0;
+    while (i < text.length && text.charCodeAt(i) >= 48 && text.charCodeAt(i) <= 57) {
+      i += 1;
+      exponent += 1;
+    }
+    if (exponent === 0) return false;
+  }
+  return i === text.length;
+}
 
 /** A JSON number past these bounds was already rounded or prints in exponent form. */
 const printsExactly = (value: number) =>
@@ -466,7 +497,7 @@ export function coerceToolArgs(
     if (types.includes("string")) return value;
     const text = value.trim();
     if (types.includes("boolean") && (text === "true" || text === "false")) return text === "true";
-    const asNumber = PLAIN_NUMBER.test(text) ? Number(text) : Number.NaN;
+    const asNumber = isPlainNumber(text) ? Number(text) : Number.NaN;
     if (types.includes("integer") && PLAIN_INTEGER.test(text) && Number.isSafeInteger(asNumber)) {
       return asNumber;
     }
