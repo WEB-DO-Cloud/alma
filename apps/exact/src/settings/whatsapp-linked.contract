@@ -1,0 +1,203 @@
+use Time from "../shapes.contract"
+use SettingsButton, SettingsError, SettingsSection from "../ui/settings.contract"
+use FieldLabel, TextField from "../ui/fields.contract"
+
+shape WhatsAppLinkedBot
+  id: string
+  name: string
+
+shape WhatsAppLinkedConnection
+  id: string
+  business: string
+  botId: string
+  botName: string
+
+shape WhatsAppLinkedOverview
+  spaceId: string
+  loaded: bool
+  available: bool
+  connections: WhatsAppLinkedConnection[]
+  bots: WhatsAppLinkedBot[]
+  error: string
+
+shape WhatsAppLinkedChange
+  spaceId: string
+  kind: string
+  id: string
+  state: string
+  path: string
+  frame: string
+  modules: number
+  expiresAt: number
+  error: string
+  warning: string
+
+component WhatsAppLinkedPane
+  props
+    spaceId: string
+    revision: number
+  resource time = exactTime() as shape Time
+  resource linked = whatsappLinkedOverview(spaceId) with revision as shape WhatsAppLinkedOverview else empty()
+  mutation changed as shape WhatsAppLinkedChange refreshes linked then afterChange
+  state scope = ""
+  state formOpen = false
+  state botId = ""
+  state business = ""
+  state recipient = ""
+  state panelOpen = false
+  state revokeId = ""
+  state expired = false
+  derive current = linked.loaded and linked.spaceId == spaceId
+  derive result = match changed { case some(value) => value, case none => WhatsAppLinkedChange(spaceId="", kind="", id="", state="", path="", frame="", modules=0, expiresAt=0, error="", warning="") }
+  derive busy = pending(changed)
+  derive formShown = scope == spaceId and formOpen
+  derive panelShown = scope == spaceId and panelOpen and result.spaceId == spaceId and not busy
+  derive qrShown = panelShown and not expired and result.state == "pairing" and result.path != "" and result.expiresAt > time.epochAtZero + performanceNow()
+  task forgetOnSpaceChange when scope != "" and scope != spaceId key=spaceId
+    after(1, forget)
+  task expireQR when qrShown key=result.expiresAt
+    every(1000, expire)
+  action forget
+    scope = ""
+    formOpen = false
+    botId = ""
+    business = ""
+    recipient = ""
+    panelOpen = false
+    revokeId = ""
+    expired = false
+  action expire
+    if result.expiresAt <= time.epochAtZero + performanceNow()
+      expired = true
+  action showForm
+    scope = spaceId
+    formOpen = true
+    panelOpen = false
+    botId = ""
+    business = ""
+    recipient = ""
+  action pickBot(id: string)
+    botId = id
+  action editBusiness(value: string)
+    business = value
+  action editRecipient(value: string)
+    recipient = value
+  action keepEditing
+    formOpen = true
+  action cancelForm
+    formOpen = false
+    panelOpen = false
+    business = ""
+    recipient = ""
+  action start
+    if current and linked.available and formShown and not busy and botId != "" and business != "" and recipient != ""
+      panelOpen = true
+      expired = false
+      send changed = changeWhatsAppLinked(spaceId, "start", "", botId, business, recipient)
+  action operate(kind: string, id: string)
+    if current and not busy and id != ""
+      scope = spaceId
+      formOpen = false
+      panelOpen = true
+      expired = false
+      send changed = changeWhatsAppLinked(spaceId, kind, id, "", "", "")
+  action afterChange
+    if result.spaceId == spaceId and scope == spaceId and result.error == "" and result.kind == "start"
+      formOpen = false
+      business = ""
+      recipient = ""
+  action closePanel
+    panelOpen = false
+    expired = true
+  action refreshStatus
+    if panelShown and result.id != ""
+      operate("status", result.id)
+  action askRevoke(id: string)
+    if current and not busy
+      scope = spaceId
+      revokeId = id
+      showModal("wa-linked-revoke")
+  action confirmRevoke
+    close("wa-linked-revoke")
+    if scope == spaceId
+      operate("remove", revokeId)
+    revokeId = ""
+  action cancelRevoke
+    close("wa-linked-revoke")
+    revokeId = ""
+  action reloadLinked
+    refresh linked
+  view
+    SettingsSection(title="WhatsApp linked devices")
+      if failed(linked) or (current and linked.error != "")
+        column padding=16 gap=8
+          text "Can’t load linked devices." color="muted-foreground" testId="wa-linked-load-error"
+          SettingsButton(label="Retry", kind="secondary", enabled=(not pending(linked)), press=reloadLinked, testId="wa-linked-retry")
+      else if not current
+        row padding=16 justify-content="center"
+          progress aria-label="Loading WhatsApp connections"
+      else
+        if not linked.available
+          column padding=16 gap=4
+            text "Private QR pairing requires an authorized WhatsApp provider and administrator configuration." color="muted-foreground" testId="wa-linked-unavailable"
+        for connection in linked.connections key=connection.id
+          column padding=16 gap=8
+            text connection.business font-weight=500 testId=`wa-linked-business-${connection.id}`
+            text connection.botName color="muted-foreground"
+            row flex-wrap="wrap" gap=8
+              SettingsButton(label="Status", kind="secondary", enabled=(linked.available and not busy), press=operate("status", connection.id), testId=`wa-linked-status-${connection.id}`)
+              SettingsButton(label="Reconnect", kind="secondary", enabled=(linked.available and not busy), press=operate("reconnect", connection.id), testId=`wa-linked-reconnect-${connection.id}`)
+              SettingsButton(label="Revoke", kind="secondary", enabled=(not busy), press=askRevoke(connection.id), testId=`wa-linked-revoke-${connection.id}`)
+        if linked.available
+          column padding=16 gap=8
+            text "One private bot per approved Business number. Replies only to the approved personal number." color="muted-foreground" font="-exact-footnote"
+            if linked.bots.length == 0
+              text "Create an unlinked private bot in this Space first." color="muted-foreground" testId="wa-linked-needs-bot"
+            else if not formShown
+              SettingsButton(label="Connect", kind="secondary", enabled=(not busy), press=showForm, testId="wa-linked-connect")
+            if formShown
+              FieldLabel(label="Private bot")
+              select value=botId change=pickBot disabled=busy aria-label="Private bot" testId="wa-linked-bot"
+                option "Choose a bot" value=""
+                for bot in linked.bots key=bot.id
+                  option bot.name value=bot.id
+              FieldLabel(label="Approved Business number")
+              TextField(value=business, label="Business number", placeholder="+33123456789", kind="tel", align="left", limit=16, focus=false, disabled=busy, edit=editBusiness, submit=keepEditing, testId="wa-linked-business-input")
+              FieldLabel(label="Approved personal number")
+              TextField(value=recipient, label="Personal number", placeholder="+33612345678", kind="tel", align="left", limit=16, focus=false, disabled=busy, edit=editRecipient, submit=keepEditing, testId="wa-linked-recipient-input")
+              row gap=8 flex-wrap="wrap"
+                SettingsButton(label="Generate QR code", kind="primary", enabled=(not busy and botId != "" and business != "" and recipient != ""), press=start, testId="wa-linked-start")
+                SettingsButton(label="Cancel", kind="secondary", enabled=(not busy), press=cancelForm, testId="wa-linked-cancel")
+        if busy and scope == spaceId
+          row padding=16 justify-content="center"
+            progress aria-label="Working"
+        if panelShown
+          column padding=16 gap=8
+            if result.error != ""
+              SettingsError(message=result.error, testId="wa-linked-error")
+            else if result.warning != ""
+              SettingsError(message=result.warning, testId="wa-linked-warning")
+            else if qrShown
+              text "In WhatsApp Business, open Linked devices and scan this code."
+              svg width=220 height=220 viewBox=result.frame aria-label="WhatsApp pairing QR code" testId="wa-linked-qr"
+                rect x=0 y=0 width=result.modules height=result.modules fill="white"
+                path d=result.path fill="black"
+            else if result.state == "pairing" or result.state == "expired"
+              text "QR code expired or is not ready. Refresh status or reconnect." testId="wa-linked-state"
+            else if result.state == "connected"
+              text "Connected" testId="wa-linked-state"
+            else if result.state == "revoked"
+              text "Disconnected" testId="wa-linked-state"
+            else
+              text "Disconnected. Refresh status if pairing is still starting." testId="wa-linked-state"
+            row flex-wrap="wrap" gap=8
+              if result.id != "" and result.kind != "remove" and linked.available
+                SettingsButton(label="Refresh status", kind="secondary", enabled=(not busy), press=refreshStatus, testId="wa-linked-refresh")
+              SettingsButton(label="Close", kind="secondary", enabled=(not busy), press=closePanel, testId="wa-linked-close")
+    dialog id="wa-linked-revoke" aria-label="Revoke WhatsApp connection?" padding=16 border-radius="radius.sheet"
+      column gap=16
+        text "Revoke WhatsApp connection?" role="heading"
+        text "This disconnects ALMA from the selected Business number."
+        row gap=8 justify-content="end"
+          SettingsButton(label="Cancel", kind="secondary", enabled=true, press=cancelRevoke, testId="wa-linked-revoke-cancel")
+          SettingsButton(label="Revoke", kind="destructive", enabled=(not busy), press=confirmRevoke, testId="wa-linked-revoke-confirm")

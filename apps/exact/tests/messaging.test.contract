@@ -8,6 +8,8 @@ answer fetch "https://rakazo.test/rpc/messaging/installations/list" with 200 {"j
 answer fetch "https://rakazo.test/rpc/messaging/channels/list" with 200 {"json":[]}
 answer fetch "https://rakazo.test/rpc/messaging/connections/list" with 200 {"json":[]}
 
+answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/list" with 200 {"json":{"available":false,"connections":[]}}
+
 test "A person can choose a bot and get a messaging link code"
   answer fetch "https://rakazo.test/rpc/messaging/link/start" with 200 {"json":{"code":"LINK-SAMPLE","expiresAt":"2099-01-01T00:00:00.000Z","shared":false}}
   type "server" "rakazo.test"

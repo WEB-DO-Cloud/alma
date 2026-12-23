@@ -742,7 +742,11 @@ export const areas = [
         name: "Messaging apps",
         web: ["settings:messaging"],
         mobile: ["(settings)/messaging", "(settings)/team-conversation"],
-        exact: ["pane:messaging", "src/settings/messaging-rooms.contract"],
+        exact: [
+          "pane:messaging",
+          "src/settings/messaging-rooms.contract",
+          "src/settings/whatsapp-linked.contract",
+        ],
         status: "done",
       },
       {

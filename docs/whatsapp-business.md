@@ -39,8 +39,8 @@ scanning; reconnect on a transient outage. Multiple Business numbers each
 use an independent installation and a distinct private bot: the existing
 single-identity-per-bot/user constraint prevents cross-account reply fan-out.
 To change bots, revoke the installation and pair a new one. Mobile lists the
-connections and directs setup/management to web or desktop. Exact-specific
-settings are not yet implemented.
+connections and directs setup/management to web or desktop. Exact also provides
+QR pairing, status, reconnect and revoke under Settings → Messaging.
 
 Configure the following **only in the API, worker and separately operated
 broker's protected environment**, never in a client or checked-in .env:
