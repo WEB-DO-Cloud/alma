@@ -18,6 +18,7 @@ import {
   withConnectionName,
 } from "@rakazo/contracts";
 import { listSearch } from "../primitives/list-search.js";
+import { catalogChoices, freeFormChoice } from "./model-choice-rows.js";
 
 /** Bots that pick their own model ignore the space default and its changes. */
 export function botsWithOwnModel<T extends Pick<Bot, "modelProvider" | "modelId">>(
@@ -188,6 +189,8 @@ type CatalogModelRef = {
   auth?: ModelCatalogEntry["auth"];
   placeholder?: boolean;
   images?: boolean;
+  creditOfferingId?: string;
+  offeringLabel?: string;
   /** The connections that serve the model, when not every connection of its provider does. */
   credentialIds?: readonly string[];
 };
@@ -289,38 +292,6 @@ export function compatibleModelSearchText(
 ) {
   const label = compatibleModelLabel(labels, id);
   return [id, label, visibleModelLabel(label)];
-}
-
-function freeFormChoice(credential: CredentialModelRef, modelId: string): ConnectedModelChoice {
-  const modelLabel = compatibleModelLabel(credential.modelLabels, modelId);
-  return {
-    preserveModelOrder: credential.preserveModelOrder,
-    key: modelOptionKey(credential.provider, modelId),
-    provider: credential.provider,
-    modelId,
-    label: withConnectionName(modelLabel, credential.label),
-    providerLabel: credential.label,
-    modelLabel,
-  };
-}
-
-function catalogChoices(
-  providerModels: readonly CatalogModelRef[],
-  preserveModelOrder?: boolean,
-): ConnectedModelChoice[] {
-  return providerModels.map((entry) => {
-    const modelId = resolveSelectableModelId(providerModels, entry.provider, entry.id);
-    return {
-      ...(preserveModelOrder ? { preserveModelOrder: true } : {}),
-      key: modelOptionKey(entry.provider, modelId),
-      provider: entry.provider,
-      modelId,
-      label: withConnectionName(entry.label, entry.providerName ?? entry.provider),
-      providerLabel: entry.providerName ?? entry.provider,
-      modelLabel: entry.label,
-      images: entry.images,
-    };
-  });
 }
 
 /** The connected credential that runs `modelId`: an enabled id or the connection default. */
