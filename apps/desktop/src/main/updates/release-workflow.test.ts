@@ -89,6 +89,11 @@ describe("desktop release workflow", () => {
     expect(releaseScript.split("windows-2022")).toHaveLength(2);
     expect(workflow).toContain("test -f release-artifacts/latest.yml");
     expect(workflow).toContain("compgen -G 'release-artifacts/*.exe' >/dev/null");
+    expect(workflow).toContain("compgen -G 'release-artifacts/*.exe.blockmap' >/dev/null");
+    expect(workflow).toContain("Windows latest.yml was not created.");
+    expect(workflow).toContain("Windows installer blockmap was not created.");
+    expect(workflow).toContain("Windows latest.yml does not name version");
+    expect(workflow).toContain(`RELEASE_VERSION: ${expression("needs.validate.outputs.version")}`);
   });
 
   it("signs every Linux AppImage and publishes its signature", () => {
