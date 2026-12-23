@@ -32,7 +32,9 @@ jobs:
           git -C "$RUNNER_TEMP/exact" checkout --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/exact" rev-parse HEAD)" = "$revision"
           export EXACT="$RUNNER_TEMP/exact"
-          bun "$EXACT/scripts/exact.mjs" setup
+          # Web builds use the browser JavaScript engine; native Hermes is not required.
+          bun "$EXACT/scripts/exact.mjs" setup --platform web
+          bun "$EXACT/scripts/exact.mjs" setup --check --platform web
           bun run shared
       - name: Run offline Exact contract checks and build alpha web
         working-directory: apps/exact

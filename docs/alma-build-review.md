@@ -10,7 +10,7 @@ These workflows on `WEB-DO-Cloud/alma` main generate review artifacts only. Prod
 | ALMA Android review artifacts | Test-signed APK and AAB, arm64-v8a/x86_64 | ALMA app ID, debug signature, libraries, embedded server and checksums. Separate test certificate, cannot update store-signed ALMA. |
 | mobile-ios-simulator | Unsigned iOS simulator app ZIP | Bundle ID, permission descriptions, localized resources, checksum. Not for physical devices. |
 | ALMA EAS signed build only | Existing EAS project device IPA or Android AAB/APK | Requires independently verified existing app/signing/counters; artifacts remain in authorized EAS project. No store or OTA submission. |
-| ALMA Exact alpha web review | Separate experimental Exact web bundle | Pinned upstream Exact revision, offline contract tests, build only. Not equivalent to stable Electron/Expo clients or a replacement for their identities. |
+| ALMA Exact alpha web review | Separate experimental Exact web bundle | Pinned upstream Exact revision; official `setup --platform web` avoids native Hermes installation. Offline contract tests, build only. Not equivalent to stable Electron/Expo clients or a replacement for their identities. |
 
 The Mac and desktop test app IDs remain `do.alma.desktop`; standard mobile retains `do.alma.app` for Android and iOS, internal Android namespace `app.alma`, and iOS application group/extension identities. Exact alpha retains its separate `do.alma.exact.alpha` identity and is not promoted automatically. Clients use `https://app.alma.com.do`. The current backend must be set up separately and no raw production credentials are tested in these jobs.
 

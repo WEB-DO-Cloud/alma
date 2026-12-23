@@ -72,3 +72,14 @@ test("Linux first-run check installs the real package without weakening sandboxi
   assert.match(script, /xdotool search --onlyvisible --pid/);
   assert.doesNotMatch(script.replace(/^#.*$/gm, ""), /--no-sandbox|sysctl|apparmor_parser/);
 });
+
+test("Exact review uses upstream web-only setup and preserves pinned revision", () => {
+  const job = workflow("alma-exact-web-review.yml").jobs["exact-web"];
+  const setup = job.steps.find(({ name }) => name === "Set up pinned Expo Exact toolchain").run;
+  assert.match(setup, /setup --platform web/);
+  assert.match(setup, /setup --check --platform web/);
+  assert.doesNotMatch(setup, /setup\s*$/m);
+  assert.match(setup, /git -C "\$RUNNER_TEMP\/exact" rev-parse HEAD/);
+  assert.ok(job.steps.some(({ run }) => run?.includes("bun exact.mjs test web")));
+  assert.ok(job.steps.some(({ run }) => run?.includes("bun run build:web")));
+});
