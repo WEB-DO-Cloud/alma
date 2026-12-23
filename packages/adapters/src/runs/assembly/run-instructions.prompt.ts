@@ -589,6 +589,12 @@ export function userTurnInstructions(parts: {
         "skill_read",
         "For anything about ALMA itself (what it is, how it or you work, setup, its source code), read the ALMA skill first.",
       ),
+    parts.agentSkillsLine &&
+      offeredBuiltinClause(
+        parts.disabledBuiltinTools,
+        "skill_read",
+        "When asked to generate, run, re-run or compare an SEO, AEO or GEO audit report, or a website search visibility or AI search visibility audit, read the seo-aeo-geo-audit skill first.",
+      ),
     parts.taughtSkillsLine,
     offeredBuiltinClause(
       parts.disabledBuiltinTools,
