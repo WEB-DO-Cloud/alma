@@ -55,7 +55,7 @@ component WhatsAppLinkedPane
   derive qrShown = panelShown and not expired and result.state == "pairing" and result.path != "" and result.expiresAt > time.epochAtZero + performanceNow()
   task forgetOnSpaceChange when scope != "" and scope != spaceId key=spaceId
     after(1, forget)
-  task expireQR when qrShown key=result.expiresAt
+  task expireQR when panelShown and not expired and result.state == "pairing" and result.path != "" key=result.expiresAt
     every(1000, expire)
   action forget
     scope = ""
