@@ -1,5 +1,6 @@
 import type { ModelCatalogEntry, ModelCredential } from "@rakazo/contracts";
 import { describe, expect, it } from "vitest";
+import { modelMark } from "../models/model-marks.js";
 import { connectedModelChoices } from "../models/model-providers.js";
 import { botModelPick, botModelSelection, botModelState } from "./bot-model.js";
 
@@ -553,6 +554,35 @@ describe("botModelState", () => {
       "acme@sub::plain",
     ]);
     expect(state.shownKey).toBe("acme@sub::plain");
+  });
+
+  it("marks ALMAv1.0 with the ALMA star and names it ALMAv1.0", () => {
+    const state = botModelState({
+      credentials: [],
+      catalog: [
+        {
+          provider: "openai-compatible",
+          id: "deepseek-ai/deepseek-v4.1-flash-1214",
+          label: "deepseek-ai/deepseek-v4.1-flash-1214",
+          managed: true,
+          creditOfferingId: "alma-v1",
+          offeringLabel: "ALMAv1.0",
+        },
+      ] as unknown as ModelCatalogEntry[],
+      me: {
+        defaultProvider: "openai-compatible",
+        defaultModel: "deepseek-ai/deepseek-v4.1-flash-1214",
+      },
+      modelKey: "",
+    });
+    expect(state.selectedName).toBe("ALMAv1.0");
+    expect(state.selectedMark).toBe(
+      modelMark({
+        provider: "openai-compatible",
+        modelId: "deepseek-ai/deepseek-v4.1-flash-1214",
+      }),
+    );
+    expect(state.selectedMark).not.toBe(modelMark({ provider: "deepseek" }));
   });
 
   it("marks the model with its maker's mark, through a router too", () => {
