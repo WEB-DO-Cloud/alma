@@ -5,9 +5,15 @@ const { createRequire } = require("node:module");
 const assert = require("node:assert/strict");
 const root = path.resolve(__dirname, "..");
 const pkg = require("../package.json");
-const { arch } = process;
+const arch = process.env.TARGET_CPU;
 assert.equal(process.platform, "darwin");
-assert.equal(arch, process.env.TARGET_CPU);
+if (process.env.ALMA_MAC_CROSS_REVIEW === "1") {
+  assert.equal(process.arch, "x64");
+  assert.equal(arch, "arm64");
+  assert.equal(process.env.SIGN_MODE, "test-only");
+} else {
+  assert.equal(process.arch, arch);
+}
 assert.equal(pkg.build.appId, "do.alma.desktop");
 assert.deepEqual(pkg.build.publish, [{ provider: "github", owner: "WEB-DO-Cloud", repo: "alma" }]);
 const resolve = createRequire(require.resolve("koffi"));
@@ -21,7 +27,7 @@ fs.copyFileSync(source, binary);
 pkg.build.mac.extraResources = pkg.build.mac.extraResources.filter(
   (item) => item.to !== "server-bundle.json",
 );
-pkg.build.mac.extraResources.push({ from: "build/" + target, to: target });
+pkg.build.mac.extraResources.push({ from: `build/${target}`, to: target });
 if (process.env.SIGN_MODE === "test-only") {
   pkg.build.mac.identity = "-";
   pkg.build.mac.notarize = false;

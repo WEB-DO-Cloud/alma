@@ -1,0 +1,108 @@
+name: ALMA Windows and Linux review artifacts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'WEB-DO-Cloud/alma' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            cpu: x64
+            package: Windows
+          - runner: windows-11-arm
+            cpu: arm64
+            package: Windows
+          - runner: ubuntu-24.04
+            cpu: x64
+            package: Linux
+          - runner: ubuntu-24.04-arm
+            cpu: arm64
+            package: Linux
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      TARGET_CPU: ${{ matrix.cpu }}
+      SIGN_MODE: test-only
+      ALMA_ENABLE_UPDATES: "0"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      DATABASE_URL: postgres://fixture:fixture@127.0.0.1:5433/fixture
+      RAKAZO_DESKTOP_RELEASE: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+      - name: Verify native runner and install dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(node -p process.arch)" = "$TARGET_CPU"
+          node --test apps/desktop/scripts/verify-desktop-review.test.cjs
+          pnpm install --frozen-lockfile
+          pnpm db:generate
+          pnpm --filter @rakazo/web build
+          pnpm --filter @rakazo/desktop build
+          node apps/desktop/scripts/prepare-desktop-review.cjs
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm cpio fakeroot xvfb xdotool
+      - name: Build Linux native packages
+        if: runner.os == 'Linux'
+        run: pnpm --filter @rakazo/desktop exec electron-builder --linux deb rpm AppImage "--$TARGET_CPU" --publish never
+      - name: Verify Linux packages after extraction
+        if: runner.os == 'Linux'
+        run: bash apps/desktop/scripts/verify-linux-review.sh
+      - name: Build unsigned Windows installer
+        if: runner.os == 'Windows'
+        shell: bash
+        run: pnpm --filter @rakazo/desktop exec electron-builder --win nsis "--$TARGET_CPU" --publish never
+      - name: Install and verify Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./apps/desktop/scripts/verify-windows-review.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ALMA-${{ matrix.package }}-${{ matrix.cpu }}-test-only-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check Linux first-run window
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          xvfb-run -a bash -euc '
+            app=apps/desktop/out/linux-unpacked/alma
+            if [[ ! -x "$app" ]]; then app=apps/desktop/out/linux-arm64-unpacked/alma; fi
+            profile=$(mktemp -d)
+            "$app" --user-data-dir="$profile" >"$RUNNER_TEMP/alma-launch.log" 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            timeout 60 xdotool search --sync --onlyvisible --pid "$pid" >/dev/null
+            kill -0 "$pid"
+          '
+      - name: Check Windows first-run window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP "alma-review-installed/ALMA.exe"
+          $profile = Join-Path $env:RUNNER_TEMP "alma-review-profile"
+          $p = Start-Process $exe -ArgumentList @("--user-data-dir=`"$profile`"") -PassThru
+          try {
+            $visible = $false
+            for ($i=0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 1
+              $p.Refresh()
+              if ($p.HasExited) { throw "ALMA exited before startup." }
+              if ($p.MainWindowHandle -ne 0) { $visible = $true; break }
+            }
+            if (!$visible) { throw "No first-run window." }
+          } finally { if (!$p.HasExited) { Stop-Process -Id $p.Id -Force } }

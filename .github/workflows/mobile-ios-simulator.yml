@@ -39,6 +39,8 @@ jobs:
     # tops out at Xcode 26; the xcode-27 image is GitHub's hosted macOS image with Xcode 27.
     runs-on: xcode-27
     timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_API_URL: https://app.alma.com.do
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -78,6 +80,7 @@ jobs:
           # What the bundle should carry comes from app.json, so this check needs no edits when it changes.
           app_json() { node -e 'const c = require("./app.json").expo; console.log(eval(process.argv[1]))' "$1"; }
           bundle_id="$(app_json 'c.ios.bundleIdentifier')"
+          test "$bundle_id" = do.alma.app
           test "$(read_plist CFBundleIdentifier)" = "$bundle_id" ||
             { echo "::error::Bundle id is $(read_plist CFBundleIdentifier), app.json says $bundle_id"; exit 1; }
           if [ "$(app_json 'c.ios.config?.usesNonExemptEncryption')" = "false" ]; then
@@ -98,9 +101,14 @@ jobs:
           done
           echo "OK: $(basename "$app") $(read_plist CFBundleShortVersionString), unsigned Simulator build"
           ditto -c -k --keepParent "$app" "$RUNNER_TEMP/ios-simulator-unsigned.zip"
+          (cd "$RUNNER_TEMP" && shasum -a 256 ios-simulator-unsigned.zip > SHA256SUMS && shasum -a 256 -c SHA256SUMS)
+          printf "%s iOS Simulator unsigned; not installable on physical devices.\n" "$GITHUB_SHA" > "$RUNNER_TEMP/verification.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-UNSIGNED-simulator-${{ github.sha }}
-          path: ${{ runner.temp }}/ios-simulator-unsigned.zip
+          path: |
+            ${{ runner.temp }}/ios-simulator-unsigned.zip
+            ${{ runner.temp }}/SHA256SUMS
+            ${{ runner.temp }}/verification.txt
           if-no-files-found: error
           retention-days: 7

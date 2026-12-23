@@ -22,7 +22,13 @@ test "$(info CFBundleIdentifier)" = do.alma.desktop
 test "$(info CFBundleDisplayName)" = ALMA
 test "$(info LSMinimumSystemVersion)" != ""
 test "$(lipo -archs "$exe")" = "$MACH_CPU"
-test "$(uname -m)" = "$MACH_CPU"
+if [[ "${ALMA_MAC_CROSS_REVIEW:-0}" == 1 ]]; then
+  test "$SIGN_MODE" = test-only
+  test "$MACH_CPU" = arm64
+  test "$(uname -m)" = x86_64
+else
+  test "$(uname -m)" = "$MACH_CPU"
+fi
 test ! -e "$resources/server-bundle.json"
 icon="$(info CFBundleIconFile)"
 test -s "$resources/${icon%.icns}.icns"
@@ -41,6 +47,7 @@ if [[ "$SIGN_MODE" == developer-id ]]; then
 else
   codesign -dv --verbose=4 "$app" 2>&1 | grep '^Signature=adhoc'
 fi
+if [[ "${ALMA_MAC_CROSS_REVIEW:-0}" != 1 ]]; then
 ELECTRON_RUN_AS_NODE=1 "$exe" -e '
   const load = require("node:module").createRequire(process.resourcesPath + "/app.asar/package.json");
   const assert = require("node:assert/strict");
@@ -70,8 +77,11 @@ SWIFT
 xcrun swift "$RUNNER_TEMP/window.swift" "$pid"
 sleep 3
 kill -0 "$pid"
+fi
 mkdir -p artifacts
-name="ALMA-$(info CFBundleShortVersionString)-$TARGET_CPU-$SIGN_MODE.dmg"
+suffix="$SIGN_MODE"
+if [[ "${ALMA_MAC_CROSS_REVIEW:-0}" == 1 ]]; then suffix="cross-$SIGN_MODE"; fi
+name="ALMA-$(info CFBundleShortVersionString)-$TARGET_CPU-$suffix.dmg"
 cp "$image" "artifacts/$name"
 {
   echo "$GITHUB_SHA $TARGET_CPU $SIGN_MODE"
@@ -79,6 +89,10 @@ cp "$image" "artifacts/$name"
   xcrun vtool -show-build "$exe"
   codesign -dv --verbose=4 "$app" 2>&1
   if [[ "$SIGN_MODE" == developer-id ]]; then echo "App and DMG tickets validated"; else echo "Test only. Ad hoc signature. No notarization."; fi
-  echo "Packaged setup window observed"
+  if [[ "${ALMA_MAC_CROSS_REVIEW:-0}" == 1 ]]; then
+    echo "Cross-built on Intel: ARM64 Mach-O, resources and ad hoc signature verified. Native execution, Koffi load, and setup window NOT verified."
+  else
+    echo "Packaged setup window observed"
+  fi
 } >artifacts/verification.txt
 (cd artifacts && shasum -a 256 "$name" >SHA256SUMS && shasum -a 256 -c SHA256SUMS)

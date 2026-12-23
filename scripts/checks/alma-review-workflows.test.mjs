@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const require = createRequire(path.join(root, "infra/updater/package.json"));
+const { parse } = require("yaml");
+const workflow = (name) => parse(readFileSync(path.join(root, ".github/workflows", name), "utf8"));
+
+test("review lanes are manual, read-only, and never publish", () => {
+  for (const name of [
+    "alma-desktop-review.yml",
+    "alma-android-review.yml",
+    "alma-exact-web-review.yml",
+    "alma-mac-arm64-cross-review.yml",
+    "alma-mobile-signed-build-only.yml",
+  ]) {
+    const config = workflow(name);
+    assert.deepEqual(Object.keys(config.on), ["workflow_dispatch"]);
+    assert.deepEqual(config.permissions, { contents: "read" });
+    for (const job of Object.values(config.jobs)) {
+      assert.match(job.if, /WEB-DO-Cloud\/alma/);
+      assert.match(job.if, /refs\/heads\/main/);
+      assert.equal(job.permissions, undefined);
+      for (const step of job.steps) {
+        assert.doesNotMatch(step.run ?? "", /\bgh release\b|\beas (submit|update)\b|--auto-submit/);
+        if (step.run?.includes("electron-builder")) assert.match(step.run, /--publish never/);
+      }
+    }
+  }
+});
+test("desktop review builds each native architecture on its corresponding runner", () => {
+  const job = workflow("alma-desktop-review.yml").jobs.package;
+  assert.equal(job.env.ALMA_ENABLE_UPDATES, "0");
+  assert.equal(job.env.SIGN_MODE, "test-only");
+  assert.deepEqual(
+    job.strategy.matrix.include.map(({ cpu, package: system }) => `${system}-${cpu}`).sort(),
+    ["Linux-arm64", "Linux-x64", "Windows-arm64", "Windows-x64"],
+  );
+  assert.ok(job.steps.some(({ run }) => run?.includes("--linux deb rpm AppImage")));
+  assert.ok(job.steps.some(({ run }) => run?.includes("--win nsis")));
+  assert.ok(job.steps.some(({ run }) => run?.includes("process.arch")));
+});
+test("existing managed signing is operator-gated and verifies the existing identity", () => {
+  const job = workflow("alma-mobile-signed-build-only.yml").jobs["signed-build-only"];
+  assert.match(job.if, /ALMA_MOBILE_REVIEW_APPROVED == 'true'/);
+  assert.match(job.if, /ALMA_NATIVE_CUTOVER_VERIFIED == 'true'/);
+  assert.match(job.if, /damiencals-team/);
+  assert.equal(job.environment, "alma-mobile-build-review");
+  assert.ok(job.steps.some(({ run }) => run?.includes("check-release-identity.cjs")));
+  assert.ok(job.steps.every(({ uses }) => !uses?.includes("upload-artifact")));
+});
