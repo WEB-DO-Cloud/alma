@@ -167,13 +167,7 @@ describe("loadEnv", () => {
   });
 
   it("turns workspace apps on for every account unless Labs opt-in is restored", () => {
-    expect(loadEnv(base).deploymentLabs).toEqual([
-      "mail",
-      "calendar",
-      "board",
-      "collections",
-      "brief_updates",
-    ]);
+    expect(loadEnv(base).deploymentLabs).toEqual(["mail", "calendar", "board", "collections"]);
     expect(loadEnv({ ...base, ALMA_LABS_OPT_IN: "true" }).deploymentLabs).toEqual([]);
     expect(
       loadEnv({ ...base, ALMA_LABS_OPT_IN: "true", TICKET_BOARD_ENABLED: "true" }).deploymentLabs,
@@ -598,6 +592,12 @@ describe("OIDC environment", () => {
         "USER_DEVICES_ENABLED must be true or false",
       );
     }
+  });
+  it("reads the public plugin registries unless they are turned off", () => {
+    expect(loadEnv(base).pluginRegistriesEnabled).toBe(true);
+    expect(loadEnv({ ...base, PLUGIN_REGISTRIES_ENABLED: "false" }).pluginRegistriesEnabled).toBe(
+      false,
+    );
   });
   it("refuses a RAKAZO_OPENAI_COMPAT_ALLOW_PUBLIC value it can't read", () => {
     for (const value of ["", "0", "false", "1", "TRUE"]) {

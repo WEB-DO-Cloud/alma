@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { act, createElement, useEffect } from "react";
 import type { Root } from "react-dom/client";
 import { createRoot } from "react-dom/client";
-import { Alert } from "react-native";
+import { Alert, Platform } from "react-native";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Account from "../../app/(settings)/account";
 import General from "../../app/(settings)/general";
@@ -33,7 +33,18 @@ import {
 } from "../auth/api-auth";
 import { replaceWithSignIn } from "../auth/auth-routing";
 import { endCallBeforeSessionEnd } from "../calls/call-session";
-import { queryClient } from "../query/query";
+import { failing, files } from "../composer/composer-disk.test-support";
+import {
+  composerDraftScope,
+  readComposerDraft,
+  writeComposerDraft,
+} from "../composer/composer-draft";
+import {
+  openPromotedNotificationSettings,
+  setLiveNotificationSettings,
+} from "../notifications/live-notifications";
+import { setResponseStreamingPreference } from "../preferences/response-streaming";
+import { accountRpcQuery, queryClient, rpcQuery } from "../query/query";
 import { registerSettingsSheet } from "../settings/settings-sheet";
 import type * as ThreadFeedback from "../thread/send/thread-feedback";
 import { hasUnsentSends } from "../thread/send/thread-feedback";
@@ -422,7 +433,6 @@ vi.mock("../spaces/organizations", () => ({
 }));
 vi.mock("../notifications/push", () => ({ registerPushToken: vi.fn() }));
 vi.mock("../auth/returning-user", () => ({ forgetSignedIn: vi.fn() }));
-vi.mock("../query/queued-save", () => ({ createQueuedSave: () => ({ save: vi.fn() }) }));
 vi.mock("../preferences/remote-images-preference", () => ({
   getCachedRemoteImagesEnabled: () => true,
   setRemoteImagesPreference: vi.fn(),
@@ -1111,8 +1121,8 @@ it("holds a Labs switch while it saves, then reads the account again", async () 
   expect(board().disabled).toBe(false);
 });
 
-it("turns a Labs switch back and releases it when the save fails", async () => {
-  account.me = { ...account.me, labs: ["board"] };
+it("keeps refreshed Labs choices when another switch is saving and then fails", async () => {
+  account.me = { ...account.me, labs: ["board"], labsAvailable: ["board", "mail"] };
   const view = await renderAccount(Labs);
   const board = () =>
     view.screen.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Tasks"]')!;
@@ -1124,10 +1134,20 @@ it("turns a Labs switch back and releases it when the save fails", async () => {
     expect.anything(),
   );
   expect(board().getAttribute("aria-checked")).toBe("false");
+  await act(async () => {
+    queryClient.setQueryData(accountRpcQuery("me").queryKey, (me) =>
+      me ? { ...me, labs: [...me.labs, "mail" as const] } : me,
+    );
+  });
+  await act(flush);
+  const mail = view.screen.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Mail"]')!;
+  expect(mail.getAttribute("aria-checked")).toBe("true");
+  expect(board().getAttribute("aria-checked")).toBe("false");
   await act(async () => saving.reject(new Error("offline")));
   await act(flush);
   expect(board().getAttribute("aria-checked")).toBe("true");
   expect(board().disabled).toBe(false);
+  expect(mail.getAttribute("aria-checked")).toBe("true");
   expect(Alert.alert).toHaveBeenCalledWith("Labs", "offline");
 });
 
@@ -1223,5 +1243,24 @@ it("keeps the Server switcher out of settings during a saved custom server", asy
     expect(view.button("Server")).toBeUndefined();
   } finally {
     await removeSavedServer(custom);
+  }
+});
+
+it("keeps Android live status enabled without exposing its switch", async () => {
+  const previous = Platform.OS;
+  Object.assign(Platform, { OS: "android" });
+  try {
+    const view = await renderAccount(General);
+    await act(flush);
+    expect(view.screen.textContent).not.toContain("Live working status");
+    expect(setLiveNotificationSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ liveConnection: true }),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(openPromotedNotificationSettings).not.toHaveBeenCalled();
+  } finally {
+    Object.assign(Platform, { OS: previous });
   }
 });

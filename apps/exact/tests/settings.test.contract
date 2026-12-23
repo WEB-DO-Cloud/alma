@@ -502,8 +502,8 @@ test "A matching-photo save failure retries on the same designer" on web
   tap "generate-matching-bot-photos"
   expect sent createAvatarDesigner.1 == "designer"
 
-test "the General section saves bot style, language, timezone and chat preferences" on web, macos
-  answer fetch "https://rakazo.test/rpc/me" with 200 {"json": {"userId": "u1", "name": "Ada", "email": "ada@rakazo.test", "spaceId": "s1", "botAvatarSet": "organic", "locale": "en", "timezone": "Pacific/Auckland", "chatPreferences": {"composerModelPicker": false, "streamReplies": true}, "labs": [], "labsAvailable": []}}
+test "ALMA General saves language and timezone while hiding managed preferences" on web, macos
+  answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1","botAvatarSet":"organic","locale":"en","timezone":"Pacific/Auckland","chatPreferences":{"composerModelPicker":true,"streamReplies":true,"shortReplies":true,"notificationSounds":true},"labs":["board"],"labsAvailable":["mail"]}}
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -512,29 +512,25 @@ test "the General section saves bot style, language, timezone and chat preferenc
   type "home" "/settings/general"
   clock data
   clock settle
-  expect tree has "bot-style"
+  expect tree missing "bot-style"
+  expect tree missing "chat-short-replies"
+  expect tree missing "chat-model-picker"
+  expect tree missing "chat-stream-replies"
   expect tree missing "notification-sounds"
-  answer fetch "https://rakazo.test/rpc/preferences/update" with 400 {"json": {"message": "Couldn't update bot style"}}
-  tap "bot-style-rakazo"
-  clock data
-  expect text "general-error" == "Couldn't update bot style"
-  answer fetch "https://rakazo.test/rpc/preferences/update" with 200 {"json": {"userId": "u1", "name": "Ada", "email": "ada@rakazo.test", "spaceId": "s1", "timezone": "UTC"}}
-  answer fetch "https://rakazo.test/rpc/me" with 200 {"json": {"userId": "u1", "name": "Ada", "email": "ada@rakazo.test", "spaceId": "s1", "botAvatarSet": "rakazo", "locale": "de", "timezone": "UTC", "chatPreferences": {"composerModelPicker": true, "streamReplies": true, "notificationSounds": true}, "labs": [], "labsAvailable": []}}
+  expect tree missing "settings-labs"
   expect tree has "timezone-use-device"
+  answer fetch "https://rakazo.test/rpc/preferences/update" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1","timezone":"UTC"}}
+  answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1","locale":"de","timezone":"UTC","chatPreferences":{"composerModelPicker":true,"streamReplies":true,"shortReplies":true},"labs":["board"],"labsAvailable":["mail"]}}
   tap "timezone-use-device"
   clock data
   expect tree missing "general-error"
   expect tree missing "timezone-use-device"
-  expect tree has "notification-sounds"
   type "locale" "fr"
   clock data
-  tap "chat-model-picker"
-  clock data
   expect tree missing "general-error"
-  expect tree missing "settings-labs"
 
-test "Labs is listed when the server offers a feature, and switches it" on web, macos
-  answer fetch "https://rakazo.test/rpc/me" with 200 {"json": {"userId": "u1", "name": "Ada", "email": "ada@rakazo.test", "spaceId": "s1", "labs": [], "labsAvailable": ["board", "future"]}}
+test "ALMA does not expose Labs even when the server offers features" on web, macos
+  answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1","labs":["board"],"labsAvailable":["mail"]}}
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -543,16 +539,9 @@ test "Labs is listed when the server offers a feature, and switches it" on web, 
   type "home" "/settings/labs"
   clock data
   clock settle
-  expect tree has "settings-labs"
-  expect tree missing "lab-future"
-  answer fetch "https://rakazo.test/rpc/preferences/update" with 400 {"json": {"message": "Couldn't update Labs"}}
-  tap "lab-board"
-  clock data
-  expect text "labs-error" == "Couldn't update Labs"
-  answer fetch "https://rakazo.test/rpc/preferences/update" with 200 {"json": {"userId": "u1", "name": "Ada", "email": "ada@rakazo.test", "spaceId": "s1"}}
-  tap "lab-board"
-  clock data
-  expect tree missing "labs-error"
+  expect tree missing "settings-labs"
+  expect tree missing "labs-pane"
+  expect tree missing "lab-mail"
 
 test "AI data sharing allows a service after asking, and withdraws them all" on web, macos
   answer fetch "https://rakazo.test/rpc/aiConsent/status" with 200 {"json": {"scope": "sc1", "version": "v1", "recipients": [{"key": "model:acme", "name": "Acme AI", "use": "model", "detail": "Runs your bots", "privacyUrl": "https://acme.example/privacy", "allowed": false}, {"key": "memory:recall", "name": "Recall", "use": "memory", "detail": "", "privacyUrl": "javascript:alert(1)", "allowed": true}]}}

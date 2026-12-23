@@ -40,6 +40,7 @@ import {
   managedLocalOpenUrl,
   maySendDesktopStackToken,
   normalizeServerUrl,
+  openCheckout,
   probeFailureMessage,
   readProbeJson,
   serverHeadersFor,
@@ -60,7 +61,7 @@ import {
 } from "./setup/setup-window.js";
 import { createClipboardHandler } from "./system/clipboard.js";
 import "./system/desktop-push-install.js";
-import { liveWindowFrames } from "./point-ask/point-backend.js";
+import { liveWindowFrames, macControlHelper } from "./point-ask/point-backend.js";
 import { liveWindowTarget } from "./point-ask/point-controller.js";
 import {
   configureDesktopMonitoring,
@@ -179,7 +180,8 @@ const updaterEnvironment = {
   // A `--dir` build has no update feed to read.
   packaged: app.isPackaged && existsSync(path.join(process.resourcesPath, "app-update.yml")),
   version: app.getVersion(),
-  disabled: process.env.ALMA_ENABLE_UPDATES !== "1" || process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
+  disabled:
+    process.env.ALMA_ENABLE_UPDATES !== "1" || process.env.RAKAZO_DISABLE_AUTO_UPDATE === "1",
   installedVersion: process.platform === "darwin" ? installedBundleVersion : undefined,
 };
 let hostScreen: HostScreen | undefined;
@@ -638,9 +640,7 @@ app.whenReady().then(async () => {
       const options: Electron.MessageBoxOptions = {
         type: "info",
         title: t("Mac app control"),
-        message: readyForRestart
-          ? t("Restart ALMA to finish setup")
-          : t("Set up Mac app control"),
+        message: readyForRestart ? t("Restart ALMA to finish setup") : t("Set up Mac app control"),
         detail: readyForRestart
           ? undefined
           : t(
@@ -673,6 +673,7 @@ app.whenReady().then(async () => {
   const createScreen = desktopScreenFactory({
     liveTarget: liveWindowTarget,
     watch: liveWindowFrames,
+    control: macControlHelper,
     platform: process.platform,
     dir: path.join(userDataDir, "screen-driver", "bin"),
     fetch: (url) => net.fetch(url),
@@ -891,6 +892,7 @@ app.whenReady().then(async () => {
     handleIpc("desktop.speech.abort", (event, session) => speech.abort(event, session));
     registerMacApps();
   }
+  handleIpc("desktop.checkout.open", (_event, url) => openCheckout(url, shell.openExternal));
   handleIpc(
     "desktop.clipboard.write",
     createClipboardHandler(permissionTarget, (text) => clipboard.writeText(text)),

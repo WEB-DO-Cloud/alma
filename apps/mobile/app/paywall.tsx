@@ -6,8 +6,6 @@ import {
   AI_PRIVACY_URL,
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
   GOOGLE_PLAY_AI_CREDITS,
-  GOOGLE_PLAY_OWN_KEY,
-  googlePlayCreditProductId,
   ModelCreditAmountSchema,
   offeredCreditAmounts,
   paymentOverdue,
@@ -20,7 +18,16 @@ import { botColors, botEyeColor, typeScale } from "@rakazo/ui-tokens";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  BackHandler,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BotAvatar } from "../components/bots/bot-avatar";
 import { useOrganizationMenuAction } from "../components/inbox/organization-menu";
@@ -45,9 +52,9 @@ import {
   setPaywallShown,
   subscribedPlan,
 } from "../lib/billing/billing";
-import type { PlayOffer } from "../lib/billing/play-purchase";
-import { buyPlayPlan, playOffers } from "../lib/billing/play-purchase";
-import { allowsWebCheckout, offersPlayPlan } from "../lib/billing/store-billing";
+import { offersStorePlan, useWebCheckout } from "../lib/billing/store-billing";
+import type { StoreOffer } from "../lib/billing/store-purchase";
+import { buyStorePlan, restoreStorePlan, storeOffers } from "../lib/billing/store-purchase";
 import { endCallBeforeSessionEnd } from "../lib/calls/call-session";
 import { useDateLocale } from "../lib/i18n/i18n";
 import { FORM_COLUMN_WIDTH } from "../lib/layout/adaptive-layout";
@@ -93,7 +100,7 @@ export default function Paywall() {
   const [plan, setPlan] = useState<Plan>("byok");
   const [amount, setAmount] = useState<ModelCreditAmount>(DEFAULT_MONTHLY_CREDIT_AMOUNT);
   const [interval, setByokInterval] = useState<ByokInterval>("month");
-  const webCheckout = allowsWebCheckout();
+  const webCheckout = useWebCheckout();
   const leaving = useRef(false);
   const deletion = useAccountDeletion();
   const organizations = useOrganizations(!dismissible).data;
@@ -147,12 +154,12 @@ export default function Paywall() {
       setStarted((current) => current ?? (status.funding === "credits" ? "credits" : "byok"));
   }, [status, dismissible, webCheckout]);
 
-  const showPlay = offersPlayPlan(status);
+  const showPlay = offersStorePlan(status);
   const trialAvailable = Boolean(status?.trialAvailable);
   const offers = useScreenQuery(
     {
-      queryKey: ["play-offers", trialAvailable],
-      queryFn: () => playOffers(trialAvailable),
+      queryKey: ["store-offers", Platform.OS, trialAvailable],
+      queryFn: () => storeOffers(trialAvailable),
       gcTime: 0,
     },
     { enabled: showPlay },
@@ -162,13 +169,13 @@ export default function Paywall() {
   const playOwnKey = Boolean(store?.month && store.year);
   const playCreditKey = playCreditAmountsKey(store?.credits);
   useEffect(() => {
-    if (webCheckout || !store) return;
+    if (!store) return;
     const amounts = playCreditKey
       .split(",")
       .filter(Boolean)
       .map((value) => Number(value) as ModelCreditAmount);
     if (!playOwnKey && amounts.length) setPlan("credits");
-    if (amounts.length && !store.credits[amount]) setAmount(amounts[0]!);
+    if (amounts.length && !store.credits?.[amount]) setAmount(amounts[0]!);
   }, [webCheckout, store, playOwnKey, playCreditKey, amount]);
   const checkout = useSave({
     save: async (
@@ -177,27 +184,19 @@ export default function Paywall() {
         plan: Plan;
         amount: ModelCreditAmount;
         interval: ByokInterval;
+        restore?: boolean;
       },
       send,
     ) => {
-      const { before, plan, amount, interval } = input;
-      if (!webCheckout) {
-        if (plan === "credits") {
-          const offer = playCredits[amount];
-          const productId = googlePlayCreditProductId(amount);
-          if (!offer || !productId) return before;
-          const next = await buyPlayPlan(productId, offer.token, send);
-          if (!next) return before;
-          await writeSaved(queryClient, statusRead.queryKey, () => next);
-          return next;
-        }
-        const offer = store?.[interval];
-        if (!offer) return before;
-        const next = await buyPlayPlan(GOOGLE_PLAY_OWN_KEY.productId, offer.token, send);
+      const { before, plan, amount, interval, restore } = input;
+      const offer = plan === "credits" ? playCredits[amount] : store?.[interval];
+      if (restore || offer) {
+        const next = restore ? await restoreStorePlan(send) : await buyStorePlan(offer!, send);
         if (!next) return before;
         await writeSaved(queryClient, statusRead.queryKey, () => next);
         return next;
       }
+      if (webCheckout !== true) return before;
       const { url } =
         plan === "credits"
           ? await send("billing/purchaseCredits", {
@@ -215,7 +214,9 @@ export default function Paywall() {
       return next;
     },
     onSaved: (next, input) => {
-      if (purchaseCompleted(input.before, next)) setStarted(input.plan);
+      if (purchaseCompleted(input.before, next))
+        setStarted(next.funding === "credits" ? "credits" : "byok");
+      else if (input.restore) Alert.alert(t`No subscription found`);
     },
     onFailed: (err) => Alert.alert(errorText(err, t`Could not open billing`)),
   });
@@ -223,7 +224,7 @@ export default function Paywall() {
   const portal = useSave({
     save: async (_, send) => {
       const { url } = await send("billing/portal", { client: "mobile" });
-      const next = await openBillingPage(url, send);
+      const next = await openBillingPage(url, send, status?.storeManaged);
       await writeSaved(queryClient, statusRead.queryKey, () => next);
       return next;
     },
@@ -328,7 +329,7 @@ export default function Paywall() {
     </View>
   );
 
-  if (!status || (showPlay && offers.isPending)) {
+  if (!status || webCheckout === undefined || (showPlay && offers.isPending)) {
     return (
       <View style={[styles.screen, { backgroundColor: tokens.background }, sideInsets]}>
         {topBar}
@@ -437,7 +438,7 @@ export default function Paywall() {
     return notice(t`No plan yet`, t`Plans can't be bought in this app.`, null);
 
   // A new plan would bill beside the overdue one, so only the billing portal is offered.
-  if (status.storeManaged || (paymentOverdue(status) && !dismissible)) {
+  if (status.storeManaged || paymentOverdue(status)) {
     const manageInApp = status.canManage && (webCheckout || status.storeManaged);
     return notice(
       status.storeManaged && !paymentOverdue(status)
@@ -730,6 +731,19 @@ export default function Paywall() {
           <View style={styles.legal}>
             <LegalLink label={t`Terms`} url={TERMS_URL} />
             <LegalLink label={t`Privacy`} url={AI_PRIVACY_URL} />
+            {store && Platform.OS === "ios" && status.canManage ? (
+              <Pressable
+                accessibilityRole="button"
+                disabled={pending}
+                onPress={() =>
+                  checkout.run({ before: status, plan, amount, interval, restore: true })
+                }
+              >
+                <Text
+                  style={[styles.legalLabel, { color: tokens.mutedForeground }]}
+                >{t`Restore purchases`}</Text>
+              </Pressable>
+            ) : null}
           </View>
         </View>
       </View>
@@ -932,7 +946,7 @@ const styles = StyleSheet.create({
   done: { flex: 1, alignItems: "center", justifyContent: "center", gap: 14, paddingHorizontal: 32 },
 });
 
-function playCreditAmountsKey(credits: Partial<Record<ModelCreditAmount, PlayOffer>> | undefined) {
+function playCreditAmountsKey(credits: Partial<Record<ModelCreditAmount, StoreOffer>> | undefined) {
   if (!credits) return "";
   return (Object.keys(GOOGLE_PLAY_AI_CREDITS.products).map(Number) as ModelCreditAmount[])
     .filter((amount) => credits[amount])
