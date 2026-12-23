@@ -41,5 +41,5 @@ chat, or task commands for machine-readable output. For scripts, set
 `RAKAZO_URL` and `RAKAZO_API_KEY` to override the saved login.
 
 Run `alma --help` for command options. See the
-[ALMA API documentation](https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/bot-api.md)
+[ALMA API documentation](https://github.com/WEB-DO-Cloud/alma/blob/main/docs/bot-api.md)
 for more on authentication, tasks, and callbacks.

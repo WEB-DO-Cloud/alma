@@ -60,7 +60,7 @@ export function DeploymentMessagingSection({
         ) : null}{" "}
         <a
           className="underline underline-offset-2"
-          href="https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host-integrations.md#messaging-apps"
+          href="https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host-integrations.md#messaging-apps"
           target="_blank"
           rel="noopener noreferrer"
         >

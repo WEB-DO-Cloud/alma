@@ -31,7 +31,28 @@ interface WorkflowJob {
   concurrency?: { group: string; queue?: string; "cancel-in-progress": boolean };
 }
 
-const workflow = parse(workflowText) as {
+// Assert the live holds independently, then exercise the preserved guards as a
+// fixture. A commented condition must never be mistaken for a live hold.
+const ciText = readFileSync(path.join(workflowsDir, "ci.yml"), "utf8");
+function stagedConditions(text: string) {
+  return text.replace(
+    /^ {4}if: \$\{\{ false \}\}\n {4}# if: ([^\n]+(?:\n {4}# {3}[^\n]+)*)/gm,
+    (_, guard: string) => `    if: ${guard.replace(/^ {4}# /gm, "    ")}`,
+  );
+}
+it("keeps image builds, production and OTA on hold", () => {
+  for (const [text, jobs] of [
+    [workflowText, ["check", "build", "build-depot", "publish"]],
+    [
+      ciText,
+      ["production-image", "publish-mobile-update", "deploy-production", "deployment-blocked"],
+    ],
+  ] as const) {
+    const live = parse(text);
+    for (const job of jobs) expect(live.jobs[job].if).toBe("$" + "{{ false }}");
+  }
+});
+const workflow = parse(stagedConditions(workflowText)) as {
   concurrency: { group: string; "cancel-in-progress": string };
   on: Record<string, { branches?: string[]; tags?: string[] } | null>;
   jobs: {
@@ -42,7 +63,7 @@ const workflow = parse(workflowText) as {
     publish: WorkflowJob;
   };
 };
-const ci = parse(readFileSync(path.join(workflowsDir, "ci.yml"), "utf8")) as {
+const ci = parse(stagedConditions(ciText)) as {
   concurrency: { group: string; "cancel-in-progress": string };
   jobs: Record<string, WorkflowJob>;
 };
@@ -186,12 +207,9 @@ describe("server image publish workflow", () => {
       expect(job?.concurrency?.queue).toBe("max");
       expect(job?.concurrency?.["cancel-in-progress"]).toBe(false);
     }
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal GitHub Actions expression
-    expect(workflow.jobs["build-depot"].concurrency?.group).toBe(
-      "publish-image-${{ matrix.name }}",
-    );
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal GitHub Actions expression
-    expect(workflow.jobs.publish.concurrency?.group).toBe("publish-image-${{ matrix.name }}");
+    const imageGroup = `publish-image-\${{ matrix.name }}`;
+    expect(workflow.jobs["build-depot"].concurrency?.group).toBe(imageGroup);
+    expect(workflow.jobs.publish.concurrency?.group).toBe(imageGroup);
   });
 
   it("sends the tested commit to the production launcher even when main moves", () => {

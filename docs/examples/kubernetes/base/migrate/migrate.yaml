@@ -17,7 +17,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: migrate
-          image: ghcr.io/web-do-cloud/alma-clean/app
+          image: ghcr.io/web-do-cloud/alma/app
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

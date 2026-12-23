@@ -31,7 +31,7 @@ describe("CORS origins", () => {
       "http://localhost:8081",
       "http://127.0.0.1:19006",
       "http://[::1]:8081",
-      "alma://sign-in",
+      "alma://",
       "",
     ]) {
       expect(isTrustedOrigin(origin, env), origin).toBe(true);
@@ -69,7 +69,15 @@ describe("CORS origins", () => {
     };
     expect(isTrustedOrigin("http://localhost:8081", production)).toBe(false);
     expect(isTrustedOrigin("http://127.0.0.1:19006", production)).toBe(false);
-    expect(isTrustedOrigin("alma://sign-in", production)).toBe(true);
+    expect(isTrustedOrigin("alma://", production)).toBe(true);
+    for (const bad of [
+      "alma://sign-in",
+      "alma://account",
+      "alma://sso",
+      "rakazo://",
+      "alma://evil",
+    ])
+      expect(isTrustedOrigin(bad, production)).toBe(false);
   });
 });
 

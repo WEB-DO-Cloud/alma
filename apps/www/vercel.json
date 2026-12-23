@@ -16,22 +16,22 @@
     },
     {
       "source": "/x",
-      "destination": "https://github.com/WEB-DO-Cloud/alma-clean",
+      "destination": "https://github.com/WEB-DO-Cloud/alma",
       "permanent": false
     },
     {
       "source": "/twitter",
-      "destination": "https://github.com/WEB-DO-Cloud/alma-clean",
+      "destination": "https://github.com/WEB-DO-Cloud/alma",
       "permanent": false
     },
     {
       "source": "/github",
-      "destination": "https://github.com/WEB-DO-Cloud/alma-clean",
+      "destination": "https://github.com/WEB-DO-Cloud/alma",
       "permanent": false
     },
     {
       "source": "/affiliates",
-      "destination": "https://github.com/WEB-DO-Cloud/alma-clean",
+      "destination": "https://github.com/WEB-DO-Cloud/alma",
       "permanent": false
     },
     {

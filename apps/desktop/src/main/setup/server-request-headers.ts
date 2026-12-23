@@ -60,7 +60,8 @@ function installFilter(value: Session, { windows, names: allNames }: HeaderState
     const names = owner?.names ?? allNames;
     for (const [name, value] of Object.entries(requestHeaders)) {
       const key = name.toLowerCase();
-      if (key === NATIVE_DEVICE_HEADER) delete requestHeaders[name];
+      if (key === NATIVE_DEVICE_HEADER || key === "sec-alma-native-device")
+        delete requestHeaders[name];
       if (!names.has(key)) continue;
       if (!allowed.some(([header, saved]) => header.toLowerCase() === key && saved === value))
         delete requestHeaders[name];

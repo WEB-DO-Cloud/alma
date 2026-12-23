@@ -25,7 +25,7 @@ describe("desktop package metadata", () => {
   it("registers the alma:// protocol scheme for packaged installers", () => {
     expect(packageJson.build?.protocols).toContainEqual({
       name: "ALMA",
-      schemes: ["rakazo"],
+      schemes: ["alma"],
     });
   });
 

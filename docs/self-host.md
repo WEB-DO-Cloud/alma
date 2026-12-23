@@ -18,7 +18,7 @@ The quickest way to run ALMA is a DigitalOcean Droplet with ALMA preinstalled. I
 The button is a referral link. Other one-click options:
 
 - [Deploy on Railway](https://railway.com/new/template/rakazo-template) ([setup guide](../infra/railway/README.md))
-- [Deploy on Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma-clean) ([setup guide](../infra/render/README.md))
+- [Deploy on Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma) ([setup guide](../infra/render/README.md))
 
 ## What you need
 
@@ -33,12 +33,12 @@ The button is a referral link. Other one-click options:
 
 ## Published images (no checkout)
 
-Pull Postgres and `ghcr.io/web-do-cloud/alma-clean/app` into any empty folder. No clone or image build.
+Pull Postgres and `ghcr.io/web-do-cloud/alma/app` into any empty folder. No clone or image build.
 Requires Docker Engine 26+ (API 1.45+ for bot home volume subpaths), the Compose plugin, curl, and OpenSSL.
 
 ```bash
-mkdir -p alma-clean && cd alma-clean &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
+mkdir -p alma && cd alma &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -53,7 +53,7 @@ when `RAKAZO_IMAGE_TAG` is one such as `v0.8.0`, the same commit for a `sha-<ful
 the newest stable release for `latest`. Other tags, such as `edge`, use `main`.
 
 `SANDBOX_PROVIDER` defaults to `docker`. The images Compose file runs a sandbox supervisor
-(from the app image, on the internal network only) and pulls `ghcr.io/web-do-cloud/alma-clean/computer`.
+(from the app image, on the internal network only) and pulls `ghcr.io/web-do-cloud/alma/computer`.
 Signup and local Docker computers work without an E2B account. Optional remote providers: set
 `SANDBOX_PROVIDER` to `e2b`, `novita`, `daytona`, `createos`, `boat`, or `digitalocean` and add the matching API key. The published-images
 Compose stack requires `SANDBOX_SUPERVISOR_TOKEN` for every provider; leave it empty and `compose up` fails closed.
@@ -98,7 +98,7 @@ Server panels that deploy a Compose file from a URL (Hostinger's Docker Manager,
 and similar) need no shell, installer or `.env`. Paste:
 
 ```text
-https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/docker-compose.standalone.yml
+https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/docker-compose.standalone.yml
 ```
 
 It is the images Compose file with one addition: on first start, a one-shot `secrets` service
@@ -368,7 +368,7 @@ node dist/cli/admin.js billing refund person@example.test EXAMPLE-0001 --confirm
 
 ## Reporting a problem
 
-Attach a diagnostics report to a [self-host issue](https://github.com/WEB-DO-Cloud/alma-clean/issues/new?template=self-host.yml):
+Attach a diagnostics report to a [self-host issue](https://github.com/WEB-DO-Cloud/alma/issues/new?template=self-host.yml):
 
 ```bash
 docker compose -f docker-compose.images.yml exec api node dist/cli/diagnostics.js

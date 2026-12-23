@@ -51,8 +51,12 @@ describe("passkeysSupported", () => {
               },
       },
     });
-    await expect(passkeysSupported("app.alma.invalid", mac(["app.alma.invalid"]))).resolves.toBe(true);
-    await expect(passkeysSupported("App.ALMA.com", mac(["app.alma.invalid"]))).resolves.toBe(true);
+    await expect(passkeysSupported("app.alma.invalid", mac(["app.alma.invalid"]))).resolves.toBe(
+      true,
+    );
+    await expect(passkeysSupported("App.ALMA.invalid", mac(["app.alma.invalid"]))).resolves.toBe(
+      true,
+    );
     await expect(passkeysSupported("app.alma.invalid", mac([]))).resolves.toBe(false);
     await expect(passkeysSupported("app.alma.invalid", mac())).resolves.toBe(false);
     await expect(passkeysSupported("app.alma.invalid", mac(new Error("ipc")))).resolves.toBe(false);

@@ -39,6 +39,7 @@ describe("server header hook", () => {
           frame: frame ? { url: frame } : undefined,
           requestHeaders: {
             "Sec-ALMA-Native-Device": "1",
+            "Sec-Rakazo-Native-Device": "forged",
             ...(origin ? { Origin: origin } : {}),
           },
         },

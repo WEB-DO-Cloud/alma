@@ -231,7 +231,7 @@ it("offers Google Play on Android", async () => {
   const mobile = [...document.querySelectorAll("a")].find(
     (link) => link.textContent === "Get the mobile app",
   )!;
-  expect(mobile.href).toBe("https://github.com/WEB-DO-Cloud/alma-clean/releases");
+  expect(mobile.href).toBe("https://github.com/WEB-DO-Cloud/alma/releases");
 });
 
 it("falls back when app artwork fails and accepts replacement artwork", async () => {

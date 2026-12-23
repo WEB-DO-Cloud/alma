@@ -300,12 +300,12 @@ download_ref() {
     [[ -z "$image_tag" ]] || export RAKAZO_IMAGE_TAG="$image_tag"
     run_install "$tmp/$name" "$@" >/dev/null 2>&1
   ) || fail "$name install failed"
-  grep -F 'docker-compose.images.yml' "$tmp/$name/curl.log" | grep -oE 'rakazo/[^/]+/infra/compose' | sort -u
+  grep -F 'docker-compose.images.yml' "$tmp/$name/curl.log" | grep -oE 'alma/[^/]+/infra/compose' | sort -u
 }
 ref="$(download_ref untagged "")"
-[[ "$ref" == "rakazo/v0.10.0/infra/compose" ]] || fail "no pin should use the newest stable release, got: $ref"
+[[ "$ref" == "alma/v0.10.0/infra/compose" ]] || fail "no pin should use the newest stable release, got: $ref"
 ref="$(download_ref shell-latest latest)"
-[[ "$ref" == "rakazo/v0.10.0/infra/compose" ]] || fail "latest should use the newest stable release, got: $ref"
+[[ "$ref" == "alma/v0.10.0/infra/compose" ]] || fail "latest should use the newest stable release, got: $ref"
 setup_work "$tmp/no-release"
 if (export STUB_REFS=fail; run_install "$tmp/no-release" >"$tmp/no-release/out" 2>&1); then
   fail "latest without a readable release list should stop"
@@ -319,41 +319,41 @@ if (export STUB_REFS='0045aaaa refs/tags/v0.11.0-rc.1'; run_install "$tmp/no-sta
   fail "latest with no stable release should stop"
 fi
 ref="$(download_ref shell-pin v0.8.0)"
-[[ "$ref" == "rakazo/v0.8.0/infra/compose" ]] || fail "shell pin should use its tag, got: $ref"
+[[ "$ref" == "alma/v0.8.0/infra/compose" ]] || fail "shell pin should use its tag, got: $ref"
 ref="$(download_ref shell-edge edge)"
-[[ "$ref" == "rakazo/main/infra/compose" ]] || fail "edge should use main, got: $ref"
+[[ "$ref" == "alma/main/infra/compose" ]] || fail "edge should use main, got: $ref"
 ref="$(download_ref shell-custom v0.8.0-custom)"
-[[ "$ref" == "rakazo/main/infra/compose" ]] || fail "a tag that is not a release should use main, got: $ref"
+[[ "$ref" == "alma/main/infra/compose" ]] || fail "a tag that is not a release should use main, got: $ref"
 
 # The updater pins commits, whose Compose files are at that commit. A fork's commits are not here.
 commit=0123456789abcdef0123456789abcdef01234567
 ref="$(download_ref shell-commit "sha-$commit")"
-[[ "$ref" == "rakazo/$commit/infra/compose" ]] || fail "a commit pin should use its commit, got: $ref"
-ref="$(export RAKAZO_IMAGE=ghcr.io/example/rakazo/app; download_ref fork-commit "sha-$commit")"
-[[ "$ref" == "rakazo/main/infra/compose" ]] || fail "a fork's commit pin should use main, got: $ref"
+[[ "$ref" == "alma/$commit/infra/compose" ]] || fail "a commit pin should use its commit, got: $ref"
+ref="$(export RAKAZO_IMAGE=ghcr.io/example/alma/app; download_ref fork-commit "sha-$commit")"
+[[ "$ref" == "alma/main/infra/compose" ]] || fail "a fork's commit pin should use main, got: $ref"
 
 setup_work "$tmp/env-pin"
 printf 'RAKAZO_IMAGE_TAG=edge\nexport RAKAZO_IMAGE_TAG="v0.7.0" # pinned\r\n' >> "$tmp/env-pin/cwd/.env"
 run_install "$tmp/env-pin" >/dev/null 2>&1 || fail "env-pin install failed"
-grep -qF 'rakazo/v0.7.0/infra/compose/docker-compose.images.yml' "$tmp/env-pin/curl.log" ||
+grep -qF 'alma/v0.7.0/infra/compose/docker-compose.images.yml' "$tmp/env-pin/curl.log" ||
   fail ".env pin should use its tag: $(cat "$tmp/env-pin/curl.log")"
 
 setup_work "$tmp/shell-wins"
 printf 'RAKAZO_IMAGE_TAG=v0.7.0\n' >> "$tmp/shell-wins/cwd/.env"
 (export RAKAZO_IMAGE_TAG=v0.8.0; run_install "$tmp/shell-wins" >/dev/null 2>&1) || fail "shell-wins install failed"
-grep -qF 'rakazo/v0.8.0/infra/compose/docker-compose.images.yml' "$tmp/shell-wins/curl.log" ||
+grep -qF 'alma/v0.8.0/infra/compose/docker-compose.images.yml' "$tmp/shell-wins/curl.log" ||
   fail "the shell should win over .env, as in Compose: $(cat "$tmp/shell-wins/curl.log")"
 
 setup_work "$tmp/env-spaces"
 printf "RAKAZO_IMAGE_TAG=v0.6.0\\nexport RAKAZO_IMAGE_TAG = 'v0.7.0'\\n" >> "$tmp/env-spaces/cwd/.env"
 run_install "$tmp/env-spaces" >/dev/null 2>&1 || fail "env-spaces install failed"
-grep -qF 'rakazo/v0.7.0/infra/compose/docker-compose.images.yml' "$tmp/env-spaces/curl.log" ||
+grep -qF 'alma/v0.7.0/infra/compose/docker-compose.images.yml' "$tmp/env-spaces/curl.log" ||
   fail ".env pin with spaces should use its tag: $(cat "$tmp/env-spaces/curl.log")"
 
 setup_work "$tmp/shell-empty"
 printf 'RAKAZO_IMAGE_TAG=v0.7.0\n' >> "$tmp/shell-empty/cwd/.env"
 (export RAKAZO_IMAGE_TAG=; run_install "$tmp/shell-empty" >/dev/null 2>&1) || fail "shell-empty install failed"
-grep -qF 'rakazo/v0.10.0/infra/compose/docker-compose.images.yml' "$tmp/shell-empty/curl.log" ||
+grep -qF 'alma/v0.10.0/infra/compose/docker-compose.images.yml' "$tmp/shell-empty/curl.log" ||
   fail "an empty shell value should win over .env and mean latest, as in Compose: $(cat "$tmp/shell-empty/curl.log")"
 
 setup_work "$tmp/slash-mirror"

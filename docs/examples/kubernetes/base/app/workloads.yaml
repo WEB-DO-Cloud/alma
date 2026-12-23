@@ -24,7 +24,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: api
-          image: ghcr.io/web-do-cloud/alma-clean/app
+          image: ghcr.io/web-do-cloud/alma/app
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -131,7 +131,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: worker
-          image: ghcr.io/web-do-cloud/alma-clean/app
+          image: ghcr.io/web-do-cloud/alma/app
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -221,7 +221,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: web
-          image: ghcr.io/web-do-cloud/alma-clean/app
+          image: ghcr.io/web-do-cloud/alma/app
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

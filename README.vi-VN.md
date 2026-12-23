@@ -11,8 +11,8 @@ ALMA là AI agent mã nguồn mở cho các trợ lý chạy liên tục, tự l
 Cần có Docker Engine, Compose plugin, curl và OpenSSL. Không cần clone mã nguồn hay cài Node. Trên Linux, trình cài đặt tự cài Docker khi chạy với quyền root.
 
 ```bash
-mkdir -p alma-clean && cd alma-clean &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
+mkdir -p alma && cd alma &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -57,7 +57,7 @@ bash install-images.sh
 - [Máy tính của trợ lý](./docs/computer.md)
 - [Bộ nhớ](./docs/memory.md)
 
-Câu hỏi và ý tưởng, mời trao đổi tại [cộng đồng Discord của ALMA](https://github.com/WEB-DO-Cloud/alma-clean/discussions).
+Câu hỏi và ý tưởng, mời trao đổi tại [cộng đồng Discord của ALMA](https://github.com/WEB-DO-Cloud/alma/discussions).
 
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

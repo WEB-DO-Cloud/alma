@@ -5,7 +5,7 @@ export const MCP_SERVER_CARD_PATH = "/.well-known/mcp/server-card.json";
 export const OPENAPI_URL = `${APP_URL}/api/v1/openapi.json`;
 const API_DOCS_URL = `${SITE_URL}/docs/bot-api/`;
 const MCP_DOCS_URL = `${SITE_URL}/docs/mcp-server/`;
-const CLI_URL = "https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/cli.md";
+const CLI_URL = "https://github.com/WEB-DO-Cloud/alma/blob/main/docs/cli.md";
 
 /** Describes the hosted MCP server for clients that look it up before connecting. */
 export const mcpServerCard = {

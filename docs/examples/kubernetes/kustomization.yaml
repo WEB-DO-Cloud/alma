@@ -9,7 +9,7 @@ resources:
 # The app release for every Deployment and Job. Keep it on the same release as
 # KUBERNETES_SANDBOX_COMPUTER_IMAGE in config.env.
 images:
-  - name: ghcr.io/web-do-cloud/alma-clean/app
+  - name: ghcr.io/web-do-cloud/alma/app
     digest: sha256:2cac746493c6595746802a68a7ce4d2ccf1f47585930071acd778500194f8fe5
 configMapGenerator:
   - name: rakazo-config

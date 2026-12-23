@@ -97,8 +97,8 @@ Web、デスクトップ、iPhone、iPad、Android が同じサーバーにつ�
 Docker Engine、Compose プラグイン、curl、OpenSSL が必要です。リポジトリのクローンや Node のインストールは不要です。
 
 ```bash
-mkdir -p alma-clean && cd alma-clean &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
+mkdir -p alma && cd alma &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -123,7 +123,7 @@ bash install-images.sh
 
 ワンクリックでデプロイするには、次のサービスを使えます。
 
-- [Render にデプロイ](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma-clean)（[セットアップガイド](./infra/render/README.md)）
+- [Render にデプロイ](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma)（[セットアップガイド](./infra/render/README.md)）
 
 バックエンドをサーバーで動かすと、ボットは常に稼働し続けます。VPS でも同じインストーラーを使い、
 デスクトップアプリ、モバイルアプリ、またはブラウザーから接続します。
@@ -144,8 +144,8 @@ Node.js 24.x 系の 24.24.0 以降、または Node.js 26.15.1 以降と、
 pnpm 12、Docker が必要です。Node.js 25.x はサポートしていません。
 
 ```bash
-git clone https://github.com/WEB-DO-Cloud/alma-clean.git
-cd alma-clean
+git clone https://github.com/WEB-DO-Cloud/alma.git
+cd alma
 cp .env.example .env
 ```
 
@@ -344,7 +344,7 @@ pnpm test:e2e
 
 ALMA は [Apache License 2.0](./LICENSE) のもとでライセンスされています。
 
-質問やアイデアは [ALMA Discord コミュニティ](https://github.com/WEB-DO-Cloud/alma-clean/discussions)でお気軽にどうぞ。
+質問やアイデアは [ALMA Discord コミュニティ](https://github.com/WEB-DO-Cloud/alma/discussions)でお気軽にどうぞ。
 
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

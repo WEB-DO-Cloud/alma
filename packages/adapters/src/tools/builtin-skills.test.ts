@@ -17,7 +17,7 @@ describe("ALMA skill", () => {
       const slug =
         url === "https://alma.invalid/docs.md"
           ? publishedSlugs[0]
-          : /^https:\/\/rakazo\.com\/docs\/([\w-]+)\.md$/.exec(url)?.[1];
+          : /^https:\/\/alma\.invalid\/docs\/([\w-]+)\.md$/.exec(url)?.[1];
       expect(publishedSlugs, url).toContain(slug);
       expect(existsSync(repoFile(`docs/${slug}.md`)), url).toBe(true);
     }

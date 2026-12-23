@@ -7,7 +7,7 @@
   "description": "Hand work to your ALMA bots from a terminal or script.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/WEB-DO-Cloud/alma-clean.git",
+    "url": "git+https://github.com/WEB-DO-Cloud/alma.git",
     "directory": "apps/cli"
   },
   "engines": {

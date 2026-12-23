@@ -13,7 +13,7 @@ vi.mock("expo-application", () => ({
 }));
 vi.mock("react-native", () => ({ Linking: { openURL: state.openURL }, Platform: { OS: "ios" } }));
 vi.mock("@rakazo/contracts", () => ({
-  IOS_APP_STORE_URL: "https://github.com/WEB-DO-Cloud/alma-clean/releases",
+  IOS_APP_STORE_URL: "https://github.com/WEB-DO-Cloud/alma/releases",
 }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: vi.fn() }));
 vi.mock("../query/query", () => ({ queryClient: { getQueryData: state.getQueryData } }));
@@ -80,7 +80,7 @@ it("keeps the official listing as a fallback for the original bundle", () => {
   state.openURL.mockClear();
   openStoreListing();
   expect(state.openURL).toHaveBeenCalledExactlyOnceWith(
-    "https://github.com/WEB-DO-Cloud/alma-clean/releases",
+    "https://github.com/WEB-DO-Cloud/alma/releases",
   );
 });
 

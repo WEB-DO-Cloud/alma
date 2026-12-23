@@ -74,7 +74,7 @@ describe("offline recovery", () => {
     expect(win.loadFile).toHaveBeenCalledTimes(1);
     expect(offlineStateFor(webContents)).toMatchObject({
       isCloud: true,
-      host: "app.alma.invalid",
+      host: "app.alma.com.do",
       detail: "Timed out reaching that address.",
       retrying: false,
     });

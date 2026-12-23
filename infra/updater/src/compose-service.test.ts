@@ -102,7 +102,7 @@ describe("the updater compose service", () => {
   it("is opt-in because it grants root-equivalent Docker access", () => {
     expect(updater.profiles).toEqual(["updater"]);
     expect(updater.environment?.RAKAZO_COMPUTER_IMAGE).toBe(
-      `\${RAKAZO_COMPUTER_IMAGE:-ghcr.io/web-do-cloud/alma-clean/computer}`,
+      `\${RAKAZO_COMPUTER_IMAGE:-ghcr.io/web-do-cloud/alma/computer}`,
     );
     expect(updater.environment?.RAKAZO_AUTO_UPDATE_INTERVAL_HOURS).toBe(
       interpolated("RAKAZO_AUTO_UPDATE_INTERVAL_HOURS", "0"),
@@ -156,8 +156,8 @@ describe("the updater compose service", () => {
   });
 
   it("uses the official registry namespace and digest-pins third-party runtime images", () => {
-    expect(updater.image).toContain("ghcr.io/web-do-cloud/alma-clean/updater");
-    expect(compose.services.api?.image).toContain("ghcr.io/web-do-cloud/alma-clean/app");
+    expect(updater.image).toContain("ghcr.io/web-do-cloud/alma/updater");
+    expect(compose.services.api?.image).toContain("ghcr.io/web-do-cloud/alma/app");
     expect(compose.services.postgres?.image).toMatch(
       /^\$\{POSTGRES_IMAGE:-postgres:18@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6\}$/,
     );

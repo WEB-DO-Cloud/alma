@@ -13,7 +13,7 @@
 
 - [deploy บน DigitalOcean](https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7&action=deploy) (ลิงก์แนะนำ) เพื่อสร้าง Droplet ที่ติดตั้ง ALMA ไว้แล้ว
 - [deploy บน Railway](https://railway.com/new/template/rakazo-template) ([คู่มือการตั้งค่า](../../infra/railway/README.md))
-- [deploy บน Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma-clean) ([คู่มือการตั้งค่า](../../infra/render/README.md))
+- [deploy บน Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma) ([คู่มือการตั้งค่า](../../infra/render/README.md))
 
 ## สิ่งที่ต้องมี
 
@@ -24,19 +24,19 @@
 
 ## Published images (ไม่ต้อง checkout)
 
-ดึง Postgres และ `ghcr.io/web-do-cloud/alma-clean/app` ลงโฟลเดอร์ว่างใดก็ได้ ไม่ต้อง clone หรือ build image
+ดึง Postgres และ `ghcr.io/web-do-cloud/alma/app` ลงโฟลเดอร์ว่างใดก็ได้ ไม่ต้อง clone หรือ build image
 ต้องมี Docker Engine 26 ขึ้นไป (API 1.45 ขึ้นไป สำหรับ subpath ของ volume home ของ bot), Compose plugin, curl และ OpenSSL
 
 ```bash
-mkdir -p alma-clean && cd alma-clean &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
+mkdir -p alma && cd alma &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
 ตัวติดตั้งจะดาวน์โหลด `docker-compose.images.yml` และ `.env.images.example` สร้าง `.env` พร้อม secret แบบสุ่ม แล้วดึงและสตาร์ท image การรันซ้ำจะเก็บ `.env` เดิมไว้ รายการ secret ที่ตัวติดตั้งสร้าง กฎห้ามใช้ค่าซ้ำ และการกู้คืน ดูที่ [รายการตรวจ secret สำหรับ self-host](./self-host-secrets.md) ถ้าจะปรับ URL สาธารณะ, tag ของ image หรือ provider เสริมก่อนสตาร์ท ให้รัน `bash install-images.sh --prepare-only` แก้ `.env` แล้วรัน `bash install-images.sh` ใช้ flag ร่วมกันได้ในลำดับใดก็ได้: `--prepare-only`, `--local`
 เมื่อ `RAKAZO_IMAGE_TAG` เป็น release เช่น `v0.8.0` ตัวติดตั้งจะดาวน์โหลดไฟล์ Compose จาก release นั้นแทน `main`
 
-`SANDBOX_PROVIDER` มีค่าเริ่มต้นเป็น `docker` ไฟล์ Compose ของ images จะรัน sandbox supervisor (จาก app image บนเครือข่ายภายในเท่านั้น) และดึง `ghcr.io/web-do-cloud/alma-clean/computer` การสมัครและ Docker computer บนเครื่องใช้งานได้โดยไม่ต้องมีบัญชี E2B ถ้าจะใช้ provider ระยะไกล ให้ตั้ง `SANDBOX_PROVIDER` เป็น `e2b`, `novita`, `daytona`, `createos` หรือ `boat` แล้วใส่ API key ที่ตรงกัน Compose stack ของ published images ต้องมี `SANDBOX_SUPERVISOR_TOKEN` สำหรับทุก provider ถ้าปล่อยว่าง `compose up` จะล้มเหลวแบบปิดไว้ก่อน
+`SANDBOX_PROVIDER` มีค่าเริ่มต้นเป็น `docker` ไฟล์ Compose ของ images จะรัน sandbox supervisor (จาก app image บนเครือข่ายภายในเท่านั้น) และดึง `ghcr.io/web-do-cloud/alma/computer` การสมัครและ Docker computer บนเครื่องใช้งานได้โดยไม่ต้องมีบัญชี E2B ถ้าจะใช้ provider ระยะไกล ให้ตั้ง `SANDBOX_PROVIDER` เป็น `e2b`, `novita`, `daytona`, `createos` หรือ `boat` แล้วใส่ API key ที่ตรงกัน Compose stack ของ published images ต้องมี `SANDBOX_SUPERVISOR_TOKEN` สำหรับทุก provider ถ้าปล่อยว่าง `compose up` จะล้มเหลวแบบปิดไว้ก่อน
 
 ไม่บังคับ: ตั้ง `OPENROUTER_API_KEY` หรือเชื่อมต่อโมเดลใน UI หลังสมัคร Claude Pro หรือ Max และแพ็กเกจ ChatGPT ที่รองรับ เชื่อมต่อด้วยการลงชื่อเข้าใช้ของตัวเองใน **Settings → Models** ([model subscriptions](../model-subscriptions.md)) provider อื่น โมเดล local และการอนุมัติ ดูที่ [โมเดล](./self-host-models.md)
 
@@ -61,7 +61,7 @@ app.example.com {
 แผงควบคุมเซิร์ฟเวอร์ที่ deploy ไฟล์ Compose จาก URL ได้ (Docker Manager ของ Hostinger, Coolify, Dokploy และอื่น ๆ) ไม่ต้องใช้ shell ตัวติดตั้ง หรือ `.env` ให้วาง:
 
 ```text
-https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/docker-compose.standalone.yml
+https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/docker-compose.standalone.yml
 ```
 
 ไฟล์นี้คือไฟล์ Compose ของ images ที่เพิ่มมาอย่างเดียว: ตอนสตาร์ทครั้งแรก service `secrets` ที่รันครั้งเดียวจะสร้าง secret ทุกตัวที่ตัวติดตั้งจะสร้าง ([รายการตรวจ secret](./self-host-secrets.md)) ลงใน volume `secrets` การสตาร์ทครั้งต่อไปใช้ค่าเดิมและไม่แทนที่ค่าใดเลย แต่ละ service ได้สำเนาเฉพาะ secret ที่ตัวเองใช้ ค่าที่คุณตั้งเป็น environment variable ในแผงควบคุมจะชนะค่าที่สร้างขึ้นเสมอ จึงต้องตั้งก่อนสตาร์ทครั้งแรกหรือไม่ตั้งเลย การเปลี่ยนรหัสผ่านฐานข้อมูลหรือ `ENCRYPTION_KEY` จะทำให้การติดตั้งเดิมเสีย
@@ -178,7 +178,7 @@ node dist/cli/admin.js billing refund person@example.test EXAMPLE-0001 --confirm
 
 ## รายงานปัญหา
 
-แนบรายงาน diagnostics ไปกับ [issue ของ self-host](https://github.com/WEB-DO-Cloud/alma-clean/issues/new?template=self-host.yml):
+แนบรายงาน diagnostics ไปกับ [issue ของ self-host](https://github.com/WEB-DO-Cloud/alma/issues/new?template=self-host.yml):
 
 ```bash
 docker compose -f docker-compose.images.yml exec api node dist/cli/diagnostics.js

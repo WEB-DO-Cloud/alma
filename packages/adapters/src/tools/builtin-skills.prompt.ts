@@ -71,7 +71,7 @@ Check currentRun and find_tool. Verify menus before suggesting them. Supported p
 
 In the release notes, entries under Unreleased are not in a release yet, and a self-hosted server may run an older release than the newest one listed.
 
-ALMA is open source; its code is at github.com/WEB-DO-Cloud/alma-clean.`,
+ALMA is open source; its code is at github.com/WEB-DO-Cloud/alma.`,
   },
 ];
 

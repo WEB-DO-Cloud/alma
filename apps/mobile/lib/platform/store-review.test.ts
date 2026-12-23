@@ -193,12 +193,12 @@ describe("store review prompt", () => {
     const review = await load();
     review.openWriteReview();
     expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://github.com/WEB-DO-Cloud/alma-clean/releases?action=write-review",
+      "https://github.com/WEB-DO-Cloud/alma/releases?action=write-review",
     );
     native.os = "android";
     review.openWriteReview();
     expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://github.com/WEB-DO-Cloud/alma-clean/releases",
+      "https://github.com/WEB-DO-Cloud/alma/releases",
     );
     native.appId = "com.example.fork";
     expect(review.writeReviewUrl()).toBeNull();

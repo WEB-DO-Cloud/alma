@@ -23,7 +23,7 @@ import {
 import { assertSafeWebUrl } from "../../../web/web-ssrf.js";
 
 const ENDPOINT = "https://api.keenable.ai/mcp";
-const USER_AGENT = "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma-clean; web tools)";
+const USER_AGENT = "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma; web tools)";
 const MAX_SNIPPET_CHARS = 8_000;
 // Even escaped multibyte text stays inside the transport's 1 MB result limit.
 const KEENABLE_MAX_READ_CHARS = 100_000;

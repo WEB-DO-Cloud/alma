@@ -11,7 +11,7 @@ inside the cluster, see [Kubernetes / k3s installation](./self-host-kubernetes.m
 
 ## What you run
 
-One image, `ghcr.io/web-do-cloud/alma-clean/app`, holds all the code
+One image, `ghcr.io/web-do-cloud/alma/app`, holds all the code
 ([published images and tags](./self-host-upgrading.md#published-images-and-tags)). Each part starts
 it with a different command.
 

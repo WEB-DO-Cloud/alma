@@ -97,8 +97,8 @@ Gmail、Slack、GitHub、Notion、Linear 等数千个应用，以及你自己的
 需要 Docker Engine、Compose 插件、curl 和 OpenSSL。无需克隆仓库或安装 Node.js。在 Linux 上以 root 运行时，安装脚本会自动安装 Docker。
 
 ```bash
-mkdir -p alma-clean && cd alma-clean &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
+mkdir -p alma && cd alma &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -121,7 +121,7 @@ bash install-images.sh
 
 选择一种一键部署方式。
 
-- [部署到 Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma-clean)（[设置指南](./infra/render/README.md)）
+- [部署到 Render](https://render.com/deploy?repo=https://github.com/WEB-DO-Cloud/alma)（[设置指南](./infra/render/README.md)）
 
 后端在服务器上运行时，机器人可以持续在线。在 2 vCPU、4 GB 内存的 VPS 上使用同一个安装脚本，
 然后通过桌面应用、移动应用或浏览器连接。
@@ -141,8 +141,8 @@ bash install-images.sh
 不支持 Node.js 25.x。
 
 ```bash
-git clone https://github.com/WEB-DO-Cloud/alma-clean.git
-cd alma-clean
+git clone https://github.com/WEB-DO-Cloud/alma.git
+cd alma
 cp .env.example .env
 ```
 
@@ -369,7 +369,7 @@ pnpm test:e2e
 
 ALMA 采用 [Apache License 2.0](./LICENSE) 许可证。
 
-欢迎在 [ALMA Discord 社区](https://github.com/WEB-DO-Cloud/alma-clean/discussions)交流问题与想法。
+欢迎在 [ALMA Discord 社区](https://github.com/WEB-DO-Cloud/alma/discussions)交流问题与想法。
 
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

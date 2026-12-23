@@ -21,7 +21,7 @@ export function ServerAdminRow({
   const guide = (
     <a
       className="text-body-sm underline underline-offset-2"
-      href="https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host-accounts.md#server-admin-setup"
+      href="https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host-accounts.md#server-admin-setup"
       target="_blank"
       rel="noopener noreferrer"
     >

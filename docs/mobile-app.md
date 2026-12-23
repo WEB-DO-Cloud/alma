@@ -4,8 +4,8 @@ Chat with your bots, answer their questions, watch their computers and take call
 
 ## Install
 
-- iPhone, iPhone Duo and iPad: [App Store](https://github.com/WEB-DO-Cloud/alma-clean/releases).
-- Android: [Google Play](https://github.com/WEB-DO-Cloud/alma-clean/releases).
+- iPhone, iPhone Duo and iPad: [App Store](https://github.com/WEB-DO-Cloud/alma/releases).
+- Android: [Google Play](https://github.com/WEB-DO-Cloud/alma/releases).
 
 You can also choose **Get the mobile app** from the account menu in the web or desktop app.
 

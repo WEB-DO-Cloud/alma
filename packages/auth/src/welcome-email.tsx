@@ -66,7 +66,7 @@ export function welcomeEmail(
       <Text style={{ marginTop: 0 }}>
         {withNodes(copy("star"), {
           star: (
-            <Link href="https://github.com/WEB-DO-Cloud/alma-clean" style={linkStyle}>
+            <Link href="https://github.com/WEB-DO-Cloud/alma" style={linkStyle}>
               {copy("starLink")}
             </Link>
           ),

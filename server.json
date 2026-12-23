@@ -4,7 +4,7 @@
   "title": "ALMA",
   "description": "Send tasks to your ALMA bots, read their replies, and answer follow-up questions.",
   "repository": {
-    "url": "https://github.com/WEB-DO-Cloud/alma-clean",
+    "url": "https://github.com/WEB-DO-Cloud/alma",
     "source": "github"
   },
   "websiteUrl": "https://alma.invalid/docs/mcp-server/",

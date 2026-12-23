@@ -7,6 +7,7 @@ import type {
 } from "@rakazo/adapter-kit";
 import {
   AnalyticsVisitorId,
+  DESKTOP_SSO_RETURN_URL,
   EXACT_SIGN_IN_CALLBACK_URL,
   LAST_SIGN_IN_COOKIE,
   PartnerClickId,
@@ -581,7 +582,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         // A bare custom scheme in Better Auth also matches arbitrary authorities.
-        // Require the exact app origin and the two registered return targets.
+        // Require the exact app origin and registered return targets.
         const origin = ctx.headers?.get("origin");
         if (origin && /^(alma|rakazo):/i.test(origin) && origin !== APP_SCHEME_ORIGIN) {
           throw new APIError("FORBIDDEN", { code: "INVALID_ORIGIN", message: "Invalid origin" });
@@ -597,7 +598,8 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
               typeof value === "string" &&
               /^(alma|rakazo):/i.test(value.trim()) &&
               value !== "alma://sign-in" &&
-              value !== "alma://account"
+              value !== "alma://account" &&
+              !(field === "callbackURL" && validDesktopReturn(value, env.webOrigin))
             ) {
               throw new APIError("FORBIDDEN", { message: "Invalid native callback" });
             }
@@ -1286,4 +1288,29 @@ function isOidcCallback(
   ctx: { path?: string; params?: Record<string, unknown> } | null | undefined,
 ): boolean {
   return ctx?.path === "/callback/:id" && ctx.params?.id === "oidc";
+}
+
+// Desktop hands a one-use code to an app that proves possession of its verifier.
+function validDesktopReturn(value: string, webOrigin: string) {
+  if (!value.startsWith(`${DESKTOP_SSO_RETURN_URL}?`) || value.includes("#")) return false;
+  const params = new URL(value).searchParams;
+  const destination = params.get("returnTo");
+  if (
+    params.size !== 3 ||
+    !destination ||
+    !params.get("nonce") ||
+    !/^[a-zA-Z0-9_-]{43}$/.test(params.get("challenge") ?? "")
+  )
+    return false;
+  try {
+    const url = new URL(destination);
+    return (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.username &&
+      !url.password &&
+      url.origin === new URL(webOrigin).origin
+    );
+  } catch {
+    return false;
+  }
 }

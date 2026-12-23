@@ -315,6 +315,7 @@ class OtaBaseStepTests(OtaBaseTestCase):
             OTA_CURL_RESPONSE_FILE=str(response_file),
             OTA_CURL_REQUEST_FILE=str(stub / "request"),
             EXPO_TOKEN="test-token",
+            RAKAZO_EXPO_PROJECT_ID="11111111-2222-3333-4444-555555555555",
             GITHUB_SHA=self.repo.head,
             GITHUB_STEP_SUMMARY=str(stub / "summary"),
             GITHUB_OUTPUT=str(stub / "output"),
@@ -332,6 +333,7 @@ class OtaBaseStepTests(OtaBaseTestCase):
         publish = (stub / "output").read_text().strip()
         request = json.loads((stub / "request").read_text())
         self.assertEqual(request["variables"]["runtime"], RUNTIME)
+        self.assertEqual(request["variables"]["id"], env["RAKAZO_EXPO_PROJECT_ID"])
         self.assertIn("filter: { runtimeVersions: [$runtime] }", request["query"])
         self.assertIn(publish, ("publish=true", "publish=false"))
         return publish, (stub / "summary").read_text()

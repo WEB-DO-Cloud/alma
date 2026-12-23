@@ -78,7 +78,7 @@ export class KeylessHttpWebProvider implements WebProvider {
     this.fetchTimeoutMs = options.fetchTimeoutMs ?? 15_000;
     this.maxBufferBytes = options.maxBufferBytes ?? 5 * 1024 * 1024;
     this.userAgent =
-      options.userAgent ?? "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma-clean; web tools)";
+      options.userAgent ?? "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma; web tools)";
   }
 
   describe() {

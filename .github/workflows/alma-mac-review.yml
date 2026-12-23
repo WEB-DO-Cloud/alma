@@ -22,7 +22,7 @@ jobs:
           - runner: macos-26-intel
             cpu: x64
             mach: x86_64
-          - runner: macos-26
+          - runner: macos-15
             cpu: arm64
             mach: arm64
     runs-on: ${{ matrix.runner }}

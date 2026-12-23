@@ -16,7 +16,7 @@ import { dispatcherFetch, fetchPairedWithDispatcher } from "../network/undici-fe
 const DEFAULT_TIMEOUT_MS = 15_000;
 const DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
-const DEFAULT_USER_AGENT = "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma-clean)";
+const DEFAULT_USER_AGENT = "ALMA/0.1 (+https://github.com/WEB-DO-Cloud/alma)";
 
 export class WebHttpError extends Error {
   constructor(

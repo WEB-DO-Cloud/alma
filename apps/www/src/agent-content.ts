@@ -59,11 +59,11 @@ ${getHomeCopy("en")
 
 ${home.cta.copy}
 
-- [Agent setup prompt](https://github.com/WEB-DO-Cloud/alma-clean/blob/main/SETUP_PROMPT.md)
+- [Agent setup prompt](https://github.com/WEB-DO-Cloud/alma/blob/main/SETUP_PROMPT.md)
 - [Self-hosting guide](https://alma.invalid/self-hosted-ai-agent/)
-- [Full self-hosting reference](https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host.md)
+- [Full self-hosting reference](https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host.md)
 - [OpenClaw comparison](https://alma.invalid/openclaw-alternative/)
-- [Source code](https://github.com/WEB-DO-Cloud/alma-clean)
+- [Source code](https://github.com/WEB-DO-Cloud/alma)
 
 ## Site index
 

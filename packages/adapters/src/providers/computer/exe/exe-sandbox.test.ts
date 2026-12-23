@@ -40,7 +40,7 @@ describe("ExeSandboxProvider", () => {
     const fake = new FakeExe();
     const provider = providerFor(fake, {
       tag: "rakazo-computers",
-      computerImage: "ghcr.io/web-do-cloud/alma-clean/computer:v1",
+      computerImage: "ghcr.io/web-do-cloud/alma/computer:v1",
       cpus: 4,
       memory: "8GB",
     });
@@ -52,7 +52,7 @@ describe("ExeSandboxProvider", () => {
     const made = fake.vms.get(created.providerRef!)!;
     expect(made.created).toEqual({
       name: created.providerRef,
-      image: "ghcr.io/web-do-cloud/alma-clean/computer:v1",
+      image: "ghcr.io/web-do-cloud/alma/computer:v1",
       tag: "rakazo-computers",
       comment: "rakazo computer for bot bot-a",
       cpus: 4,

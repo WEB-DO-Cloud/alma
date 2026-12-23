@@ -102,8 +102,8 @@ You need Node.js 24.24.0 or newer in the 24.x line, or Node.js 26.15.1 or newer;
 and Docker. Node.js 25.x is not supported.
 
 ```bash
-git clone https://github.com/WEB-DO-Cloud/alma-clean.git
-cd alma-clean
+git clone https://github.com/WEB-DO-Cloud/alma.git
+cd alma
 cp .env.example .env
 ```
 
@@ -356,7 +356,7 @@ issue.
 
 ALMA is licensed under the [Apache License 2.0](./LICENSE).
 
-Questions and ideas are welcome in the [ALMA discussions](https://github.com/WEB-DO-Cloud/alma-clean/discussions).
+Questions and ideas are welcome in the [ALMA discussions](https://github.com/WEB-DO-Cloud/alma/discussions).
 
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

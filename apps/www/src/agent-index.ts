@@ -16,7 +16,7 @@ const AGENT_INSTRUCTIONS_INTRO = `# ALMA
 - [Website](https://alma.invalid/): product overview, supported models, and common questions.
 - [Website Markdown](https://alma.invalid/index.md): the English product overview as Markdown.
 - [Docs](https://alma.invalid/docs/): getting started, using ALMA, and self-hosting. Each page has a Markdown version.
-- [Source](https://github.com/WEB-DO-Cloud/alma-clean)
+- [Source](https://github.com/WEB-DO-Cloud/alma)
 `;
 
 function markdownPath(path: string): string {

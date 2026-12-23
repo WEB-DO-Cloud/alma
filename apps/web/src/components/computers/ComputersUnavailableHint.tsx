@@ -130,7 +130,7 @@ export function ComputersUnavailableHint({
           ) : null}
           <a
             className={buttonVariants({ variant: "ghost", size: "sm" })}
-            href="https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host-sandbox-providers.md"
+            href="https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host-sandbox-providers.md"
             target="_blank"
             rel="noreferrer"
           >

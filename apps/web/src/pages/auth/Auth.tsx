@@ -503,7 +503,7 @@ export function AuthPage({
             )}
             <a
               className="text-body text-muted-foreground underline"
-              href="https://github.com/WEB-DO-Cloud/alma-clean/blob/main/docs/self-host-accounts.md#first-account-setup-link"
+              href="https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host-accounts.md#first-account-setup-link"
             >
               <Trans>Get a setup link</Trans>
             </a>

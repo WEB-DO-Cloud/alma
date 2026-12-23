@@ -876,7 +876,7 @@ it("offers rating the app only on store builds", async () => {
   expect(view.button("Rate ALMA")).toBeUndefined();
   act(() => root?.unmount());
 
-  storeReview.url = "https://github.com/WEB-DO-Cloud/alma-clean/releases?action=write-review";
+  storeReview.url = "https://github.com/WEB-DO-Cloud/alma/releases?action=write-review";
   const rateable = await renderAccount();
   await rateable.press("Rate ALMA");
   expect(storeReview.open).toHaveBeenCalled();

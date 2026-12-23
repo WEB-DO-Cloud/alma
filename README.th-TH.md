@@ -11,8 +11,8 @@ ALMA เป็น AI agent โอเพนซอร์สสำหรับ bot 
 ต้องมี Docker Engine, Compose plugin, curl และ OpenSSL ไม่ต้อง clone หรือติดตั้ง Node
 
 ```bash
-mkdir -p alma-clean && cd alma-clean &&
-curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma-clean/main/infra/compose/install-images.sh &&
+mkdir -p alma && cd alma &&
+curl -fsSLO https://raw.githubusercontent.com/WEB-DO-Cloud/alma/main/infra/compose/install-images.sh &&
 bash install-images.sh
 ```
 
@@ -57,7 +57,7 @@ bash install-images.sh
 - [คอมพิวเตอร์ของ bot](./docs/th-TH/computer.md)
 - [ความจำ](./docs/th-TH/memory.md)
 
-คำถามและไอเดียพูดคุยได้ใน [ชุมชน Discord ของ ALMA](https://github.com/WEB-DO-Cloud/alma-clean/discussions)
+คำถามและไอเดียพูดคุยได้ใน [ชุมชน Discord ของ ALMA](https://github.com/WEB-DO-Cloud/alma/discussions)
 
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
