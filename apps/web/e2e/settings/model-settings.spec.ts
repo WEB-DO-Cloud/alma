@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { captureScreenshot, completeOnboarding, openUserSettings, signup } from "../helpers/helpers";
+import {
+  captureScreenshot,
+  completeOnboarding,
+  openUserSettings,
+  signup,
+} from "../helpers/helpers";
 
 test("Models settings stay hidden on standard clients", async ({ page }, testInfo) => {
   await signup(page, `models-hidden-${Date.now()}@rakazo.test`, "password12", "Model Preview");

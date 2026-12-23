@@ -1,10 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  captureScreenshot,
-  completeOnboarding,
-  openBotSettings,
-  signup,
-} from "../helpers/helpers";
+import { captureScreenshot, completeOnboarding, openBotSettings, signup } from "../helpers/helpers";
 
 test("short texts are on by default and the per-bot switch saves", async ({ page }, testInfo) => {
   await signup(page, `brief-updates-${Date.now()}@rakazo.test`, "password12", "Tester");
