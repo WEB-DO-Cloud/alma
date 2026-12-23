@@ -9,6 +9,8 @@ answer fetch "https://rakazo.test/rpc/messaging/installations/list" with 200 {"j
 answer fetch "https://rakazo.test/rpc/messaging/channels/list" with 200 {"json":[]}
 answer fetch "https://rakazo.test/rpc/messaging/connections/list" with 200 {"json":[]}
 
+answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/list" with 200 {"json":{"available":false,"connections":[]}}
+
 test "Messaging lists a team-chat room and opens its settings"
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"

@@ -57,6 +57,12 @@ import {
 } from "../messaging/personal-linq-installations.js";
 import { WhatsAppBusinessInstallations } from "../messaging/whatsapp-business-installations.js";
 import { WhatsAppBusinessMessagingSurface } from "../messaging/whatsapp-business-surface.js";
+import {
+  linkedGatewayFromEnv,
+  WhatsAppLinkedGateway,
+} from "../messaging/whatsapp-linked-gateway.js";
+import { WhatsAppLinkedInstallations } from "../messaging/whatsapp-linked-installations.js";
+import { WhatsAppLinkedMessagingSurface } from "../messaging/whatsapp-linked-surface.js";
 import { ExpoPushProvider } from "../notifications/expo-push.js";
 import { PrismaPushTokenStore } from "../notifications/push-token-store.js";
 import { WorkActivities } from "../runs/lifecycle/work-activity.js";
@@ -267,12 +273,27 @@ export function configuredMessaging(input: {
     mountContext,
     personalSurface,
   );
-  const installed = installedMessaging(input.prisma, input.secrets, env, surface, input.jobs);
+  const linkedConfig = linkedGatewayFromEnv(process.env);
+  const whatsappLinked = linkedConfig
+    ? new WhatsAppLinkedInstallations(
+        input.prisma,
+        input.secrets,
+        new WhatsAppLinkedGateway(linkedConfig),
+      )
+    : undefined;
+  const installed = installedMessaging(
+    input.prisma,
+    input.secrets,
+    env,
+    whatsappLinked ? new WhatsAppLinkedMessagingSurface(whatsappLinked, surface) : surface,
+    input.jobs,
+  );
   return {
     ...installed,
     deploymentSettings,
     personalLinq,
     whatsappBusiness,
+    whatsappLinked,
   };
 }
 

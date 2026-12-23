@@ -145,3 +145,17 @@ export const DeploymentMessagingProviderSchema = z.object({
   fields: z.array(DeploymentMessagingFieldSchema),
 });
 export type DeploymentMessagingProvider = z.infer<typeof DeploymentMessagingProviderSchema>;
+
+export const WhatsAppLinkedConnectionSchema = z.object({
+  id: Id,
+  business: z.string(),
+  botId: Id,
+  botName: z.string(),
+});
+export const WhatsAppLinkedStatusSchema = z.object({
+  state: z.enum(["pairing", "connected", "disconnected", "expired"]),
+  qr: z.string().max(4096).optional(),
+  qrPng: z.string().max(100_000).optional(),
+  expiresAt: z.string().datetime().optional(),
+});
+export type WhatsAppLinkedStatus = z.infer<typeof WhatsAppLinkedStatusSchema>;

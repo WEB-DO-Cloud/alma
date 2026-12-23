@@ -711,6 +711,25 @@ describe("messaging.identities", () => {
     expect(prisma.messagingIdentity.update).not.toHaveBeenCalled();
   });
 
+  it("cannot reassign a linked-device identity through generic chat links", async () => {
+    const { handler, actor, prisma } = messagingDeps({
+      identity: { ...identity, provider: "whatsapp-linked", installationId: "inst-1" },
+    });
+    const response = await call(handler, actor, "messaging/identities/setBot", {
+      identityId: "mi-1",
+      botId: "bot-2",
+    });
+    expect(response.status).toBe(404);
+    expect(prisma.messagingIdentity.update).not.toHaveBeenCalled();
+  });
+
+  it("reports linked-device pairing unavailable by default", async () => {
+    const { handler, actor } = messagingDeps();
+    const response = await call(handler, actor, "messaging/whatsappLinked/list");
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ json: { available: false, connections: [] } });
+  });
+
   it("unlinks only the caller's own identity", async () => {
     const { handler, actor, prisma } = messagingDeps();
     const response = await call(handler, actor, "messaging/identities/unlink", {
@@ -718,7 +737,7 @@ describe("messaging.identities", () => {
     });
     expect(response.status).toBe(200);
     expect(prisma.messagingIdentity.deleteMany).toHaveBeenCalledWith({
-      where: { id: "mi-1", userId: "user-1" },
+      where: { id: "mi-1", userId: "user-1", provider: { not: "whatsapp-linked" } },
     });
     const missing = await call(handler, actor, "messaging/identities/unlink", {
       identityId: "mi-other",

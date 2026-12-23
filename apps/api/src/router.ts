@@ -51,6 +51,7 @@ import type {
   UserDeviceGateway,
   verifyModelServesAgents,
   WhatsAppBusinessInstallations,
+  WhatsAppLinkedInstallations,
   WorkActivities,
 } from "@rakazo/adapters";
 import { computerProviderRegistry, computerSignInClient } from "@rakazo/adapters";
@@ -183,6 +184,7 @@ export interface RouterDeps {
   deploymentMessagingSettings?: DeploymentMessagingSettings;
   personalLinq?: PersonalLinqInstallations;
   whatsappBusiness?: WhatsAppBusinessInstallations;
+  whatsappLinked?: WhatsAppLinkedInstallations;
   messagingWebhookOrigin?: string;
   /** Sends replies to the chat apps people message from; absent without one. */
   messagingDelivery?: MessagingDelivery;

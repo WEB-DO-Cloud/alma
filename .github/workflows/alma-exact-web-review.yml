@@ -1,11 +1,19 @@
 name: ALMA Exact alpha web review
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/exact/**"
+      - ".github/workflows/alma-exact-web-review.yml"
 permissions:
   contents: read
+concurrency:
+  group: exact-alpha-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   exact-web:
-    if: github.repository == 'WEB-DO-Cloud/alma' && github.ref == 'refs/heads/main'
+    # Read-only review builds: same-repository Exact PRs and manual main reviews only.
+    if: github.repository == 'WEB-DO-Cloud/alma' && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:

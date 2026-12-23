@@ -672,6 +672,11 @@ export class MessagingOutboundQueue {
       // Nothing more reaches a deactivated person's chat app, including what was queued before.
       if (!identity || (await accountDeactivated(this.deps.prisma, identity.userId)))
         return { kind: "failed" };
+      if (identity.provider === "whatsapp-linked") {
+        context.spaceId = identity.spaceId;
+        context.userId = identity.userId;
+        context.botId = identity.botId;
+      }
       const platform = await this.resolvePlatform(identity.provider);
       // Reply-only platforms keep unsolicited notices (connection invites, peer confirmations)
       // in ALMA, even when an older release or external caller queued one.

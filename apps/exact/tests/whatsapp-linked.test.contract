@@ -1,0 +1,99 @@
+size 390x844
+fail fetch "http://127.0.0.1"
+answer fetch "https://rakazo.test/api/auth/capabilities" with 200 {"passwordAuth":true,"passwordReset":false,"resetUrl":null,"demoAccount":null}
+answer fetch "https://rakazo.test/api/auth/sign-in/email" with 200 {"token":"fixture-token.signature"}
+answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1"}}
+answer fetch "https://rakazo.test/rpc/spaces/list" with 200 {"json":{"current":{"id":"s1","name":"Personal","bots":[{"id":"b1","name":"Private Research","ownerId":"u1","conversationMode":"private"},{"id":"b2","name":"Shared Research","ownerId":"u1","conversationMode":"shared"},{"id":"b3","name":"Foreign Research","ownerId":"other","conversationMode":"private"},{"id":"b4","name":"Existing Support","ownerId":"u1","conversationMode":"private"}],"groups":[]},"spaces":[{"id":"s1","name":"Personal","bots":[],"groups":[]}]}}
+answer fetch "https://rakazo.test/rpc/messaging/status" with 200 {"json":{"enabled":false,"providers":[],"openSignup":false,"identities":[],"linkableBots":[]}}
+answer fetch "https://rakazo.test/rpc/messaging/installations/list" with 200 {"json":{"available":false,"installations":[]}}
+answer fetch "https://rakazo.test/rpc/messaging/channels/list" with 200 {"json":[]}
+answer fetch "https://rakazo.test/rpc/messaging/connections/list" with 200 {"json":[]}
+answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/list" with 200 {"json":{"available":true,"connections":[{"id":"existing","business":"+33999999999","botId":"b4","botName":"Existing Support"}]}}
+
+test "Exact can generate and refresh a QR for an additional private bot"
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/start" with 200 {"json":{"id":"new","status":{"state":"pairing","qr":"SYNTHETIC_ONLY_QR","expiresAt":"2099-01-01T00:00:00.000Z"}}}
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/status" with 200 {"json":{"state":"connected"}}
+  type "server" "rakazo.test"
+  type "email" "ada@rakazo.test"
+  type "password" "correct-password"
+  tap "sign-in-submit"
+  clock data
+  type "home" "/settings/messaging"
+  clock data
+  clock settle
+  expect tree has "wa-linked-status-existing"
+  tap "wa-linked-connect"
+  type "wa-linked-bot" "Private Research"
+  type "wa-linked-business-input" "+33123456789"
+  type "wa-linked-recipient-input" "+33612345678"
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/list" with 200 {"json":{"available":true,"connections":[{"id":"existing","business":"+33999999999","botId":"b4","botName":"Existing Support"},{"id":"new","business":"+33123456789","botId":"b1","botName":"Private Research"}]}}
+  tap "wa-linked-start"
+  clock data
+  clock settle
+  expect tree has "wa-linked-qr"
+  expect tree has "wa-linked-status-new"
+  tap "wa-linked-refresh"
+  clock data
+  clock settle
+  expect text "wa-linked-state" == "Connected"
+  expect tree missing "wa-linked-qr"
+
+test "Exact reconnects, hides a closed QR and revokes only the selected installation"
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/reconnect" with 200 {"json":{"state":"pairing","qr":"TEST_ONLY_SECOND_QR","expiresAt":"2099-01-01T00:00:00.000Z"}}
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/remove" with 200 {"json":{"remoteRevoked":false}}
+  type "server" "rakazo.test"
+  type "email" "ada@rakazo.test"
+  type "password" "correct-password"
+  tap "sign-in-submit"
+  clock data
+  type "home" "/settings/messaging"
+  clock data
+  clock settle
+  tap "wa-linked-reconnect-existing"
+  clock data
+  clock settle
+  expect tree has "wa-linked-qr"
+  tap "wa-linked-close"
+  expect tree missing "wa-linked-qr"
+  tap "wa-linked-revoke-existing"
+  clock settle
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/list" with 200 {"json":{"available":true,"connections":[]}}
+  tap "wa-linked-revoke-confirm"
+  clock data
+  clock settle
+  expect tree missing "wa-linked-status-existing"
+  expect text "wa-linked-warning" == "ALMA disconnected. Unlink the device from WhatsApp Business too."
+
+test "Pairing is unavailable without operator approval"
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/list" with 200 {"json":{"available":false,"connections":[]}}
+  type "server" "rakazo.test"
+  type "email" "ada@rakazo.test"
+  type "password" "correct-password"
+  tap "sign-in-submit"
+  clock data
+  type "home" "/settings/messaging"
+  clock data
+  clock settle
+  expect tree has "wa-linked-unavailable"
+  expect tree missing "wa-linked-connect"
+
+test "An expired pairing code never appears and a status refresh can recover it"
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/status" with 200 {"json":{"state":"pairing","qr":"EXPIRED_SYNTHETIC_QR","expiresAt":"2000-01-01T00:00:00.000Z"}}
+  type "server" "rakazo.test"
+  type "email" "ada@rakazo.test"
+  type "password" "correct-password"
+  tap "sign-in-submit"
+  clock data
+  type "home" "/settings/messaging"
+  clock data
+  clock settle
+  tap "wa-linked-status-existing"
+  clock data
+  clock settle
+  expect tree missing "wa-linked-qr"
+  expect text "wa-linked-state" == "QR code expired or is not ready. Refresh status or reconnect."
+  answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/status" with 200 {"json":{"state":"pairing","qr":"FRESH_SYNTHETIC_QR","expiresAt":"2099-01-01T00:00:00.000Z"}}
+  tap "wa-linked-refresh"
+  clock data
+  clock settle
+  expect tree has "wa-linked-qr"

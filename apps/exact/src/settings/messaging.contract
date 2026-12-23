@@ -1,6 +1,7 @@
 use Page, Reply, Time from "../shapes.contract"
 use SettingsButton, SettingsError, SettingsPage, SettingsRow, SettingsSection from "../ui/settings.contract"
 use MessagingRooms, MessagingRoomView from "./messaging-rooms.contract"
+use WhatsAppLinkedPane from "./whatsapp-linked.contract"
 
 shape MessagingBot
   id: string
@@ -236,7 +237,7 @@ component MessagingPane
                   SettingsButton(label="Allow", kind="primary", enabled=(not busy),
                     press=change(request.kind, request.id, true), testId=`messaging-allow-${request.id}`)
           if overview.apps.length == 0 and overview.requests.length == 0 and overview.groups.length == 0 and overview.connections.length == 0
-            text "No messaging apps are available on this server." color="muted-foreground"
+            text "No other messaging apps are available on this server." color="muted-foreground"
           for app in overview.apps key=app.id
             SettingsSection(title=app.name)
               for installedApp, i in app.installations key=installedApp.id
@@ -290,6 +291,7 @@ component MessagingPane
                 MessagingRow(title=connection.title, detail=connection.detail, first=(i == 0))
                   SettingsButton(label="Disconnect", kind="secondary", enabled=(not busy),
                     press=askRemove("revoke", connection.id, "Disconnect bots?"), testId=`messaging-revoke-${connection.id}`)
+          WhatsAppLinkedPane(spaceId=spaceId, revision=(revision + roomsRevision))
           MessagingRooms(spaceId=spaceId, revision=(revision + roomsRevision), open=openRoom)
           if problem != "" or installProblem != ""
             SettingsError(message=(problem != "" ? problem : installProblem), testId="messaging-error")

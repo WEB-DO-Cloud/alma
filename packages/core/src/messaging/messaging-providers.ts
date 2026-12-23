@@ -4,6 +4,7 @@ const PROVIDER_NAMES: Record<string, string> = {
   "linq-whatsapp": "WhatsApp",
   slack: "Slack",
   whatsapp: "WhatsApp",
+  "whatsapp-linked": "WhatsApp (linked device)",
   telegram: "Telegram",
   lark: "Feishu",
   photon: "iMessage (Photon)",

@@ -64,6 +64,7 @@ import { messagingSources } from "./settings/messaging.ts";
 import { messagingRoomSources } from "./settings/messaging-rooms.ts";
 import { settingsSources } from "./settings/settings.ts";
 import { voiceSources } from "./settings/voice.ts";
+import { whatsappLinkedSources } from "./settings/whatsapp-linked.ts";
 import { spaceBotExportSources } from "./spaces/bot-export.ts";
 import { spaceSources } from "./spaces/spaces.ts";
 import { templateSources } from "./templates/templates.ts";
@@ -182,6 +183,7 @@ const sources: Sources = {
   ...toolPermissionSources,
   ...settingsSources,
   ...messagingSources,
+  ...whatsappLinkedSources,
   ...voiceSources,
   ...meetingSources,
   ...calendarSources,
