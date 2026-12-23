@@ -41,7 +41,7 @@ import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-d
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { teamChatRunCapabilities } from "../../messaging/team-chat/team-chat-tools.js";
 import { approvedModelCreditOffering } from "../../model-credits/offerings.js";
-import { resolveDeploymentModel } from "../../models/deployment-model.js";
+import { almaManagedModel, resolveDeploymentModel } from "../../models/deployment-model.js";
 import {
   memberHoldsUnspentCreditGrant,
   ORGANIZATION_MODEL_CONNECTION_PREFIX,
@@ -822,6 +822,7 @@ export async function selectRunTools(
     : undefined;
   const builtins = [
     ...selectBuiltinToolsForRun({
+      managedAlmaModel: almaManagedModel(parts.capabilities.mainRunModel.id),
       ticketBoardEnabled,
       macApps: await macAppsAvailable(deps.prisma, run, sourceMessage?.nativeCalendarDeviceDigest),
       calendarEnabled,
@@ -996,5 +997,4 @@ export async function selectRunTools(
     approvedEffectReplays,
   };
 }
-
 export type SelectedRunTools = Awaited<ReturnType<typeof selectRunTools>>;

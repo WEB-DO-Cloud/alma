@@ -16,6 +16,7 @@ import { loadBotGroupDirectory } from "../../bots/group-handoff.js";
 import { parsePlaybook } from "../../bots/teaching-session.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { shownRecalledMemory } from "../../memory/recalled-memory.js";
+import { almaManagedModel } from "../../models/deployment-model.js";
 import { firstRoutineOfferOpen } from "../../routines/first-routine-offer.js";
 import { FIRST_ROUTINE_OFFER_NOTE } from "../../routines/first-routine-offer.prompt.js";
 import { routineItemsPrompt } from "../../routines/items/routine-items.prompt.js";
@@ -205,6 +206,7 @@ export async function createRunContext(
   };
 
   const ctx: RunContext = {
+    managedAlmaModel: almaManagedModel(parts.model.runModelId),
     deps,
     providers: {
       web,

@@ -1,5 +1,6 @@
 import type { ConnectorTool } from "@rakazo/adapter-kit";
 import {
+  ALMA_MODEL_LABEL,
   ATTACHMENT_MAX_COUNT,
   BOT_DESCRIPTION_MAX_LENGTH,
   BOT_INSTRUCTIONS_MAX_LENGTH,
@@ -555,3 +556,37 @@ export const fleetTools: ConnectorTool[] = [
     },
   },
 ];
+
+/** Public ALMA tools omit model changes, without changing internal operator model management. */
+export function almaManagedToolDefinition(tool: ConnectorTool): ConnectorTool[] {
+  if (tool.name === "set_child_bot_model") return [];
+  if (tool.name === "update_bot") {
+    const {
+      model: _model,
+      thinkingLevel: _thinking,
+      ...properties
+    } = tool.inputSchema.properties as Record<string, unknown>;
+    return [
+      {
+        ...tool,
+        description: `Read or change permitted bot settings. ${ALMA_MODEL_LABEL} is server-managed and read-only. Use no fields to read; follow instructionsNextOffset before replacing instructions. Change settings only when requested, except initial profile and instructions. Never claim a change without this tool.`,
+        inputSchema: { ...tool.inputSchema, properties },
+      },
+    ];
+  }
+  if (tool.name === "update_preferences") {
+    const { composerModelPicker: _picker, ...properties } = tool.inputSchema.properties as Record<
+      string,
+      unknown
+    >;
+    return [
+      {
+        ...tool,
+        description:
+          "Read or change account preferences. Change only what the user asks. Model selection is not available.",
+        inputSchema: { ...tool.inputSchema, properties },
+      },
+    ];
+  }
+  return [tool];
+}

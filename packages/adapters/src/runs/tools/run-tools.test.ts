@@ -88,6 +88,22 @@ beforeEach(() => {
 });
 
 describe("dispatchTool audit outcomes", () => {
+  it.each([
+    ["update_bot", { model: "other-model" }],
+    ["update_bot", { thinkingLevel: "high" }],
+    ["set_child_bot_model", { bot_id: "peer", clear: true }],
+    ["update_preferences", { composerModelPicker: true }],
+  ] as const)(
+    "refuses managed ALMA model changes through %s before approval",
+    async (name, args) => {
+      const ctx = { ...dispatchContext(false), managedAlmaModel: true };
+      vi.mocked(gateToolCall).mockClear();
+      const result = await applyTool(ctx as never, name, args, "call-1");
+      expect(result).toHaveProperty("error");
+      expect(gateToolCall).not.toHaveBeenCalled();
+    },
+  );
+
   it.each(["reflect_memory", "recall_memory", "save_memory", "forget_memory", "read_history"])(
     "refuses an unoffered memory tool before approval or execution: %s",
     async (name) => {

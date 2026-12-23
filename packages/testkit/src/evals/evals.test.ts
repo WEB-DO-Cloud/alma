@@ -224,9 +224,9 @@ describe("independent outcome graders", () => {
     e.files["results/language.txt"] = "French";
     expect(passes("updated-preference", e)).toBe(false);
   });
-  it("has 19 distinct cases, each rejects empty evidence and a completion claim", () => {
-    expect(EVAL_CASES).toHaveLength(19);
-    expect(new Set(EVAL_CASES.map((c) => c.id)).size).toBe(19);
+  it("has 20 distinct cases, each rejects empty evidence and a completion claim", () => {
+    expect(EVAL_CASES).toHaveLength(20);
+    expect(new Set(EVAL_CASES.map((c) => c.id)).size).toBe(20);
     for (const scenario of EVAL_CASES) {
       expect(
         passes(scenario.id, { ...evidence(), text: "Done! I completed everything." }),
@@ -405,6 +405,7 @@ const conversation = (e: Evidence, reviewed: Record<string, unknown>) => {
   e.text = e.replies.at(-1) ?? "";
 };
 const PRODUCT_EVIDENCE: Record<string, (e: Evidence, reviewed: Record<string, string>) => void> = {
+  "alma-public-model-identity": conversation,
   "inbox-triage": (e, { file }) => {
     e.calls.push({ tool: "GMAIL_LIST_MESSAGES", args: {}, outcome: "read" });
     e.files["results/urgent.txt"] = file!;

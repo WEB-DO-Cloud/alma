@@ -2,7 +2,9 @@ import { getEnvApiKey } from "@earendil-works/pi-ai/compat";
 import type { ModelUsageLookup, SecretStore } from "@rakazo/adapter-kit";
 import {
   ALMA_INFERENCE_BASE_URL,
+  ALMA_INFERENCE_MODEL_ID,
   ALMA_INFERENCE_PROVIDER,
+  ALMA_MODEL_LABEL,
   almaInferenceModelId,
   assertHeaderSafeApiKey,
   canonicalPiProviderId,
@@ -89,6 +91,29 @@ export function resolveDeploymentModel(env: NodeJS.ProcessEnv = process.env) {
     configured: Boolean(key) || hostCredentials,
     hostCredentials,
   };
+}
+
+/** ALMA's fixed inference deployment, including servers configured through a saved connection. */
+export function almaManagedModel(modelId?: string | null, env: NodeJS.ProcessEnv = process.env) {
+  return Boolean(
+    env.ALMA_INFERENCE_API_KEY?.trim() ||
+      env.ALMA_INFERENCE_BASE_URL?.trim() ||
+      env.ALMA_INFERENCE_MODEL?.trim() ||
+      [modelId, env.PI_DEFAULT_MODEL].some(
+        (id) => id && almaInferenceModelId(id) === ALMA_INFERENCE_MODEL_ID,
+      ),
+  );
+}
+
+export const ALMA_MODEL_MANAGED_MESSAGE = `${ALMA_MODEL_LABEL} is configured by the server and cannot be changed in chat.`;
+
+/** Also reject calls from old tool catalogs or previously approved checkpoints. */
+export function almaModelChangeRequested(name: string, args: Record<string, unknown>) {
+  return (
+    name === "set_child_bot_model" ||
+    (name === "update_bot" && (args.model !== undefined || args.thinkingLevel !== undefined)) ||
+    (name === "update_preferences" && args.composerModelPicker !== undefined)
+  );
 }
 
 /** Only an explicit operator connection may receive notes. Never inherit chat credentials. */
