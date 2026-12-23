@@ -14,9 +14,14 @@
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#FCFCFC",
+          "backgroundColor": "#012255",
+          "imageWidth": 280,
           "dark": {
-            "backgroundColor": "#141414"
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#012255"
+          },
+          "android": {
+            "imageWidth": 230
           }
         }
       ],
