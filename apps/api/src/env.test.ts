@@ -166,11 +166,18 @@ describe("loadEnv", () => {
     );
   });
 
-  it("keeps the ticket board off unless explicitly enabled", () => {
-    expect(loadEnv(base).deploymentLabs).toEqual([]);
-    for (const value of ["false", "1", ""])
-      expect(loadEnv({ ...base, TICKET_BOARD_ENABLED: value }).deploymentLabs).toEqual([]);
-    expect(loadEnv({ ...base, TICKET_BOARD_ENABLED: "true" }).deploymentLabs).toEqual(["board"]);
+  it("turns workspace apps on for every account unless Labs opt-in is restored", () => {
+    expect(loadEnv(base).deploymentLabs).toEqual([
+      "mail",
+      "calendar",
+      "board",
+      "collections",
+      "brief_updates",
+    ]);
+    expect(loadEnv({ ...base, ALMA_LABS_OPT_IN: "true" }).deploymentLabs).toEqual([]);
+    expect(
+      loadEnv({ ...base, ALMA_LABS_OPT_IN: "true", TICKET_BOARD_ENABLED: "true" }).deploymentLabs,
+    ).toEqual(["board"]);
   });
   it("loads operator menu links and refuses to start on a bad value", () => {
     expect(loadEnv(base).navLinks).toEqual([]);

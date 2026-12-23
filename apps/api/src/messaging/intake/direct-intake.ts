@@ -27,6 +27,7 @@ import type { ProvisionedMessagingIdentity } from "@rakazo/db";
 import {
   accountDeactivated,
   advanceLastInboundAt,
+  bindWhatsAppBusinessIdentity,
   SpaceDeletionInProgressError,
   spacePaused,
 } from "@rakazo/db";
@@ -235,10 +236,35 @@ async function prepareDirectEvent(
   const text = [event.content, event.mediaUrl].filter(Boolean).join("\n");
 
   const where = { provider_address: { provider: event.provider, address: event.from } } as const;
-  const existing = await deps.prisma.messagingIdentity.findUnique({ where });
+  let existing = await deps.prisma.messagingIdentity.findUnique({ where });
+  if (
+    !existing &&
+    event.provider === "whatsapp-business" &&
+    event.installationId &&
+    event.installationBotId &&
+    event.installationSpaceId &&
+    event.installationUserId
+  ) {
+    await bindWhatsAppBusinessIdentity(deps.prisma, {
+      address: event.from,
+      displayName: senderName(event),
+      dmThreadId: event.threadId,
+      inboundAt: event.sentAt,
+      installationId: event.installationId,
+      spaceId: event.installationSpaceId,
+      botId: event.installationBotId,
+      userId: event.installationUserId,
+    });
+    existing = await deps.prisma.messagingIdentity.findUnique({ where });
+  }
   if (existing && event.installationSpaceId && existing.spaceId !== event.installationSpaceId)
     return null;
-  if (existing && event.installationUserId && existing.userId !== event.installationUserId)
+  if (
+    existing &&
+    event.installationUserId &&
+    existing.userId !== event.installationUserId &&
+    event.provider !== "whatsapp-business"
+  )
     return null;
   // A deactivated person's chat apps act for nobody: no commands, messages or links. A paused
   // Space drops what reaches it, so nothing waits to replay when it resumes.

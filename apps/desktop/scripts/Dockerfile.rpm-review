@@ -5,6 +5,8 @@ COPY package.rpm /tmp/alma.rpm
 COPY smoke-linux-format-window.sh /usr/local/bin/smoke-linux-format-window
 RUN dnf install -y /tmp/alma.rpm xorg-x11-server-Xvfb xorg-x11-xauth xdotool shadow-utils procps-ng util-linux dbus-x11 && \
     rpm -qp --qf '%{NAME}' /tmp/alma.rpm > /usr/local/share/alma-review-package && \
+    sandbox=$(rpm -ql "$(cat /usr/local/share/alma-review-package)" | grep '/chrome-sandbox$' | head -n1) && \
+    if [ -n "$sandbox" ]; then chown root:root "$sandbox" && chmod 4755 "$sandbox"; fi && \
     useradd --create-home review && chmod 755 /usr/local/bin/smoke-linux-format-window && \
     dnf clean all && rm /tmp/alma.rpm
 USER review

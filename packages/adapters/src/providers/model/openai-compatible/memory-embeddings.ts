@@ -30,7 +30,26 @@ export async function memorySimilarities(
 ) {
   if (notes.length > 2048) throw Error("Too many memory entries");
   const { modelId: model, baseUrl: base, apiKey } = connection;
-  const send = createOpenAiCompatibleFetch(transport, undefined, { allowPrivate: true });
+  const { privacyFetch, privacyGatewayFromEnv, PrivacyGatewayError } = await import(
+    "../../../privacy/privacy-gateway.js"
+  );
+  const privacy = privacyGatewayFromEnv();
+  if (process.env.PRIVACY_GATEWAY_REQUIRED === "true" && !privacy) {
+    throw new PrivacyGatewayError("Privacy gateway is required");
+  }
+  const baseSend = createOpenAiCompatibleFetch(transport, undefined, { allowPrivate: true });
+  const send = privacy
+    ? privacyFetch(
+        baseSend,
+        privacy,
+        {
+          organizationId: context.userId,
+          spaceId: context.spaceId,
+          requestId: context.botId ?? context.spaceId,
+        },
+        { checkInferenceTarget: false },
+      )
+    : baseSend;
   const { signal } = context;
   signal?.throwIfAborted();
   const prefix = JSON.stringify([base, model, context.spaceId, context.botId, context.userId]);

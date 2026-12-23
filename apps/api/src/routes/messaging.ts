@@ -549,6 +549,24 @@ export function messagingRoutes(ctx: RouterContext) {
           return { ok: true as const };
         }),
       },
+      whatsappBusiness: {
+        list: authed.messaging.whatsappBusiness.list.handler(async ({ context }) => {
+          if (!deps.whatsappBusiness) return { available: false, connections: [] };
+          return {
+            available: true,
+            connections: await deps.whatsappBusiness.list(context.actor),
+          };
+        }),
+        save: authed.messaging.whatsappBusiness.save.handler(async ({ context, input }) => {
+          if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+          return deps.whatsappBusiness.save(context.actor, input);
+        }),
+        remove: authed.messaging.whatsappBusiness.remove.handler(async ({ context, input }) => {
+          if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+          await deps.whatsappBusiness.remove(context.actor, input.id);
+          return { ok: true as const };
+        }),
+      },
       deployment: {
         list: authed.messaging.deployment.list.handler(async ({ context }) => {
           await requireMessagingAccess(deps, context.actor.userId);

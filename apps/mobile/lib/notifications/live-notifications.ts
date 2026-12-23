@@ -6,7 +6,7 @@ import { apiBaseWarning, normalizeApiBase } from "../api/endpoint";
 import { serverHeaders } from "../api/server-headers";
 import { getActiveUiLocale } from "../i18n/i18n";
 
-export interface LiveNotificationSettings {
+interface LiveNotificationSettings {
   liveConnection: boolean;
   messages: boolean;
   scheduledTasks: boolean;
@@ -14,7 +14,7 @@ export interface LiveNotificationSettings {
 }
 
 export const DEFAULT_LIVE_NOTIFICATION_SETTINGS: LiveNotificationSettings = {
-  liveConnection: false,
+  liveConnection: true,
   messages: true,
   scheduledTasks: true,
   needsAttention: true,

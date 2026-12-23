@@ -211,9 +211,7 @@ it("shows a readable run error with raw details, while preserving send errors", 
   const runError = '429: {"message":"Too many requests","metadata":{"provider":"OpenRouter"}}';
   renderComposer(async () => true, { runError, runErrorId: "failed-run" });
   const error = container?.querySelector('[data-testid="composer-error"]');
-  expect(error?.textContent).toContain(
-    "Your OpenRouter is rate limiting requests. Try again shortly.",
-  );
+  expect(error?.textContent).toContain("ALMAv1.0 is rate limiting requests. Try again shortly.");
   const disclosure = error?.querySelector('[data-slot="disclosure"]');
   const trigger = disclosure?.querySelector<HTMLButtonElement>("button");
   expect(trigger?.getAttribute("aria-expanded")).toBe("false");

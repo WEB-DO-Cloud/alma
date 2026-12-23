@@ -27,6 +27,23 @@ describe("resolveDeploymentModel", () => {
     vi.unstubAllEnvs();
   });
 
+  it("uses the ALMA Munito endpoint and strips an @eu suffix", () => {
+    expect(
+      resolveDeploymentModel({
+        ALMA_INFERENCE_API_KEY: "alma-key",
+        ALMA_INFERENCE_MODEL: "deepseek-ai/deepseek-v4.1-flash-1214@eu",
+        OPENROUTER_API_KEY: "or-key",
+      }),
+    ).toEqual({
+      provider: "openai-compatible",
+      model: "deepseek-ai/deepseek-v4.1-flash-1214",
+      key: "alma-key",
+      configured: true,
+      hostCredentials: false,
+      baseUrl: "https://api.eu.munito.ai/inference/v1",
+    });
+  });
+
   it("pairs the deployment model key with the provider it belongs to", () => {
     const both = {
       OPENROUTER_API_KEY: "or-key",

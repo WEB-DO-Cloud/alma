@@ -86,7 +86,7 @@ describe("model server check", () => {
     );
     expect(paths).toEqual(["/v1/models"]);
     expect(normalizeRunError(checked).summary).toBe(
-      "Your model provider couldn't be reached. Check that it's running.",
+      "ALMAv1.0 couldn't be reached. Check that it's running.",
     );
     expectSameMeaning(error, checked);
   });

@@ -42,6 +42,7 @@ import { useSpaceQueries } from "../../lib/query/query";
 export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivElement | null> }) {
   const { t, i18n } = useLingui();
   const queries = useSpaceQueries();
+  const me = useQuery(queries.me.queryOptions()).data;
   const [range, setRange] = useState<UsageDateRange>("30d");
   // Usage is the account's; a Space is picked only to break it down.
   const spaces = useOwnSpaces();
@@ -92,7 +93,10 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
     count: number,
     figure,
     date: dayLabel,
-  } = usageFormatters(i18n.locale, data?.overTimeUnit ?? "day");
+  } = usageFormatters(i18n.locale, data?.overTimeUnit ?? "day", {
+    currency: me?.displayCurrency,
+    usdToDopRate: me?.usdToDopRate,
+  });
 
   const ranges: { id: UsageDateRange; label: string }[] = [
     { id: "today", label: t`Today` },

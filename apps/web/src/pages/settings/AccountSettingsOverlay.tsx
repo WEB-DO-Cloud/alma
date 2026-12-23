@@ -56,7 +56,6 @@ import { keepTimezone } from "../../lib/locale/kept-timezone";
 import { timezoneOptions } from "../../lib/locale/local-timezone";
 import type { UiLocale } from "../../lib/locale/ui-locale";
 import { UI_LOCALES } from "../../lib/locale/ui-locale";
-import { desktopBridge } from "../../lib/platform/desktop";
 import type { BotsSidebarDensity } from "../../lib/preferences/bots-sidebar-density-pref";
 import { botsSidebarDensityPreference } from "../../lib/preferences/bots-sidebar-density-pref";
 import { chatPreferencesQuery } from "../../lib/preferences/chat-preferences";
@@ -66,7 +65,6 @@ import type { RpcClient } from "../../lib/query/rpc";
 import { authErrorText } from "../../lib/query/user-error";
 import { useOrganizations } from "../../lib/spaces/organizations";
 import { AppearancePicker } from "./AppearancePicker";
-import { AppIconPicker } from "./AppIconPicker";
 import { ServerAdminRow } from "./ServerAdminRow";
 
 export type SettingsGeneralProps = {
@@ -300,7 +298,6 @@ export function GeneralSettingsPanels({
 
       <SettingsGroup title={<Trans>Preferences</Trans>}>
         <SettingsRow label={<Trans>Appearance</Trans>} control={<AppearancePicker />} />
-        <AppIconPicker />
         <SettingsRow
           label={
             <span id={sidebarDensityLabelId}>
@@ -416,17 +413,6 @@ export function GeneralSettingsPanels({
           />
         ) : null}
       </SettingsGroup>
-
-      {desktopBridge() && me?.chatPreferences?.notificationSounds !== undefined ? (
-        <SettingsGroup title={<Trans>Notifications</Trans>}>
-          <SettingsSwitchRow
-            label={<Trans>Sound for alerts that need attention</Trans>}
-            checked={me.chatPreferences.notificationSounds}
-            disabled={chatSaveDisabled}
-            onCheckedChange={(notificationSounds) => chatSave.run({ notificationSounds })}
-          />
-        </SettingsGroup>
-      ) : null}
 
       <TrustedLinkSitesSettings />
 

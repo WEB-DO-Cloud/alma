@@ -48,6 +48,8 @@ export const translateRunError: RunErrorTranslator = (message, values) => {
         message: "This model's image limit is {limit}. Send fewer images or choose another model.",
         values,
       });
+    case "ALMAv1.0":
+      return "ALMAv1.0";
     case "Your OpenRouter":
       return i18n._({ id: "Your OpenRouter", message: "Your OpenRouter", values });
     case "Your OpenAI":

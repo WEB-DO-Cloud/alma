@@ -188,6 +188,7 @@ export {
 export * from "./messaging/team-chat/team-chat-judge.js";
 export { renderTeamChatEngagementPrompt } from "./messaging/team-chat/team-chat-judge.prompt.js";
 export * from "./messaging/team-chat/team-chat-messaging.js";
+export * from "./messaging/whatsapp-business-installations.js";
 export { approvedModelCreditOffering, modelCreditOfferings } from "./model-credits/offerings.js";
 export {
   approvedModelCreditCatalogEntry,
@@ -235,6 +236,7 @@ export {
   PhoneCallService,
 } from "./phone-calls/phone-call-service.js";
 export { configuredPhoneCalls } from "./phone-calls/telephony-provider.js";
+export * from "./privacy/privacy-gateway.js";
 export { configuredBillingProviders } from "./providers/billing/configured.js";
 export { GooglePlayBillingProvider } from "./providers/billing/google-play/google-play-billing.js";
 export { GooglePlayEmulator } from "./providers/billing/google-play/google-play-emulator.js";

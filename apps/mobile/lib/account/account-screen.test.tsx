@@ -541,11 +541,7 @@ it("leaves existing chat choices intact and offers withdrawal only under Account
     composerModelPicker: true,
     notificationSounds: false,
   });
-  expect(
-    screen
-      .querySelector('[aria-label="Sound for alerts that need attention"]')
-      ?.getAttribute("aria-checked"),
-  ).toBe("false");
+  expect(screen.querySelector('[aria-label="Sound for alerts that need attention"]')).toBeNull();
   expect(rpc).not.toHaveBeenCalledWith("preferences/update", expect.anything(), expect.anything());
 });
 it("keeps withdrawal reachable", async () => {
@@ -1060,17 +1056,9 @@ it.each([true, false])("labels mobile Usage with catalog available: %s", async (
   try {
     const view = await renderAccount();
     await act(flush);
-    expect(view.screen.textContent).toContain("Local Chat");
-    if (available) {
-      const custom = view.button("Local Chat")!;
-      expect(custom.dataset.detail).not.toContain("openai-compatible");
-      expect(custom.dataset.detail).toContain("3+ tokens");
-      expect(custom.dataset.value).toBe("$0.00+");
-      expect(view.button("Fast")?.dataset.detail).toContain("Vendor AI");
-      expect(view.button("Unlisted model")).toBeDefined();
-    } else {
-      expect(view.screen.textContent).toContain("Model name unavailable");
-    }
+    expect(view.screen.textContent).toContain("ALMAv1.0");
+    expect(view.screen.textContent).not.toContain("Local Chat");
+    expect(view.screen.textContent).not.toContain("Vendor AI");
   } finally {
     account.params = {};
     vi.mocked(rpc).mockImplementation(fallback);

@@ -568,7 +568,14 @@ async function resolveModelKeyMaterial(
       redact: [],
     };
   }
-  return { apiKey: operatorModelKey(deps, provider), redact: [] };
+  const deployment = resolveDeploymentModel();
+  return {
+    apiKey: operatorModelKey(deps, provider),
+    ...(deployment.provider === provider && "baseUrl" in deployment && deployment.baseUrl
+      ? { baseUrl: deployment.baseUrl }
+      : {}),
+    redact: [],
+  };
 }
 
 /**

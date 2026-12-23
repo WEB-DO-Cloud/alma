@@ -11,7 +11,7 @@ for (const [name, details, summary] of [
   [
     "model-overload",
     '503: {"message":"Service temporarily overloaded"}',
-    "Your model provider is overloaded right now. Try again in a moment.",
+    "ALMAv1.0 is overloaded right now. Try again in a moment.",
   ],
 ] as const) {
   test(`${name} offers Try again beside Choose a model`, async ({ page }, testInfo) => {

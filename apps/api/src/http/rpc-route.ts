@@ -1,6 +1,6 @@
 import { getRouter, isProcedure, ORPCError, onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { NATIVE_DEVICE_HEADER } from "@rakazo/contracts";
+import { NATIVE_DEVICE_HEADER, trustedCountryCode } from "@rakazo/contracts";
 import { databaseOutage } from "@rakazo/db";
 import { enrichLogContext } from "@rakazo/logging";
 import type { Hono } from "hono";
@@ -41,7 +41,7 @@ export function mountRpcRoute(
   app: Hono,
   router: ReturnType<typeof createRouter>,
   requestSession: ReturnType<typeof requestSessions>["requestSession"],
-  env: Pick<AppEnv, "minimumClientBuilds" | "maxUploadSizeBytes"> &
+  env: Pick<AppEnv, "minimumClientBuilds" | "maxUploadSizeBytes" | "countryHeader"> &
     Parameters<typeof isTrustedOrigin>[1],
 ) {
   const rpc = new RPCHandler(router, {
@@ -91,6 +91,7 @@ export function mountRpcRoute(
         browserSessionCookie: c.req.header("authorization") ? undefined : c.req.header("cookie"),
         desktopDevice: desktopDeviceRequest(c.req.raw),
         nativeSessionId: nativeDeviceRequest(c.req.raw) ? session?.sessionId : undefined,
+        country: trustedCountryCode(c.req.header(env.countryHeader ?? "cf-ipcountry")),
         signal: c.req.raw.signal,
         // Same user in the same space, so leaving the space also ends a stream.
         // A database failure rejects this check; only a missing membership is unauthorized.

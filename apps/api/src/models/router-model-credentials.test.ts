@@ -720,7 +720,7 @@ describe("model credential persistence", () => {
   it("checks the chosen model with the new key before saving it", async () => {
     const { deps, handler } = persistDeps();
     const check = vi.fn(async () => {
-      throw new Error("Your model provider denied access to this model.");
+      throw new Error("ALMAv1.0 denied access to this model.");
     });
     Object.assign(deps, { modelConnectionCheck: check });
 
@@ -731,7 +731,7 @@ describe("model credential persistence", () => {
 
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toMatchObject({
-      json: { code: "BAD_REQUEST", message: "Your model provider denied access to this model." },
+      json: { code: "BAD_REQUEST", message: "ALMAv1.0 denied access to this model." },
     });
     // No model chosen: the provider's recommended default is the one checked.
     expect(check).toHaveBeenCalledWith(

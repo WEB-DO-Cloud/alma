@@ -98,7 +98,7 @@ describe("normalizeRunError", () => {
     const details =
       '403: {"message":"Key limit exceeded (weekly limit). Manage it using https://openrouter.ai/workspaces/default/keys/<long hash> $20.05 of $20.00 used; resets 2026-10-12T00:00:00.000Z.","code":403,"metadata":{"limit_source":"openrouter_key_limit"}}';
     expect(normalizeRunError(details)).toMatchObject({
-      summary: "Your OpenRouter key hit its weekly limit. Resets Oct 12.",
+      summary: "ALMAv1.0 key hit its weekly limit. Resets Oct 12.",
       details,
     });
   });
@@ -106,85 +106,79 @@ describe("normalizeRunError", () => {
   it.each([
     [
       '{"error":{"message":"Insufficient credits","code":402,"metadata":{"provider_name":"OpenAI"}}}',
-      "Your OpenAI reached its credit limit.",
+      "ALMAv1.0 reached its credit limit.",
     ],
     [
       '403: {"message":"Monthly spending limit exceeded","metadata":{"reset_at":"2026-11-01T00:00:00Z"}}',
-      "Your model provider reached its monthly spending limit. Resets Nov 1.",
+      "ALMAv1.0 reached its monthly spending limit. Resets Nov 1.",
     ],
     [
       '429: {"message":"Too many requests"}',
-      "Your model provider is rate limiting requests. Try again shortly.",
+      "ALMAv1.0 is rate limiting requests. Try again shortly.",
     ],
     [
       '{"error":{"type":"rate_limit_error","message":"Slow down","metadata":{"provider":"Anthropic"}}}',
-      "Your Anthropic is rate limiting requests. Try again shortly.",
+      "ALMAv1.0 is rate limiting requests. Try again shortly.",
     ],
     [
       '401: {"message":"Incorrect API key: sk-fake-placeholder; https://api.openai.com"}',
-      "Your OpenAI rejected the API key. Check your connection settings.",
+      "ALMAv1.0 rejected the API key. Check your connection settings.",
     ],
     [
       '403: {"message":"Unauthorized API key"}',
-      "Your model provider rejected the API key. Check your connection settings.",
+      "ALMAv1.0 rejected the API key. Check your connection settings.",
     ],
     [
       '{"error":{"type":"authentication_error","message":"Invalid key"}}',
-      "Your model provider rejected the API key. Check your connection settings.",
+      "ALMAv1.0 rejected the API key. Check your connection settings.",
     ],
     [
       "400 checking third-party user token: Personal Access Tokens are not supported for this endpoint",
-      "Your model provider rejected the API key. Check your connection settings.",
+      "ALMAv1.0 rejected the API key. Check your connection settings.",
     ],
     [
       '404: {"error":{"message":"Model fake-model does not exist"}}',
-      "Your model provider can't run this model.",
+      "ALMAv1.0 can't run this model.",
     ],
-    ['{"error":{"code":"model_not_found"}}', "Your model provider can't run this model."],
+    ['{"error":{"code":"model_not_found"}}', "ALMAv1.0 can't run this model."],
     [
       '400 {"status":400,"title":"Bad Request","detail":"Function id \'example-function\': DEGRADED function cannot be invoked"}',
-      "Your model provider can't run this model.",
+      "ALMAv1.0 can't run this model.",
     ],
     [
       '400: {"message":"Model example is not a chat model; call /v1/example instead of /v1/chat/completions","type":"invalid_request_error"}',
-      "Your model provider can't run this model.",
+      "ALMAv1.0 can't run this model.",
     ],
     [
       'openai-compatible API error (400): {"message":"example:27b is a decision model and only supports /v1/example (ref: <ref-id>)","type":"invalid_request_error","param":null,"code":null}',
-      "Your model provider can't run this model.",
+      "ALMAv1.0 can't run this model.",
     ],
     [
       "Prompt tokens limit exceeded: 11298 > 992. To increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account",
-      "Your OpenRouter reached its credit limit.",
+      "ALMAv1.0 reached its credit limit.",
     ],
     [
       '400: {"type":"server_error","message":"Upstream request failed: This example model requires Global regions. Select Global in your workspace\'s Privacy settings to use it."}',
-      "Your model provider can't run this model.",
+      "ALMAv1.0 can't run this model.",
     ],
     [
       '400: {"type":"invalid_request_error","message":"This example model is hosted outside Europe and the United States. Select Global in your workspace\'s privacy settings to use it."}',
-      "Your model provider can't run this model.",
+      "ALMAv1.0 can't run this model.",
     ],
     ["SAFETY margin exceeded", "The model provider returned an error."],
-    ["Request timed out", "Your model provider took too long to respond. Try again."],
-    [
-      '504: {"message":"Gateway error"}',
-      "Your model provider took too long to respond. Try again.",
-    ],
+    ["Request timed out", "ALMAv1.0 took too long to respond. Try again."],
+    ['504: {"message":"Gateway error"}', "ALMAv1.0 took too long to respond. Try again."],
     [
       // The gateway answered; only its own upstream never took the connection.
       '504: {"error":{"message":"Upstream connection failed (UND_ERR_CONNECT_TIMEOUT)"}}',
-      "Your model provider took too long to respond. Try again.",
+      "ALMAv1.0 took too long to respond. Try again.",
     ],
     [
       '403: {"message":"This model requires you to upgrade to a paid plan"}',
-      "Your model provider denied access to this model.",
+      "ALMAv1.0 denied access to this model.",
     ],
-    [
-      '403: {"message":"Policy blocked the request"}',
-      "Your model provider denied access to this model.",
-    ],
-    ['404: {"message":"Route not found"}', "Your model provider can't run this model."],
+    ['403: {"message":"Policy blocked the request"}', "ALMAv1.0 denied access to this model."],
+    ['404: {"message":"Route not found"}', "ALMAv1.0 can't run this model."],
     [
       "500: {malformed https://example.test/keys/fake-key-id",
       "The model provider returned an error.",
@@ -196,7 +190,7 @@ describe("normalizeRunError", () => {
     ],
     [
       "OpenRouter key limit exceeded (weekly). Manage https://example.test/keys/fake-key-id",
-      "Your OpenRouter key hit its weekly limit.",
+      "ALMAv1.0 key hit its weekly limit.",
     ],
     ["", "The model provider returned an error."],
     ["Internal server error", "Something went wrong. Try again."],
@@ -210,7 +204,7 @@ describe("normalizeRunError", () => {
     '429: {"error":{"type":"rate_limit_error","message":"API key rate limit exceeded"}}',
   ])("recognizes per-key rate limits: %s", (details) => {
     expect(normalizeRunError(details).summary).toBe(
-      "Your model provider is rate limiting requests. Try again shortly.",
+      "ALMAv1.0 is rate limiting requests. Try again shortly.",
     );
   });
 
@@ -226,7 +220,7 @@ describe("normalizeRunError", () => {
       normalizeRunError(
         '429: {"error":{"type":"rate_limit_error","code":"insufficient_quota","message":"Insufficient quota"}}',
       ).summary,
-    ).toBe("Your model provider reached its credit limit.");
+    ).toBe("ALMAv1.0 reached its credit limit.");
   });
 
   it("translates templates and formats reset dates in the selected locale", () => {
@@ -234,7 +228,7 @@ describe("normalizeRunError", () => {
       const template =
         (
           {
-            "Your model provider": "Dein Modellanbieter",
+            "ALMAv1.0": "Dein Modellanbieter",
             "{provider} key hit its weekly limit.":
               "{provider}: wöchentliches Schlüssellimit erreicht.",
             "{summary} Resets {date}.": "{summary} Zurückgesetzt am {date}.",
@@ -261,14 +255,14 @@ describe("normalizeRunError", () => {
   it("ignores malformed reset dates", () => {
     expect(
       normalizeRunError('403: {"message":"Key limit exceeded; resets not-a-date"}').summary,
-    ).toBe("Your model provider key hit its limit.");
+    ).toBe("ALMAv1.0 key hit its limit.");
   });
 
   describe("overloaded, too-long and dropped-connection failures", () => {
-    const overloaded = "Your model provider is overloaded right now. Try again in a moment.";
+    const overloaded = "ALMAv1.0 is overloaded right now. Try again in a moment.";
     const tooLong =
       "This conversation is too long for the model. Retrying won't help. Start a new chat or shorten your message.";
-    const tookTooLong = "Your model provider took too long to respond. Try again.";
+    const tookTooLong = "ALMAv1.0 took too long to respond. Try again.";
 
     it.each([
       [
@@ -277,7 +271,7 @@ describe("normalizeRunError", () => {
       ],
       [
         '{"error":{"type":"overloaded_error","message":"Overloaded","metadata":{"provider":"Anthropic"}}}',
-        "Your Anthropic is overloaded right now. Try again in a moment.",
+        "ALMAv1.0 is overloaded right now. Try again in a moment.",
       ],
       ['503: {"message":"Service Unavailable"}', overloaded],
       ["Model instance is draining, retry against the next instance", overloaded],
@@ -286,7 +280,7 @@ describe("normalizeRunError", () => {
       ["HTTP 503 unavailable", overloaded],
       [
         '502: {"message":"Gateway error","metadata":{"provider":"OpenAI"}}',
-        "Your OpenAI is overloaded right now. Try again in a moment.",
+        "ALMAv1.0 is overloaded right now. Try again in a moment.",
       ],
       ["Codex error: Our servers are currently overloaded. Please try again later.", overloaded],
       [
@@ -351,7 +345,7 @@ describe("normalizeRunError", () => {
       "Request timed out.: Connect Timeout Error (attempted address: 192.168.1.20:8000, timeout: 30000ms) (UND_ERR_CONNECT_TIMEOUT)",
     ])("says an unreachable provider %s should be checked", (details) => {
       expect(classify(details)).toEqual({
-        summary: "Your model provider couldn't be reached. Check that it's running.",
+        summary: "ALMAv1.0 couldn't be reached. Check that it's running.",
         details,
       });
     });
@@ -360,14 +354,14 @@ describe("normalizeRunError", () => {
       [
         '429: {"message":"Request too large for gpt-4o on tokens per min (TPM): Limit 30000, Requested 50000."}',
         {
-          summary: "Your model provider is rate limiting requests. Try again shortly.",
+          summary: "ALMAv1.0 is rate limiting requests. Try again shortly.",
           kind: "rate",
         },
       ],
       [
         "Rate limit reached for example-model in organization org-example on tokens per min (TPM): Limit 60000, Used 51552, Requested 12568. Please try again in 4.12s. You can increase your rate limit by adding a payment method to your account at https://platform.openai.com/account/billing.",
         {
-          summary: "Your OpenAI is rate limiting requests. Try again shortly.",
+          summary: "ALMAv1.0 is rate limiting requests. Try again shortly.",
           kind: "rate",
         },
       ],
@@ -450,7 +444,7 @@ describe("normalizeRunError", () => {
       '400 {"type":"error","error":{"type":"invalid_request_error","message":"This API key is not scoped to a workspace."}}',
     ])("sends a rejected key to the connection: %s", (details) => {
       expect(normalizeRunError(details)).toMatchObject({
-        summary: "Your model provider rejected the API key. Check your connection settings.",
+        summary: "ALMAv1.0 rejected the API key. Check your connection settings.",
         kind: "auth",
         recovery: "connection",
       });
@@ -471,7 +465,7 @@ describe("normalizeRunError", () => {
       '400: {"type":"invalid_request_error","message":"This example model trains on request data. Turn on \\"Allow paid endpoints that train on request data\\" at https://example.test/settings/privacy to use it."}',
     ])("explains a provider refusing the model to the account: %s", (details) => {
       expect(normalizeRunError(details)).toMatchObject({
-        summary: "Your model provider denied access to this model.",
+        summary: "ALMAv1.0 denied access to this model.",
         kind: "access",
         recovery: "model",
       });
@@ -677,7 +671,7 @@ it.each(["2026-10-19T00:00:00Z", "2026-10-20T00:00:00Z", "not-a-date"])(
         "en",
         Date.parse("2026-10-20T00:00:00Z"),
       ).summary,
-    ).toBe("Your OpenRouter key hit its weekly limit.");
+    ).toBe("ALMAv1.0 key hit its weekly limit.");
   },
 );
 it("keeps a future reset and identifies recovery", () => {
@@ -689,7 +683,7 @@ it("keeps a future reset and identifies recovery", () => {
       Date.parse("2026-10-20T00:00:00Z"),
     ),
   ).toMatchObject({
-    summary: "Your OpenRouter key hit its weekly limit. Resets Oct 21.",
+    summary: "ALMAv1.0 key hit its weekly limit. Resets Oct 21.",
     recovery: "connection",
   });
   expect(normalizeRunError('401: {"message":"Invalid API key"}').recovery).toBe("connection");
@@ -704,7 +698,7 @@ it.each([
 ])("keeps request quotas as rate limits: %s", (message) => {
   const error = normalizeRunError(`429: ${JSON.stringify({ message })}`);
   expect(error).toMatchObject({
-    summary: "Your model provider is rate limiting requests. Try again shortly.",
+    summary: "ALMAv1.0 is rate limiting requests. Try again shortly.",
     kind: "rate",
   });
   expect(error.recovery).toBeUndefined();
@@ -728,7 +722,7 @@ it.each(["2026-02-29", "2026-02-30", "2026-04-31", "2026-02-30T12:00:00Z"])(
         "en",
         Date.parse("2026-01-01T00:00:00Z"),
       ).summary,
-    ).toBe("Your OpenRouter key hit its weekly limit.");
+    ).toBe("ALMAv1.0 key hit its weekly limit.");
   },
 );
 it("retains a valid future leap-day reset", () => {
@@ -739,7 +733,7 @@ it("retains a valid future leap-day reset", () => {
       "en",
       Date.parse("2028-02-28T00:00:00Z"),
     ).summary,
-  ).toBe("Your OpenRouter key hit its weekly limit. Resets Feb 29.");
+  ).toBe("ALMAv1.0 key hit its weekly limit. Resets Feb 29.");
 });
 
 it.each([
@@ -839,7 +833,7 @@ it.each([
   "ResourceExhausted: Worker local total request limit reached (4358/16)",
 ])("reads a provider concurrency limit as rate limiting: %s", (details) => {
   expect(normalizeRunError(details)).toMatchObject({
-    summary: "Your model provider is rate limiting requests. Try again shortly.",
+    summary: "ALMAv1.0 is rate limiting requests. Try again shortly.",
     kind: "rate",
   });
 });
@@ -1003,7 +997,7 @@ describe("the one action that fixes a failed run", () => {
         '403: {"message":"Key limit exceeded (weekly limit). Manage it using https://example.test/keys/fake-key-id $5.01 of $5.00 used; resets 2026-10-12T00:00:00.000Z.","code":403,"metadata":{"limit_source":"openrouter_key_limit"}}',
       ),
     ).toEqual({
-      summary: "Your OpenRouter key hit its weekly limit. Resets Oct 12.",
+      summary: "ALMAv1.0 key hit its weekly limit. Resets Oct 12.",
       kind: "key",
       period: "weekly",
       recovery: "connection",
@@ -1024,7 +1018,7 @@ describe("the one action that fixes a failed run", () => {
       })}`;
     const tomorrow = Date.parse("2026-10-02T00:00:00Z");
     expect(normalizeRunError(daily(tomorrow), undefined, "en", now)).toMatchObject({
-      summary: "Your OpenRouter reached its daily credit limit. Resets Oct 2.",
+      summary: "ALMAv1.0 reached its daily credit limit. Resets Oct 2.",
       kind: "credit",
       period: "daily",
       recovery: "model",
@@ -1083,7 +1077,7 @@ describe("the one action that fixes a failed run", () => {
     "Invalid inference request. Check the model's supported parameters and input limits.",
   ])("offers another model when the provider cannot run it: %s", (details) => {
     expect(action(details)).toMatchObject({
-      summary: "Your model provider can't run this model.",
+      summary: "ALMAv1.0 can't run this model.",
       kind: "model",
       recovery: "model",
     });

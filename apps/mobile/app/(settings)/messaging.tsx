@@ -59,6 +59,7 @@ export default function MessagingSettings() {
     formRead(rpcQuery("messaging/connections/list")),
     formRead(rpcQuery("spaces/list")),
     formRead(rpcQuery("messaging/personal/list")),
+    formRead(rpcQuery("messaging/whatsappBusiness/list")),
   ] as const;
   const reads = [
     useScreenQuery(definitions[0]),
@@ -68,6 +69,7 @@ export default function MessagingSettings() {
     useScreenQuery(definitions[4]),
     useScreenQuery(definitions[5]),
     useScreenQuery(definitions[6]),
+    useScreenQuery(definitions[7]),
   ] as const;
   const [
     botsRead,
@@ -77,6 +79,7 @@ export default function MessagingSettings() {
     connectionsRead,
     spacesRead,
     personalRead,
+    whatsappRead,
   ] = reads;
   // Shown together once every read this visit has answered, as one load.
   const loaded = reads.every((read) => read.isFetchedAfterMount && read.data);
@@ -89,6 +92,7 @@ export default function MessagingSettings() {
   };
   const personalConnections = (loaded && personalRead.data?.connections) || [];
   const personalAvailable = Boolean(loaded && personalRead.data?.available);
+  const whatsappConnections = (loaded && whatsappRead.data?.connections) || [];
   const channels = (loaded && channelsRead.data) || [];
   const connections = (loaded && connectionsRead.data) || [];
   const rooms = (loaded && spacesRead.data?.current.externalConversations) || [];
@@ -685,6 +689,19 @@ export default function MessagingSettings() {
           />,
           linkCode(`personal:${connection.id}`, connection.phoneNumber),
         ])}
+        {whatsappConnections.map((connection) => (
+          <SettingsRow
+            key={connection.id}
+            title={t`WhatsApp Business`}
+            detail={[connection.displayPhone, connection.botName ?? botName(connection.botId)]
+              .filter(Boolean)
+              .join(", ")}
+            trailing={rowMenu("whatsapp-business", [], () => undefined, {
+              title: t`Revoke`,
+              run: (send) => send("messaging/whatsappBusiness/remove", { id: connection.id }),
+            })}
+          />
+        ))}
         {personalAvailable &&
         personalConnections.length === 0 &&
         linkProviders.length === 0 &&

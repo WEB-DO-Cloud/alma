@@ -99,6 +99,10 @@ export interface AppEnv extends MessagingEnvironmentValues {
   /** Proxies whose forwarded client address is believed; empty means local networks. */
   trustedProxies: string[];
   clientIpHeader: string;
+  /** Edge header that carries the trusted ISO country, default cf-ipcountry. */
+  countryHeader: string;
+  /** USD to DOP conversion rate. Unset keeps DOP displays from inventing a rate. */
+  usdToDopRate?: number;
   signupsEnabled: string | undefined;
   signupAllowlist: string | undefined;
   blockDisposableEmails?: boolean;
@@ -227,6 +231,11 @@ export function withEnvOverrides(env: AppEnv, overrides: Partial<AppEnv>): AppEn
     ...overrides,
     sandboxOptions: { ...env.sandboxOptions, ...overrides.sandboxOptions },
   };
+}
+
+function parseUsdToDopRate(value: string | undefined): number | undefined {
+  const rate = Number(value?.trim());
+  return Number.isFinite(rate) && rate > 0 ? rate : undefined;
 }
 
 function userDeviceForwardOrigin(value: string | undefined): string | undefined {
@@ -405,6 +414,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       .map((value) => value.trim())
       .filter(Boolean),
     clientIpHeader: optional(source.CLIENT_IP_HEADER)?.toLowerCase() ?? "x-forwarded-for",
+    countryHeader: optional(source.ALMA_COUNTRY_HEADER)?.toLowerCase() ?? "cf-ipcountry",
+    usdToDopRate: parseUsdToDopRate(source.ALMA_USD_DOP_RATE),
     firstAccountSetup,
     signupsEnabled: source.SIGNUPS_ENABLED,
     signupAllowlist: source.SIGNUP_ALLOWLIST,

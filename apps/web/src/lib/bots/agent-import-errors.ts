@@ -6,9 +6,7 @@ import { translateRunError } from "@rakazo/i18n/run-error";
 function errorProvider(error: unknown): string {
   const data = error && typeof error === "object" && "data" in error ? error.data : undefined;
   const provider = data && typeof data === "object" && "provider" in data ? data.provider : "";
-  return typeof provider === "string" && provider
-    ? provider
-    : translateRunError("Your model provider");
+  return typeof provider === "string" && provider ? provider : translateRunError("ALMAv1.0");
 }
 
 /** Localized copy for a refused import; undefined for other errors. */

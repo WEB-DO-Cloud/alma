@@ -17,6 +17,7 @@ import {
   attachmentMaxBytes,
   attachmentMaxCount,
   canonicalPiProviderId,
+  displayCurrencyForCountry,
   LAB_FEATURES,
   modelCreditsUsd,
   resolveBotAvatarSet,
@@ -37,7 +38,7 @@ function hostCredentials(active: boolean, provider: string) {
     : { hostCredentialProvider: null, hostCredentialSource: null };
 }
 
-export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
+export async function meDto(deps: RouterDeps, actor: Actor, country?: string | null): Promise<Me> {
   const admins = deps.env.adminEmails ?? [];
   const [user, setup, configured, meetingsEnabled] = await Promise.all([
     deps.prisma.user.findUniqueOrThrow({
@@ -133,6 +134,8 @@ export async function meDto(deps: RouterDeps, actor: Actor): Promise<Me> {
     dismissedChangelogIds: [
       ...new Set([...(user.dismissedChangelogIds ?? []), ...HIDDEN_PRODUCT_CHANGELOG_IDS]),
     ],
+    displayCurrency: displayCurrencyForCountry(country),
+    ...(deps.env.usdToDopRate ? { usdToDopRate: deps.env.usdToDopRate } : {}),
   };
 }
 

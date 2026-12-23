@@ -36,13 +36,11 @@ import type { RpcClient } from "../../lib/query/rpc";
 import { selectedSpaceId } from "../../lib/query/rpc";
 import { SpaceRpcProvider } from "../../lib/query/space-rpc";
 import { useEventListener } from "../../lib/use-event-listener";
-import { ModelSettingsOverlay } from "../model-settings/ModelSettingsOverlay";
 import type { SettingsSpace } from "../shell/create-delete-dialogs";
 import type { SettingsSection } from "../shell/shell-overlay-url";
 import { ComputerSettingsPanel, GeneralSettingsPanels } from "./AccountSettingsOverlay";
 import { BillingSettingsPanel } from "./BillingSettingsPanel";
 import { LabsSettingsPanel } from "./LabsSettingsPanel";
-import { MemorySettingsOverlay } from "./MemorySettingsOverlay";
 import { MessagingSettingsPanel } from "./MessagingSettingsPanel";
 import type { OrganizationPage } from "./OrganizationSettingsPanel";
 import { OrganizationOptionsMenu, OrganizationSettingsPanel } from "./OrganizationSettingsPanel";
@@ -53,7 +51,6 @@ import { SpacesSettingsPanel } from "./SpacesSettingsPanel";
 import { useSettingsNavItems } from "./settings-nav";
 import { useSettingsSearch } from "./settings-search";
 import { UsageSettingsPanel } from "./UsageSettingsPanel";
-import { VoiceSettingsOverlay } from "./VoiceSettingsOverlay";
 
 export function SettingsOverlay({
   space,
@@ -65,8 +62,6 @@ export function SettingsOverlay({
   email,
   name,
   section: requestedSection,
-  initialModelProvider,
-  onClearInitialModelProvider,
   onSectionChange,
   onNameSaved,
   timezone,
@@ -101,9 +96,6 @@ export function SettingsOverlay({
   email?: string | null;
   name: string;
   section: SettingsSection;
-  /** Opens Models directly on this provider's connection setup form. */
-  initialModelProvider?: string | null;
-  onClearInitialModelProvider?: () => void;
   onSectionChange: (section: SettingsSection) => void;
   onNameSaved?: () => Promise<void>;
   timezone: string | null;
@@ -139,7 +131,6 @@ export function SettingsOverlay({
   const [nav, setNav] = useState<HTMLElement | null>(null);
   const [navOverflow, setNavOverflow] = useState({ previous: false, next: false });
   const usageRef = useRef<HTMLDivElement>(null);
-  const [memoryBusy, setMemoryBusy] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [organizationPage, setOrganizationPage] = useState<OrganizationPage>("main");
   // A new object holds the hint for another four seconds; null lets it go.
@@ -183,7 +174,10 @@ export function SettingsOverlay({
     (requestedSection === "messaging" && !messagingEnabled) ||
     (requestedSection === "wallet" && !paymentWalletProvider) ||
     (requestedSection === "updates" && !showUpdates) ||
-    (requestedSection === "labs" && labsAvailable.length === 0)
+    (requestedSection === "labs" && labsAvailable.length === 0) ||
+    requestedSection === "models" ||
+    requestedSection === "memory" ||
+    requestedSection === "voice"
       ? "general"
       : requestedSection;
   const search = useSettingsSearch(
@@ -193,7 +187,7 @@ export function SettingsOverlay({
     section,
     showServerAdmin,
   );
-  const panelBusy = memoryBusy || voiceBusy;
+  const panelBusy = voiceBusy;
   // Settings are the account's, so they name no Space and the server reads the default one. Only
   // a Space's own page names its Space; billing and the organization follow the one open.
   const spaceId =
@@ -270,14 +264,7 @@ export function SettingsOverlay({
   const sectionDescription =
     section === "space" ? undefined : navItems.find((item) => item.id === section)?.description;
 
-  const closeLabel =
-    section === "models"
-      ? t`Close model settings`
-      : section === "memory"
-        ? t`Close memory settings`
-        : section === "voice"
-          ? t`Close voice settings`
-          : t`Close user settings`;
+  const closeLabel = t`Close user settings`;
 
   async function refreshVoiceStatus() {
     await onVoiceStatusMaybeChanged?.();
@@ -477,20 +464,10 @@ export function SettingsOverlay({
                 key={spaceId ?? "selected"}
                 ref={search.scrollRef}
                 data-testid="settings-scroll"
-                className={`min-h-0 flex-1 ${
-                  section === "memory"
-                    ? "flex flex-col overflow-hidden"
-                    : "rk-scroll overflow-y-auto overscroll-contain px-6 pb-6 pt-6 sm:px-8 sm:pb-8"
-                }`}
+                className="rk-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-6 sm:px-8 sm:pb-8"
               >
                 {/* Memory scrolls its own body and applies the same width there; Usage's table needs the room. */}
-                <div
-                  className={
-                    section === "memory" || section === "usage"
-                      ? "contents"
-                      : SETTINGS_CONTENT_WIDTH
-                  }
-                >
+                <div className={section === "usage" ? "contents" : SETTINGS_CONTENT_WIDTH}>
                   {section === "live" ? (
                     <PointAskSettings onSectionChange={onSectionChange} />
                   ) : null}
@@ -589,26 +566,6 @@ export function SettingsOverlay({
                     <BillingSettingsPanel client={shellRpc} />
                   ) : null}
                   {section === "updates" && showUpdates ? <DesktopUpdateSection /> : null}
-                  {section === "models" ? (
-                    <ModelSettingsOverlay
-                      embedded
-                      scope="account"
-                      initialProvider={initialModelProvider}
-                      onClearInitialProvider={onClearInitialModelProvider}
-                      onClose={requestClose}
-                    />
-                  ) : null}
-                  {section === "memory" ? (
-                    <MemorySettingsOverlay onBusyChange={setMemoryBusy} />
-                  ) : null}
-                  {section === "voice" ? (
-                    <VoiceSettingsOverlay
-                      embedded
-                      scope="account"
-                      onClose={requestClose}
-                      onBusyChange={setVoiceBusy}
-                    />
-                  ) : null}
                 </div>
               </div>
             </SpaceRpcProvider>

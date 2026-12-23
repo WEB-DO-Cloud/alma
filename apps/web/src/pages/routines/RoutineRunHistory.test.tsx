@@ -330,9 +330,7 @@ it("shows a silent failed run summary with diagnostics behind Details", async ()
   const view = await mounted();
   try {
     await view.settled(() => expect(view.rows()).toHaveLength(1));
-    expect(view.container.textContent).toContain(
-      "Your model provider took too long to respond. Try again.",
-    );
+    expect(view.container.textContent).toContain("ALMAv1.0 took too long to respond. Try again.");
     const details = view.container.querySelector("details");
     expect(details?.open).toBe(false);
     expect(details?.querySelector("summary")?.textContent).toBe("Details");
@@ -349,7 +347,7 @@ it("omits error UI for a completed run carrying a stale error", async () => {
   try {
     await view.settled(() => expect(view.rows()).toHaveLength(1));
     expect(view.container.querySelector("details")).toBeNull();
-    expect(view.container.textContent).not.toContain("Your model provider");
+    expect(view.container.textContent).not.toContain("ALMAv1.0");
   } finally {
     await view.close();
   }

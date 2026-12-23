@@ -34,8 +34,15 @@ export function usePlanUsage() {
 
 function useFormatUsd() {
   const { i18n } = useLingui();
-  return (value: number) =>
-    new Intl.NumberFormat(i18n.locale, { style: "currency", currency: "USD" }).format(value);
+  const queries = useSpaceQueries();
+  const me = useQuery(queries.me.queryOptions()).data;
+  return (value: number) => {
+    const dop = me?.displayCurrency === "DOP" && me.usdToDopRate;
+    return new Intl.NumberFormat(i18n.locale, {
+      style: "currency",
+      currency: dop ? "DOP" : "USD",
+    }).format(dop ? value * me.usdToDopRate! : value);
+  };
 }
 
 /** What the account menu shows beside Usage, or null when there is nothing to watch. */

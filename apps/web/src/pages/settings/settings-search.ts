@@ -29,7 +29,6 @@ export function useSettingsSearch(
         if (showServerAdmin) add(t`Server admin`, t`Set up admin`);
         add(t`Appearance`, t`Theme`, t`Dark mode`);
         add(t`Sidebar density`, t`Compact`, t`Comfortable`);
-        if (desktop?.appIcon) add(t`App icon`);
         add(t`Language`);
         add(t`Timezone`);
         add(t`Chat`);

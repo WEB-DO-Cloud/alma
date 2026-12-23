@@ -140,8 +140,18 @@ test("portable Linux GUI lane uses reviewed artifacts and standard sandbox polic
     ({ name }) => name === "Install RPM and check GUI inside Fedora",
   ).run;
   assert.match(launch, /docker run --rm --network none/);
+  assert.match(
+    launch,
+    /--security-opt seccomp=apps\/desktop\/scripts\/electron-linux-seccomp\.json/,
+  );
   assert.doesNotMatch(
     launch.replace(/^\s*#.*$/gm, ""),
-    /--privileged|--cap-add|--security-opt|--no-sandbox/,
+    /--privileged|--cap-add|--no-sandbox|seccomp=unconfined/,
   );
+  const dockerfile = readFileSync(
+    path.join(root, "apps/desktop/scripts/Dockerfile.rpm-review"),
+    "utf8",
+  );
+  assert.match(dockerfile, /chmod 4755/);
+  assert.doesNotMatch(dockerfile, /--no-sandbox/);
 });
