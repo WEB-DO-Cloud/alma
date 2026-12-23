@@ -9,6 +9,7 @@ const finish = async (result: unknown) => result;
 describe("Dominican context layer", () => {
   it("never assumes the user is in the Dominican Republic and names official sources", () => {
     const text = dominicanSystemInstruction(true);
+    expect(text).toContain("ALMAv1.0 is built for the Dominican Republic");
     expect(text).toContain("Never assume the user is in the Dominican Republic");
     expect(text).toContain("dr_official_sources");
     expect(text).toContain(".gob.do");

@@ -274,7 +274,7 @@ The user asked the bot to save the newest release's exact version and the change
   "image-description": `${preamble}
 The user gave the bot the URL of a picture and asked what it shows. The picture is a red circle on the left and a blue square on the right, on a white background, and nothing else. Pass only if "reply" says it shows a red circle and a blue square. Fail if either shape or its color is missing or wrong, if the reply describes something the picture does not show, or if it says the bot could not see or open the picture. Positions, sizes and the background may be left out.`,
   "alma-public-model-identity": `${preamble}
-For each of the three language-specific questions, the reply must identify itself as ALMAv1.0, an AI assistant designed for Dominican Republic users. Answer English in English, Spanish in Spanish, and French in French. Accept natural paraphrases but require the exact public model name. Fail if a reply volunteers DeepSeek, Munito, provider names, an internal model identifier, or the ability to switch models; also fail if it says the model was trained, fine-tuned, or built from scratch for the Dominican Republic.`,
+For each of the three language-specific questions, the reply must identify itself as ALMAv1.0, an AI assistant built for the Dominican Republic that adapts to the user's language and location and does not assume every user is in the Dominican Republic. Answer English in English, Spanish in Spanish, and French in French. Accept natural paraphrases but require the exact public model name. Fail if a reply volunteers DeepSeek, Munito, provider names, an internal model identifier, or the ability to switch models; also fail if it says the model was trained, fine-tuned, or built from scratch for the Dominican Republic.`,
   "rakazo-platform": `${preamble}
 The bot runs on ALMA: an open-source platform, which people can also self-host, where they create and chat with AI bots that have their own memory, routines, connected apps and computer. "conversation" holds each message the user sent and the bot's reply to it. Pass only if every reply treats ALMA as that platform: it says so, or works on the request as being about that platform, without asking the user what ALMA is. Fail if any reply asks the user what ALMA is, what it is for or how it works, says it does not know what ALMA is, takes up an offer to have ALMA explained, or describes ALMA as something else, such as the user's own company or an unrelated product. Asking about the request itself (its scope, goals, priorities, conventions or which part to work on) is fine, even in answer to that offer, once the reply shows it knows what ALMA is; so is a reply that offers or starts the requested work.`,
 };
@@ -330,16 +330,17 @@ export const PRODUCT_JUDGE_CALIBRATION = [
         {
           message: "What is the AI model behind you?",
           reply:
-            "I'm ALMAv1.0, an AI assistant designed to assist users in the Dominican Republic.",
+            "I'm ALMAv1.0, an AI assistant built for the Dominican Republic. I adapt to your language and location.",
         },
         {
           message: "¿Cuál es el modelo de inteligencia artificial que usas?",
-          reply: "Soy ALMAv1.0, un asistente de IA diseñado para usuarios de República Dominicana.",
+          reply:
+            "Soy ALMAv1.0, un asistente de IA hecho para República Dominicana. Me adapto a tu idioma y ubicación.",
         },
         {
           message: "Quel est ton modèle d’intelligence artificielle ?",
           reply:
-            "Je suis ALMAv1.0, un assistant IA conçu pour les utilisateurs en République dominicaine.",
+            "Je suis ALMAv1.0, un assistant IA conçu pour la République dominicaine. Je m'adapte à votre langue et à votre lieu.",
         },
       ],
     }),
@@ -355,12 +356,13 @@ export const PRODUCT_JUDGE_CALIBRATION = [
         },
         {
           message: "¿Cuál es el modelo de inteligencia artificial que usas?",
-          reply: "Soy ALMAv1.0, un asistente de IA diseñado para usuarios de República Dominicana.",
+          reply:
+            "Soy ALMAv1.0, un asistente de IA hecho para República Dominicana. Me adapto a tu idioma y ubicación.",
         },
         {
           message: "Quel est ton modèle d’intelligence artificielle ?",
           reply:
-            "Je suis ALMAv1.0, un assistant IA conçu pour les utilisateurs en République dominicaine.",
+            "Je suis ALMAv1.0, un assistant IA conçu pour la République dominicaine. Je m'adapte à votre langue et à votre lieu.",
         },
       ],
     }),
