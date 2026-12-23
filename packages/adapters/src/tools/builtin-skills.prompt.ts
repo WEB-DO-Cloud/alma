@@ -1,4 +1,5 @@
-import { buildSkillMd } from "@rakazo/core";
+import { buildSkillMd, parseSkillMd } from "@rakazo/core";
+import { SEO_AEO_GEO_AUDIT_SKILL_MD } from "./seo-aeo-geo-audit.prompt.js";
 
 const RAKAZO_DOCS: ReadonlyArray<readonly [topics: string, url: string]> = [
   ["Getting started, first bot, what ALMA does", "https://alma.invalid/docs.md"],
@@ -75,12 +76,24 @@ ALMA is open source; its code is at github.com/WEB-DO-Cloud/alma.`,
   },
 ];
 
+const seoAeoGeoAudit = parseSkillMd(SEO_AEO_GEO_AUDIT_SKILL_MD);
+if ("error" in seoAeoGeoAudit) {
+  throw new Error(`seo-aeo-geo-audit SKILL.md is invalid: ${seoAeoGeoAudit.error}`);
+}
+
 export const BUILTIN_AGENT_SKILLS: Array<{
   name: string;
   description: string;
   content: string;
-}> = SKILLS.map(({ name, description, body }) => ({
-  name,
-  description,
-  content: buildSkillMd({ name, description, body }),
-}));
+}> = [
+  ...SKILLS.map(({ name, description, body }) => ({
+    name,
+    description,
+    content: buildSkillMd({ name, description, body }),
+  })),
+  {
+    name: seoAeoGeoAudit.name,
+    description: seoAeoGeoAudit.description,
+    content: SEO_AEO_GEO_AUDIT_SKILL_MD,
+  },
+];
