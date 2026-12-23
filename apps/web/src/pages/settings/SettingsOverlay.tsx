@@ -48,7 +48,7 @@ import { PaymentWalletSettingsPanel } from "./PaymentWalletSettingsPanel";
 import { PointAskSettings } from "./PointAskSettings";
 import { SpaceSettingsPanel } from "./SpaceSettingsPanel";
 import { SpacesSettingsPanel } from "./SpacesSettingsPanel";
-import { useSettingsNavItems } from "./settings-nav";
+import { isHiddenSettingsNav, isHiddenSettingsSection, useSettingsNavItems } from "./settings-nav";
 import { useSettingsSearch } from "./settings-search";
 import { UsageSettingsPanel } from "./UsageSettingsPanel";
 
@@ -175,13 +175,11 @@ export function SettingsOverlay({
     (requestedSection === "wallet" && !paymentWalletProvider) ||
     (requestedSection === "updates" && !showUpdates) ||
     (requestedSection === "labs" && labsAvailable.length === 0) ||
-    requestedSection === "models" ||
-    requestedSection === "memory" ||
-    requestedSection === "voice"
+    isHiddenSettingsSection(requestedSection)
       ? "general"
       : requestedSection;
   const search = useSettingsSearch(
-    navItems.filter(({ id }) => !["models", "memory", "voice", "labs"].includes(id)),
+    navItems.filter(({ id }) => !isHiddenSettingsNav(id)),
     labsAvailable,
     Boolean(thisComputer),
     section,

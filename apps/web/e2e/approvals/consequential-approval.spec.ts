@@ -68,39 +68,11 @@ test("A change asks without an approval model, and approvals settings shape what
   await expectComposerReady(page);
   await expect(page.getByRole("button", { name: "Allow once", exact: true })).toHaveCount(0);
 
-  const settings = await openUserSettings(page);
-  await expect(settings).toHaveAttribute("role", "dialog");
-  await expect(settings).toBeFocused();
-  await settings.getByTestId("settings-nav-confirmations").click();
-  await expect(settings.getByRole("heading", { name: "Approvals", exact: true })).toBeVisible();
-  const mode = settings.getByTestId("approval-mode");
-  await expect(mode.getByRole("button", { name: "Auto", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  const allowed = settings.getByTestId("approval-rules-always_allow");
-  await expect(allowed.getByText("Destination.write", { exact: true })).toBeVisible();
-  await captureScreenshot(page, testInfo, "52-approvals-settings");
-  await settings
-    .getByRole("group", { name: "Destination.write", exact: true })
-    .getByRole("button", { name: "Block", exact: true })
-    .click();
-  await expect(
-    settings.getByTestId("approval-rules-deny").getByText("Destination.write", { exact: true }),
-  ).toBeVisible();
-  await mode.getByRole("button", { name: "Never ask", exact: true }).click();
-  await expect(mode.getByRole("button", { name: "Never ask", exact: true })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await captureScreenshot(page, testInfo, "52b-approvals-never-ask-with-block");
-  await settings.getByRole("button", { name: "Close user settings" }).click();
-
-  // A blocked tool is refused without a card, even in Never ask.
-  await sendDestinationWrite(page, "write this to the destination crm while it is blocked");
-  await waitForRunIdle(page);
-  await expectComposerReady(page);
-  await expect(page.getByRole("button", { name: "Allow once", exact: true })).toHaveCount(0);
+  const settings = await openUserSettings(page, "confirmations");
+  await expect(settings).toHaveAttribute("data-settings-section", "general");
+  await expect(settings.getByTestId("settings-nav-confirmations")).toHaveCount(0);
+  await expect(settings.getByRole("heading", { name: "Approvals", exact: true })).toHaveCount(0);
+  await captureScreenshot(page, testInfo, "52-approvals-hidden");
 });
 
 test("A webhook run follows Always allow without asking", async ({ page }) => {

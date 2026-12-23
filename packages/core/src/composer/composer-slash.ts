@@ -7,7 +7,6 @@ import type { ComposerMentionQuery, ComposerMentionRange } from "./composer-ment
 export const SLASH_ACTIONS = [
   { id: "chat-settings" as const, label: "Chat Settings" },
   { id: "settings-general" as const, label: "Settings: General" },
-  { id: "settings-usage" as const, label: "Settings: Usage" },
   /** `/btw`: a private side chat beside a bot's chat. */
   { id: "side-chat" as const, label: "btw: Side chat" },
 ] as const;

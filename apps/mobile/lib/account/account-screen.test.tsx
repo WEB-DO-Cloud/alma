@@ -664,9 +664,10 @@ it("offers a store update beside the version only when one is available", async 
 it("offers rating the app only on store builds", async () => {
   const view = await renderAccount();
   expect(view.button("Rate ALMA")).toBeUndefined();
+  expect(view.screen.textContent).not.toMatch(/rakazo/i);
   act(() => root?.unmount());
 
-  storeReview.url = "https://github.com/WEB-DO-Cloud/alma/releases?action=write-review";
+  storeReview.url = "https://apps.apple.com/app/id6829162072?action=write-review";
   const rateable = await renderAccount();
   await rateable.press("Rate ALMA");
   expect(storeReview.open).toHaveBeenCalled();
@@ -922,7 +923,6 @@ it.each([false, true])(
       );
       const links = [
         "General",
-        "Approvals",
         "Vault",
         "Computers",
         "Spaces",
@@ -931,7 +931,13 @@ it.each([false, true])(
         "Artifacts",
         "Pages shared with you",
       ];
-      expect(titles).toEqual(["tester@example.test", ...links, "Usage", "Send feedback"]);
+      expect(titles).toEqual(["tester@example.test", ...links]);
+      expect(titles).not.toContain("Approvals");
+      expect(titles).not.toContain("Server");
+      expect(titles).not.toContain("Usage");
+      expect(titles).not.toContain("Credits");
+      expect(titles).not.toContain("Send feedback");
+      expect(titles).not.toContain("Rate ALMA");
       const artifacts = view.button("Artifacts")!;
       expect(artifacts.getAttribute("role")).toBe("button");
       expect(artifacts.dataset.chevron).toBe("right");
@@ -992,29 +998,11 @@ it("lists trusted link sites only when there is one, each with a remove action",
   trusted.sites = [];
 });
 
-it("shows the approval mode as the Approvals row's value, with Rules only once there are some", async () => {
-  let view = await renderAccount();
-  const approvals = view.button("Approvals")!;
-  expect(approvals.dataset.value).toBe("Ask");
-  expect(approvals.dataset.chevron).toBeUndefined();
-  // The mode opens a menu in place; there is no screen for it.
-  await act(async () => approvals.click());
-  expect(account.push).not.toHaveBeenCalled();
-  expect(view.button("Rules")).toBeUndefined();
-
-  act(() => root?.unmount());
-  container?.remove();
+it("hides Approvals and Rules from the settings hub", async () => {
   account.rules = [{ id: "rule-1" }, { id: "rule-2" }];
-  view = await renderAccount();
-  const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles.slice(titles.indexOf("Approvals"), titles.indexOf("Approvals") + 3)).toEqual([
-    "Approvals",
-    "Rules",
-    "Vault",
-  ]);
-  expect(view.button("Rules")!.dataset.value).toBe("2");
-  await view.press("Rules");
-  expect(account.push).toHaveBeenCalledWith("/approvals");
+  const view = await renderAccount();
+  expect(view.button("Approvals")).toBeUndefined();
+  expect(view.button("Rules")).toBeUndefined();
 });
 
 it("hides Messaging when no chat app is connected to the server", async () => {
@@ -1025,43 +1013,15 @@ it("hides Messaging when no chat app is connected to the server", async () => {
   expect(titles).not.toContain("Messaging");
 });
 
-it.each([true, false])("labels mobile Usage with catalog available: %s", async (available) => {
-  const fallback = vi.mocked(rpc).getMockImplementation()!;
+it("keeps Usage hidden even when a usage-focused settings link opens", async () => {
   account.params = { focus: "usage" };
-  vi.mocked(rpc).mockImplementation(async (...args) => {
-    const provider = "openai-compatible";
-    switch (args[0]) {
-      case "usage/summary":
-        return {
-          runs: 1,
-          models: [
-            { provider: "vendor", model: "slug" },
-            { provider, model: "custom", partial: ["totalTokens", "costUsd"] },
-            { provider, model: "retired" },
-          ].map((row) => ({ ...row, modelCalls: 1, totalTokens: 3, costUsd: 0 })),
-        } as never;
-      case "models/list":
-        if (!available) throw new Error("offline");
-        return [
-          { provider: "vendor", providerName: "Vendor AI", id: "slug", label: "Fast" },
-        ] as never;
-      case "models/media":
-        return { image: { options: [] }, video: { options: [] } } as never;
-      case "models/credentials":
-        return [{ provider, modelId: "custom", modelLabels: { custom: "Local Chat" } }] as never;
-      default:
-        return fallback(...args);
-    }
-  });
   try {
     const view = await renderAccount();
-    await act(flush);
-    expect(view.screen.textContent).toContain("ALMAv1.0");
-    expect(view.screen.textContent).not.toContain("Local Chat");
-    expect(view.screen.textContent).not.toContain("Vendor AI");
+    expect(view.button("Usage")).toBeUndefined();
+    expect(view.button("Credits")).toBeUndefined();
+    expect(view.screen.textContent).not.toMatch(/rakazo/i);
   } finally {
     account.params = {};
-    vi.mocked(rpc).mockImplementation(fallback);
   }
 });
 
@@ -1224,14 +1184,7 @@ it("hangs up the active call before signing out", async () => {
   expect(order).toEqual(["hang-up", "sign-out"]);
 });
 
-it("shows subscription allowances and credits only for members who have them", async () => {
-  let view = await renderAccount();
-  let titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles).not.toContain("Session");
-  expect(titles).not.toContain("Credits");
-
-  act(() => root?.unmount());
-  container?.remove();
+it("hides Usage, Credits and subscription allowances from settings", async () => {
   account.plans = [
     {
       credentialId: "c1",
@@ -1241,95 +1194,34 @@ it("shows subscription allowances and credits only for members who have them", a
       fetchedAt: "2026-11-10T12:00:00.000Z",
       windows: [{ period: "session", usedPercent: 37.6, resetsAt: null }],
     },
-    {
-      credentialId: "c2",
-      name: "ChatGPT",
-      label: "work@example.com",
-      status: "unavailable",
-      fetchedAt: null,
-      windows: [],
-    },
   ];
   account.billing = { funding: "credits", balanceUsd: 12.5 };
-  view = await renderAccount();
-  titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles).toContain("Session");
-  expect(titles).toContain("Allowance unavailable right now.");
-  expect(view.button("Session")!.dataset.value).toBe("62% left");
-  expect(view.button("Credits")!.dataset.value).toBe("$12.50 left");
+  const view = await renderAccount();
+  const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
+  expect(titles).not.toContain("Usage");
+  expect(titles).not.toContain("Credits");
+  expect(titles).not.toContain("Session");
 });
 
-it("marks a cost some calls did not report as a lower bound", async () => {
-  account.usage = { costUsd: 0.001 };
-  let view = await renderAccount();
-  expect(view.button("Usage")!.dataset.value).toBe("<$0.01");
-
-  act(() => root?.unmount());
-  container?.remove();
-  account.usage = { ...account.usage, partial: ["costUsd"] };
-  view = await renderAccount();
-  expect(view.button("Usage")!.dataset.value).toBe("$0.00+");
-});
-
-it("shows the Server row in Account only when another server is saved or active", async () => {
+it("hides the Server row even when another server is saved", async () => {
   const custom = "https://custom.example.test";
-  let view = await renderAccount();
-  expect(view.button("Server")).toBeUndefined();
-
-  act(() => root?.unmount());
-  container?.remove();
   await recordSavedServer(custom, {});
   try {
-    view = await renderAccount();
-    expect(view.button("Server")).toBeDefined();
-    const addServer = view.screen.querySelector(
-      '[data-menu-action="add-server"]',
-    ) as HTMLButtonElement | null;
-    expect(addServer).not.toBeNull();
-    await act(async () => addServer!.click());
-    expect(account.push).toHaveBeenCalledWith({ pathname: "/server", params: { mode: "add" } });
+    const view = await renderAccount();
+    expect(view.button("Server")).toBeUndefined();
   } finally {
     await removeSavedServer(custom);
   }
 });
 
-it("blocks sign-out during a pending server switch and skips dismissing if Account loses focus", async () => {
+it("keeps the Server switcher out of settings during a saved custom server", async () => {
   const custom = "https://custom.example.test";
-  const save = deferred<{ ok: true }>();
-  const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-    new Response(JSON.stringify({ json: { ok: true } }), {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    }),
-  );
-  account.saveApiBase.mockReset();
-  account.saveApiBase.mockImplementationOnce(() => save.promise);
-  account.dismissTo.mockReset();
-  account.focused = true;
   await recordSavedServer(custom, {});
   try {
     const view = await renderAccount();
-    const serverItem = view.screen.querySelector(
-      `[data-menu-action="server:${custom}"]`,
-    ) as HTMLButtonElement | null;
-    expect(serverItem).not.toBeNull();
-    await act(async () => {
-      serverItem!.click();
-      await flush();
-    });
-    expect(account.saveApiBase).toHaveBeenCalledOnce();
-    await view.press("Sign out");
-    expect(signOut).not.toHaveBeenCalled();
-
-    account.focused = false;
-    await act(async () => {
-      save.resolve({ ok: true });
-      await flush();
-    });
-    expect(account.dismissTo).not.toHaveBeenCalled();
+    expect(view.screen.querySelector(`[data-menu-action="server:${custom}"]`)).toBeNull();
+    expect(view.button("Server")).toBeUndefined();
   } finally {
-    account.focused = true;
-    fetchSpy.mockRestore();
     await removeSavedServer(custom);
   }
 });

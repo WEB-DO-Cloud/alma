@@ -254,10 +254,10 @@ it("reports a section picked in the nav so the shell can keep it in the URL", as
   const onSectionChange = vi.fn();
   const { container, cleanup } = await render({ onSectionChange });
   try {
-    const usage = container.querySelector<HTMLButtonElement>('[data-testid="settings-nav-usage"]');
-    if (!usage) throw new Error("Missing Usage nav item");
-    await act(async () => usage.click());
-    expect(onSectionChange).toHaveBeenCalledWith("usage");
+    const vault = container.querySelector<HTMLButtonElement>('[data-testid="settings-nav-vault"]');
+    if (!vault) throw new Error("Missing Vault nav item");
+    await act(async () => vault.click());
+    expect(onSectionChange).toHaveBeenCalledWith("vault");
   } finally {
     await cleanup();
   }
@@ -279,7 +279,7 @@ it("opens a linked billing section once billing turns out to be on", async () =>
   }
 });
 
-it("edits the account's confirmations and vault, and keeps models and voice hidden", async () => {
+it("edits the account's vault, and keeps models, voice, approvals and usage hidden", async () => {
   scopes.length = 0;
   const props = { space: acme, spaces };
   const { container, rerender, cleanup } = await render({ ...props, section: "models" });
@@ -287,7 +287,7 @@ it("edits the account's confirmations and vault, and keeps models and voice hidd
     expect(
       container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section"),
     ).toBe("general");
-    for (const section of ["voice", "confirmations", "vault"] as const) {
+    for (const section of ["voice", "confirmations", "usage", "vault"] as const) {
       await rerender({ ...props, section });
     }
     const vaultNav = container.querySelector('[data-testid="settings-nav-vault"]');
@@ -296,7 +296,9 @@ it("edits the account's confirmations and vault, and keeps models and voice hidd
     expect(container.querySelector("h2")?.textContent).toBe("Vault");
     expect(container.querySelector('[data-testid="settings-nav-models"]')).toBeNull();
     expect(container.querySelector('[data-testid="settings-nav-voice"]')).toBeNull();
-    expect(new Set(scopes)).toEqual(new Set(["confirmations:account", "vault:account"]));
+    expect(container.querySelector('[data-testid="settings-nav-confirmations"]')).toBeNull();
+    expect(container.querySelector('[data-testid="settings-nav-usage"]')).toBeNull();
+    expect(new Set(scopes)).toEqual(new Set(["vault:account"]));
   } finally {
     await cleanup();
   }

@@ -6,6 +6,8 @@ This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b83
 
 - User-facing surfaces say **ALMA**. Launcher icons are the silver ALMA wordmark on navy. The website favicon is the white star.
 - Standard clients hide Models, Memory, Voice, Skills, Bot templates, Labs and Changelog. General settings hide Bot style, App icon, Stream replies, Model picker in chat and AI data sharing. Consent and withdrawal stay on the existing account path.
+- Standard clients also hide Approvals, Server, Usage, Credits and Send feedback. Auto approval stays the default underneath. Users stay on `app.alma.com.do`. Rate ALMA appears only on iOS and Android and opens the App Store (`id6829162072`) or Google Play (`do.alma.app`) listing. Empty settings cards are omitted when those rows were their only contents.
+- Billing hides the Computer hours card (`Computer hours left`, `Resets`, `Hours by computer` and its detail) and the Credits / Available credits section. Plan, Renews and Invite friends stay visible.
 - Chat notification choices are hidden. Notifications stay on by default, subject to the OS permission prompt.
 - Mail, Calendar, Board, CRM/Collections and Brief updates are on for every account. `ALMA_LABS_OPT_IN=true` restores the upstream Labs opt-in.
 - The product model is shown as **ALMAv1.0**. Inference uses `deepseek-ai/deepseek-v4.1-flash-1214` at `https://api.eu.munito.ai/inference/v1`. Model ids must not carry an `@eu` suffix. There is no automatic fallback provider or region.

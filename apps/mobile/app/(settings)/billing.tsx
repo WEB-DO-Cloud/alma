@@ -1,33 +1,18 @@
 import { MenuView } from "@expo/ui/community/menu";
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { BillingStatus, HeldCreditAmount } from "@rakazo/contracts";
+import type { BillingStatus } from "@rakazo/contracts";
 import {
   ByokIntervalSchema,
   byokTierChangeOffered,
   byokTrialRenewalOffered,
   byokYearlySwitchSavings,
-  creditAmountChoices,
-  DEFAULT_MONTHLY_CREDIT_AMOUNT,
-  HeldCreditAmountSchema,
   isCancelledTrial,
-  ModelCreditAmountSchema,
-  offeredCreditAmounts,
 } from "@rakazo/contracts";
-import {
-  formatComputerHoursLeft,
-  ownKeySubscriptionCents,
-  subscribedTier,
-  tierPriceCents,
-} from "@rakazo/core";
+import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
-import {
-  formatBillingAmount,
-  formatBillingDate,
-  formatMonthlyPrice,
-  planUsageLabel,
-} from "@rakazo/i18n/billing";
-import { computerUsageDetails, tierComputerDescription } from "@rakazo/i18n/computer-usage";
+import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
+import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Alert, ScrollView, Share, StyleSheet } from "react-native";
@@ -42,7 +27,6 @@ import { rememberReferral } from "../../lib/billing/referral";
 import { allowsWebCheckout, offersPlayPlan } from "../../lib/billing/store-billing";
 import { useDateLocale } from "../../lib/i18n/i18n";
 import { useSideInsets } from "../../lib/layout/side-insets";
-import { analyticsClient } from "../../lib/native/analytics-surface";
 import type { SaveSend } from "../../lib/query/query";
 import { formRead, queryClient, rpcQuery, useSave } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
@@ -55,7 +39,6 @@ export default function BillingScreen() {
   const { t } = useLingui();
   const locale = useDateLocale();
   const router = useRouter();
-  const [amount, setAmount] = useState<HeldCreditAmount>(DEFAULT_MONTHLY_CREDIT_AMOUNT);
   // This screen shows the Space it opened in; its reads and saves stay there.
   const [space] = useState(() => selectedSpaceId() ?? undefined);
   const target: SettingsTarget | undefined = space ? { scope: "space", spaceId: space } : undefined;
@@ -63,26 +46,10 @@ export default function BillingScreen() {
   const statusRead = formRead(rpcQuery("billing/status", undefined, space));
   const statusQuery = useScreenQuery(statusRead);
   const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
-  const me = useScreenQuery(rpcQuery("me")).data;
-  const money = (value: number) => {
-    const dop = me?.displayCurrency === "DOP" && me.usdToDopRate;
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: dop ? "DOP" : "USD",
-    }).format(dop ? value * me.usdToDopRate! : value);
-  };
-  const [showComputerUsage, setShowComputerUsage] = useState(false);
   const webCheckout = allowsWebCheckout();
-  const usageRead = rpcQuery("billing/computerUsage", undefined, space);
-  const computerUsage = useScreenQuery(usageRead, {
-    enabled: showComputerUsage && status?.canManage === true && status.computerHoursLeft != null,
-  });
   useEffect(() => {
     if (!status) return;
     rememberReferral(space ?? null, status.referral);
-    setAmount(
-      HeldCreditAmountSchema.catch(DEFAULT_MONTHLY_CREDIT_AMOUNT).parse(status.monthlyAmountCents),
-    );
   }, [status, space]);
   const { error: readError, errorUpdatedAt } = statusQuery;
   // A read that fails after leaving the screen must not alert over the page now shown.
@@ -94,7 +61,6 @@ export default function BillingScreen() {
   type BillingChange = (send: SaveSend) => Promise<BillingStatus | undefined>;
   const change = useSave({
     target,
-    stale: [usageRead.queryKey],
     save: async ({ work }: { work: BillingChange; failure?: string }, send) => {
       const next = await work(send);
       if (next) await writeSaved(queryClient, statusRead.queryKey, () => next);
@@ -110,21 +76,13 @@ export default function BillingScreen() {
   const pending = change.pending;
   const action = (work: BillingChange, failure?: string) => change.run({ work, failure });
   if (!status) return null;
-  const usageDetails =
-    status.canManage && showComputerUsage ? computerUsageDetails(computerUsage, locale) : null;
   const usd = (cents: number) => formatBillingAmount(cents, "usd", locale);
-  const monthly = (cents: number) => formatMonthlyPrice(cents, locale);
   const formatDate = (iso: string) => formatBillingDate(iso, locale);
 
   const plan = currentPlan(status);
   const canBuy = status.canManage && webCheckout && !status.storeManaged;
   const endsAt = planEndsAt(status);
   const ownKeyCents = ownKeySubscriptionCents(status);
-  const recurring = Boolean(
-    status.monthlyAmountCents && !["none", "canceled", "incomplete"].includes(status.state),
-  );
-  // Owners can always top up, as on web; a top-up is how an own-key plan starts on credits.
-  const credits = status.funding === "credits" || (status.balanceUsd ?? 0) > 0 || status.canManage;
   const referral = status.referral;
   const endTrial = canBuy && status.state === "trialing" && !status.cancelAtPeriodEnd;
   const cancelledTrial = isCancelledTrial(status);
@@ -294,37 +252,8 @@ export default function BillingScreen() {
           />
         ) : null}
       </SettingsGroup>
-      {status.computerHoursLeft != null ? (
-        <SettingsGroup
-          footer={
-            endTrial
-              ? t`Trials get fewer hours to prevent abuse.`
-              : cancelledTrial
-                ? t`Cancelled trials have no computer hours.`
-                : undefined
-          }
-        >
-          <SettingsRow
-            title={t`Computer hours left`}
-            value={formatComputerHoursLeft(status.computerHoursLeft, locale)}
-          />
-          {status.computerHoursResetAt ? (
-            <SettingsRow title={t`Resets`} value={formatDate(status.computerHoursResetAt)} />
-          ) : null}
-          {status.canManage ? (
-            <SettingsRow
-              title={
-                status.standardComputerHours ? t`Standard hours by computer` : t`Hours by computer`
-              }
-              chevron={showComputerUsage ? "down" : "right"}
-              accessibilityState={{ expanded: showComputerUsage }}
-              onPress={() => setShowComputerUsage((open) => !open)}
-            />
-          ) : null}
-          {usageDetails?.rows.map((row) => (
-            <SettingsRow key={row.id} title={row.label} value={row.hours} />
-          ))}
-          {usageDetails?.message ? <SettingsRow title={usageDetails.message} /> : null}
+      {endTrial || cancelledTrial ? (
+        <SettingsGroup>
           {endTrial ? (
             <SettingsRow
               title={t`Start plan now`}
@@ -389,121 +318,6 @@ export default function BillingScreen() {
             chevron="right"
             onPress={() => void Share.share({ message: referral.url }).catch(() => undefined)}
           />
-        </SettingsGroup>
-      ) : null}
-      {credits ? (
-        <SettingsGroup
-          label={status.planUsage ? t`AI usage` : t`Credits`}
-          footer={
-            status.planUsage
-              ? status.cancelAtPeriodEnd
-                ? t`Ends ${ph({ date: formatDate(status.planUsage.resetsAt) })}`
-                : t`Resets ${ph({ date: formatDate(status.planUsage.resetsAt) })}`
-              : recurring
-                ? t`Monthly credits expire at renewal. Top-ups do not expire.`
-                : undefined
-          }
-        >
-          {status.planUsage ? (
-            <>
-              <SettingsRow
-                title={t`Used this month`}
-                value={t`${ph({ percent: Math.round(status.planUsage.usedPercent) })}%`}
-              />
-              {status.planUsage.extraUsd ? (
-                <SettingsRow title={t`Extra usage left`} value={money(status.planUsage.extraUsd)} />
-              ) : null}
-            </>
-          ) : (
-            <SettingsRow title={t`Available credits`} value={money(status.balanceUsd ?? 0)} />
-          )}
-          {canBuy && recurring ? (
-            <>
-              <MenuView
-                actions={creditAmountChoices(
-                  HeldCreditAmountSchema.catch(amount).parse(status.monthlyAmountCents),
-                  offeredCreditAmounts(status),
-                ).map((value) => {
-                  const usage = planUsageLabel(value, locale);
-                  return {
-                    id: String(value),
-                    title: usage
-                      ? t`${ph({ price: monthly(value) })}, ${ph({ usage })}`
-                      : monthly(value),
-                    state: amount === value ? ("on" as const) : ("off" as const),
-                  };
-                })}
-                onPressAction={({ nativeEvent }) =>
-                  setAmount(HeldCreditAmountSchema.parse(Number(nativeEvent.event)))
-                }
-              >
-                <SettingsRow
-                  title={t`Monthly plan`}
-                  value={monthly(amount)}
-                  chevron="down"
-                  disabled={pending}
-                />
-              </MenuView>
-              {amount !== status.monthlyAmountCents ? (
-                <SettingsRow
-                  title={
-                    amount > (status.monthlyAmountCents ?? 0)
-                      ? t`Upgrade now`
-                      : t`Downgrade at renewal`
-                  }
-                  disabled={pending}
-                  onPress={() =>
-                    action(async (send) => {
-                      await send("billing/setMonthlyCredits", {
-                        amountCents: ModelCreditAmountSchema.parse(amount),
-                      });
-                      return send("billing/refresh", undefined);
-                    })
-                  }
-                />
-              ) : null}
-            </>
-          ) : null}
-          {canBuy ? (
-            <MenuView
-              actions={offeredCreditAmounts(status).map((value) => ({
-                id: String(value),
-                title: usd(value),
-              }))}
-              onPressAction={({ nativeEvent }) =>
-                action(async (send) => {
-                  const result = await send("billing/purchaseCredits", {
-                    amountCents: ModelCreditAmountSchema.parse(Number(nativeEvent.event)),
-                    monthly: false,
-                    client: "mobile",
-                  });
-                  return openBillingPage(result.url, send);
-                })
-              }
-            >
-              <SettingsRow
-                title={status.planUsage ? t`Add extra usage` : t`Add credits`}
-                chevron="right"
-                disabled={pending || !status.creditPurchasesEnabled}
-              />
-            </MenuView>
-          ) : null}
-          {status.canManage && status.funding === "byok" && (status.balanceUsd ?? 0) > 0 ? (
-            <SettingsRow
-              title={t`Use ALMA credits`}
-              disabled={pending || !status.creditPurchasesEnabled}
-              onPress={() =>
-                action(async (send) => {
-                  await send("billing/selectFunding", {
-                    funding: "credits",
-                    ...analyticsClient(),
-                  });
-                  router.replace("/models");
-                  return undefined;
-                })
-              }
-            />
-          ) : null}
         </SettingsGroup>
       ) : null}
       {(canBuy || (status.storeManaged && status.canManage)) && status.hasCustomer ? (

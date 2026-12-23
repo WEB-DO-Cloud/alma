@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { BillingStatus, PlanLimits, PlanLimitWindow } from "@rakazo/contracts";
-import { modelCreditsUsd, planUsagePercent, planWindowRemainingPercent } from "@rakazo/contracts";
+import { modelCreditsUsd, planWindowRemainingPercent } from "@rakazo/contracts";
 import { writeSaved } from "@rakazo/core/query";
 import { formatResetWait } from "@rakazo/i18n/billing";
 import { Button, Progress } from "@rakazo/ui-web";
@@ -43,18 +43,6 @@ function useFormatUsd() {
       currency: dop ? "DOP" : "USD",
     }).format(dop ? value * me.usdToDopRate! : value);
   };
-}
-
-/** What the account menu shows beside Usage, or null when there is nothing to watch. */
-export function useUsageHint(): string | null {
-  const { t } = useLingui();
-  const { plans, planUsage, creditsUsd } = usePlanUsage();
-  const usd = useFormatUsd();
-  if (planUsage) return t`${Math.round(planUsage.usedPercent)}% used`;
-  const used = planUsagePercent(plans);
-  if (used !== null) return t`${Math.round(Math.max(0, 100 - used))}% left`;
-  if (creditsUsd !== null) return t`${usd(creditsUsd)} left`;
-  return null;
 }
 
 function WindowUsage({ window }: { window: PlanLimitWindow }) {
@@ -152,7 +140,7 @@ function PlanLimitsCard({ plan }: { plan: PlanLimits }) {
 }
 
 /** How much of this month's included AI usage is used, and when it resets or, renewal off, ends. */
-export function IncludedUsageMeter({
+function IncludedUsageMeter({
   usage,
   ending,
 }: {

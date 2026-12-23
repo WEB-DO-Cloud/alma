@@ -94,7 +94,7 @@ test("narrow settings reveals the active section and offers scroll controls", as
   await expect(last).toHaveAttribute("aria-current", "page");
 });
 
-test("settings shell is two-pane and hides optional navigation while preserving Usage", async ({
+test("settings shell is two-pane and hides optional navigation including Usage", async ({
   page,
 }, testInfo) => {
   const stamp = Date.now();
@@ -150,15 +150,21 @@ test("settings shell is two-pane and hides optional navigation while preserving 
   await captureScreenshot(page, testInfo, "settings-general-delete-confirmation");
   await deleteAccount.click();
 
-  for (const tab of ["models", "memory", "voice", "labs"])
+  for (const tab of ["models", "memory", "voice", "labs", "confirmations", "usage"])
     await expect(settings.getByTestId(`settings-nav-${tab}`)).toHaveCount(0);
+  await expect(settings.getByText("Send feedback")).toHaveCount(0);
+  await expect(settings.getByText("Rate ALMA")).toHaveCount(0);
+  await expect(settings.getByText("Credits")).toHaveCount(0);
   await page.getByRole("button", { name: "Close user settings" }).click();
   await expect(page.getByTestId("user-settings")).toHaveCount(0);
 
   await openUserSettings(page, "usage");
-  await expect(page.getByTestId("user-settings")).toHaveAttribute("data-settings-section", "usage");
-  await expect(page.getByTestId("usage-settings")).toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-shell-usage");
+  await expect(page.getByTestId("user-settings")).toHaveAttribute(
+    "data-settings-section",
+    "general",
+  );
+  await expect(page.getByTestId("usage-settings")).toHaveCount(0);
+  await captureScreenshot(page, testInfo, "settings-shell-usage-hidden");
 });
 
 test("Memory settings stay hidden on standard clients", async ({ page }, testInfo) => {

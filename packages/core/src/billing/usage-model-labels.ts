@@ -76,7 +76,7 @@ export function usageHistoryBars<Point extends { totalTokens: number | null }>(
   });
 }
 
-export function formatUsageCost(usd: Intl.NumberFormat, value: number, partial = false) {
+function formatUsageCost(usd: Intl.NumberFormat, value: number, partial = false) {
   if (partial) return `${usd.format(value)}+`;
   return value > 0 && value < 0.01 ? `<${usd.format(0.01)}` : usd.format(value);
 }

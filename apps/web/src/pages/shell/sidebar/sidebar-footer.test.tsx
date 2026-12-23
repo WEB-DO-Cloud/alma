@@ -183,34 +183,11 @@ it("opens integrations and keeps the existing account actions and links", async 
   );
 });
 
-it("triggers onFeedback when Send feedback is clicked", async () => {
-  const onFeedback = vi.fn();
-  await act(async () =>
-    root.render(
-      <DesktopUpdatesProvider>
-        <SidebarFooter
-          name="Demo User"
-          initials="DU"
-          open
-          onOpenChange={() => {}}
-          onIntegrations={() => {}}
-          onSkills={() => {}}
-          onArtifacts={() => {}}
-          onSettings={() => {}}
-          onFeedback={onFeedback}
-          onLogOut={() => {}}
-          signingOut={false}
-          logOutError={null}
-        />
-        <Toaster />
-      </DesktopUpdatesProvider>,
-    ),
-  );
-  const button = [...document.querySelectorAll("button")].find(
-    (row) => row.textContent === "Send feedback",
-  )!;
-  await act(async () => button.click());
-  expect(onFeedback).toHaveBeenCalledOnce();
+it("omits Send feedback and Rate ALMA from the account menu", async () => {
+  await render();
+  const menu = document.querySelector('[data-slot="popover-content"]');
+  expect(menu?.textContent).not.toContain("Send feedback");
+  expect(menu?.textContent).not.toContain("Rate ALMA");
 });
 it("omits Board when unavailable", async () => {
   await render();

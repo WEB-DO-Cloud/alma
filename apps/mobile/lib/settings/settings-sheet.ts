@@ -93,8 +93,11 @@ export function linkScreen(link: string): string {
 
 const hiddenSettingsScreens = new Set([
   "app-icon",
+  "approval-rule-add",
+  "approvals",
   "bot-template",
   "bot-templates",
+  "feedback",
   "labs",
   "memory",
   "memory-note",
@@ -108,4 +111,10 @@ const hiddenSettingsScreens = new Set([
 export function isSettingsLink(link: string): boolean {
   const screen = linkScreen(link);
   return settingsScreens.has(screen) && !hiddenSettingsScreens.has(screen);
+}
+
+/** A hidden settings screen, or the server picker, stays off standard clients. */
+export function isHiddenSettingsLink(link: string): boolean {
+  const screen = linkScreen(link);
+  return hiddenSettingsScreens.has(screen) || screen === "server";
 }

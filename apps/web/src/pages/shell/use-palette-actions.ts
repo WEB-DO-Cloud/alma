@@ -17,7 +17,7 @@ import { desktopBridge } from "../../lib/platform/desktop";
 import type { AppearancePreference } from "../../lib/preferences/ui-appearance";
 import { uiAppearancePreference } from "../../lib/preferences/ui-appearance";
 import { useMemberLimits } from "../../lib/spaces/space-policy";
-import { useSettingsNavItems } from "../settings/settings-nav";
+import { isHiddenSettingsNav, useSettingsNavItems } from "../settings/settings-nav";
 import type { CommandPaletteAction } from "./command-palette";
 import type { SettingsSection, ShellOverlay } from "./shell-overlay-url";
 
@@ -102,7 +102,7 @@ export function usePaletteActions({
       onSelect: onShortcuts,
     },
     ...navItems
-      .filter(({ id }) => !["models", "memory", "voice", "labs"].includes(id))
+      .filter(({ id }) => !isHiddenSettingsNav(id))
       .map(({ id, label, icon, keywords }) => ({
         id: `settings-${id}`,
         label: t`Settings: ${label}`,

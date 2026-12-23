@@ -612,16 +612,11 @@ test "the Spaces section opens a Space, where its owner sees its members and ren
   expect disabled "space-save"
   expect text "settings-title" == "Home"
   clock settle
-  tap "settings-server"
-  clock data
-  clock settle
-  expect text "server-address" == "https://rakazo.test"
-  expect text "server-version" == "1.2.3"
+  expect tree missing "settings-server"
+  expect tree missing "settings-approvals"
+  expect tree missing "settings-usage"
 
-test "a saved connection action shows its exact path and can be blocked" on web, macos
-  answer fetch "https://rakazo.test/rpc/autoReview/get" with 200 {"json": {"mode": "ask", "enabled": false, "checkerAvailable": false, "skipApprovals": false}}
-  answer fetch "https://rakazo.test/rpc/approvalRules/list" with 200 {"json": [{"id": "scoped", "effect": "always_allow", "matchKind": "connection_tool", "matchValue": "connection-tool:{\"connectionId\":\"fixture\",\"path\":\"tools.notes.renameNote\",\"connectionName\":\"Notes Personal\"}", "createdAt": "2026-01-01T09:00:00.000Z"}]}
-  answer fetch "https://rakazo.test/rpc/spendingLimit/get" with 200 {"json": {"limit": null, "spent": 0, "shown": false}}
+test "Approvals stay hidden on standard clients" on web, macos
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -630,18 +625,11 @@ test "a saved connection action shows its exact path and can be blocked" on web,
   type "home" "/settings/approvals"
   clock data
   clock settle
-  expect text "approval-rule-path-scoped" == "tools.notes.renameNote"
-  answer fetch "https://rakazo.test/rpc/approvalRules/set" with 200 {"json": {"id": "scoped", "effect": "deny", "matchKind": "connection_tool", "matchValue": "connection-tool:{\"connectionId\":\"fixture\",\"path\":\"tools.notes.renameNote\",\"connectionName\":\"Notes Personal\"}", "createdAt": "2026-01-01T09:00:00.000Z"}}
-  answer fetch "https://rakazo.test/rpc/approvalRules/list" with 200 {"json": [{"id": "scoped", "effect": "deny", "matchKind": "connection_tool", "matchValue": "connection-tool:{\"connectionId\":\"fixture\",\"path\":\"tools.notes.renameNote\",\"connectionName\":\"Notes Personal\"}", "createdAt": "2026-01-01T09:00:00.000Z"}]}
-  type "approval-rule-effect-scoped" "deny"
-  clock data
-  expect tree missing "approval-rules-always_allow"
-  expect tree has "approval-rules-deny"
+  expect text "settings-title" == "Account"
+  expect tree missing "settings-approvals"
+  expect tree missing "approval-mode-auto"
 
-test "the Approvals section switches the mode and edits, removes and adds rules" on web, macos
-  answer fetch "https://rakazo.test/rpc/autoReview/get" with 200 {"json": {"mode": "ask", "enabled": false, "checkerAvailable": false, "skipApprovals": false}}
-  answer fetch "https://rakazo.test/rpc/approvalRules/list" with 200 {"json": [{"id": "r1", "effect": "always_allow", "matchKind": "tool", "matchValue": "web_search", "createdAt": "2026-01-01T08:00:00.000Z"}, {"id": "r2", "effect": "deny", "matchKind": "category", "matchValue": "payments", "createdAt": "2026-01-01T08:00:00.000Z"}]}
-  answer fetch "https://rakazo.test/rpc/spendingLimit/get" with 200 {"json": {"limit": null, "spent": 0, "shown": false}}
+test "Approvals deep links fall back to Account" on web, macos
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -650,76 +638,8 @@ test "the Approvals section switches the mode and edits, removes and adds rules"
   type "home" "/settings/approvals"
   clock data
   clock settle
-  expect text "settings-title" == "Approvals"
-  expect disabled "approval-mode-auto"
+  expect text "settings-title" == "Account"
   expect tree missing "spending-summary"
-  expect tree has "approval-rule-effect-r1"
-  expect tree missing "approval-rule-effect-r2"
-  answer fetch "https://rakazo.test/rpc/autoReview/set" with 200 {"json": {"mode": "never", "enabled": false, "checkerAvailable": false, "skipApprovals": true}}
-  answer fetch "https://rakazo.test/rpc/autoReview/get" with 200 {"json": {"mode": "never", "enabled": false, "checkerAvailable": false, "skipApprovals": true}}
-  tap "approval-mode-never"
-  clock data
-  expect text "approval-mode-detail" == "Asks only before purchases and the first use of your computer. Only Block rules apply."
-  answer fetch "https://rakazo.test/rpc/approvalRules/set" with 200 {"json": {"id": "r1", "effect": "deny", "matchKind": "tool", "matchValue": "web_search", "createdAt": "2026-01-01T08:00:00.000Z"}}
-  answer fetch "https://rakazo.test/rpc/approvalRules/list" with 200 {"json": [{"id": "r1", "effect": "deny", "matchKind": "tool", "matchValue": "web_search", "createdAt": "2026-01-01T08:00:00.000Z"}, {"id": "r2", "effect": "deny", "matchKind": "category", "matchValue": "payments", "createdAt": "2026-01-01T08:00:00.000Z"}]}
-  type "approval-rule-effect-r1" "deny"
-  clock data
-  expect tree missing "approval-rules-always_allow"
-  expect tree has "approval-rules-deny"
-  answer fetch "https://rakazo.test/rpc/approvalRules/remove" with 403 {"json": {"message": "Only the owner can change this."}}
-  tap "approval-rule-remove-r2"
-  clock data
-  expect text "approval-rule-error" == "Only the owner can change this."
-  tap "approval-rule-add"
-  clock settle
-  type "approval-rule-search" "send em"
-  expect tree has "approval-choice-send_email"
-  expect tree missing "approval-choice-web_search"
-  type "approval-rule-search" "zzz"
-  expect tree has "approval-rule-none"
-  type "approval-rule-search" "send em"
-  answer fetch "https://rakazo.test/rpc/approvalRules/set" with 200 {"json": {"id": "r3", "effect": "require_approval", "matchKind": "tool", "matchValue": "send_email", "createdAt": "2026-01-01T09:00:00.000Z"}}
-  answer fetch "https://rakazo.test/rpc/approvalRules/list" with 200 {"json": [{"id": "r1", "effect": "deny", "matchKind": "tool", "matchValue": "web_search", "createdAt": "2026-01-01T08:00:00.000Z"}, {"id": "r3", "effect": "require_approval", "matchKind": "tool", "matchValue": "send_email", "createdAt": "2026-01-01T09:00:00.000Z"}]}
-  tap "approval-choice-send_email"
-  clock data
-  clock settle
-  expect tree has "approval-rule-effect-r3"
-  expect tree missing "approval-rule-error"
-
-test "the spending limit is set, refused when the amount is not one, and removed" on web, macos
-  answer fetch "https://rakazo.test/rpc/autoReview/get" with 200 {"json": {"mode": "ask", "enabled": false, "checkerAvailable": true, "skipApprovals": false}}
-  answer fetch "https://rakazo.test/rpc/approvalRules/list" with 200 {"json": []}
-  answer fetch "https://rakazo.test/rpc/spendingLimit/get" with 200 {"json": {"limit": null, "spent": 0, "shown": true}}
-  answer fetch "https://rakazo.test/rpc/spendingLimit/payments" with 200 {"json": []}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/approvals"
-  clock data
-  clock settle
-  expect text "spending-summary" == "None"
-  tap "spending-edit"
-  type "spending-amount" "lots"
-  tap "spending-save"
-  clock data
-  expect text "spending-error" == "Enter an amount."
-  answer fetch "https://rakazo.test/rpc/spendingLimit/set" with 200 {"json": {"limit": {"amount": 20000, "currency": "usd", "period": "week"}, "spent": 2350, "shown": true}}
-  answer fetch "https://rakazo.test/rpc/spendingLimit/get" with 200 {"json": {"limit": {"amount": 20000, "currency": "usd", "period": "week"}, "spent": 2350, "shown": true}}
-  answer fetch "https://rakazo.test/rpc/spendingLimit/payments" with 200 {"json": [{"id": "p1", "site": "shop.example", "amount": 2350, "currency": "usd", "botName": "Research", "createdAt": "2026-01-01T09:00:00.000Z"}]}
-  type "spending-amount" "200"
-  type "spending-period" "week"
-  tap "spending-save"
-  clock data
-  expect text "spending-summary" == "$200.00 a week"
-  expect text "spending-spent" == "$23.50 spent this week"
-  expect tree has "payment-p1"
-  answer fetch "https://rakazo.test/rpc/spendingLimit/get" with 200 {"json": {"limit": null, "spent": 0, "shown": true}}
-  tap "spending-edit"
-  tap "spending-remove"
-  clock data
-  expect text "spending-summary" == "None"
 
 test "on a phone, settings push each section and a chat's bar opens its bot"
   size 420x860
@@ -731,10 +651,11 @@ test "on a phone, settings push each section and a chat's bar opens its bot"
   type "home" "/settings"
   clock settle
   expect text "settings-title" == "Settings"
-  tap "settings-server"
+  expect tree missing "settings-server"
+  tap "settings-vault"
   clock data
   clock settle
-  expect text "server-version" == "1.2.3"
+  expect text "settings-title" == "Vault"
   back
   clock settle
   back
