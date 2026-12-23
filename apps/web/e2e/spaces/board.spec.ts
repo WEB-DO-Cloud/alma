@@ -1,11 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
-  captureScreenshot,
-  completeOnboarding,
-  createNamedBot,
-  openUserSettings,
-  signup,
-} from "../helpers/helpers";
+import { captureScreenshot, completeOnboarding, createNamedBot, signup } from "../helpers/helpers";
 
 test(
   "board creates, edits, and moves a ticket across its views",
@@ -20,20 +14,8 @@ test(
     await createNamedBot(page, "Planner");
     await createNamedBot(page, "Reviewer");
 
-    await page.getByTestId("user-menu-trigger").click();
-    await expect(page.getByRole("button", { name: "Tasks", exact: true })).toHaveCount(0);
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    const settings = await openUserSettings(page, "labs");
-    const boardLab = settings.getByTestId("lab-board-toggle");
-    await expect(boardLab).not.toBeChecked();
-    await boardLab.click();
-    await expect(boardLab).toBeChecked();
-    await expect(boardLab).toBeEnabled();
-    await captureScreenshot(page, testInfo, "settings-labs");
-    await settings.getByRole("button", { name: "Close user settings" }).click();
-    await expect(settings).toBeHidden();
-
     const rail = page.getByTestId("app-rail");
+    await expect(rail.getByRole("link", { name: "Tasks" })).toBeVisible();
     await expect(rail.getByRole("link", { name: "Chats" })).toHaveAttribute("aria-current", "page");
     await rail.getByRole("link", { name: "Tasks" }).click();
     await expect(page).toHaveURL(/\/app\/board$/);
@@ -137,11 +119,6 @@ test("board hides finished work and can archive and restore a ticket", async ({
   await signup(page, `board-archive-${Date.now()}@rakazo.test`, "password12", "Board QA");
   await completeOnboarding(page);
   await createNamedBot(page, "Planner");
-  const settings = await openUserSettings(page, "labs");
-  const boardLab = settings.getByTestId("lab-board-toggle");
-  await boardLab.click();
-  await expect(boardLab).toBeEnabled();
-  await settings.getByRole("button", { name: "Close user settings" }).click();
   await page.getByTestId("app-rail").getByRole("link", { name: "Tasks" }).click();
 
   const title = "Review daily intake";

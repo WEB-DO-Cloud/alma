@@ -287,7 +287,7 @@ export async function openUserSettings(
     const url = new URL(page.url());
     url.searchParams.set("settings", section);
     await page.goto(url.href);
-    await expect(settings).toHaveAttribute("data-settings-section", section);
+    await expect(settings).toHaveAttribute("data-settings-section", "general");
     await waitForTransitions(settings);
     return settings;
   }

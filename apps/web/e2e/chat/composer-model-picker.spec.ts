@@ -42,16 +42,10 @@ test("a missing model opens Models in account Settings from chat", async ({ page
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.getByRole("button", { name: MODEL_REQUIRED_SEND_ERROR }).click();
   const settings = page.getByTestId("user-settings");
-  await expect(settings.getByRole("heading", { name: "Models", exact: true })).toBeVisible();
-  const main = settings.getByTestId("model-role-main");
-  const connect = main.getByRole("button", { name: "Connect a model", exact: true });
-  await expect(connect).toBeVisible();
-  await expect(main.getByRole("button", { name: "Add fallback" })).toHaveCount(0);
-  await expect(settings.getByTestId("model-role-approval")).toHaveCount(0);
-  await expect(settings.getByTestId("model-providers")).toHaveCount(0);
-  await captureScreenshot(page, testInfo, "composer-connect-model-settings");
-  await connect.click();
-  await expect(page.getByRole("combobox", { name: "Search models" })).toBeVisible();
+  await expect(settings).toHaveAttribute("data-settings-section", "general");
+  await expect(settings.getByTestId("settings-nav-models")).toHaveCount(0);
+  await expect(settings.getByTestId("model-role-main")).toHaveCount(0);
+  await captureScreenshot(page, testInfo, "composer-connect-model-settings-hidden");
 });
 
 test("old preferences and shortcuts cannot surface the inline picker", async ({ page }) => {

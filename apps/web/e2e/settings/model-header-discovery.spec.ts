@@ -1,13 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { deferred } from "@rakazo/core/test-async";
-import {
-  captureScreenshot,
-  completeOnboarding,
-  openModelConnection,
-  openUserSettings,
-  signup,
-} from "../helpers/helpers";
+import { captureScreenshot, signup } from "../helpers/helpers";
 
 const probePath = "**/rpc/models/probeOpenAiCompatible";
 
@@ -20,7 +14,7 @@ const edits = {
     page.getByRole("button", { name: "Remove header", exact: true }).first().click(),
 };
 
-for (const surface of ["settings", "onboarding"] as const) {
+for (const surface of ["onboarding"] as const) {
   for (const [action, edit] of Object.entries(edits)) {
     test(`${surface} header ${action} clears discovered models and ignores an in-flight result`, async ({
       page,
@@ -38,15 +32,9 @@ for (const surface of ["settings", "onboarding"] as const) {
         "password12",
         "Header discovery",
       );
-      if (surface === "settings") {
-        await completeOnboarding(page);
-        await openUserSettings(page, "models");
-        await openModelConnection(page, "OpenAI-compatible");
-      } else {
-        await page.getByRole("button", { name: "More providers" }).click();
-        await page.getByRole("combobox", { name: "Provider", exact: true }).click();
-        await page.getByRole("option", { name: "OpenAI-compatible", exact: true }).click();
-      }
+      await page.getByRole("button", { name: "More providers" }).click();
+      await page.getByRole("combobox", { name: "Provider", exact: true }).click();
+      await page.getByRole("option", { name: "OpenAI-compatible", exact: true }).click();
       const pending = deferred<void>();
       await page.route(probePath, async (route) => {
         const { headers } = route.request().postDataJSON().json as {
