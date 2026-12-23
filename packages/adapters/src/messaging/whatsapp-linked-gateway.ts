@@ -1,0 +1,266 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+
+export const LINKED_PROVIDER = "whatsapp-linked";
+export const LINKED_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const installationIdPattern = /^[a-f0-9]{32}$/u;
+export const phonePattern = /^\+[1-9]\d{7,14}$/u;
+
+// Meta's currently published AI-provider markets (reviewed 2026-12-23).
+// Use only explicit recipient numbers, not a country inferred from IP or server location.
+const eligiblePrefixes = [
+  "30",
+  "31",
+  "32",
+  "33",
+  "34",
+  "36",
+  "39",
+  "40",
+  "43",
+  "45",
+  "46",
+  "47",
+  "48",
+  "49",
+  "55",
+  "90",
+  "351",
+  "352",
+  "353",
+  "354",
+  "356",
+  "357",
+  "358",
+  "359",
+  "370",
+  "371",
+  "372",
+  "385",
+  "386",
+  "420",
+  "421",
+  "423",
+];
+
+export function eligiblePhone(phone: string): boolean {
+  return (
+    phonePattern.test(phone) && eligiblePrefixes.some((prefix) => phone.startsWith(`+${prefix}`))
+  );
+}
+
+export const LinkedStatus = z.object({
+  state: z.enum(["pairing", "connected", "disconnected", "expired"]),
+  qr: z.string().max(4096).optional(),
+  qrPng: z
+    .string()
+    .regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/u)
+    .max(100_000)
+    .optional(),
+  expiresAt: z.string().datetime().optional(),
+});
+
+export const LinkedIncoming = z
+  .object({
+    generation: z.string().regex(installationIdPattern),
+    messageId: z.string().regex(/^[A-Za-z0-9_.:-]{1,160}$/u),
+    from: z.string().regex(phonePattern),
+    text: z.string().trim().min(1).max(16_384),
+    sentAt: z.string().datetime(),
+  })
+  .strict();
+
+export type LinkedPair = { business: string; recipient: string; userId: string; spaceId: string };
+export type LinkedGatewaySettings = {
+  origin: string;
+  token: string;
+  webhookSecret: string;
+  pairs: ReadonlySet<string>;
+};
+
+export function pairKey(pair: LinkedPair) {
+  return JSON.stringify([pair.business, pair.recipient, pair.userId, pair.spaceId]);
+}
+
+export function linkedGatewayFromEnv(
+  env: Record<string, string | undefined>,
+): LinkedGatewaySettings | null {
+  // Do not enable on a developer machine or simply because a number can be linked.
+  if (env.ALMA_WHATSAPP_LINKED_ENABLED !== "true") return null;
+  const url = URL.parse(env.ALMA_WHATSAPP_LINKED_GATEWAY_URL ?? "");
+  const token = env.ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN ?? "";
+  const webhookSecret = env.ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET ?? "";
+  if (
+    !url ||
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    url.pathname !== "/" ||
+    token.length < 32 ||
+    webhookSecret.length < 32 ||
+    token === webhookSecret ||
+    !env.ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF?.trim() ||
+    env.PRIVACY_GATEWAY_REQUIRED !== "true" ||
+    !env.PRIVACY_GATEWAY_URL ||
+    !env.PRIVACY_GATEWAY_TOKEN
+  )
+    return null;
+  const pairs = new Set<string>();
+  try {
+    const approved = z
+      .array(
+        z
+          .object({
+            business: z.string(),
+            recipient: z.string(),
+            userId: z.string().min(1),
+            spaceId: z.string().min(1),
+          })
+          .strict(),
+      )
+      .max(1000)
+      .parse(JSON.parse(env.ALMA_WHATSAPP_LINKED_APPROVED_PAIRS ?? "[]"));
+    for (const pair of approved) {
+      if (
+        !eligiblePhone(pair.business) ||
+        !eligiblePhone(pair.recipient) ||
+        pair.business === pair.recipient
+      )
+        return null;
+      pairs.add(pairKey(pair));
+    }
+  } catch {
+    return null;
+  }
+  if (!pairs.size) return null;
+  return { origin: url.origin, token, webhookSecret, pairs };
+}
+
+export function verifyLinkedSignature(
+  secret: string,
+  body: string,
+  signature: string | null,
+): boolean {
+  if (!signature || !/^sha256=[a-f0-9]{64}$/u.test(signature)) return false;
+  const expected = createHmac("sha256", secret).update(body).digest("hex");
+  return timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(signature.slice(7), "hex"));
+}
+
+export class WhatsAppLinkedGateway {
+  constructor(
+    readonly settings: LinkedGatewaySettings,
+    private readonly fetcher = fetch,
+  ) {}
+
+  hasApproval(actor: { userId: string; spaceId: string }): boolean {
+    for (const key of this.settings.pairs) {
+      const [, , userId, spaceId] = JSON.parse(key) as string[];
+      if (userId === actor.userId && spaceId === actor.spaceId) return true;
+    }
+    return false;
+  }
+
+  allowed(pair: LinkedPair): boolean {
+    return (
+      eligiblePhone(pair.business) &&
+      eligiblePhone(pair.recipient) &&
+      this.settings.pairs.has(pairKey(pair))
+    );
+  }
+
+  private async request(
+    id: string,
+    action: string,
+    data?: object,
+    signal?: AbortSignal,
+  ): Promise<unknown> {
+    if (!installationIdPattern.test(id)) throw new Error("Invalid linked installation");
+    const response = await this.fetcher(
+      new URL(`/v1/sessions/${id}/${action}`, this.settings.origin),
+      {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${this.settings.token}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(data ?? {}),
+        redirect: "error",
+        signal: signal
+          ? AbortSignal.any([signal, AbortSignal.timeout(10_000)])
+          : AbortSignal.timeout(10_000),
+      },
+    );
+    if (!response.ok) throw new Error("WhatsApp linked gateway unavailable");
+    if (!response.body || Number(response.headers.get("content-length")) > 128_000)
+      throw new Error("Invalid linked gateway response");
+    const reader = response.body.getReader();
+    const parts: Uint8Array[] = [];
+    let length = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.length;
+      if (length > 128_000) {
+        await reader.cancel();
+        throw new Error("Invalid linked gateway response");
+      }
+      parts.push(value);
+    }
+    try {
+      return JSON.parse(Buffer.concat(parts).toString("utf8"));
+    } catch {
+      throw new Error("Invalid linked gateway response");
+    }
+  }
+
+  async start(id: string, pair: LinkedPair, generation: string) {
+    if (!this.allowed(pair)) throw new Error("WhatsApp pair is not authorized");
+    return safeStatus(await this.request(id, "start", { ...pair, generation }));
+  }
+
+  async status(id: string, generation: string) {
+    return safeStatus(await this.request(id, "status", { generation }));
+  }
+
+  async revoke(id: string, generation: string) {
+    await this.request(id, "revoke", { generation });
+  }
+
+  async send(
+    id: string,
+    pair: LinkedPair,
+    generation: string,
+    body: string,
+    idempotencyKey: string,
+    signal: AbortSignal,
+  ) {
+    if (!this.allowed(pair)) throw new Error("WhatsApp pair is not authorized");
+    return z
+      .object({ handle: z.string().min(1).max(160) })
+      .parse(
+        await this.request(
+          id,
+          "send",
+          { generation, to: pair.recipient, body, idempotencyKey },
+          signal,
+        ),
+      );
+  }
+}
+
+function safeStatus(input: unknown): z.infer<typeof LinkedStatus> {
+  const parsed = LinkedStatus.safeParse(input);
+  if (!parsed.success) throw new Error("Invalid linked gateway status");
+  const status = parsed.data;
+  if (status.state !== "pairing") return { state: status.state };
+  const now = Date.now();
+  if (
+    !status.expiresAt ||
+    Date.parse(status.expiresAt) <= now ||
+    Date.parse(status.expiresAt) > now + 120_000
+  )
+    return { state: "expired" };
+  return status;
+}

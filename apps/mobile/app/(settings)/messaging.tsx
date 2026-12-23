@@ -60,6 +60,7 @@ export default function MessagingSettings() {
     formRead(rpcQuery("spaces/list")),
     formRead(rpcQuery("messaging/personal/list")),
     formRead(rpcQuery("messaging/whatsappBusiness/list")),
+    formRead(rpcQuery("messaging/whatsappLinked/list")),
   ] as const;
   const reads = [
     useScreenQuery(definitions[0]),
@@ -70,6 +71,7 @@ export default function MessagingSettings() {
     useScreenQuery(definitions[5]),
     useScreenQuery(definitions[6]),
     useScreenQuery(definitions[7]),
+    useScreenQuery(definitions[8]),
   ] as const;
   const [
     botsRead,
@@ -80,6 +82,7 @@ export default function MessagingSettings() {
     spacesRead,
     personalRead,
     whatsappRead,
+    linkedRead,
   ] = reads;
   // Shown together once every read this visit has answered, as one load.
   const loaded = reads.every((read) => read.isFetchedAfterMount && read.data);
@@ -93,6 +96,7 @@ export default function MessagingSettings() {
   const personalConnections = (loaded && personalRead.data?.connections) || [];
   const personalAvailable = Boolean(loaded && personalRead.data?.available);
   const whatsappConnections = (loaded && whatsappRead.data?.connections) || [];
+  const linkedConnections = (loaded && linkedRead.data?.connections) || [];
   const channels = (loaded && channelsRead.data) || [];
   const connections = (loaded && connectionsRead.data) || [];
   const rooms = (loaded && spacesRead.data?.current.externalConversations) || [];
@@ -702,6 +706,19 @@ export default function MessagingSettings() {
             })}
           />
         ))}
+        {linkedConnections.map((connection) => (
+          <SettingsRow
+            key={connection.id}
+            title={t`WhatsApp linked device`}
+            detail={`${connection.business}, ${connection.botName}`}
+          />
+        ))}
+        {loaded && linkedRead.data?.available ? (
+          <SettingsRow
+            title={t`WhatsApp linked devices`}
+            detail={t`Pair, reconnect or revoke in Settings → Messaging on the web or desktop app.`}
+          />
+        ) : null}
         {personalAvailable &&
         personalConnections.length === 0 &&
         linkProviders.length === 0 &&

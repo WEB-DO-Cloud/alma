@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { EventEmitter } from "node:events";
+import { test } from "node:test";
+import { createLinkedBroker } from "./broker.mjs";
+import { pairKey } from "./session.mjs";
+
+const id = "a".repeat(32);
+const otherId = "b".repeat(32);
+const generation = "c".repeat(32);
+const pair = {
+  business: "+33123456789",
+  recipient: "+33612345678",
+  userId: "owner",
+  spaceId: "space",
+};
+const otherPair = { ...pair, business: "+33999999999", userId: "other", spaceId: "other-space" };
+const secret = "synthetic-only";
+function fixture() {
+  const records = new Map();
+  const sockets = [];
+  const callbacks = [];
+  const sends = [];
+  const storage = {
+    load: async (key) => structuredClone(records.get(key) ?? null),
+    save: async (key, value) => {
+      records.set(key, structuredClone(value));
+    },
+    remove: async (key) => {
+      records.delete(key);
+    },
+  };
+  const broker = createLinkedBroker({
+    storage,
+    pairs: new Set([pairKey(pair), pairKey(otherPair)]),
+    origin: "https://api.example.test",
+    secret,
+    driver: {
+      makeWASocket: () => {
+        const socket = {
+          ev: new EventEmitter(),
+          user: {},
+          sendMessage: async (jid, data) => {
+            sends.push({ jid, data });
+            return { key: { id: "sent" } };
+          },
+          end() {},
+          logout: async () => {},
+        };
+        sockets.push(socket);
+        return socket;
+      },
+      DisconnectReason: { restartRequired: 515 },
+      initAuthCreds: () => ({}),
+      jidDecode: (jid) => {
+        const [user, server] = jid.split("@");
+        return { user, server };
+      },
+      proto: {},
+    },
+    fetcher: async (url, options) => {
+      callbacks.push({ url, options });
+      return new Response(null, { status: 204 });
+    },
+  });
+  return { broker, records, sockets, callbacks, sends };
+}
+test("two independently authorized QR sessions, signed inbound and deduplicated reply", async () => {
+  const { broker, sockets, records, callbacks, sends } = fixture();
+  try {
+    await assert.rejects(broker.execute(id, "start", { ...pair, userId: "foreign", generation }));
+    await broker.execute(id, "start", { ...pair, generation });
+    await broker.execute(otherId, "start", { ...otherPair, generation });
+    assert.equal(sockets.length, 2);
+    sockets[0].ev.emit("connection.update", { qr: "test-qr-a" });
+    sockets[1].ev.emit("connection.update", { qr: "test-qr-b" });
+    assert.equal((await broker.execute(id, "status", { generation })).qr, "test-qr-a");
+    assert.equal((await broker.execute(otherId, "status", { generation })).qr, "test-qr-b");
+    sockets[0].user.id = "33123456789@s.whatsapp.net";
+    sockets[0].ev.emit("connection.update", { connection: "open" });
+    assert.deepEqual(await broker.execute(id, "status", { generation }), { state: "connected" });
+    const reply = { generation, to: pair.recipient, body: "Hello", idempotencyKey: "msg:1" };
+    await assert.rejects(broker.execute(id, "send", reply));
+    const message = {
+      key: { fromMe: false, remoteJid: "33612345678@s.whatsapp.net", id: "incoming" },
+      messageTimestamp: Date.now() / 1000,
+      message: { conversation: "Hi" },
+    };
+    sockets[0].ev.emit("messages.upsert", { type: "notify", messages: [message, message] });
+    for (let n = 0; n < 20 && callbacks.length === 0; n++)
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(callbacks.length, 1);
+    assert.equal(callbacks[0].url.pathname, `/api/v1/messaging/webhook/whatsapp-linked/${id}`);
+    assert.equal(
+      callbacks[0].options.headers["x-alma-signature"],
+      "sha256=" + createHmac("sha256", secret).update(callbacks[0].options.body).digest("hex"),
+    );
+    assert.deepEqual(await broker.execute(id, "send", reply), { handle: "sent" });
+    assert.deepEqual(await broker.execute(id, "send", reply), { handle: "sent" });
+    assert.equal(sends.length, 1);
+    await assert.rejects(broker.execute(id, "send", { ...reply, body: "different" }));
+    await assert.rejects(broker.execute(id, "send", { ...reply, to: "+33699999999" }));
+    await broker.execute(id, "revoke", { generation });
+    assert.equal(records.has(id), false);
+    assert.equal(records.has(otherId), true);
+    await assert.rejects(broker.execute(id, "send", reply));
+  } finally {
+    await broker.close();
+  }
+});
+test("incorrect business account cannot become connected", async () => {
+  const { broker, sockets } = fixture();
+  try {
+    await broker.execute(id, "start", { ...pair, generation });
+    sockets[0].user.id = "33699999999@s.whatsapp.net";
+    sockets[0].ev.emit("connection.update", { connection: "open" });
+    assert.deepEqual(await broker.execute(id, "status", { generation }), { state: "disconnected" });
+    await assert.rejects(broker.execute(id, "status", { generation: "d".repeat(32) }));
+  } finally {
+    await broker.close();
+  }
+});

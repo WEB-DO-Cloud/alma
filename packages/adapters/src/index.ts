@@ -189,6 +189,7 @@ export * from "./messaging/team-chat/team-chat-judge.js";
 export { renderTeamChatEngagementPrompt } from "./messaging/team-chat/team-chat-judge.prompt.js";
 export * from "./messaging/team-chat/team-chat-messaging.js";
 export * from "./messaging/whatsapp-business-installations.js";
+export * from "./messaging/whatsapp-linked-installations.js";
 export { approvedModelCreditOffering, modelCreditOfferings } from "./model-credits/offerings.js";
 export {
   approvedModelCreditCatalogEntry,

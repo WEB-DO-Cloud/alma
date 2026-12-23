@@ -43,6 +43,8 @@ import {
   PersonalLinqConnectionSchema,
   PersonalLinqProviderSchema,
   WhatsAppBusinessConnectionSchema,
+  WhatsAppLinkedConnectionSchema,
+  WhatsAppLinkedStatusSchema,
 } from "./messaging.js";
 import {
   CapabilityInstallSchema,
@@ -471,6 +473,23 @@ export const integrationsRpc = {
         )
         .output(WhatsAppBusinessConnectionSchema),
       remove: oc.input(z.object({ id: Id })).output(z.object({ ok: z.literal(true) })),
+    },
+    whatsappLinked: {
+      list: oc.output(
+        z.object({ available: z.boolean(), connections: z.array(WhatsAppLinkedConnectionSchema) }),
+      ),
+      start: oc
+        .input(
+          z.object({
+            botId: Id,
+            business: z.string().regex(/^\+[1-9]\d{7,14}$/u),
+            recipient: z.string().regex(/^\+[1-9]\d{7,14}$/u),
+          }),
+        )
+        .output(z.object({ id: Id, status: WhatsAppLinkedStatusSchema })),
+      status: oc.input(z.object({ id: Id })).output(WhatsAppLinkedStatusSchema),
+      reconnect: oc.input(z.object({ id: Id })).output(WhatsAppLinkedStatusSchema),
+      remove: oc.input(z.object({ id: Id })).output(z.object({ remoteRevoked: z.boolean() })),
     },
     /** Server admins and messaging managers: live DB-backed deployment messaging configuration (no .env edits or restarts). */
     deployment: {

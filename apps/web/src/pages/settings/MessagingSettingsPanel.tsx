@@ -53,6 +53,7 @@ import { ExternalConversationSettings } from "./ExternalConversationSettings";
 import { DeploymentMessagingSection } from "./messaging/DeploymentMessagingSection";
 import { PersonalLinqDialog } from "./messaging/PersonalLinqDialog";
 import { WhatsAppBusinessSection } from "./messaging/WhatsAppBusinessSection";
+import { WhatsAppLinkedSection } from "./messaging/WhatsAppLinkedSection";
 
 const LINK_POLL_MS = 3_000;
 const NO_INSTALLATIONS: MessagingInstallationsStatus = { available: false, installations: [] };
@@ -853,6 +854,15 @@ export function MessagingSettingsPanel({
       ) : null}
 
       <WhatsAppBusinessSection bots={accountBots} />
+      {spacesQuery.data?.current ? (
+        <WhatsAppLinkedSection
+          key={`${userId}:${spacesQuery.data.current.id}`}
+          spaceId={spacesQuery.data.current.id}
+          bots={spacesQuery.data.current.bots.filter(
+            (bot) => bot.conversationMode === "private" && bot.ownerId === userId,
+          )}
+        />
+      ) : null}
 
       {status ? (
         <DeploymentMessagingSection
