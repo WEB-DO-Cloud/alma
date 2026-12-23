@@ -5,7 +5,6 @@ export const MCP_SERVER_CARD_PATH = "/.well-known/mcp/server-card.json";
 export const OPENAPI_URL = `${APP_URL}/api/v1/openapi.json`;
 const API_DOCS_URL = `${SITE_URL}/docs/bot-api/`;
 const MCP_DOCS_URL = `${SITE_URL}/docs/mcp-server/`;
-const CLI_URL = "https://github.com/WEB-DO-Cloud/alma/blob/main/docs/cli.md";
 
 /** Describes the hosted MCP server for clients that look it up before connecting. */
 export const mcpServerCard = {
@@ -34,7 +33,7 @@ export const AGENT_INTEGRATION_MARKDOWN = `## Use ALMA from another agent
 
 - [MCP server](${MCP_DOCS_URL}): \`${MCP_SERVER_URL}\`, over Streamable HTTP. Sign in with OAuth, or send an API key as \`Authorization: Bearer <key>\`. [Server card](${SITE_URL}${MCP_SERVER_CARD_PATH}).
 - [OpenAPI](${OPENAPI_URL}): the task API and the OpenAI-compatible chat endpoint at \`${APP_URL}/api/v1\`.
-- [CLI](${SITE_URL}/docs/cli/) ([npm](${CLI_URL})): \`npm install --global @rakazo/cli\`.
+- [CLI](${SITE_URL}/docs/cli/): build the \`alma\` command from a local checkout.
 - [Bot API guide](${API_DOCS_URL}) ([Markdown](${SITE_URL}/docs/bot-api.md)).
 `;
 

@@ -4,7 +4,7 @@ This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b83
 
 ## Intentional product deviations
 
-- User-facing surfaces say **ALMA**. Launcher icons are the silver ALMA wordmark on navy. The website favicon is the white star.
+- User-facing surfaces say **ALMA**. Launcher icons are the silver ALMA wordmark on navy. The website favicon is the white star. Sign-in, sign-up and other auth screens show that same ALMA icon. Onboarding and marketing job illustrations use the ALMA star.
 - Standard clients hide Models, Memory, Voice, Skills, Bot templates, Labs and Changelog. General settings hide Bot style, App icon, Stream replies, Model picker in chat and AI data sharing. Consent and withdrawal stay on the existing account path.
 - Standard clients also hide Approvals, Server, Usage, Credits and Send feedback. Auto approval stays the default underneath. Users stay on `app.alma.com.do`. Rate ALMA appears only on iOS and Android and opens the App Store (`id6829162072`) or Google Play (`do.alma.app`) listing. Empty settings cards are omitted when those rows were their only contents.
 - Billing hides the Computer hours card (`Computer hours left`, `Resets`, `Hours by computer` and its detail) and the Credits / Available credits section. Plan, Renews and Invite friends stay visible.

@@ -50,6 +50,7 @@ vi.mock("react-native", () => {
     ),
     View: Container,
     ScrollView: Container,
+    Image: () => null,
     Text: ({ children }: { children: ReactNode }) => <span>{children}</span>,
     TextInput: ({
       accessibilityLabel,
@@ -121,6 +122,7 @@ vi.mock("../../components/native/native-action-button", () => ({
 vi.mock("../native/native", () => ({
   useMobileTokens: () => tokensForAppearance("light"),
 }));
+vi.mock("../../components/ui/app-mark", () => ({ AppMark: () => null }));
 vi.mock("react-native-svg", () => ({
   default: () => null,
   Path: () => null,
