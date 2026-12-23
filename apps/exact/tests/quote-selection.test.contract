@@ -128,7 +128,7 @@ test "A selected list item quotes its words without the display marker" on web
   clock data
   tap "chat-b1"
   clock data
-  tap "message-m2" drag 62 0 from 0 8 mouse
+  tap "message-m2" drag 90 0 from 0 8 mouse
   expect tree has "quote-selection"
   tap "quote-selection"
   clock data

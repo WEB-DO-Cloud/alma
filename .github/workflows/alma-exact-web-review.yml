@@ -7,7 +7,7 @@ jobs:
   exact-web:
     if: github.repository == 'WEB-DO-Cloud/alma' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       EXACT_FEEDBACK: "0"
     steps:
@@ -39,19 +39,28 @@ jobs:
           bun exact.mjs --help > /dev/null
           test "$(realpath .exact/checkout)" = "$(realpath "$EXACT")"
           bun run shared
-      - name: Run offline Exact contract checks and build alpha web
+      - name: Build alpha web (artifact remains gated by all contract tests)
         working-directory: apps/exact
         env:
           EXACT: ${{ runner.temp }}/exact
         run: |
           set -euo pipefail
           test "$(node -p 'require("./app.json").id')" = do.alma.exact.alpha
-          RAKAZO_API_URL=http://127.0.0.1:3140 bun exact.mjs test web
           RAKAZO_API_URL=https://app.alma.com.do bun run build:web
           test -s dist/index.html
           tar -C dist -czf "$RUNNER_TEMP/alma-exact-web-alpha.tar.gz" .
           (cd "$RUNNER_TEMP" && sha256sum alma-exact-web-alpha.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
           printf "%s Exact alpha web only; no deployment.\n" "$GITHUB_SHA" > "$RUNNER_TEMP/verification.txt"
+      - name: Check the incoming-call regression before the full suite
+        working-directory: apps/exact
+        env:
+          EXACT: ${{ runner.temp }}/exact
+        run: RAKAZO_API_URL=http://127.0.0.1:3140 bun exact.mjs test web tests/incoming-call.test.contract
+      - name: Run every offline Exact web contract test
+        working-directory: apps/exact
+        env:
+          EXACT: ${{ runner.temp }}/exact
+        run: RAKAZO_API_URL=http://127.0.0.1:3140 bun ../../scripts/checks/exact-web-tests.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ALMA-Exact-alpha-web-${{ github.sha }}

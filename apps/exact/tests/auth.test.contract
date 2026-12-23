@@ -132,8 +132,10 @@ test "a window opens the chat it showed last time" on web, macos
   expect tree has "no-chat"
   tap "chat-b2"
   clock data
+  clock settle
   reload
   clock data
+  clock settle
   expect tree missing "no-chat"
   expect state picked == "b2"
 

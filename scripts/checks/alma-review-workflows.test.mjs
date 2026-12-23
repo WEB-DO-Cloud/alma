@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { webTestSource } from "./exact-web-tests.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(path.join(root, "infra/updater/package.json"));
@@ -83,9 +84,41 @@ test("Exact review uses upstream web-only setup and preserves pinned revision", 
   assert.ok(setup.indexOf("bun exact.mjs --help") < setup.indexOf("bun run shared"));
   assert.doesNotMatch(setup, /setup\s*$/m);
   assert.match(setup, /git -C "\$RUNNER_TEMP\/exact" rev-parse HEAD/);
-  assert.match(setup, /bun exact\.mjs --help/);
-  assert.ok(job.steps.some(({ run }) => run?.includes("bun exact.mjs test web")));
+  const tests = job.steps.find(({ run }) =>
+    run?.includes("bun ../../scripts/checks/exact-web-tests.mjs"),
+  );
+  const build = job.steps.find(({ run }) => run?.includes("bun run build:web"));
+  const upload = job.steps.find(({ uses }) => uses?.includes("upload-artifact"));
+  assert.ok(tests && build && upload);
+  assert.ok(job.steps.indexOf(build) < job.steps.indexOf(tests));
+  assert.ok(job.steps.indexOf(tests) < job.steps.indexOf(upload));
+  assert.equal(upload.if, undefined);
+  assert.equal(tests["continue-on-error"], undefined);
   assert.ok(job.steps.some(({ run }) => run?.includes("bun run build:web")));
+});
+
+test("Exact browser fixtures preserve every assertion and use physical Mod shortcuts", () => {
+  const directory = path.join(root, "apps/exact/tests");
+  const cases = readdirSync(directory).filter((name) => name.endsWith(".test.contract"));
+  let translated = 0;
+  for (const name of cases) {
+    const original = readFileSync(path.join(directory, name), "utf8");
+    assert.equal(webTestSource(original, "darwin"), original);
+    const linux = webTestSource(original, "linux");
+    assert.equal(webTestSource(original, "win32"), linux);
+    const before = original.split("\n");
+    const after = linux.split("\n");
+    assert.equal(after.length, before.length);
+    for (const [index, line] of before.entries()) {
+      if (line !== after[index]) {
+        assert.match(line, /^\s*type "[^"]+" key "Meta\+/);
+        assert.equal(after[index], line.replace('key "Meta+', 'key "Control+'));
+        translated++;
+      }
+    }
+  }
+  assert.ok(translated >= 30);
+  assert.equal(webTestSource('  type "home" key "Meta+["', "linux"), '  type "home" key "Meta+["');
 });
 
 test("portable Linux GUI lane uses reviewed artifacts and standard sandbox policies", () => {

@@ -42,6 +42,23 @@ test "a chat shows its messages, and a sent message with its reply"
   expect tree has "message-m4"
   expect tree missing "send-error"
 
+test "a stored message with no run does not create a phantom working state"
+  type "server" "rakazo.test"
+  type "email" "ada@rakazo.test"
+  type "password" "correct-password"
+  tap "sign-in-submit"
+  clock data
+  tap "chat-b1"
+  clock data
+  answer fetch "https://rakazo.test/rpc/threads/send" with 200 {"json": {"seq": 3, "runIds": []}}
+  answer fetch "https://rakazo.test/rpc/threads/get" with 200 {"json": {"threadId": "t1", "botId": "b1", "cursor": 3, "olderCursor": null, "activeRuns": [], "run": null, "messages": [{"id": "m3", "threadId": "t1", "seq": 3, "role": "user", "createdAt": "2026-01-01T09:01:00.000Z", "blocks": [{"kind": "text", "text": "A note for later"}]}]}}
+  type "composer" "A note for later"
+  tap "send"
+  clock data
+  expect text "message-m3" == "A note for later"
+  expect tree missing "send-error"
+  expect tree missing "stop"
+
 test "Dictation asks for voice data consent before opening the microphone"
   size 390x844
   answer fetch "https://rakazo.test/rpc/voice/status" with 200 {"json":{"configured":true,"ready":true,"transcribe":true,"provider":"voice-fixture","voiceId":"warm"}}
