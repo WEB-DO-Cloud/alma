@@ -143,21 +143,28 @@ function button(label: string) {
 }
 const sent = (method: string) => mocks.rpc.mock.calls.filter(([name]) => name === method);
 
-it.each([
-  ["de-DE", 1234.5, "1.234,50\u00a0$"],
-  ["en-US", 1234.5, "$1,234.50"],
-  ["de-DE", undefined, "0,00\u00a0$"],
-])("formats available credits in %s for %s", async (locale, balanceUsd, amount) => {
-  mocks.locale = locale;
+it("hides computer hours and available credits on Billing", async () => {
   mocks.rpc.mockImplementation(async (method: string) => {
-    if (method === "billing/status") return { ...status, balanceUsd };
+    if (method === "billing/status")
+      return {
+        ...status,
+        balanceUsd: 12.35,
+        computerHoursLeft: 6,
+        computerHoursResetAt: "2027-01-02T12:00:00.000Z",
+        currentPeriodEndsAt: "2027-01-01T00:00:00.000Z",
+        referral: { url: "https://app.example.test/invite", rewards: 0 },
+      };
     throw new Error(`Unexpected ${method}`);
   });
 
   await render();
 
-  const rows = [...container.querySelectorAll("p")].map((row) => row.textContent);
-  expect(rows).toContain(`Available credits ${amount}`);
+  expect(container.textContent).toContain("Plan");
+  expect(container.textContent).toContain("Renews");
+  expect(container.textContent).toContain("Invite friends");
+  expect(container.textContent).not.toContain("Computer hours left");
+  expect(container.textContent).not.toContain("Hours by computer");
+  expect(container.textContent).not.toContain("Available credits");
 });
 
 it("opens the portal once for a double tap and refreshes the status in the Space it opened in", async () => {
@@ -180,7 +187,8 @@ it("opens the portal once for a double tap and refreshes the status in the Space
   expect(mocks.openAuthSessionAsync).toHaveBeenCalledTimes(1);
   const [, , options] = sent("billing/refresh")[0] ?? [];
   expect(options.requestContext.headers["x-rakazo-space-id"]).toBe("space-1");
-  await vi.waitFor(() => expect(container.textContent).toContain("Available credits"));
+  await vi.waitFor(() => expect(container.textContent).toContain("Plan"));
+  expect(container.textContent).not.toContain("Available credits");
   expect(button("Manage billing").disabled).toBe(false);
 });
 
@@ -222,7 +230,8 @@ it.each(["none", "trialing"])("hides web billing on Android with plan state %s",
     throw new Error(`Unexpected ${method}`);
   });
   await render();
-  expect(container.textContent).toContain("Available credits");
+  expect(container.textContent).toContain("Plan");
+  expect(container.textContent).not.toContain("Available credits");
   expect(container.querySelectorAll("button")).toHaveLength(0);
 });
 

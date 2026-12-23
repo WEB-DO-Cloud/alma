@@ -1,45 +1,18 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type {
-  BillingStatus,
-  PlanLimits,
-  UsageSummary,
-  WorkspaceAppDescriptor,
-  WorkspaceAppId,
-} from "@rakazo/contracts";
-import {
-  enabledWorkspaceApps,
-  FEEDBACK_ISSUE_URL,
-  modelCreditsUsd,
-  OPENAI_COMPATIBLE_PROVIDER_ID,
-  planWindowRemainingPercent,
-  SELF_HOST_URL,
-  SUPPORT_EMAIL,
-} from "@rakazo/contracts";
-import { accountDisplay, formatCompactCount } from "@rakazo/core";
-import {
-  customUsageNames,
-  formatUsageCost,
-  usageModelCatalog,
-  usageModelKey,
-  usageModelLabels,
-} from "@rakazo/core/usage-model-labels";
-import { customUsageNote, formatResetWait } from "@rakazo/i18n/billing";
+import type { WorkspaceAppDescriptor, WorkspaceAppId } from "@rakazo/contracts";
+import { enabledWorkspaceApps, SELF_HOST_URL } from "@rakazo/contracts";
+import { accountDisplay } from "@rakazo/core";
 import type { Href } from "expo-router";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import type { ComponentProps } from "react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAccountSwitching } from "../../components/inbox/account-switching";
 import { OrganizationRowMenu } from "../../components/inbox/organization-menu";
-import { ServerRowMenu } from "../../components/inbox/server-menu";
 import { NativeActionButton } from "../../components/native/native-action-button";
 import { NativeSymbol } from "../../components/native/native-symbol";
-import {
-  ApprovalModeRow,
-  ApprovalRulesRow,
-} from "../../components/settings/approval-settings-rows";
 import {
   SettingsGroup,
   SettingsRow,
@@ -52,13 +25,11 @@ import { RowMenu } from "../../components/ui/row-menu";
 import { currentApiBase, rpc } from "../../lib/api/api";
 import { displaySavedServer } from "../../lib/api/endpoint";
 import type { MobileMe } from "../../lib/api/mobile-types";
-import { savedServers } from "../../lib/api/saved-servers";
 import {
   ADD_ACCOUNT,
   accountTitle,
   addAccountAction,
   otherAccounts,
-  showsServerRow,
 } from "../../lib/api/server-menu";
 import {
   currentSessionAccount,
@@ -71,18 +42,13 @@ import { replaceWithSignIn } from "../../lib/auth/auth-routing";
 import { selfHosted, showSelfHostedSupport } from "../../lib/billing/self-hosted-support";
 import { endCallBeforeSessionEnd } from "../../lib/calls/call-session";
 import { appUsageSupported } from "../../lib/devices/app-usage";
-import { dateLocaleForUi, useUiLocale } from "../../lib/i18n/i18n";
 import { useSideInsets } from "../../lib/layout/side-insets";
 import { native, useMobileTokens, useThemedStyles } from "../../lib/native/native";
 import { WORKSPACE_APP_META } from "../../lib/navigation/workspace-apps";
 import { formatUpdateLabel, getAppVersionInfo } from "../../lib/platform/app-version";
-import { openExternalUrl, openMailto } from "../../lib/platform/open-url";
+import { openExternalUrl } from "../../lib/platform/open-url";
 import { openWriteReview, writeReviewUrl } from "../../lib/platform/store-review";
 import { openStoreListing, useStoreUpdateAvailable } from "../../lib/platform/store-update";
-import { rpcQuery, useSave } from "../../lib/query/query";
-import { useScreenQuery } from "../../lib/query/screen-query";
-import { ACCOUNT_SETTINGS } from "../../lib/query/settings-target";
-import { useApprovalSettings } from "../../lib/settings/approval-settings";
 import {
   isSettingsReturnPath,
   openFromSettings,
@@ -98,19 +64,16 @@ const ACCOUNT_SETTINGS_ACTION = "account-settings";
 type Icon = Pick<ComponentProps<typeof NativeSymbol>, "ios" | "android">;
 type SettingsLink = { title: string; href: Href; icon: Icon };
 
-/** The settings hub: the account, then settings in web nav order, shortcuts, usage/billing and support. */
+/** The settings hub: the account, then settings in web nav order, shortcuts, billing and support. */
 export default function Account() {
   useRestoreSpaces();
   const sideInsets = useSideInsets();
   const { t } = useLingui();
-  const locale = useUiLocale();
   const router = useRouter();
   const tokens = useMobileTokens();
-  const { focus } = useLocalSearchParams<{ focus?: string }>();
   const [me, setMe] = useState<MobileMe | null>(null);
   const parked = useSyncExternalStore(subscribeParkedAccounts, parkedAccounts);
   const current = currentApiBase();
-  const servers = savedServers();
   const signedIn = useSyncExternalStore(subscribeParkedAccounts, () =>
     currentSessionAccount(current),
   );
@@ -123,13 +86,6 @@ export default function Account() {
   // Held from the tap, so a second tap while the unsent-message check runs starts nothing.
   const signOutStarted = useRef(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
-  const [usage, setUsage] = useState<UsageSummary | null>(null);
-  // Subscription allowances and a credit balance show only for members who have them.
-  const [plans, setPlans] = useState<PlanLimits[]>([]);
-  const [creditsUsd, setCreditsUsd] = useState<number | null>(null);
-  const [planUsage, setPlanUsage] = useState<BillingStatus["planUsage"]>();
-  const [planEnding, setPlanEnding] = useState(false);
-  const [media, setMedia] = useState<BillingStatus["media"]>();
   // Messaging appears only on servers that have a chat app connected, as on web.
   const [messagingEnabled, setMessagingEnabled] = useState(false);
   const stacked = useStackedSettings();
@@ -138,7 +94,6 @@ export default function Account() {
   const updateLabel = formatUpdateLabel(versionInfo.update);
   const versionAccessibility = [versionInfo.nativeLabel, updateLabel].filter(Boolean).join(". ");
   const storeUpdateAvailable = useStoreUpdateAvailable();
-  const approvals = useApprovalSettings(ACCOUNT_SETTINGS);
   const spending = useSpendingStatus();
   const organizations = useOrganizations().data;
 
@@ -180,23 +135,6 @@ export default function Account() {
     }, []),
   );
 
-  useEffect(() => {
-    void rpc("usage/summary")
-      .then(setUsage)
-      .catch(() => undefined);
-    void rpc("usage/limits", { includeUnavailable: true })
-      .then(setPlans)
-      .catch(() => undefined);
-    void rpc("billing/status")
-      .then((status) => {
-        setPlanUsage(status.planUsage);
-        setPlanEnding(status.cancelAtPeriodEnd);
-        setCreditsUsd(status.planUsage ? null : modelCreditsUsd(status));
-        setMedia(status.media);
-      })
-      .catch(() => undefined);
-  }, []);
-
   // Checked on every visit, so a failed check never hides Messaging for good.
   useFocusEffect(
     useCallback(() => {
@@ -211,161 +149,6 @@ export default function Account() {
       };
     }, []),
   );
-
-  const count = new Intl.NumberFormat(dateLocaleForUi(locale));
-  const dop = me?.displayCurrency === "DOP" && me.usdToDopRate;
-  const usd = new Intl.NumberFormat(dateLocaleForUi(locale), {
-    style: "currency",
-    currency: dop ? "DOP" : "USD",
-  });
-  type UsageRow = Pick<UsageSummary, "totalTokens" | "costUsd" | "partial">;
-  // A `+` marks a figure some of the calls did not report.
-  const tokenCount = ({ totalTokens, partial }: UsageRow) =>
-    totalTokens == null
-      ? "—"
-      : `${formatCompactCount(totalTokens, dateLocaleForUi(locale))}${partial?.includes("totalTokens") ? "+" : ""}`;
-  const cost = ({ costUsd, partial }: UsageRow) =>
-    costUsd == null
-      ? undefined
-      : formatUsageCost(
-          usd,
-          dop ? costUsd * me!.usdToDopRate! : costUsd,
-          partial?.includes("costUsd"),
-        );
-  const usageFooter = usage?.partial?.some((key) => key === "totalTokens" || key === "costUsd")
-    ? t`+ means some calls did not report this figure.`
-    : undefined;
-  const usageBlock = (
-    <SettingsRow
-      key="usage"
-      accessible
-      title={t`Usage`}
-      detail={
-        usage
-          ? t`${ph({ runs: count.format(usage.runs) })} runs, ${ph({ tokens: tokenCount(usage) })} tokens`
-          : undefined
-      }
-      value={usage ? cost(usage) : undefined}
-    />
-  );
-  const planReset = planUsage ? formatResetWait(planUsage.resetsAt) : "";
-  const creditsRow = planUsage ? (
-    <SettingsRow
-      key="credits"
-      accessible
-      title={t`AI usage`}
-      detail={
-        !planReset
-          ? undefined
-          : planEnding
-            ? t`Ends in ${ph({ reset: planReset })}`
-            : t`Resets in ${ph({ reset: planReset })}`
-      }
-      value={t`${ph({ percent: Math.round(planUsage.usedPercent) })}% used`}
-    />
-  ) : creditsUsd !== null ? (
-    <SettingsRow
-      key="credits"
-      accessible
-      title={t`Credits`}
-      value={t`${ph({ amount: usd.format(creditsUsd) })} left`}
-    />
-  ) : null;
-  const mediaRow = media ? (
-    <SettingsRow
-      key="media"
-      accessible
-      title={t`Images and video`}
-      value={t`${ph({ left: usd.format(media.leftCents / 100) })} of ${ph({ limit: usd.format(media.limitCents / 100) })} left`}
-    />
-  ) : null;
-  const refreshPlan = useSave({
-    target: ACCOUNT_SETTINGS,
-    save: async (credentialId: string, send) => {
-      setPlans(
-        await send("usage/limits", { refresh: true, credentialId, includeUnavailable: true }),
-      );
-    },
-  });
-  const period = { session: t`Session`, week: t`Weekly`, month: t`Monthly` };
-  const planGroups = plans.map((plan) => {
-    const refreshingThis = refreshPlan.pending && refreshPlan.input === plan.credentialId;
-    const failedThis = Boolean(refreshPlan.error && refreshPlan.input === plan.credentialId);
-    const footer = failedThis
-      ? t`Could not refresh allowance.`
-      : plan.status === "stale"
-        ? t`Showing last reading`
-        : undefined;
-    return (
-      <SettingsGroup
-        key={plan.credentialId}
-        label={plan.label === plan.name ? plan.name : `${plan.name} · ${plan.label}`}
-        footer={footer}
-      >
-        {plan.windows.length ? (
-          plan.windows.map((window) => {
-            const reset = formatResetWait(window.resetsAt);
-            const remaining = Math.round(planWindowRemainingPercent(window));
-            return (
-              <SettingsRow
-                key={window.period}
-                accessible
-                title={period[window.period]}
-                detail={reset ? t`Resets in ${ph({ reset })}` : undefined}
-                value={t`${ph({ remaining })}% left`}
-              />
-            );
-          })
-        ) : (
-          <SettingsRow key="unavailable" accessible title={t`Allowance unavailable right now.`} />
-        )}
-        <SettingsRow
-          key="refresh"
-          accessibilityRole="button"
-          disabled={refreshPlan.pending}
-          title={refreshingThis ? t`Refreshing…` : t`Refresh`}
-          onPress={() => refreshPlan.run(plan.credentialId)}
-        />
-      </SettingsGroup>
-    );
-  });
-  const enabled = focus === "usage" && !!usage?.models?.length;
-  const credentials = useScreenQuery(rpcQuery("models/credentials"), {
-    enabled:
-      enabled && !!usage?.models?.some((row) => row.provider === OPENAI_COMPATIBLE_PROVIDER_ID),
-  });
-  const catalog = useScreenQuery(rpcQuery("models/list"), { enabled });
-  const mediaCatalog = useScreenQuery(rpcQuery("models/media", {}), { enabled });
-  const customNames = customUsageNames(credentials.data);
-  const labels = usageModelLabels(
-    usage?.models ?? [],
-    usageModelCatalog(catalog.data, mediaCatalog.data),
-    catalog.isError || mediaCatalog.isError
-      ? t`Model name unavailable`
-      : catalog.data && mediaCatalog.data
-        ? t`Unlisted model`
-        : t`Loading model name…`,
-    customNames,
-    t`All models`,
-  );
-  const usageModels = usage?.models?.length ? (
-    <SettingsGroup footer={customUsageNote(usage.models, customNames)}>
-      {usage.models.map((row) => {
-        const key = usageModelKey(row);
-        const { label, providerLabel } = labels.byKey.get(key)!;
-        const totals = t`${ph({ calls: count.format(row.modelCalls) })} calls, ${ph({ tokens: tokenCount(row) })} tokens`;
-        return (
-          <SettingsRow
-            key={key}
-            accessible
-            title={label}
-            detail={providerLabel ? `${providerLabel}, ${totals}` : totals}
-            value={cost(row)}
-          />
-        );
-      })}
-    </SettingsGroup>
-  ) : null;
 
   async function handleSignOut() {
     // Never alongside a switch, which is parking and adopting sessions.
@@ -422,17 +205,6 @@ export default function Account() {
         contentContainerStyle={[styles.content, stacked && styles.compactContent]}
         contentInsetAdjustmentBehavior="automatic"
       >
-        {focus === "usage" ? (
-          <>
-            <SettingsGroup footer={usageFooter}>
-              {usageBlock}
-              {creditsRow}
-              {mediaRow}
-            </SettingsGroup>
-            {planGroups}
-            {usageModels}
-          </>
-        ) : null}
         <SettingsGroup>
           <RowMenu
             key="profile"
@@ -486,21 +258,6 @@ export default function Account() {
               icon: { ios: "gearshape", android: "settings-outline" },
             } as const,
           ].map(settingsLink)}
-          <ApprovalModeRow
-            key="approvals"
-            approvals={approvals}
-            disabled={signingOut}
-            leading={icon({ ios: "checkmark.shield", android: "shield-checkmark-outline" })}
-          />
-          {approvals.ruleCount ? (
-            <ApprovalRulesRow
-              key="approval-rules"
-              count={approvals.ruleCount}
-              disabled={signingOut}
-              leading={icon({ ios: "list.bullet", android: "list-outline" })}
-              onPress={() => router.push("/approvals")}
-            />
-          ) : null}
           {settingsLink({
             title: t`Vault`,
             href: "/vault",
@@ -560,32 +317,6 @@ export default function Account() {
             href: "/spaces",
             icon: { ios: "square.stack", android: "layers-outline" },
           })}
-          {showsServerRow(current, servers) ? (
-            <ServerRowMenu
-              key="server"
-              current={current}
-              servers={servers}
-              switchLock={accountSwitching}
-              disabled={signingOut}
-              onAddServer={() =>
-                openFromSettingsSheet(router, { pathname: "/server", params: { mode: "add" } })
-              }
-              onSwitched={() => router.dismissTo("/")}
-            >
-              <SettingsRow
-                accessible
-                accessibilityRole="button"
-                accessibilityLabel={t`Server`}
-                accessibilityValue={{ text: displaySavedServer(current) }}
-                chevron="down"
-                dimmed={accountSwitching.switching}
-                disabled={signingOut}
-                leading={icon({ ios: "server.rack", android: "server-outline" })}
-                title={t`Server`}
-                value={displaySavedServer(current)}
-              />
-            </ServerRowMenu>
-          ) : null}
         </SettingsGroup>
 
         {messagingEnabled ? (
@@ -600,16 +331,6 @@ export default function Account() {
 
         <SettingsGroup>{shortcuts.map(settingsLink)}</SettingsGroup>
 
-        {focus !== "usage" ? (
-          <>
-            <SettingsGroup footer={usageFooter}>
-              {usageBlock}
-              {creditsRow}
-            </SettingsGroup>
-            {planGroups}
-          </>
-        ) : null}
-
         {me?.billingEnabled ? (
           <SettingsGroup>
             {settingsLink({
@@ -620,60 +341,33 @@ export default function Account() {
           </SettingsGroup>
         ) : null}
 
-        <SettingsGroup>
-          {me ? (
-            <SettingsRow
-              accessibilityRole="button"
-              chevron={me.billingEnabled ? "right" : undefined}
-              leading={icon({ ios: "bubble.left", android: "chatbubble-ellipses-outline" })}
-              title={t`Send feedback`}
-              onPress={() => {
-                if (me.billingEnabled) {
-                  router.push("/feedback");
-                  return;
-                }
-                Alert.alert(t`Send feedback`, t`Open a GitHub issue or email ${SUPPORT_EMAIL}.`, [
-                  {
-                    text: t`Open a GitHub issue`,
-                    onPress: () => void openExternalUrl(FEEDBACK_ISSUE_URL),
-                  },
-                  {
-                    text: t`Email us`,
-                    onPress: () => {
-                      void openMailto(SUPPORT_EMAIL).then((opened) => {
-                        if (!opened) Alert.alert(t`Email us`, SUPPORT_EMAIL);
-                      });
-                    },
-                  },
-                  { text: t`Cancel`, style: "cancel" },
-                ]);
-              }}
-            />
-          ) : null}
-          {selfHosted() ? (
-            <>
-              <SettingsRow
-                accessibilityRole="link"
-                title={t`Self-hosting guide`}
-                onPress={() => void openExternalUrl(`${SELF_HOST_URL}/#configure-and-operate`)}
-              />
+        {selfHosted() || writeReviewUrl() ? (
+          <SettingsGroup>
+            {selfHosted() ? (
+              <>
+                <SettingsRow
+                  accessibilityRole="link"
+                  title={t`Self-hosting guide`}
+                  onPress={() => void openExternalUrl(`${SELF_HOST_URL}/#configure-and-operate`)}
+                />
+                <SettingsRow
+                  accessibilityRole="button"
+                  leading={icon({ ios: "heart", android: "heart-outline" })}
+                  title={t`Support ALMA`}
+                  onPress={showSelfHostedSupport}
+                />
+              </>
+            ) : null}
+            {writeReviewUrl() ? (
               <SettingsRow
                 accessibilityRole="button"
-                leading={icon({ ios: "heart", android: "heart-outline" })}
-                title={t`Support ALMA`}
-                onPress={showSelfHostedSupport}
+                leading={icon({ ios: "star", android: "star-outline" })}
+                title={t`Rate ALMA`}
+                onPress={openWriteReview}
               />
-            </>
-          ) : null}
-          {writeReviewUrl() ? (
-            <SettingsRow
-              accessibilityRole="button"
-              leading={icon({ ios: "star", android: "star-outline" })}
-              title={t`Rate ALMA`}
-              onPress={openWriteReview}
-            />
-          ) : null}
-        </SettingsGroup>
+            ) : null}
+          </SettingsGroup>
+        ) : null}
 
         <View style={styles.section}>
           <NativeActionButton

@@ -51,13 +51,3 @@ type PartialTabModule = {
   open(url: string): Promise<boolean>;
   addListener(event: "onClose", listener: () => void): { remove(): void };
 };
-
-/** Opens the system mail composer for a fixed support address. Returns false if unavailable. */
-export async function openMailto(address: string): Promise<boolean> {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return false;
-  const opened = await bestEffort(
-    "open mail composer",
-    new Promise((resolve) => resolve(Linking.openURL(`mailto:${address}`))).then(() => true),
-  );
-  return opened === true;
-}

@@ -9,6 +9,7 @@ const native = vi.hoisted(() => ({
   available: true,
   requestReview: vi.fn(async () => undefined),
   openUrl: vi.fn(async (_url: string) => undefined),
+  linkingOpen: vi.fn(async (_url: string) => undefined),
 }));
 
 const failRead = vi.hoisted(() => ({ on: false }));
@@ -26,6 +27,9 @@ vi.mock("react-native", () => ({
     get currentState() {
       return native.appState;
     },
+  },
+  Linking: {
+    openURL: native.linkingOpen,
   },
   Platform: {
     get OS() {
@@ -191,16 +195,50 @@ describe("store review prompt", () => {
 
   it("opens each store's write-a-review page, and none for a fork", async () => {
     const review = await load();
-    review.openWriteReview();
-    expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://github.com/WEB-DO-Cloud/alma/releases?action=write-review",
+    expect(review.writeReviewUrl()).toBe(
+      "https://apps.apple.com/app/id6829162072?action=write-review",
     );
-    native.os = "android";
     review.openWriteReview();
-    expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://github.com/WEB-DO-Cloud/alma/releases",
+    await vi.waitFor(() =>
+      expect(native.linkingOpen).toHaveBeenLastCalledWith(
+        "itms-apps://itunes.apple.com/app/viewContentsUserReviews/id6829162072?action=write-review",
+      ),
+    );
+    expect(review.writeReviewUrl()).not.toMatch(/rakazo/i);
+    native.os = "android";
+    expect(review.writeReviewUrl()).toBe(
+      "https://play.google.com/store/apps/details?id=do.alma.app",
+    );
+    review.openWriteReview();
+    await vi.waitFor(() =>
+      expect(native.linkingOpen).toHaveBeenLastCalledWith("market://details?id=do.alma.app"),
     );
     native.appId = "com.example.fork";
+    expect(review.writeReviewUrl()).toBeNull();
+  });
+
+  it("falls back to the https store listing when the native review link cannot open", async () => {
+    native.linkingOpen.mockRejectedValueOnce(new Error("no store app"));
+    const review = await load();
+    review.openWriteReview();
+    await vi.waitFor(() =>
+      expect(native.openUrl).toHaveBeenLastCalledWith(
+        "https://apps.apple.com/app/id6829162072?action=write-review",
+      ),
+    );
+    native.os = "android";
+    native.linkingOpen.mockRejectedValueOnce(new Error("no play store"));
+    review.openWriteReview();
+    await vi.waitFor(() =>
+      expect(native.openUrl).toHaveBeenLastCalledWith(
+        "https://play.google.com/store/apps/details?id=do.alma.app",
+      ),
+    );
+  });
+
+  it("hides rating on the web", async () => {
+    native.os = "web";
+    const review = await load();
     expect(review.writeReviewUrl()).toBeNull();
   });
 });

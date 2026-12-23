@@ -265,6 +265,7 @@ export async function openUserSettings(
     | "vault"
     | "wallet"
     | "usage"
+    | "confirmations"
     | "computer"
     | "billing"
     | "organization"
@@ -282,7 +283,10 @@ export async function openUserSettings(
   }
   const settings = page.getByTestId("user-settings");
   await expect(settings).toBeVisible();
-  if (section && ["models", "memory", "voice", "labs"].includes(section)) {
+  if (
+    section &&
+    ["models", "memory", "voice", "labs", "usage", "confirmations"].includes(section)
+  ) {
     await expect(settings.getByTestId(`settings-nav-${section}`)).toHaveCount(0);
     const url = new URL(page.url());
     url.searchParams.set("settings", section);

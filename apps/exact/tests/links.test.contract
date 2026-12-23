@@ -90,7 +90,8 @@ test "a web settings link opens the matching settings pane" on web, macos
   type "home" "/app?settings=confirmations"
   clock data
   clock settle
-  expect text "settings-title" == "Approvals"
+  expect text "settings-title" == "Account"
+  expect tree missing "settings-approvals"
 
 test "a link to a settings pane uses the settings list's pane IDs" on web, macos
   type "server" "rakazo.test"

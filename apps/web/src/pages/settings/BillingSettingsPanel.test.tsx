@@ -162,17 +162,14 @@ it("sends the panel's confirmations to the space it opened for", async () => {
   });
 
   // Another tab selects another organization while this panel stays open.
-  await vi.waitFor(() => expect(container.textContent).toContain("Hours by computer"));
+  await vi.waitFor(() => expect(container.textContent).toContain("Start plan now"));
+  expect(container.textContent).not.toContain("Hours by computer");
+  expect(container.textContent).not.toContain("Computer hours left");
+  expect(container.textContent).not.toContain("Available credits");
   localStorage.setItem("rakazo:space-id", "space-b");
   act(() => {
     window.dispatchEvent(new StorageEvent("storage", { key: "rakazo:space-id" }));
   });
-
-  await act(async () => {
-    button(container, "Hours by computer").click();
-    await flush();
-  });
-  await vi.waitFor(() => expect(container.textContent).toContain("Other computers"));
 
   await act(async () => {
     button(container, "Start plan now").click();
@@ -186,9 +183,24 @@ it("sends the panel's confirmations to the space it opened for", async () => {
 
   const endTrial = requests.find(({ url }) => url.endsWith("/billing/endTrial"));
   expect(endTrial).toMatchObject({ spaceId: "space-a" });
-  await vi.waitFor(() => expect(container.textContent).toContain("No computer hours used yet"));
-  const usageReads = requests.filter(({ url }) => url.endsWith("/billing/computerUsage"));
-  expect(usageReads.map(({ spaceId }) => spaceId)).toEqual(["space-a", "space-a"]);
+  expect(requests.filter(({ url }) => url.endsWith("/billing/computerUsage"))).toEqual([]);
+  act(() => root.unmount());
+  container.remove();
+});
+
+it("hides computer hours and available credits on Billing", async () => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(panel(createSpaceRpc("space-a"), "space-a"));
+    await flush();
+  });
+  await vi.waitFor(() => expect(container.textContent).toContain("Start plan now"));
+  expect(container.textContent).not.toContain("Computer hours left");
+  expect(container.textContent).not.toContain("Hours by computer");
+  expect(container.textContent).not.toContain("Available credits");
   act(() => root.unmount());
   container.remove();
 });

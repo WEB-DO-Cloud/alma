@@ -20,7 +20,6 @@ import {
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { ReactNode, Ref, UIEvent } from "react";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { FeedbackDialog } from "../../../components/account/FeedbackDialog";
 import { PasskeyOffer } from "../../../components/account/PasskeyOffer";
 
 const ProductChangelogCard = lazy(() =>
@@ -29,7 +28,6 @@ const ProductChangelogCard = lazy(() =>
   })),
 );
 
-import { useUsageHint } from "../../../components/billing/PlanUsage";
 import { useBilling } from "../../../components/billing/SubscriptionGate";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
 import { ErrorBoundary, SectionLoadFailed } from "../../../components/ErrorBoundary";
@@ -123,7 +121,6 @@ export function ShellSidebar({
   footerLogos,
   user,
   changelog,
-  billingEnabled,
   navLinks,
   openSettings,
   openIntegrations,
@@ -164,7 +161,6 @@ export function ShellSidebar({
   footerLogos: Array<{ name: string; logo?: string | null }>;
   user: User | undefined;
   changelog?: { me: Me | null | undefined; rpc: RpcClient; onMeUpdated: (next: Me) => void };
-  billingEnabled?: boolean;
   navLinks: NavLink[];
   openSettings: (section: SettingsSection) => void;
   openIntegrations: () => void;
@@ -482,7 +478,6 @@ export function ShellSidebar({
             mini={mini}
             logos={footerLogos}
             user={user}
-            billingEnabled={billingEnabled}
             workspaceApps={workspaceApps}
             navLinks={navLinks}
             closeMobileSidebar={() => setMobileOpen(false)}
@@ -503,7 +498,6 @@ function ShellSidebarFooter({
   mini,
   logos,
   user,
-  billingEnabled,
   workspaceApps,
   navLinks,
   closeMobileSidebar,
@@ -517,7 +511,6 @@ function ShellSidebarFooter({
   mini: boolean;
   logos: Array<{ name: string; logo?: string | null }>;
   user: User | undefined;
-  billingEnabled?: boolean;
   workspaceApps: readonly WorkspaceAppDescriptor[];
   navLinks: NavLink[];
   closeMobileSidebar: () => void;
@@ -532,11 +525,9 @@ function ShellSidebarFooter({
   const userId = useQueryUserId();
   const { organizations, activeOrganizationId } = useOrganizations();
   const { status: billing } = useBilling();
-  const usage = useUsageHint();
   const [menuOpen, setMenuOpen] = useState(false);
   const [accounts, setAccounts] = useState<SwitchableAccount[] | null>(null);
   const [droppedAccount, setDroppedAccount] = useState<SwitchableAccount | null>(null);
-  const [servers, setServers] = useState<string[]>([]);
   const [quitAndStopBots, setQuitAndStopBots] = useState(false);
   useEffect(() => {
     if (!menuOpen) return;
@@ -544,11 +535,6 @@ function ShellSidebarFooter({
     void fetchSwitchableAccounts().then((found) => {
       if (current) setAccounts(found);
     });
-    void desktopBridge()
-      ?.server?.saved?.()
-      .then((found) => {
-        if (current) setServers(found);
-      });
     void desktopBridge()
       ?.bots?.quitAndStopAvailable()
       .then((available) => {
@@ -559,7 +545,6 @@ function ShellSidebarFooter({
     };
   }, [menuOpen]);
   const [inviteOpen, setInviteOpen] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [creatingOrganization, setCreatingOrganization] = useState(false);
   const referral = billing?.referral;
   const [logOutError, setLogOutError] = useState<string | null>(null);
@@ -621,24 +606,11 @@ function ShellSidebarFooter({
           setMenuOpen(false);
           openSettings("general");
         }}
-        usage={usage}
-        onUsage={() => {
-          setMenuOpen(false);
-          openSettings("usage");
-        }}
         onInvite={
           referral
             ? () => {
                 setMenuOpen(false);
                 setInviteOpen(true);
-              }
-            : undefined
-        }
-        onFeedback={
-          billingEnabled !== undefined
-            ? () => {
-                setMenuOpen(false);
-                setFeedbackOpen(true);
               }
             : undefined
         }
@@ -678,19 +650,6 @@ function ShellSidebarFooter({
               }
             : undefined
         }
-        servers={servers}
-        onOpenServerWindow={
-          desktopBridge()?.server?.openWindow
-            ? (serverUrl) => {
-                setMenuOpen(false);
-                void desktopBridge()?.server?.openWindow?.(serverUrl);
-              }
-            : undefined
-        }
-        onSwitchServer={(serverUrl) => {
-          setMenuOpen(false);
-          void desktopBridge()?.server?.switch?.(serverUrl);
-        }}
         onQuitAndStopBots={
           quitAndStopBots
             ? () => {
@@ -722,13 +681,6 @@ function ShellSidebarFooter({
         <Suspense>
           <InviteDialog referral={referral} onClose={() => setInviteOpen(false)} />
         </Suspense>
-      ) : null}
-      {billingEnabled !== undefined ? (
-        <FeedbackDialog
-          billingEnabled={billingEnabled}
-          open={feedbackOpen}
-          onOpenChange={setFeedbackOpen}
-        />
       ) : null}
     </>
   );

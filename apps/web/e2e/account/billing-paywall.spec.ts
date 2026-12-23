@@ -255,48 +255,15 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   await expect(page.getByText("Chief").first()).toBeVisible();
   expect(purchase).toEqual({ amountCents: 2000, monthly: true });
   const settings = await openUserSettings(page, "billing");
-  await expect(
-    settings.getByText("38% of this month's usage used", { exact: true }).first(),
-  ).toBeVisible();
-  await expect(settings.getByText("$12.40", { exact: true })).toHaveCount(0);
-  await expect(settings.getByText("Computer hours left", { exact: true })).toBeVisible();
-  await expect(settings.getByText("13", { exact: true })).toBeVisible();
-  await captureScreenshot(page, testInfo, "billing-credit-balance");
-  await page.route("**/rpc/billing/computerUsage", (route) =>
-    route.fulfill({
-      json: {
-        json: {
-          computers: [
-            { id: "team", scope: "team", botName: null, hours: 8 },
-            { id: "private", scope: "dedicated", botName: "Research bot", hours: 3.5 },
-          ],
-          otherHours: 0,
-        },
-      },
-    }),
-  );
-  await expect(settings.getByText("Research bot", { exact: true })).toBeHidden();
-  await settings.getByRole("button", { name: "Hours by computer" }).click();
-  await expect(settings.getByText("Research bot", { exact: true })).toBeVisible();
-  await expect(settings.getByText("3.5 hr", { exact: true })).toBeInViewport({ ratio: 1 });
-  await captureScreenshot(page, testInfo, "billing-hours-by-computer");
-  await settings.getByRole("button", { name: "Hours by computer" }).click();
-  await settings.getByRole("button", { name: "Add extra usage", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Add extra usage" });
-  await expect(dialog.getByRole("combobox", { name: "Amount" })).toHaveCSS("height", "48px");
-  await dialog.getByRole("combobox", { name: "Amount" }).click();
-  await page.getByRole("option", { name: "$50", exact: true }).click();
-  await captureScreenshot(page, testInfo, "billing-add-credits");
-  await Promise.all([
-    page.waitForEvent("load"),
-    dialog.getByRole("button", { name: "Continue to checkout" }).click(),
-  ]);
-  await expect(page.getByText("Chief").first()).toBeVisible();
-  expect(purchase).toEqual({ amountCents: 5000, monthly: false });
+  await expect(settings.getByText("Computer hours left", { exact: true })).toHaveCount(0);
+  await expect(settings.getByText("Hours by computer")).toHaveCount(0);
+  await expect(settings.getByText("Available credits", { exact: true })).toHaveCount(0);
+  await expect(settings.getByText("Credits", { exact: true })).toHaveCount(0);
+  await captureScreenshot(page, testInfo, "billing-hours-and-credits-hidden");
   const usage = await openUserSettings(page, "usage");
-  await expect(usage.getByTestId("included-usage")).toContainText("38% of this month's usage used");
-  await expect(usage.getByTestId("included-usage")).toContainText("$5.00 extra usage left");
-  await captureScreenshot(page, testInfo, "plan-usage-meter");
+  await expect(usage).toHaveAttribute("data-settings-section", "general");
+  await expect(usage.getByTestId("included-usage")).toHaveCount(0);
+  await captureScreenshot(page, testInfo, "plan-usage-hidden");
 
   status = billingStatus({
     creditPurchasesEnabled: true,
@@ -369,7 +336,8 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   const freePlan = await openUserSettings(page, "billing");
   await expect(
     freePlan.getByText("Using your API key. Free plan ends Jan 15, 2030.", { exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
+  await expect(freePlan.getByText("Available credits", { exact: true })).toHaveCount(0);
   await expect(
     freePlan.getByRole("button", { name: "Subscribe for $10 / month", exact: true }),
   ).toBeVisible();
@@ -395,11 +363,11 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   await existingCredits.getByRole("button", { name: "Use ALMA credits", exact: true }).click();
   const reactivated = page.getByTestId("user-settings");
   await expect(reactivated).toHaveAttribute("data-settings-section", "billing");
-  await expect(reactivated.getByText("$12.00", { exact: true })).toBeVisible();
+  await expect(reactivated.getByText("Available credits", { exact: true })).toHaveCount(0);
+  await expect(reactivated.getByText("$12.00", { exact: true })).toHaveCount(0);
   await expect(
     reactivated.getByRole("button", { name: "Use ALMA credits", exact: true }),
   ).toHaveCount(0);
-  expect(purchase).toEqual({ amountCents: 5000, monthly: false });
 });
 
 test("only the owner can open billing from a canceled plan", async ({ page }, testInfo) => {
@@ -637,9 +605,8 @@ test("end an own-key trial early to get full computer hours", async ({ page }, t
   });
   await page.reload();
   const settings = await openUserSettings(page, "billing");
-  await expect(
-    settings.getByText("Trials get fewer hours to prevent abuse.", { exact: true }),
-  ).toBeVisible();
+  await expect(settings.getByText("Computer hours left", { exact: true })).toHaveCount(0);
+  await expect(settings.getByRole("button", { name: "Start plan now", exact: true })).toBeVisible();
   await captureScreenshot(page, testInfo, "billing-trial-computer-hours");
   await settings.getByRole("button", { name: "Start plan now", exact: true }).click();
   const confirm = page.getByRole("alertdialog", { name: "Start your plan now?" });
@@ -693,9 +660,7 @@ test("a cancelled yearly trial renews on a monthly plan", async ({ page }, testI
   });
   await page.reload();
   const settings = await openUserSettings(page, "billing");
-  await expect(
-    settings.getByText("Cancelled trials have no computer hours.", { exact: true }),
-  ).toBeVisible();
+  await expect(settings.getByText("Computer hours left", { exact: true })).toHaveCount(0);
   await expect(settings.getByRole("button", { name: "Start plan now" })).toHaveCount(0);
   await captureScreenshot(page, testInfo, "billing-cancelled-trial-computer-hours");
   await expect(settings.getByRole("button", { name: "Renew for $144 / year" })).toBeVisible();

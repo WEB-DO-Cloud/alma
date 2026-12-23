@@ -807,7 +807,6 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
         footerLogos={footerLogos}
         user={session.data?.user}
         changelog={{ me: bootstrapMe, rpc, onMeUpdated: setBootstrapMe }}
-        billingEnabled={bootstrapMe?.billingEnabled}
         navLinks={desktopBridge() ? [] : (bootstrapMe?.navLinks ?? [])}
         openSettings={openSettings}
         openIntegrations={() => setOverlay({ kind: "integrations" })}

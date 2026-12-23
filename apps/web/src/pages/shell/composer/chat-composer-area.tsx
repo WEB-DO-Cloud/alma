@@ -234,10 +234,6 @@ export function ChatComposerArea({
           }
           if (action === "settings-general") {
             openSettings("general");
-            return;
-          }
-          if (action === "settings-usage") {
-            openSettings("usage");
           }
         }}
       />
