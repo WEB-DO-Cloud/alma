@@ -30,9 +30,7 @@ jobs:
       ALMA_COUNTER_REVIEW: ${{ vars.ALMA_IOS_COUNTER_REVIEW }}
       RAKAZO_EXPO_OWNER: ${{ vars.ALMA_EXPO_OWNER }}
     name: Build iOS and submit it for App Store review
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: github.ref == 'refs/heads/main' && vars.ALMA_MOBILE_RELEASE_ENABLED == 'true' && vars.ALMA_EXPO_PROJECT_ID != '' && vars.ALMA_EXPO_OWNER == 'damiencals-team' && vars.ALMA_NATIVE_CUTOVER_VERIFIED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.ALMA_MOBILE_RELEASE_ENABLED == 'true' && vars.ALMA_EXPO_PROJECT_ID != '' && vars.ALMA_EXPO_OWNER == 'damiencals-team' && vars.ALMA_NATIVE_CUTOVER_VERIFIED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -121,9 +119,7 @@ jobs:
 
   android:
     name: Android APK
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: inputs.ios_build_id == ''
+    if: inputs.ios_build_id == ''
     uses: ./.github/workflows/release-android-apk.yml
     permissions:
       contents: write
@@ -131,8 +127,6 @@ jobs:
 
   google-play:
     name: Google Play
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: inputs.ios_build_id == ''
+    if: inputs.ios_build_id == ''
     uses: ./.github/workflows/release-google-play.yml
     secrets: inherit

@@ -16,9 +16,7 @@ concurrency:
 
 jobs:
   validate:
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: vars.ALMA_DESKTOP_RELEASE_ENABLED == 'true'
+    if: vars.ALMA_DESKTOP_RELEASE_ENABLED == 'true'
     name: Validate stable release
     runs-on: ubuntu-24.04
     outputs:
@@ -79,8 +77,6 @@ jobs:
           echo "include=$include" >> "$GITHUB_OUTPUT"
 
   build:
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
     name: Build ${{ matrix.artifact }} artifacts
     needs: validate
     runs-on: ${{ matrix.os }}
@@ -497,8 +493,6 @@ jobs:
           retention-days: 7
 
   publish:
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
     name: Attest and publish complete release
     needs: [validate, build]
     runs-on: ubuntu-24.04
@@ -605,7 +599,7 @@ jobs:
           # The curated changelog section leads; GitHub appends the merged pull requests.
           node scripts/release/desktop-release.mjs notes "$RELEASE_VERSION" > "$RUNNER_TEMP/release-notes.md"
           gh release create "$RELEASE_TAG" release-artifacts/* \
-            --draft --notes-file "$RUNNER_TEMP/release-notes.md" --generate-notes \
+            --draft --notes-file "$RUNNER_TEMP/release-notes.md" \
             --title "ALMA $RELEASE_TAG" --verify-tag
       - name: Publish the completed release
         env:

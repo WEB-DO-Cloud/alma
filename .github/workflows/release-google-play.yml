@@ -28,9 +28,7 @@ jobs:
       ALMA_COUNTER_REVIEW: ${{ vars.ALMA_ANDROID_COUNTER_REVIEW }}
       RAKAZO_EXPO_OWNER: ${{ vars.ALMA_EXPO_OWNER }}
     name: Build Android and submit to Google Play
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: github.ref == 'refs/heads/main' && vars.ALMA_MOBILE_RELEASE_ENABLED == 'true' && vars.ALMA_EXPO_PROJECT_ID != '' && vars.ALMA_EXPO_OWNER == 'damiencals-team' && vars.ALMA_NATIVE_CUTOVER_VERIFIED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.ALMA_MOBILE_RELEASE_ENABLED == 'true' && vars.ALMA_EXPO_PROJECT_ID != '' && vars.ALMA_EXPO_OWNER == 'damiencals-team' && vars.ALMA_NATIVE_CUTOVER_VERIFIED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:

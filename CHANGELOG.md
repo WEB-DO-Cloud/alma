@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.33] - 2026-12-23
+
+### Added
+
+- Present **ALMAv1.0** with the ALMA star emblem across the workspace.
+- Built-in Dominican Republic context layer for local business, regulatory, and operational workflows.
+- Built-in SEO, AEO, and GEO website audit skill.
+
+### Improved
+
+- Platform stability, security hardening, and performance improvements across Web, Desktop, iOS, and Android.
+
 ## [0.39.0] - 2026-12-21
 
 ### Security
