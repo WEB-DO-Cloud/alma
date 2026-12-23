@@ -1,0 +1,98 @@
+name: ALMA Linux portable and RPM GUI review
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful ALMA Windows and Linux review run ID (attempt 1)
+        required: true
+        type: string
+      source_sha:
+        description: Full source commit of its test-only artifacts
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  format:
+    if: github.repository == 'WEB-DO-Cloud/alma' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            cpu: x64
+            format: AppImage
+          - runner: ubuntu-24.04-arm
+            cpu: arm64
+            format: AppImage
+          - runner: ubuntu-24.04
+            cpu: x64
+            format: RPM
+          - runner: ubuntu-24.04-arm
+            cpu: arm64
+            format: RPM
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      SOURCE_RUN: ${{ inputs.source_run }}
+      SOURCE_SHA: ${{ inputs.source_sha }}
+      TARGET_CPU: ${{ matrix.cpu }}
+      ALMA_ENABLE_UPDATES: "0"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Confirm approved source artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ && "$SOURCE_SHA" =~ ^[a-f0-9]{40}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e --arg sha "$SOURCE_SHA" '
+            .head_sha == $sha and .head_branch == "main" and .event == "workflow_dispatch" and
+            .path == ".github/workflows/alma-desktop-review.yml" and .conclusion == "success" and .run_attempt == 1' >/dev/null
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ALMA-Linux-${{ matrix.cpu }}-test-only-${{ inputs.source_run }}-1
+          path: ${{ runner.temp }}/review-package
+          run-id: ${{ inputs.source_run }}
+          github-token: ${{ github.token }}
+      - name: Verify reviewed package checksum and source
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/review-package"
+          test "$(head -n1 verification.txt)" = "$SOURCE_SHA $TARGET_CPU test-only"
+          sha256sum --strict -c SHA256SUMS
+      - name: Launch the actual AppImage
+        if: matrix.format == 'AppImage'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libfuse2t64 xvfb xdotool
+          app=("$RUNNER_TEMP/review-package/"*.AppImage)
+          test "${#app[@]}" = 1
+          chmod +x "${app[0]}"
+          bash apps/desktop/scripts/smoke-linux-format-window.sh "${app[0]}" "$RUNNER_TEMP/alma-format-launch.log"
+      - name: Install RPM and check GUI inside Fedora
+        if: matrix.format == 'RPM'
+        run: |
+          set -euo pipefail
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          rpm=("$RUNNER_TEMP/review-package/"*.rpm)
+          test "${#rpm[@]}" = 1
+          cp "${rpm[0]}" "$stage/package.rpm"
+          cp apps/desktop/scripts/smoke-linux-format-window.sh "$stage/"
+          cp apps/desktop/scripts/Dockerfile.rpm-review "$stage/Dockerfile"
+          docker build --tag alma-rpm-review "$stage"
+          # No privileged mode, extra capabilities, or disabling the Chromium sandbox.
+          docker run --rm --network none --shm-size=1g -e ALMA_ENABLE_UPDATES=0 alma-rpm-review 2>&1 | tee "$RUNNER_TEMP/alma-format-launch.log"
+      - name: Preserve format launch diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ALMA-Linux-${{ matrix.format }}-${{ matrix.cpu }}-GUI-${{ github.run_id }}
+          path: ${{ runner.temp }}/alma-format-launch.log
+          if-no-files-found: ignore
+          retention-days: 7

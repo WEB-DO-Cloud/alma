@@ -83,3 +83,28 @@ test("Exact review uses upstream web-only setup and preserves pinned revision", 
   assert.ok(job.steps.some(({ run }) => run?.includes("bun exact.mjs test web")));
   assert.ok(job.steps.some(({ run }) => run?.includes("bun run build:web")));
 });
+
+test("portable Linux GUI lane uses reviewed artifacts and standard sandbox policies", () => {
+  const config = workflow("alma-linux-format-review.yml");
+  assert.deepEqual(Object.keys(config.on), ["workflow_dispatch"]);
+  assert.deepEqual(config.permissions, { contents: "read", actions: "read" });
+  const job = config.jobs.format;
+  assert.deepEqual(
+    job.strategy.matrix.include.map(({ cpu, format }) => `${cpu}-${format}`).sort(),
+    ["arm64-AppImage", "arm64-RPM", "x64-AppImage", "x64-RPM"],
+  );
+  assert.ok(
+    job.steps.some(
+      ({ run }) => run?.includes('.conclusion == "success"') && run.includes(".head_sha == $sha"),
+    ),
+  );
+  assert.ok(job.steps.some(({ run }) => run?.includes("sha256sum --strict -c SHA256SUMS")));
+  const launch = job.steps.find(
+    ({ name }) => name === "Install RPM and check GUI inside Fedora",
+  ).run;
+  assert.match(launch, /docker run --rm --network none/);
+  assert.doesNotMatch(
+    launch.replace(/^\s*#.*$/gm, ""),
+    /--privileged|--cap-add|--security-opt|--no-sandbox/,
+  );
+});
