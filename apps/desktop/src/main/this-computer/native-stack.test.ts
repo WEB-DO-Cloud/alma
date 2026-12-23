@@ -773,9 +773,7 @@ describe("NativeStackController", () => {
     const controller = new NativeStackController(deps);
     const state = await controller.start();
     expect(state.phase).toBe("failed");
-    expect(state.message).toBe(
-      "ALMA services did not start. Check the output below, then retry.",
-    );
+    expect(state.message).toBe("ALMA services did not start. Check the output below, then retry.");
     expect(controller.hasProcesses()).toBe(false);
   });
 
@@ -790,9 +788,7 @@ describe("NativeStackController", () => {
     const controller = new NativeStackController(deps);
     const state = await controller.start();
     expect(state.phase).toBe("failed");
-    expect(state.message).toBe(
-      "ALMA services did not start. Check the output below, then retry.",
-    );
+    expect(state.message).toBe("ALMA services did not start. Check the output below, then retry.");
     expect(state.output).toContain("postgres exited");
     expect(controller.hasProcesses()).toBe(false);
     await expect(controller.stop()).resolves.toMatchObject({ phase: "idle" });
@@ -845,9 +841,7 @@ describe("NativeStackController", () => {
     });
     const state = await new NativeStackController(deps).start();
     expect(state.phase).toBe("failed");
-    expect(state.message).toBe(
-      "ALMA services did not start. Check the output below, then retry.",
-    );
+    expect(state.message).toBe("ALMA services did not start. Check the output below, then retry.");
     expect(state.output).toContain("Postgres did not answer on 127.0.0.1:40000: read ECONNRESET");
     expect(runs.some((call) => call.args[0]?.endsWith("migrate-database.js"))).toBe(false);
   });
@@ -911,6 +905,49 @@ describe("NativeStackController", () => {
     await third.start();
     expect(imported).toHaveLength(2);
     await third.stop();
+  });
+
+  it("sends the worker the computer-stop signal on quit and SIGTERM on a restart", async () => {
+    const { deps, byName } = harness();
+    const controller = new NativeStackController(deps);
+    await controller.start();
+    await controller.stop();
+    expect(byName("apps/worker/dist/index.js")[0]?.signals).toEqual(["SIGUSR2"]);
+
+    await controller.start();
+    await controller.start();
+    expect(byName("apps/worker/dist/index.js")[1]?.signals).toEqual(["SIGTERM"]);
+    await controller.stop();
+  });
+
+  it("on quit stops the API, then the worker with its computers, then Postgres", async () => {
+    const { deps, byName } = harness();
+    const controller = new NativeStackController(deps);
+    await controller.start();
+    const [api] = byName("apps/api/dist/index.js");
+    const [worker] = byName("apps/worker/dist/index.js");
+    const [postgres] = byName(DATABASE_CONTAINER);
+    const hold = (child: typeof api) => {
+      const signalled = deferred<void>();
+      child!.kill = (signal = "SIGTERM") => {
+        child!.signals.push(signal);
+        signalled.resolve();
+        return true;
+      };
+      return signalled.promise;
+    };
+    const apiSignalled = hold(api);
+    const workerSignalled = hold(worker);
+
+    const stopping = controller.stop();
+    await apiSignalled;
+    expect(worker!.signals).toEqual([]);
+    api!.exit();
+    await workerSignalled;
+    expect(postgres!.signals).toEqual([]);
+    worker!.exit();
+    await stopping;
+    expect(postgres!.signals).toEqual(["SIGINT"]);
   });
 });
 

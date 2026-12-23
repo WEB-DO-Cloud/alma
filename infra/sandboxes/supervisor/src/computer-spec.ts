@@ -44,6 +44,7 @@ export const COMPUTER_IMAGE_CONTEXT_FILES = [
   "rakazo-focus-or-launch",
   "rakazo-page-browser",
   "page_secrets.py",
+  "session_hydrate.py",
   "install-agent-browser.sh",
   "rakazo-browser.desktop",
   "mimeapps.list",
@@ -382,7 +383,10 @@ export const DENIED_MOUNT_SOURCES = [
 
 // normalize keeps a trailing slash; Docker reports mounts without one.
 function cleanMountPath(value: string) {
-  return path.posix.normalize(value).replace(/(.)\/+$/, "$1");
+  const normalized = path.posix.normalize(value);
+  let end = normalized.length;
+  while (end > 1 && normalized.charCodeAt(end - 1) === 47) end -= 1;
+  return normalized.slice(0, end);
 }
 
 function pathsOverlap(a: string, b: string) {

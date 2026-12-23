@@ -1,12 +1,13 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useTimeout } from "@rakazo/chat-ui/hooks";
 import type { WhatsAppLinkedStatus } from "@rakazo/contracts";
 import { Button, Field, FieldLabel, Input, OptionSelect, toast } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { QrCode } from "../../../components/QrCode";
 import { SettingsGroup, SettingsRow } from "../../../components/settings/SettingsRows";
-import { useSpaceQueries } from "../../../lib/query/query";
-import { rpcForSpace } from "../../../lib/query/rpc";
+import { useSave, useSpaceQueries } from "../../../lib/query/query";
+import type { RpcClient } from "../../../lib/query/rpc";
 
 export function WhatsAppLinkedSection({
   bots,
@@ -16,7 +17,6 @@ export function WhatsAppLinkedSection({
   spaceId: string;
 }) {
   const { t } = useLingui();
-  const rpc = rpcForSpace(spaceId);
   const queries = useSpaceQueries(spaceId);
   const list = useQuery(queries.messaging.whatsappLinked.list.queryOptions());
   const [open, setOpen] = useState(false);
@@ -24,34 +24,30 @@ export function WhatsAppLinkedSection({
   const [business, setBusiness] = useState("");
   const [recipient, setRecipient] = useState("");
   const [pairing, setPairing] = useState<{ id: string; status: WhatsAppLinkedStatus } | null>(null);
-  const [busy, setBusy] = useState(false);
   const expiry = pairing?.status.expiresAt;
-  useEffect(() => {
-    if (!expiry) return;
-    const timer = setTimeout(
-      () =>
-        setPairing((current) =>
-          current?.status.expiresAt === expiry
-            ? { id: current.id, status: { state: "expired" } }
-            : current,
-        ),
-      Math.max(0, Date.parse(expiry) - Date.now()),
-    );
-    return () => clearTimeout(timer);
-  }, [expiry]);
-
-  async function act(action: () => Promise<void>) {
-    setBusy(true);
-    try {
-      await action();
-    } catch {
-      toast.error(
-        t`WhatsApp linked-device operation unavailable. Refresh the connection list and try again.`,
-      );
-    } finally {
-      setBusy(false);
-      await list.refetch();
-    }
+  const expireIn = useMemo(
+    () => (expiry ? Math.max(0, Date.parse(expiry) - Date.now()) : null),
+    [expiry],
+  );
+  useTimeout(
+    () =>
+      setPairing((current) =>
+        current && current.status.expiresAt === expiry
+          ? { id: current.id, status: { state: "expired" } }
+          : current,
+      ),
+    expireIn,
+    expiry,
+  );
+  const save = useSave({
+    spaceId,
+    save: (action: (rpc: RpcClient) => Promise<void>, rpc) => action(rpc),
+    failed: t`WhatsApp linked-device operation unavailable. Refresh the connection list and try again.`,
+    stale: [queries.messaging.whatsappLinked.list.key()],
+  });
+  const busy = save.pending;
+  function act(action: (rpc: RpcClient) => Promise<void>) {
+    save.run(action);
   }
 
   if (list.isPending || list.isError) return null;
@@ -78,7 +74,7 @@ export function WhatsAppLinkedSection({
                     variant="secondary"
                     disabled={busy}
                     onClick={() =>
-                      void act(async () =>
+                      act(async (rpc) =>
                         setPairing({
                           id: connection.id,
                           status: await rpc.messaging.whatsappLinked.status({ id: connection.id }),
@@ -93,7 +89,7 @@ export function WhatsAppLinkedSection({
                     variant="secondary"
                     disabled={busy}
                     onClick={() =>
-                      void act(async () =>
+                      act(async (rpc) =>
                         setPairing({
                           id: connection.id,
                           status: await rpc.messaging.whatsappLinked.reconnect({
@@ -110,7 +106,7 @@ export function WhatsAppLinkedSection({
                     variant="secondary"
                     disabled={busy}
                     onClick={() =>
-                      void act(async () => {
+                      act(async (rpc) => {
                         const result = await rpc.messaging.whatsappLinked.remove({
                           id: connection.id,
                         });
@@ -171,7 +167,7 @@ export function WhatsAppLinkedSection({
                 size="sm"
                 disabled={busy || !botId || !business || !recipient}
                 onClick={() =>
-                  void act(async () => {
+                  act(async (rpc) => {
                     setPairing(
                       await rpc.messaging.whatsappLinked.start({
                         botId,
@@ -217,7 +213,7 @@ export function WhatsAppLinkedSection({
                   variant="secondary"
                   disabled={busy}
                   onClick={() =>
-                    void act(async () =>
+                    act(async (rpc) =>
                       setPairing({
                         id: pairing.id,
                         status: await rpc.messaging.whatsappLinked.status({ id: pairing.id }),

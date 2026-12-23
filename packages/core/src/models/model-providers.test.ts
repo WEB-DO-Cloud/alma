@@ -948,6 +948,23 @@ describe("groupModelChoices", () => {
   });
 });
 
+it("names the ALMA offering ALMAv1.0 instead of its inference model id", () => {
+  const catalog = [
+    {
+      provider: "openai-compatible",
+      id: "deepseek-ai/deepseek-v4.1-flash-1214",
+      label: "deepseek-ai/deepseek-v4.1-flash-1214",
+      managed: true,
+      creditOfferingId: "alma-v1",
+      offeringLabel: "ALMAv1.0",
+    },
+  ];
+  expect(connectedModelChoices([], catalog)[0]).toMatchObject({
+    modelId: "deepseek-ai/deepseek-v4.1-flash-1214",
+    modelLabel: "ALMAv1.0",
+  });
+});
+
 it("offers managed models without a personal key and hides unconnected providers", () => {
   const catalog = [
     { provider: "hosted", id: "small", label: "Small", managed: true },

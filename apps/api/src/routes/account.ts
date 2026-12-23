@@ -72,7 +72,6 @@ import {
   revokeAccessGrant,
 } from "../auth/access-grants.js";
 import { requireAdmin } from "../auth/admins.js";
-import type { BillingService } from "../billing/billing.js";
 import { incomingCallStream } from "../calls/incoming-call-stream.js";
 import { selectVoice } from "../calls/select-voice.js";
 import {
@@ -98,6 +97,7 @@ import {
 import { recordCreditsChoice, startModelConnect } from "../models/model-connect-analytics.js";
 import type { RouterDeps } from "../router.js";
 import { updaterRoutes } from "../updater/updater-routes.js";
+import { requireBilling, requireGrantAdmin } from "./account-route-guards.js";
 import type { RouterContext } from "./context.js";
 import {
   HEARTBEAT,
@@ -123,7 +123,9 @@ function catalogKey(
 
 export function accountRoutes(ctx: RouterContext) {
   const { deps, os, authed } = ctx;
-  const releaseFreshness = createReleaseFreshness({ revision: deps.env?.gitSha });
+  const releaseFreshness = createReleaseFreshness({
+    revision: deps.env?.releaseCheckEnabled ? deps.env.gitSha : undefined,
+  });
   const voiceCatalogCache = createVoiceCatalogCache();
   const preferencesChanged = (userId: string) =>
     deps.events.publishSpaceChange?.(accountPreferencesChangesScope(userId), "preferences");
@@ -236,6 +238,14 @@ export function accountRoutes(ctx: RouterContext) {
       startStorePurchase: authed.billing.startStorePurchase.handler(({ context }) =>
         requireBilling(deps).startStorePurchase(context.actor),
       ),
+      accountDeletion: authed.billing.accountDeletion.handler(async ({ context }) => ({
+        storeCancelRequired:
+          (await deps.billing?.deletionNeedsStoreCancel(context.actor.userId)) ?? false,
+      })),
+      abandonStorePurchase: authed.billing.abandonStorePurchase.handler(async ({ context }) => {
+        await requireBilling(deps).abandonStorePurchase(context.actor);
+        return { ok: true as const };
+      }),
       verifyStorePurchase: authed.billing.verifyStorePurchase.handler(
         async ({ context, input }) => {
           const billing = requireBilling(deps);
@@ -978,15 +988,4 @@ async function loadAutoReviewSettings(deps: RouterDeps, actor: Actor, scope?: Se
     ).some(Boolean) ||
     (await mainProviderReviewerAvailable());
   return { ...settings, checkerAvailable };
-}
-
-function requireBilling(deps: RouterDeps): BillingService {
-  if (!deps.billing) throw new ORPCError("NOT_FOUND", { message: "Billing is not enabled" });
-  return deps.billing;
-}
-
-async function requireGrantAdmin(deps: RouterDeps, actor: Actor) {
-  await requireAdmin(deps, actor.userId);
-  if (!deps.billing?.modelCreditsEnabled)
-    throw new ORPCError("NOT_FOUND", { message: "Model credits are not enabled" });
 }

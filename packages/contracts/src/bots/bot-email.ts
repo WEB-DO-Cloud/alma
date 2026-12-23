@@ -92,6 +92,7 @@ export function parseBotEmailName(
 export const BotEmailAddressSchema = z
   .object({
     domain: z.string(),
+    allowedRecipients: z.array(BotEmailRecipientSchema).optional(),
     /** Null until the owner claims a name. */
     address: z.string().nullable(),
   })
@@ -117,10 +118,25 @@ export function suggestedEmailName(botName: string): string {
     .normalize("NFKD")
     .toLowerCase()
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 64)
-    .replace(/-+$/, "");
+    .replace(/[^a-z0-9]+/g, "-");
+  const clipped = trimDashes(name).slice(0, 64);
+  const trimmed = trimTrailingDashes(clipped);
   // The schema owns every rule (length, reserved names), so a suggestion is always claimable.
-  return BotEmailNameSchema.safeParse(name).success ? name : "";
+  return BotEmailNameSchema.safeParse(trimmed).success ? trimmed : "";
+}
+
+function trimDashes(value: string): string {
+  return trimTrailingDashes(trimLeadingDashes(value));
+}
+
+function trimLeadingDashes(value: string): string {
+  let start = 0;
+  while (start < value.length && value.charCodeAt(start) === 45) start += 1;
+  return value.slice(start);
+}
+
+function trimTrailingDashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 45) end -= 1;
+  return value.slice(0, end);
 }

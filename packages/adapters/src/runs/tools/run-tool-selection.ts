@@ -40,6 +40,7 @@ import {
   attachFileWithScreenshot,
   shellDescription,
 } from "../../tools/builtin-computer.tool-definition.js";
+import { messageUserFromDelegatedTurn } from "../../tools/builtin-conversation.tool-definition.js";
 import { almaManagedToolDefinition } from "../../tools/builtin-fleet.tool-definition.js";
 import {
   EMAIL_ADDRESS_SETUP,
@@ -208,6 +209,7 @@ export const SUBAGENT_HIDDEN_TOOLS: ReadonlySet<string> = new Set([
   "update_bot",
   "update_preferences",
   "suggest_approval_rule",
+  "diagnose",
   "feedback",
   BROADCAST_TEAM_CHAT_REPLY,
   DELETE_TEAM_CHAT_MESSAGE,
@@ -344,12 +346,11 @@ export function selectBuiltinToolsForRun(options: {
   const builtins = builtinAgentTools
     .flatMap((tool) => (options.managedAlmaModel ? almaManagedToolDefinition(tool) : [tool]))
     .map((tool) => {
-      if (
-        (tool.name === "message_bot" || tool.name === "message_user") &&
-        options.onlyRequester &&
-        (options.peerIntent === "request" || options.peerIntent === "question")
-      )
-        return { ...tool, deferred: true };
+      if (options.peerIntent === "request" || options.peerIntent === "question") {
+        if (tool.name === "message_bot" && options.onlyRequester)
+          return { ...tool, deferred: true };
+        if (tool.name === "message_user") return messageUserFromDelegatedTurn;
+      }
       if (tool.name === "send_email" && emailClaimOffered)
         return { ...tool, description: `${EMAIL_ADDRESS_SETUP} ${tool.description}` };
       if (tool.name === "search_history" && !options.historyMyChats) return searchHistoryThisChat;
@@ -387,6 +388,7 @@ export function selectBuiltinToolsForRun(options: {
       (options.trigger !== "created" || CREATED_RUN_TOOL_NAMES.has(tool.name)) &&
       (options.trigger !== BACKGROUND_HELPER_TRIGGER || !SUBAGENT_HIDDEN_TOOLS.has(tool.name)) &&
       (!FLEET_TOOL_NAMES_SET.has(tool.name) || fleetToolsOffered) &&
+      (tool.name !== "diagnose" || (ownChatRun && options.trigger === "user")) &&
       (ownerStartedRun || (tool.name !== "update_preferences" && tool.name !== "feedback")) &&
       // Its card waits for the person talking to the bot; a routine or webhook has nobody to answer.
       ((ownerStartedRun && PERSON_TRIGGERS.has(options.trigger ?? "")) ||

@@ -5,20 +5,36 @@ import type {
   AgentRuntimeEvent,
 } from "@rakazo/adapter-kit";
 import {
-  APPROVED_ACTION_NOT_RUN_ERROR,
   abortableDelay,
   BOT_MESSAGE_WAKE_CUE,
   containsMeetingTranscript,
   inferHandoffTargetName,
-  MODEL_CONTEXT_TOO_SMALL_ERROR,
-  MODEL_OUTPUT_CUT_ERROR,
-  MODEL_REQUEST_LIMIT_ERROR,
-  modelFallbackFailure,
   STEERING_CONTINUATION_PROMPT,
 } from "@rakazo/core";
 
 import { BACKGROUND_HELPER_TASK_CUE } from "../tasks/background-helpers.prompt.js";
+import { scriptedFailure } from "./scripted-failure.js";
 import { REPLY_CONTEXT, withoutRunningSubagents } from "./scripted-prompt-blocks.js";
+import {
+  contentAfterWithOrContent,
+  namedBotMessage,
+  namedSpaceTitle,
+  namedToken,
+  parseBotMessage,
+  parseHelperResult,
+  parseInstructionRewrite,
+  parseRoutine,
+  parseSavePage,
+  parseTypeInNewDocument,
+  saidTail,
+  splitAnd,
+  splitAndThen,
+  stripBackgroundPhrase,
+  textAfterUntilBreak,
+  textBetween,
+  trailingAfterPhrase,
+  trimClosingPunctuation,
+} from "./scripted-prompt-match.js";
 import { scriptedTurns } from "./scripted-turns.js";
 
 const running = new Map<string, AbortController>();
@@ -162,14 +178,12 @@ export function inferScript(
   const words = peerMessage(prompt)?.text ?? prompt.replace(REPLY_CONTEXT, "");
   const lower = words.toLowerCase();
   // In a group the words open with the mention that picked this bot.
-  const page = /^(?:@\S+\s+)?call save_page with (.+?)(?:\nthen say ([\s\S]+))?$/s.exec(
-    words.trim(),
-  );
-  const pageArgs = page ? jsonObject(page[1]!) : undefined;
+  const page = parseSavePage(words);
+  const pageArgs = page ? jsonObject(page.json) : undefined;
   if (page && pageArgs) {
     return [
       {
-        assistant: page[2],
+        assistant: page.say,
         toolCalls: [{ name: "save_page", args: pageArgs }],
         complete: true,
       },
@@ -217,7 +231,7 @@ export function inferScript(
     return [{ assistant: `Here's what ${report.from} found: ${report.gist}`, complete: true }];
   }
   // Before every content-based intent so payload text cannot steal the branch.
-  const shellCommand = /run the shell command\s+([\s\S]+)$/i.exec(prompt)?.[1]?.trim();
+  const shellCommand = trailingAfterPhrase(prompt, "run the shell command");
   if (shellCommand) {
     return [
       {
@@ -236,7 +250,7 @@ export function inferScript(
       },
     ];
   }
-  const lookAt = /look at (.+?) on my computer/i.exec(prompt)?.[1]?.trim();
+  const lookAt = textBetween(prompt, "look at ", " on my computer");
   if (lookAt) {
     return [
       {
@@ -246,19 +260,19 @@ export function inferScript(
       },
     ];
   }
-  const typeIn = /type "([^"]+)" in a new (.+?) document on my computer/i.exec(prompt);
+  const typeIn = parseTypeInNewDocument(prompt);
   if (typeIn) {
     return [
       {
-        assistant: `typing in ${typeIn[2]}.`,
+        assistant: `typing in ${typeIn.app}.`,
         toolCalls: [
           {
             name: "user_computer_act",
             args: {
-              app: typeIn[2],
+              app: typeIn.app,
               actions: [
                 { kind: "menu", path: ["File", "New"] },
-                { kind: "type", text: typeIn[1] },
+                { kind: "type", text: typeIn.text },
               ],
             },
           },
@@ -269,10 +283,7 @@ export function inferScript(
   }
   if (lower.includes("message the bot named") || lower.includes("message bot named")) {
     const name = namedBot(prompt) ?? "Peer";
-    const message =
-      /named\s+[A-Za-z0-9][A-Za-z0-9_-]{0,39}\s+(?:saying|with|:)\s*([\s\S]+)$/i
-        .exec(prompt)?.[1]
-        ?.trim() ?? `Please help with: ${prompt}`;
+    const message = namedBotMessage(prompt) ?? `Please help with: ${prompt}`;
     return [
       {
         assistant: "messaging that bot now.",
@@ -647,7 +658,7 @@ code-b
     !lower.trimEnd().endsWith("?") &&
     !peerMessage(prompt)
   ) {
-    const task = prompt.replace(/\s*in the background/i, "").trim();
+    const task = stripBackgroundPhrase(prompt);
     return [
       {
         assistant: "a background helper is on it; ask me anything meanwhile.",
@@ -722,7 +733,7 @@ code-b
     ];
   }
   if (lower.includes("attach") && (lower.includes("thread") || lower.includes("into the thread"))) {
-    const said = /says?\s+(.+)$/i.exec(prompt)?.[1]?.replace(/[.]+$/, "") ?? prompt;
+    const said = saidTail(prompt) ?? prompt;
     const content = `${said.trim()}\n`;
     const filePath =
       /(?:called|named|path|file)\s+([A-Za-z0-9._/-]+)/i.exec(prompt)?.[1] ?? "notes/result.txt";
@@ -737,10 +748,9 @@ code-b
     lower.includes("update shared memory") ||
     lower.includes("write shared memory")
   ) {
-    const contentMatch =
-      /\b(?:with|content):\s*([\s\S]+)$/i.exec(prompt) ?? /\bwith\s+([\s\S]+)$/i.exec(prompt);
-    const content = contentMatch?.[1]?.trim();
-    const header = contentMatch ? prompt.slice(0, contentMatch.index) : prompt;
+    const contentMatch = contentAfterWithOrContent(prompt);
+    const content = contentMatch?.content.trim();
+    const header = contentMatch?.header ?? prompt;
     const named =
       /(?:named|called|path|file)\s+([A-Za-z0-9._/-]+)/i.exec(header)?.[1] ??
       /shared memory\s+([A-Za-z0-9._/-]+\.[A-Za-z0-9]+)/i.exec(header)?.[1];
@@ -775,7 +785,7 @@ code-b
     lower.includes("write") &&
     (lower.includes("file") || lower.includes("home") || lower.includes("note"))
   ) {
-    const said = /says?\s+(.+)$/i.exec(prompt)?.[1]?.replace(/[.]+$/, "") ?? prompt;
+    const said = saidTail(prompt) ?? prompt;
     const content = `${said.trim()}\n`;
     const filePath =
       /(?:called|named)\s+([A-Za-z0-9._/-]+)/i.exec(prompt)?.[1] ?? "notes/result.txt";
@@ -809,40 +819,7 @@ function helperOutcome(
   prompt: string,
 ): { status: "completed" | "failed"; text: string } | undefined {
   if (prompt.startsWith(BACKGROUND_HELPER_TASK_CUE)) return undefined;
-  const match =
-    /<helper_result from="[^"]*" status="(completed|failed)">\n([\s\S]*?)\n<\/helper_result>/.exec(
-      prompt,
-    );
-  return match ? { status: match[1] as "completed" | "failed", text: match[2]! } : undefined;
-}
-
-/**
- * The error a failing run throws; "overloaded" sends the body Anthropic returns with a 529 and
- * "unreachable" sends what the provider SDKs report when nothing listens at the base URL.
- */
-function scriptedFailure(prompt: string): string {
-  if (/\bfixed context\b/i.test(prompt)) return MODEL_CONTEXT_TOO_SMALL_ERROR;
-  if (/\bconnection request limit\b/i.test(prompt)) return MODEL_REQUEST_LIMIT_ERROR;
-  if (/\bunrun approval\b/i.test(prompt)) return APPROVED_ACTION_NOT_RUN_ERROR;
-  if (/\bcut reply\b/i.test(prompt)) return MODEL_OUTPUT_CUT_ERROR;
-  if (/\bunreachable\b/i.test(prompt)) return "Connection error.";
-  if (/\bout of credits\b/i.test(prompt)) {
-    return '402: {"message":"You have no credits remaining. Add credits to continue."}';
-  }
-  if (/\brejected key\b/i.test(prompt)) return '401: {"message":"Invalid API key"}';
-  if (/\bexhausted backups\b/i.test(prompt)) {
-    return modelFallbackFailure('429: {"message":"Too many requests"}', [
-      {
-        provider: "fake-provider",
-        modelId: "fake-backup",
-        status: "failed",
-        reason: "429 quota exhausted",
-      },
-    ]);
-  }
-  return /\boverloaded\b/i.test(prompt)
-    ? '529: {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}'
-    : "Scripted run failure";
+  return parseHelperResult(prompt);
 }
 
 /** How long a scripted run keeps working before it finishes; undefined runs its script. */
@@ -873,34 +850,48 @@ function fleetCall(prompt: string): { name: string; args: Record<string, unknown
   });
   const listed = /\blist the bots you manage(?: with bot\s+([A-Za-z0-9_-]+))?/i.exec(prompt);
   if (listed) return { name: "list_fleet", args: listed[1] ? { bot_id: listed[1] } : {} };
-  const created = /create a group named\s+([^\n<&]+?)\s+with\s+([^\n<&]+)/i.exec(prompt);
-  if (created) {
-    const names = clean(created[2]!)
-      .split(/\s*,\s*|\s+and\s+/)
-      .filter(Boolean);
-    return { name: "create_group", args: { name: clean(created[1]!), bot_names: names } };
+  const groupName = textBetween(prompt, "create a group named ", " with ");
+  const groupMembers = groupName ? textAfterUntilBreak(prompt, " with ") : undefined;
+  if (groupName && groupMembers) {
+    const names = splitAnd(clean(groupMembers)).map(clean).filter(Boolean);
+    return { name: "create_group", args: { name: clean(groupName), bot_names: names } };
   }
-  const membership =
-    /\b(add|remove) bots?\s+([A-Za-z0-9_,\s-]+?)\s+(?:to|from) the group named\s+([^\n<&]+)/i.exec(
-      prompt,
-    );
-  if (membership) {
-    const ids = membership[2]!.split(/[\s,]+/).filter(Boolean);
-    const key = membership[1]!.toLowerCase() === "add" ? "add_bot_ids" : "remove_bot_ids";
-    return { name: "update_group", args: { group_name: clean(membership[3]!), [key]: ids } };
+  const addIds =
+    textBetween(prompt, "add bots ", " to the group named ") ??
+    textBetween(prompt, "add bot ", " to the group named ");
+  const removeIds =
+    textBetween(prompt, "remove bots ", " from the group named ") ??
+    textBetween(prompt, "remove bot ", " from the group named ");
+  const memberIds = addIds ?? removeIds;
+  const memberGroup = memberIds
+    ? textAfterUntilBreak(prompt, addIds ? " to the group named " : " from the group named ")
+    : undefined;
+  if (memberIds && memberGroup) {
+    const ids = memberIds.split(/[\s,]+/).filter(Boolean);
+    const key = addIds ? "add_bot_ids" : "remove_bot_ids";
+    return { name: "update_group", args: { group_name: clean(memberGroup), [key]: ids } };
   }
-  const renamed = /rename the group named\s+([^\n<&]+?)\s+to\s+([^\n<&]+)/i.exec(prompt);
-  if (renamed) {
+  const renamedGroup = textBetween(prompt, "rename the group named ", " to ");
+  const renamedTo = renamedGroup ? textAfterUntilBreak(prompt, " to ") : undefined;
+  if (renamedGroup && renamedTo) {
     return {
       name: "update_group",
-      args: { group_name: clean(renamed[1]!), name: clean(renamed[2]!) },
+      args: { group_name: clean(renamedGroup), name: clean(renamedTo) },
     };
   }
-  const moved = /move the (bot|group) named\s+([^\n<&]+?)\s+to section\s+([^\n<&]+)/i.exec(prompt);
-  if (moved) {
+  const movedKind = prompt.toLowerCase().includes("move the group named ")
+    ? "group"
+    : prompt.toLowerCase().includes("move the bot named ")
+      ? "bot"
+      : undefined;
+  const movedName = movedKind
+    ? textBetween(prompt, `move the ${movedKind} named `, " to section ")
+    : undefined;
+  const movedSection = movedName ? textAfterUntilBreak(prompt, " to section ") : undefined;
+  if (movedKind && movedName && movedSection) {
     return {
       name: "organize_bot",
-      args: { ...target(moved[1]!, moved[2]!), section: clean(moved[3]!) },
+      args: { ...target(movedKind, movedName), section: clean(movedSection) },
     };
   }
   const cleared = /clear the section of the (bot|group) named\s+([^\n<&]+)/i.exec(prompt);
@@ -920,19 +911,16 @@ function fleetCall(prompt: string): { name: string; args: Record<string, unknown
   }
   const reset = /reset the model of bot\s+([A-Za-z0-9_-]+)/i.exec(prompt);
   if (reset) return { name: "set_child_bot_model", args: { bot_id: reset[1], clear: true } };
-  const routine =
-    /schedule bot\s+([A-Za-z0-9_-]+)\s+routine\s+([^\n<&]+?)\s+every\s+(\d+)\s+(minutes|hours|days)\s+saying\s+([^\n<&]+)/i.exec(
-      prompt,
-    );
+  const routine = parseRoutine(prompt);
   if (routine) {
     return {
       name: "create_child_routine",
       args: {
-        bot_id: routine[1],
-        name: clean(routine[2]!),
-        every: Number(routine[3]),
-        unit: routine[4]!.toLowerCase(),
-        prompt: clean(routine[5]!),
+        bot_id: routine.bot_id,
+        name: clean(routine.name),
+        every: routine.every,
+        unit: routine.unit,
+        prompt: clean(routine.prompt),
         inChat: false,
       },
     };
@@ -951,16 +939,13 @@ function fleetCall(prompt: string): { name: string; args: Record<string, unknown
 function childEditCalls(
   prompt: string,
 ): Array<{ name: string; args: Record<string, unknown> }> | undefined {
-  const edit =
-    /rewrite the instructions of bot\s+([A-Za-z0-9_-]+)(?:\s+at version\s+([A-Za-z0-9_-]+))?\s+to\s+([^\n<&]+)/i.exec(
-      prompt,
-    );
+  const edit = parseInstructionRewrite(prompt);
   if (edit) {
-    return edit[3]!.split(/\s+and then to\s+/i).map((instructions) => ({
+    return splitAndThen(edit.instructions).map((instructions) => ({
       name: "set_child_instructions",
       args: {
-        bot_id: edit[1],
-        ...(edit[2] ? { expected_version: edit[2] } : {}),
+        bot_id: edit.botId,
+        ...(edit.version ? { expected_version: edit.version } : {}),
         instructions: clean(instructions),
       },
     }));
@@ -969,25 +954,22 @@ function childEditCalls(
   if (renamed)
     return [{ name: "update_bot", args: { bot_id: renamed[1], name: clean(renamed[2]!) } }];
   // Some providers send every omitted optional field as an empty string.
-  const blank = /rename yourself to\s+([^\n<&]+?)\s+with blank bot management fields/i.exec(prompt);
-  if (blank) return [{ name: "update_bot", args: { name: clean(blank[1]!), bot_id: "" } }];
+  const blank = textBetween(prompt, "rename yourself to ", " with blank bot management fields");
+  if (blank) return [{ name: "update_bot", args: { name: clean(blank), bot_id: "" } }];
   return undefined;
 }
 
 /** A phrase from a journey prompt without its surrounding space and closing punctuation. */
 function clean(value: string): string {
-  return value.trim().replace(/[.!?]+$/, "");
+  return trimClosingPunctuation(value.trim());
 }
 
 function namedBot(prompt: string) {
-  return /named\s+([A-Za-z0-9][A-Za-z0-9_-]{0,39})/i.exec(prompt)?.[1];
+  return namedToken(prompt);
 }
 
 function namedSpace(prompt: string) {
-  return /space\s+(?:named|called)\s+["“]?([^"”\n]{1,60})/i
-    .exec(prompt)?.[1]
-    ?.replace(/[.!?]+$/, "")
-    .trim();
+  return namedSpaceTitle(prompt);
 }
 
 /**
@@ -996,14 +978,14 @@ function namedSpace(prompt: string) {
  */
 function peerMessage(prompt: string): { from: string; text: string } | undefined {
   if (!prompt.replace(REPLY_CONTEXT, "").startsWith(BOT_MESSAGE_WAKE_CUE)) return undefined;
-  const match = /<bot_message from="([^"]*)">\n([\s\S]*?)\n<\/bot_message>/.exec(prompt);
+  const match = parseBotMessage(prompt);
   if (!match) return undefined;
-  const text = match[2]!
+  const text = match.text
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&")
     .trim();
-  return { from: match[1] || "Peer", text };
+  return { from: match.from || "Peer", text };
 }
 
 /** A delegated result or status to relay: who sent it and its last paragraph. */
