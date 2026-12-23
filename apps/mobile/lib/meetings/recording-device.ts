@@ -1,9 +1,9 @@
-import { t } from "@lingui/core/macro";
 import type { MeetingBot, MeetingDevice } from "@rakazo/chat-ui/in-person-meeting";
 import { VOICE_LIVE_SAMPLE_RATE } from "@rakazo/contracts/voice-live";
 import type { RecordingStore } from "@rakazo/core";
 import { bytesToBase64, ClientError } from "@rakazo/core";
 import { Directory, File, FileMode, Paths } from "expo-file-system";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 import { captureApiRequestContext, currentApiBase } from "../api/api";
@@ -14,7 +14,6 @@ import {
   subscribeSessionGeneration,
 } from "../api/session";
 import { captureSessionScope, verifiedScope } from "../api/verified-scope";
-import { startCallBackground, stopCallBackground } from "../calls/call-background";
 import { getSnapshot } from "../calls/call-session";
 import { currentForeground } from "../platform/app-foreground";
 import { microphonePermission, transcribeClip } from "../voice/voice-clip";
@@ -130,14 +129,11 @@ export function mobileMeetingDevice(spaceId?: MeetingBot["spaceId"]): MeetingDev
       if (signal.aborted) return;
       if (getSnapshot()) throw new ClientError("CONFLICT", "Microphone in use", "MICROPHONE_BUSY");
       const uri = new Directory(root, recording.record.id).uri;
-      const owner = Symbol("meeting");
-      if (Platform.OS === "android") {
-        const active = await startCallBackground(t`Recording meeting`, owner);
-        if (!active || signal.aborted) {
-          await stopCallBackground(owner);
-          if (signal.aborted) return;
-          throw new Error("Microphone service unavailable");
-        }
+      // Keep the display on so Android can use the microphone while the meeting screen is open.
+      await activateKeepAwakeAsync("rakazo-meeting");
+      if (signal.aborted) {
+        deactivateKeepAwake("rakazo-meeting");
+        return;
       }
       const blocks = audio.addListener("onMeetingBlock", (event) => {
         // The next full block catches up after unlock without reading protected files while asleep.
@@ -158,10 +154,15 @@ export function mobileMeetingDevice(spaceId?: MeetingBot["spaceId"]): MeetingDev
             () => undefined,
           );
         } finally {
-          await stopCallBackground(owner);
+          deactivateKeepAwake("rakazo-meeting");
         }
       });
-      await started;
+      try {
+        await started;
+      } catch (error) {
+        deactivateKeepAwake("rakazo-meeting");
+        throw error;
+      }
     },
     async transcribe(wav, signal) {
       if (!spaceId) throw new Error("Missing meeting destination");

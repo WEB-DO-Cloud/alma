@@ -3,16 +3,14 @@ import { useLingui } from "@lingui/react/macro";
 import { accountDisplay } from "@rakazo/core";
 import { typeScale } from "@rakazo/ui-tokens";
 import { useQuery } from "@tanstack/react-query";
-import { AudioModule } from "expo-audio";
 import { useKeepAwake } from "expo-keep-awake";
 import { useRouter } from "expo-router";
 import type { ComponentProps } from "react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { currentSessionGeneration, subscribeSessionGeneration } from "../../lib/api/session";
-import { startCallBackground, stopCallBackground } from "../../lib/calls/call-background";
 import { hangUp, toggleMute, toggleTranscript, useCallSession } from "../../lib/calls/call-session";
 import type { CallPhase } from "../../lib/calls/call-state";
 import { useMobileTokens } from "../../lib/native/native";
@@ -28,10 +26,8 @@ import { showsVoicePlayerBar } from "./voice-player-bar";
 
 const BARS = [9, 15, 21, 15, 9];
 const TRANSCRIPT_LINES = 4;
-const START_RETRY_MS = 3000;
-const START_ATTEMPTS = 20;
 
-/** Fallback until the native call service owns the call. */
+/** Keep the display on so the microphone stays available for the open call. */
 function KeepCallAwake() {
   useKeepAwake("rakazo-call");
   return null;
@@ -46,67 +42,9 @@ export function CallCard() {
   const router = useRouter();
   // The card stays mounted across account switches; the next account reads its own initial.
   useSyncExternalStore(subscribeSessionGeneration, currentSessionGeneration);
-  const [serviceStarted, setServiceStarted] = useState(false);
-  const serviceStartedFor = useRef<string | null>(null);
-  const startSeq = useRef(0);
   const onCall = Boolean(call);
   const me = useQuery({ ...accountRpcQuery("me"), enabled: onCall }, queryClient).data;
   const initial = me ? (accountDisplay(me, t`You`).initial ?? "") : "";
-  // A crash inside the call UI unmounts this card without ending the call, so the
-  // service and its wake lock are released here rather than on the next call change.
-  const mountedCall = useRef(false);
-  mountedCall.current = onCall;
-  useEffect(
-    () => () => {
-      if (mountedCall.current) void stopCallBackground();
-    },
-    [],
-  );
-
-  // A microphone foreground service keeps the call alive when the display sleeps.
-  // Start it only after the microphone permission is granted; retry when the call
-  // phase changes or a moment passes, because the first turn may have just shown
-  // the permission prompt.
-  useEffect(() => {
-    if (!call) {
-      startSeq.current += 1;
-      serviceStartedFor.current = null;
-      setServiceStarted(false);
-      void stopCallBackground();
-      return;
-    }
-    if (Platform.OS !== "android" || serviceStartedFor.current === call.botId) return;
-    startSeq.current += 1;
-    const seq = startSeq.current;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let attempts = 0;
-    const retry = () => {
-      if (cancelled || attempts >= START_ATTEMPTS) return;
-      attempts += 1;
-      timer = setTimeout(() => void attempt(), START_RETRY_MS);
-    };
-    const attempt = async () => {
-      try {
-        const permission = await AudioModule.getRecordingPermissionsAsync();
-        if (cancelled || seq !== startSeq.current) return;
-        if (!permission.granted) return retry();
-        const started = await startCallBackground(call.botName);
-        // A newer attempt owns the service now, so its result decides the fallback.
-        if (cancelled || seq !== startSeq.current) return;
-        if (!started) return retry();
-        serviceStartedFor.current = call.botId;
-        setServiceStarted(true);
-      } catch {
-        // Keep the screen-awake fallback when the native service is unavailable.
-      }
-    };
-    void attempt();
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [call?.botId, call?.botName, call?.phase]);
 
   if (!call) return null;
   const recentExchanges = call.exchanges.slice(-TRANSCRIPT_LINES);
@@ -123,7 +61,7 @@ export function CallCard() {
         },
       ]}
     >
-      {Platform.OS !== "android" || !serviceStarted ? <KeepCallAwake /> : null}
+      <KeepCallAwake />
       <View style={styles.row}>
         <BotAvatar
           color={call.botColor}
