@@ -63,6 +63,14 @@ export default function BillingScreen() {
   const statusRead = formRead(rpcQuery("billing/status", undefined, space));
   const statusQuery = useScreenQuery(statusRead);
   const status = (statusQuery.isFetchedAfterMount && statusQuery.data) || null;
+  const me = useScreenQuery(rpcQuery("me")).data;
+  const money = (value: number) => {
+    const dop = me?.displayCurrency === "DOP" && me.usdToDopRate;
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: dop ? "DOP" : "USD",
+    }).format(dop ? value * me.usdToDopRate! : value);
+  };
   const [showComputerUsage, setShowComputerUsage] = useState(false);
   const webCheckout = allowsWebCheckout();
   const usageRead = rpcQuery("billing/computerUsage", undefined, space);
@@ -403,23 +411,11 @@ export default function BillingScreen() {
                 value={t`${ph({ percent: Math.round(status.planUsage.usedPercent) })}%`}
               />
               {status.planUsage.extraUsd ? (
-                <SettingsRow
-                  title={t`Extra usage left`}
-                  value={new Intl.NumberFormat(locale, {
-                    style: "currency",
-                    currency: "USD",
-                  }).format(status.planUsage.extraUsd)}
-                />
+                <SettingsRow title={t`Extra usage left`} value={money(status.planUsage.extraUsd)} />
               ) : null}
             </>
           ) : (
-            <SettingsRow
-              title={t`Available credits`}
-              value={new Intl.NumberFormat(locale, {
-                style: "currency",
-                currency: "USD",
-              }).format(status.balanceUsd ?? 0)}
-            />
+            <SettingsRow title={t`Available credits`} value={money(status.balanceUsd ?? 0)} />
           )}
           {canBuy && recurring ? (
             <>

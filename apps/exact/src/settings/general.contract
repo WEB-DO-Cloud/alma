@@ -77,24 +77,6 @@ component GeneralPane
         ChoiceRow(label="Appearance", first=true)
           Segments(choices=schemes(), value=scheme, label="Appearance", enabled=true, off=[], pick=chooseScheme,
             testId="scheme")
-        if page.platform == "ios"
-          AppIconLink(go=go)
-        if prefs.botStyle != ""
-          SettingsRow(label="Bot style", first=false)
-            AvatarPackPicker(value=prefs.botStyle, label="Bot style", busy=busy, pick=pickStyle, testId="bot-style")
-          if avatarDesignerLink != ""
-            box height=1 background-color="border"
-            link href=avatarDesignerLink target="main" display="flex" align-items="center" gap=12 min-height="row.default"
-              padding="8px 16px" color="foreground" text-decoration="none" testId="open-avatar-designer"
-              :hover
-                background-color = "accent"
-              text "Open designer chat" flex=1
-              image "symbol:forward-chevron" color="faint-foreground" font="-exact-footnote" aria-hidden="true"
-          else if avatarDesignerSpace != "" and current(avatarGeneration) and avatarGeneration != ""
-            ActionRow(label="Custom bot style…", destructive=false, busy=avatarDesignerBusy,
-              first=false, press=createAvatarSet, testId="generate-matching-bot-photos")
-          if avatarDesignerError != ""
-            text avatarDesignerError role="alert" color="destructive" font="-exact-footnote" margin="0 16px 8px" testId="avatar-designer-error"
         if showSidebarDensity
           ChoiceRow(label="Sidebar density", first=false)
             Segments(choices=sidebarDensities(), value=sidebarDensity, label="Sidebar density", enabled=true, off=[],
@@ -121,20 +103,8 @@ component GeneralPane
       SettingsSection(title="Chat")
         SwitchRow(label="Send with Enter", first=true, checked=sendWithEnter, enabled=true,
           native=(page.platform == "ios"), toggle=setSendWithEnter, testId="send-with-enter")
-        if prefs.chatSaved
-          SwitchRow(label="Model picker in chat", first=false,
-            checked=(switching == "composerModelPicker" ? switchingTo : prefs.modelPicker), enabled=(not busy),
-            native=(page.platform == "ios"), toggle=flip("composerModelPicker"), testId="chat-model-picker")
-          SwitchRow(label="Stream replies", first=false,
-            checked=(switching == "streamReplies" ? switchingTo : prefs.streamReplies), enabled=(not busy),
-            native=(page.platform == "ios"), toggle=flip("streamReplies"), testId="chat-stream-replies")
         SwitchRow(label="Show tool activity", first=false, checked=showToolActivity, enabled=true,
           native=(page.platform == "ios"), toggle=setShowToolActivity, testId="show-tool-activity")
-      if prefs.soundsOffered
-        SettingsSection(title="Notifications")
-          SwitchRow(label="Sound for alerts that need attention", first=true,
-            checked=(switching == "notificationSounds" ? switchingTo : prefs.sounds), enabled=(not busy),
-            native=(page.platform == "ios"), toggle=flip("notificationSounds"), testId="notification-sounds")
       if problem != ""
         SettingsError(message=problem, testId="general-error")
 

@@ -91,15 +91,27 @@ describe("settings links", () => {
       .filter((file) => !["_layout.tsx", "model-picker.tsx", "model-connection.tsx"].includes(file))
       .map((file) => file.replace(/\.tsx$/, ""));
 
-    for (const page of pages) expect(isSettingsLink(`/${page}`), page).toBe(true);
+    const hidden = new Set([
+      "app-icon",
+      "bot-template",
+      "bot-templates",
+      "labs",
+      "memory",
+      "memory-note",
+      "models",
+      "skill",
+      "skills",
+      "voice",
+    ]);
+    for (const page of pages) expect(isSettingsLink(`/${page}`), page).toBe(!hidden.has(page));
   });
 
   it("reads the page from any link form", () => {
-    expect(isSettingsLink("alma:///models")).toBe(true);
+    expect(isSettingsLink("alma:///models")).toBe(false);
     // Picker sessions only exist after an in-sheet push, never from a link.
     expect(isSettingsLink("alma:///model-picker")).toBe(false);
     expect(isSettingsLink("alma:///model-connection")).toBe(false);
-    expect(isSettingsLink("alma://voice")).toBe(true);
+    expect(isSettingsLink("alma://voice")).toBe(false);
     expect(isSettingsLink("alma:///account?focus=usage")).toBe(true);
     expect(isSettingsLink("alma://integrations/")).toBe(true);
     expect(isSettingsLink("/change-password")).toBe(true);
@@ -116,7 +128,7 @@ describe("settings links", () => {
     const close = vi.fn();
     const unregister = registerSettingsSheet(close);
 
-    expect(redirectSystemPath({ path: "alma:///voice", initial: false })).toBe("alma:///voice");
+    expect(redirectSystemPath({ path: "alma:///general", initial: false })).toBe("alma:///general");
     expect(redirectSystemPath({ path: "alma:///account?focus=usage", initial: false })).toBe(
       "alma:///account?focus=usage",
     );

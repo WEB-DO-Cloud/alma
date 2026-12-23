@@ -86,8 +86,11 @@ jobs:
           cp apps/desktop/scripts/smoke-linux-format-window.sh "$stage/"
           cp apps/desktop/scripts/Dockerfile.rpm-review "$stage/Dockerfile"
           docker build --tag alma-rpm-review "$stage"
-          # No privileged mode, extra capabilities, or disabling the Chromium sandbox.
-          docker run --rm --network none --shm-size=1g -e ALMA_ENABLE_UPDATES=0 alma-rpm-review 2>&1 | tee "$RUNNER_TEMP/alma-format-launch.log"
+          # Docker's default seccomp blocks the user namespaces Chromium needs. Keep the
+          # Electron sandbox on; only allow the namespace syscalls the sandbox itself uses.
+          docker run --rm --network none --shm-size=1g \
+            --security-opt seccomp=apps/desktop/scripts/electron-linux-seccomp.json \
+            -e ALMA_ENABLE_UPDATES=0 alma-rpm-review 2>&1 | tee "$RUNNER_TEMP/alma-format-launch.log"
       - name: Preserve format launch diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

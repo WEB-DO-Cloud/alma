@@ -213,9 +213,10 @@ export default function Account() {
   );
 
   const count = new Intl.NumberFormat(dateLocaleForUi(locale));
+  const dop = me?.displayCurrency === "DOP" && me.usdToDopRate;
   const usd = new Intl.NumberFormat(dateLocaleForUi(locale), {
     style: "currency",
-    currency: "USD",
+    currency: dop ? "DOP" : "USD",
   });
   type UsageRow = Pick<UsageSummary, "totalTokens" | "costUsd" | "partial">;
   // A `+` marks a figure some of the calls did not report.
@@ -224,7 +225,13 @@ export default function Account() {
       ? "—"
       : `${formatCompactCount(totalTokens, dateLocaleForUi(locale))}${partial?.includes("totalTokens") ? "+" : ""}`;
   const cost = ({ costUsd, partial }: UsageRow) =>
-    costUsd == null ? undefined : formatUsageCost(usd, costUsd, partial?.includes("costUsd"));
+    costUsd == null
+      ? undefined
+      : formatUsageCost(
+          usd,
+          dop ? costUsd * me!.usdToDopRate! : costUsd,
+          partial?.includes("costUsd"),
+        );
   const usageFooter = usage?.partial?.some((key) => key === "totalTokens" || key === "costUsd")
     ? t`+ means some calls did not report this figure.`
     : undefined;

@@ -159,7 +159,9 @@ export function accountRoutes(ctx: RouterContext) {
     },
     analytics: analyticsRoutes(ctx),
     health: os.health.handler(async () => ({ ok: true as const, version: "0.1.0" })),
-    me: authed.me.handler(async ({ context }): Promise<Me> => meDto(deps, context.actor)),
+    me: authed.me.handler(
+      async ({ context }): Promise<Me> => meDto(deps, context.actor, context.country),
+    ),
     feedback: {
       submit: authed.feedback.submit.handler(({ context, input }) => {
         if (!deps.billing) {
@@ -405,7 +407,7 @@ export function accountRoutes(ctx: RouterContext) {
             });
           }
         }
-        return meDto(deps, context.actor);
+        return meDto(deps, context.actor, context.country);
       }),
       adoptTimezone: authed.preferences.adoptTimezone.handler(
         async ({ context, input }): Promise<Me> => {
@@ -415,7 +417,7 @@ export function accountRoutes(ctx: RouterContext) {
             data: { timezone: input.timezone },
           });
           if (updated.count > 0) await preferencesChanged(context.actor.userId);
-          return meDto(deps, context.actor);
+          return meDto(deps, context.actor, context.country);
         },
       ),
     },

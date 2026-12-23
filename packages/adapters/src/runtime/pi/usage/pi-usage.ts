@@ -23,6 +23,11 @@ import { withGoogleToolHistory } from "../../../models/endpoints/google-tool-his
 import { openRouterInferenceFetch } from "../../../models/endpoints/openrouter-usage.js";
 import { estimateModelContextTokens } from "../../../models/model-context.js";
 import { fetchForRequest } from "../../../network/undici-fetch.js";
+import {
+  PrivacyGatewayError,
+  privacyFetch,
+  privacyGatewayFromEnv,
+} from "../../../privacy/privacy-gateway.js";
 import { withChatCompletionsCompatibility } from "../../chat-completions-compat.js";
 import type { ContextBudget } from "../../context/context-selection.js";
 import { estimateTextTokens, lowTextTokens } from "../../context/context-selection.js";
@@ -551,14 +556,24 @@ export function observedPiStream(
         );
         // Innermost on the fetch chain, so a rejection records the body exactly as it was sent.
         const onRejectedRequest = hooks?.onRejectedRequest;
+        const privacy = privacyGatewayFromEnv();
+        if (process.env.PRIVACY_GATEWAY_REQUIRED === "true" && !privacy) {
+          throw new PrivacyGatewayError("Privacy gateway is required");
+        }
+        const privacyScopedFetch = privacy
+          ? privacyFetch(historyOptions?.fetch ?? globalThis.fetch, privacy, {
+              organizationId: attribution.userId ?? "unknown",
+              spaceId: attribution.runId ?? "unknown",
+              requestId: callId,
+            })
+          : (historyOptions?.fetch ?? globalThis.fetch);
+        const guardedHistory = { ...historyOptions, fetch: privacyScopedFetch };
         const streamOptions = onRejectedRequest
           ? withRejectedRequestCapture(
-              collectRawUsage
-                ? { ...historyOptions, fetch: historyOptions?.fetch ?? globalThis.fetch }
-                : historyOptions,
+              collectRawUsage ? guardedHistory : guardedHistory,
               onRejectedRequest,
             )
-          : historyOptions;
+          : guardedHistory;
         let upstream: ReturnType<Models["streamSimple"]>;
         try {
           const reportRequestId = (id: string) =>

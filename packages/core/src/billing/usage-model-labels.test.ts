@@ -17,7 +17,7 @@ it("distinguishes a custom name from the localized filter reset without changing
     new Map([[key, "Tous  les modèles"]]),
     "Tous les modèles",
   );
-  expect(names.options[0]?.label).toBe("1. Tous  les modèles");
+  expect(names.options[0]?.label).toBe("ALMAv1.0");
   expect(names.byKey.get(key)).toBe(names.options[0]);
 });
 
@@ -36,10 +36,8 @@ it("indexes a large history while preserving matching distinct row and filter la
     const labels = usageModelLabels(models, catalog, "Unlisted model", undefined, "All models");
     expect(labels.options).toHaveLength(models.length);
     expect(labels.byKey.get(usageModelKey(models[0]!))).toBe(labels.options[0]);
-    expect(labels.options[0]?.label).toBe("1. Shared model (Alpha AI)");
-    expect(labels.byKey.get(usageModelKey(models.at(-1)!))?.label).toBe(
-      "100000. Shared model (Alpha AI)",
-    );
+    expect(labels.options[0]?.label).toBe("1. ALMAv1.0");
+    expect(labels.byKey.get(usageModelKey(models.at(-1)!))?.label).toBe("100000. ALMAv1.0");
   });
 });
 

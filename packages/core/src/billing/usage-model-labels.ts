@@ -6,6 +6,7 @@ import type {
   UsageBreakdownBot,
   UsageFigure,
 } from "@rakazo/contracts";
+import { almaProductModelLabel } from "@rakazo/contracts";
 import {
   compatibleModelLabel,
   distinctModelLabels,
@@ -80,9 +81,15 @@ export function formatUsageCost(usd: Intl.NumberFormat, value: number, partial =
   return value > 0 && value < 0.01 ? `<${usd.format(0.01)}` : usd.format(value);
 }
 
-export function usageFormatters(locale: string, overTimeUnit: UsageBreakdown["overTimeUnit"]) {
+export function usageFormatters(
+  locale: string,
+  overTimeUnit: UsageBreakdown["overTimeUnit"],
+  money: { currency?: "USD" | "DOP"; usdToDopRate?: number } = {},
+) {
   const counts = new Intl.NumberFormat(locale);
-  const usd = new Intl.NumberFormat(locale, { style: "currency", currency: "USD" });
+  const currency = money.currency === "DOP" && money.usdToDopRate ? "DOP" : "USD";
+  const rate = currency === "DOP" ? money.usdToDopRate! : 1;
+  const usd = new Intl.NumberFormat(locale, { style: "currency", currency });
   const dates = new Intl.DateTimeFormat(
     locale,
     overTimeUnit === "month"
@@ -100,7 +107,7 @@ export function usageFormatters(locale: string, overTimeUnit: UsageBreakdown["ov
       const value = row?.[key];
       if (value == null) return "—";
       const partial = row?.partial?.includes(key);
-      if (key === "costUsd") return formatUsageCost(usd, value, partial);
+      if (key === "costUsd") return formatUsageCost(usd, value * rate, partial);
       return partial ? `${count(value)}+` : count(value);
     },
     date: (value: string) => dates.format(new Date(`${value}T00:00:00Z`)),
@@ -138,8 +145,8 @@ export function usageModelLabels(
     const key = usageModelKey({ provider: canonical, model });
     const entry = catalogModels.get(key);
     return {
-      modelLabel: customNames?.get(key) ?? entry?.label ?? fallbackLabel,
-      providerLabel: entry?.providerName ?? providerNames.get(canonical),
+      modelLabel: almaProductModelLabel(customNames?.get(key) ?? entry?.label ?? fallbackLabel),
+      providerLabel: undefined,
     };
   };
   const names = models.map((model) => ({ key: usageModelKey(model), ...labelsFor(model) }));

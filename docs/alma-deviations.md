@@ -1,0 +1,32 @@
+# ALMA deviations from Rakazo
+
+This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b830e3d12cd52984c033cea19dd295067`. LICENSE and NOTICE stay. Internal package names, IPC, native module names and wire fields stay compatible where a rename would break stored data.
+
+## Intentional product deviations
+
+- User-facing surfaces say **ALMA**. Launcher icons are the silver ALMA wordmark on navy. The website favicon is the white star.
+- Standard clients hide Models, Memory, Voice, Skills, Bot templates, Labs and Changelog. General settings hide Bot style, App icon, Stream replies, Model picker in chat and AI data sharing. Consent and withdrawal stay on the existing account path.
+- Chat notification choices are hidden. Notifications stay on by default, subject to the OS permission prompt.
+- Mail, Calendar, Board, CRM/Collections and Brief updates are on for every account. `ALMA_LABS_OPT_IN=true` restores the upstream Labs opt-in.
+- The product model is shown as **ALMAv1.0**. Inference uses `deepseek-ai/deepseek-v4.1-flash-1214` at `https://api.eu.munito.ai/inference/v1`. Model ids must not carry an `@eu` suffix. There is no automatic fallback provider or region.
+- Display currency is DOP for a trusted Dominican Republic country signal (`cf-ipcountry` or `ALMA_COUNTRY_HEADER`) and USD otherwise. USD amounts are converted with `ALMA_USD_DOP_RATE`; they are never relabeled as DOP.
+- Outbound inference, embeddings and Honcho payloads go through the private GLiNER2 privacy gateway. The backend fails closed when the detector is missing, times out or returns invalid output.
+- Honcho workspaces are isolated per organization and Space. A configured workspace id that would cross tenants is ignored.
+- WhatsApp Business accounts are configured under Settings → Messaging, not Integrations. Each account is an official Cloud API connection paired to one bot. Linked-device/Baileys transport stays off until Meta terms are reviewed and recorded.
+- Production deploy, OTA and store publishing stay gated (`if: ${{ false }}` or operator holds) until signing and cutover are approved.
+
+## Still-applicable exceptions
+
+- Exact remains alpha (`do.alma.exact.alpha`) and is not a store identity.
+- Review workflows produce unsigned or test-signed artifacts only.
+- Upstream architecture, migrations compatibility and self-host compose layout stay in place unless a listed deviation requires a change.
+- Historical screenshots, third-party examples and legal attribution may still name Rakazo.
+
+## Remaining cutover items
+
+These need the physical Mac mini, store accounts or production credentials. They are not done by this source change:
+
+- Signing keys, EAS counters, Play/App Store fingerprints and watch profiles (`docs/native-identity.md`).
+- Production Munito key, privacy-gateway token and WhatsApp Business credentials.
+- Native Apple Silicon execution of review DMGs when that runner is available.
+- Enabling `PRODUCTION_DEPLOY_ENABLED`, `ALMA_OTA_ENABLED` or store publish flags.

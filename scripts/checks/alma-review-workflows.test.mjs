@@ -83,6 +83,7 @@ test("Exact review uses upstream web-only setup and preserves pinned revision", 
   assert.ok(setup.indexOf("bun exact.mjs --help") < setup.indexOf("bun run shared"));
   assert.doesNotMatch(setup, /setup\s*$/m);
   assert.match(setup, /git -C "\$RUNNER_TEMP\/exact" rev-parse HEAD/);
+  assert.match(setup, /bun exact\.mjs --help/);
   assert.ok(job.steps.some(({ run }) => run?.includes("bun exact.mjs test web")));
   assert.ok(job.steps.some(({ run }) => run?.includes("bun run build:web")));
 });
@@ -106,8 +107,18 @@ test("portable Linux GUI lane uses reviewed artifacts and standard sandbox polic
     ({ name }) => name === "Install RPM and check GUI inside Fedora",
   ).run;
   assert.match(launch, /docker run --rm --network none/);
+  assert.match(
+    launch,
+    /--security-opt seccomp=apps\/desktop\/scripts\/electron-linux-seccomp\.json/,
+  );
   assert.doesNotMatch(
     launch.replace(/^\s*#.*$/gm, ""),
-    /--privileged|--cap-add|--security-opt|--no-sandbox/,
+    /--privileged|--cap-add|--no-sandbox|seccomp=unconfined/,
   );
+  const dockerfile = readFileSync(
+    path.join(root, "apps/desktop/scripts/Dockerfile.rpm-review"),
+    "utf8",
+  );
+  assert.match(dockerfile, /chmod 4755/);
+  assert.doesNotMatch(dockerfile, /--no-sandbox/);
 });

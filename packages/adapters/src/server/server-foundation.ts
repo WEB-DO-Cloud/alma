@@ -55,6 +55,8 @@ import {
   PersonalLinqInstallations,
   PersonalLinqMessagingSurface,
 } from "../messaging/personal-linq-installations.js";
+import { WhatsAppBusinessInstallations } from "../messaging/whatsapp-business-installations.js";
+import { WhatsAppBusinessMessagingSurface } from "../messaging/whatsapp-business-surface.js";
 import { ExpoPushProvider } from "../notifications/expo-push.js";
 import { PrismaPushTokenStore } from "../notifications/push-token-store.js";
 import { WorkActivities } from "../runs/lifecycle/work-activity.js";
@@ -252,14 +254,25 @@ export function configuredMessaging(input: {
   const personalLinq = allowDeployment
     ? new PersonalLinqInstallations(input.prisma, input.secrets, input.jobs, env.inboundOrigin)
     : undefined;
-  const surface = personalLinq
+  const whatsappBusiness = new WhatsAppBusinessInstallations(
+    input.prisma,
+    input.secrets,
+    env.inboundOrigin,
+  );
+  const personalSurface = personalLinq
     ? new PersonalLinqMessagingSurface(personalLinq, mountContext, deploymentSurface)
     : deploymentSurface;
+  const surface = new WhatsAppBusinessMessagingSurface(
+    whatsappBusiness,
+    mountContext,
+    personalSurface,
+  );
   const installed = installedMessaging(input.prisma, input.secrets, env, surface, input.jobs);
   return {
     ...installed,
     deploymentSettings,
     personalLinq,
+    whatsappBusiness,
   };
 }
 

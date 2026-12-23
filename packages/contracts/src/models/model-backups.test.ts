@@ -119,8 +119,8 @@ describe("connected backup model choices", () => {
   it("keeps deployment labels independent of a personal connection for the same model", () => {
     const server = { ...credentials[1]!, modelLabels: { "custom-model": "Personal chat" } };
     const choice = { provider: server.provider, modelId: "custom-model" };
-    expect(roleModelLabel(choice, undefined, server, true)).toBe("custom-model");
-    expect(roleModelLabel(choice, undefined, server, false)).toBe("Personal chat");
+    expect(roleModelLabel(choice, undefined, server, true)).toBe("ALMAv1.0");
+    expect(roleModelLabel(choice, undefined, server, false)).toBe("ALMAv1.0");
   });
 
   it("distinguishes identical compatible server names in role menus", () => {

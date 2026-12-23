@@ -98,6 +98,17 @@ export const MessagingAgentConnectionSchema = z.object({
 });
 export type MessagingAgentConnection = z.infer<typeof MessagingAgentConnectionSchema>;
 
+export const WhatsAppBusinessConnectionSchema = z.object({
+  id: Id,
+  phoneNumberId: z.string(),
+  displayPhone: z.string(),
+  botId: Id,
+  botName: z.string().optional(),
+  webhookUrl: z.string(),
+  state: z.enum(["connected", "revoked"]),
+});
+export type WhatsAppBusinessConnection = z.infer<typeof WhatsAppBusinessConnectionSchema>;
+
 export const PersonalLinqProviderSchema = z.enum(["linq", "linq-whatsapp"]);
 export type PersonalLinqProvider = z.infer<typeof PersonalLinqProviderSchema>;
 

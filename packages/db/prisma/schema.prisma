@@ -86,7 +86,7 @@ model User {
   /// The app language last chosen, such as "es" or "pt-BR". Null until an app reports it;
   /// emails then follow the language of the browser that asked for them.
   locale                      String?
-  labs                        String[]                     @default([])
+  labs                        String[]                     @default(["mail", "calendar", "board", "collections", "brief_updates"])
   hiddenBuiltinSkills         String[]                     @default([])
   dismissedChangelogIds       String[]                     @default([])
   marketingEmailOptOutAt      DateTime?

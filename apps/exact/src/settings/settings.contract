@@ -36,7 +36,7 @@ fn panes(): Pane[] = [Pane(id="account", title="Account", symbol="symbol:person"
 fn dialogMaxWidth(): number = 936
 fn dialogMaxHeight(): number = 760
 
-fn visiblePanes(billing: bool, wallet: bool, labs: bool): Pane[] = panes().filter(p => (p.id != "billing" or billing) and (p.id != "wallet" or wallet) and (p.id != "labs" or labs))
+fn visiblePanes(billing: bool, wallet: bool, labs: bool): Pane[] = panes().filter(p => (p.id != "billing" or billing) and (p.id != "wallet" or wallet) and p.id != "labs" and p.id != "models" and p.id != "memory" and p.id != "voice" and p.id != "skills" and p.id != "ai-data-sharing")
 
 fn paneTitle(id: string): string = id == "app-icon" ? "App icon" : id == "organization-models" ? "Organization models" : id == "organization-activity" ? "Activity log" : id == "organization-shared-logins" ? "Shared logins" : match first(panes().filter(p => p.id == id)) { case some(p) => p.title, case none => "Settings" }
 
@@ -96,7 +96,7 @@ component SettingsScreen
   derive labsOffered = prefs.loaded ? prefs.labs.length > 0 : session.labsAvailable
   derive listed = visiblePanes(session.billingEnabled, session.walletProvider != "", labsOffered)
   // Settings links from before General replaced Appearance still open it.
-  derive shown = pane == "" or (pane == "billing" and not session.billingEnabled) or (pane == "wallet" and session.walletProvider == "") or (pane == "labs" and not labsOffered) ? "account" : pane == "appearance" or (pane == "app-icon" and page.platform != "ios") ? "general" : pane
+  derive shown = pane == "" or (pane == "billing" and not session.billingEnabled) or (pane == "wallet" and session.walletProvider == "") or pane == "labs" or pane == "models" or pane == "memory" or pane == "voice" or pane == "skills" or pane == "ai-data-sharing" or pane == "app-icon" ? "account" : pane == "appearance" ? "general" : pane
   derive spaceTitle = spaceNamed(spaces, subject)
   derive spaceDetail = shown == "space" and sub != ""
   derive organizationDetail = ["organization-models", "organization-activity", "organization-shared-logins"].includes(shown)

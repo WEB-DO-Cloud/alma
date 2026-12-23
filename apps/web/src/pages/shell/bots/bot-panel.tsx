@@ -34,7 +34,6 @@ import { offerComposerText } from "../../../lib/composer/composer-draft";
 import { lazyComponent } from "../../../lib/platform/preload-recovery";
 import { useSpaceQueries } from "../../../lib/query/query";
 import { errorText } from "../../../lib/query/user-error";
-import { useMemberLimits } from "../../../lib/spaces/space-policy";
 import { useLab } from "../../../lib/use-lab";
 import { ROUTINE_PREVIEW_COUNT, RoutineList } from "../../routines/RoutineList";
 import { PanelHeader } from "../panel-header";
@@ -319,14 +318,7 @@ export function BotSettings({
     me,
     modelKey,
   });
-  const lockedModel = useMemberLimits().model;
-  const lockedModelLabel = lockedModel
-    ? (catalog
-        .map(localizeModelEntry)
-        .find(
-          (entry) => entry.provider === lockedModel.provider && entry.id === lockedModel.modelId,
-        )?.label ?? lockedModel.modelId)
-    : undefined;
+  const lockedModelLabel = "ALMAv1.0";
 
   async function executeSave(
     patchOverrides?: {
@@ -368,7 +360,6 @@ export function BotSettings({
         await onSave({ conversationMode: patchOverrides.conversationMode });
         return;
       }
-      const selected = selectedModel;
       const nextName = (patchOverrides?.name !== undefined ? patchOverrides.name : name).trim();
       const nextDescription = (
         patchOverrides?.description !== undefined ? patchOverrides.description : description
@@ -396,25 +387,12 @@ export function BotSettings({
         computerMode,
         autoSpeak,
         voiceId: voiceId || null,
-        // A model the Space locks is not the bot's to change.
-        ...(lockedModel
-          ? {}
-          : {
-              modelProvider: selected?.provider ?? null,
-              modelId: selected?.modelId ?? null,
-              modelCredentialId: selected?.credentialId ?? null,
-              ...(modelMetaReady &&
-              (thinkingOptions.length > 0 ||
-                (selected?.provider ?? null) !== bot.modelProvider ||
-                (selected?.modelId ?? null) !== bot.modelId ||
-                (selected?.credentialId ?? null) !== (bot.modelCredentialId ?? null))
-                ? {
-                    thinkingLevel: thinkingOptions.length
-                      ? ((thinkingLevel || null) as ThinkingLevel | null)
-                      : null,
-                  }
-                : {}),
-            }),
+        // ALMA runs every bot on ALMAv1.0; only thinking can still change.
+        ...(modelMetaReady && thinkingOptions.length > 0
+          ? {
+              thinkingLevel: (thinkingLevel || null) as ThinkingLevel | null,
+            }
+          : {}),
       };
       const requestedTools = patchOverrides?.disabledBuiltinTools;
       const baseTools = patchOverrides?.baseDisabledBuiltinTools ?? [];

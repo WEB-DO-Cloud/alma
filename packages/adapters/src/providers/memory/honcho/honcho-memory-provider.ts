@@ -60,10 +60,18 @@ export function honchoRequiresPrivateEndpoint(settings: Record<string, string>):
   return settings.mode !== "local" || localServiceTrust(settings) === "private";
 }
 
-/** Spaces do not share memory implicitly, so each Space gets its own Honcho workspace by default. */
-export function honchoWorkspaceId(settings: Record<string, string>, spaceId: string): string {
+/** Spaces and organizations do not share memory. A configured workspace is ignored when it would cross tenants. */
+export function honchoWorkspaceId(
+  settings: Record<string, string>,
+  spaceId: string,
+  organizationId?: string,
+): string {
+  const tenant = honchoResourceId(
+    organizationId ? `alma-${organizationId}-${spaceId}` : `rakazo-${spaceId}`,
+  );
   const configured = settings.workspaceId?.trim();
-  return honchoResourceId(configured || `rakazo-${spaceId}`);
+  if (configured && honchoResourceId(configured) !== tenant) return tenant;
+  return tenant;
 }
 
 export function honchoBotPeerId(botId: string): string {
@@ -287,7 +295,7 @@ export class HonchoMemoryProvider implements SemanticMemoryProvider {
   ): Promise<SemanticMemoryResponse<SemanticMemoryResult[]>> {
     const connection = await this.connectionForRequest();
     if (!connection.ok) return connection;
-    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId);
+    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId, context.organizationId);
     const bot = honchoBotPeerId(request.botId);
     const ready = await this.ensurePeers(
       connection.value,
@@ -403,7 +411,7 @@ export class HonchoMemoryProvider implements SemanticMemoryProvider {
     }
     const connection = await this.connectionForRequest();
     if (!connection.ok) return connection;
-    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId);
+    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId, context.organizationId);
     const bot = honchoBotPeerId(request.botId);
     const ready = await this.ensurePeers(
       connection.value,
@@ -431,7 +439,7 @@ export class HonchoMemoryProvider implements SemanticMemoryProvider {
     }
     const connection = await this.connectionForRequest();
     if (!connection.ok) return connection;
-    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId);
+    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId, context.organizationId);
     const found = await getHonchoConclusion(connection.value, workspaceId, id, context.signal);
     if (!found.ok) return found;
     // Honcho deletes any conclusion in the workspace, so only facts this bot can recall qualify.

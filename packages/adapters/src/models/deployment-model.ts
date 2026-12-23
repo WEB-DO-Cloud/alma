@@ -1,6 +1,9 @@
 import { getEnvApiKey } from "@earendil-works/pi-ai/compat";
 import type { ModelUsageLookup, SecretStore } from "@rakazo/adapter-kit";
 import {
+  ALMA_INFERENCE_BASE_URL,
+  ALMA_INFERENCE_PROVIDER,
+  almaInferenceModelId,
   assertHeaderSafeApiKey,
   canonicalPiProviderId,
   OPENAI_COMPATIBLE_PROVIDER_ID,
@@ -42,6 +45,19 @@ export function hostCredentialSource(provider: string): string {
  * Vendor env names and model ids live in the model provider registry, not in core.
  */
 export function resolveDeploymentModel(env: NodeJS.ProcessEnv = process.env) {
+  const almaKey = env.ALMA_INFERENCE_API_KEY?.trim();
+  const almaUrl = env.ALMA_INFERENCE_BASE_URL?.trim() || ALMA_INFERENCE_BASE_URL;
+  if (almaKey || env.ALMA_INFERENCE_BASE_URL?.trim()) {
+    const model = almaInferenceModelId(env.ALMA_INFERENCE_MODEL || env.PI_DEFAULT_MODEL);
+    return {
+      provider: ALMA_INFERENCE_PROVIDER,
+      model,
+      key: almaKey,
+      configured: Boolean(almaKey),
+      hostCredentials: false,
+      baseUrl: almaUrl.replace(/\/$/, ""),
+    };
+  }
   const offerings = modelCreditOfferings(env);
   if (offerings) {
     const selected = offerings.offerings.find((entry) => entry.id === offerings.defaultOfferingId);

@@ -457,7 +457,7 @@ export function normalizeRunError(
   if (MALFORMED_KEY_HEADER.test(trimmed)) {
     return {
       summary: translate("{provider} rejected the API key. Check your connection settings.", {
-        provider: translate("Your model provider"),
+        provider: translate("ALMAv1.0"),
       }),
       details,
       recovery: "connection",
@@ -513,13 +513,7 @@ export function normalizeRunError(
       (value) => typeof value === "string" || typeof value === "number",
     ),
   ].join(" ");
-  const provider = /\bopenrouter\b|openrouter_/i.test(signals)
-    ? translate("Your OpenRouter")
-    : /\bopenai\b|openai_/i.test(signals)
-      ? translate("Your OpenAI")
-      : /\banthropic\b|anthropic_/i.test(signals)
-        ? translate("Your Anthropic")
-        : translate("Your model provider");
+  const provider = translate("ALMAv1.0");
 
   let resetAt: number | undefined;
   let kind: RunErrorKind | undefined;

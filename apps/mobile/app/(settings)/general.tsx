@@ -1,13 +1,12 @@
 import { useLingui } from "@lingui/react/macro";
 import type { AccountChatPreferencesPatch } from "@rakazo/contracts";
 import { APP_LOCALE_LABELS } from "@rakazo/core";
-import { appIconLabel } from "@rakazo/i18n/app-icon";
 import { serverAdminCopy } from "@rakazo/i18n/server-admin";
 import * as Clipboard from "expo-clipboard";
 import * as Notifications from "expo-notifications";
 import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Alert, AppState, Platform, Text, View } from "react-native";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { Alert, AppState, Platform, View } from "react-native";
 import { supportsComposerHardwareEnter } from "../../components/composer/composer-keyboard";
 import { NativeSegmentedControl } from "../../components/native/native-segmented-control";
 import {
@@ -20,8 +19,6 @@ import { SettingsScreen } from "../../components/settings/settings-screen";
 import { currentApiBase, selectedSpaceId } from "../../lib/api/api";
 import { useLiveStream } from "../../lib/api/roster-signals";
 import { loadSessionToken } from "../../lib/api/session";
-import { errorText } from "../../lib/api/user-error";
-import { appIconRead } from "../../lib/appearance/app-icon";
 import {
   getCachedAppearancePreference,
   setAppearancePreference,
@@ -38,14 +35,10 @@ import {
   subscribeHaptics,
 } from "../../lib/native/haptics";
 import { useThemedStyles } from "../../lib/native/native";
-import type { LiveNotificationSettings } from "../../lib/notifications/live-notifications";
 import {
-  canPostPromotedNotifications,
   DEFAULT_LIVE_NOTIFICATION_SETTINGS,
   getLiveNotificationSettings,
-  hasLiveUpdateSettings,
   openLiveNotificationSettings,
-  openPromotedNotificationSettings,
   setLiveNotificationSettings,
 } from "../../lib/notifications/live-notifications";
 import { registerPushToken } from "../../lib/notifications/push";
@@ -55,7 +48,6 @@ import {
   subscribeRemoteImages,
 } from "../../lib/preferences/remote-images-preference";
 import { accountRpcQuery, queryClient, useSave } from "../../lib/query/query";
-import { createQueuedSave } from "../../lib/query/queued-save";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { ACCOUNT_SETTINGS } from "../../lib/query/settings-target";
 import { createSettingsPageStyles } from "../../lib/settings/settings-page-styles";
@@ -85,7 +77,6 @@ export default function General() {
     stale: [meRead.queryKey],
     onFailed: () => Alert.alert(t`Could not save`),
   });
-  const { data: appIcon } = useScreenQuery(appIconRead);
   const appearance = getCachedAppearancePreference();
   const enterToSend = useComposerHardwareEnterPreference();
   const chatSaveDisabled = loadingAccount || chatSave.pending;
@@ -99,15 +90,7 @@ export default function General() {
     getHapticsEnabled,
     getHapticsEnabled,
   );
-  const [notifications, setNotifications] = useState<LiveNotificationSettings>(
-    DEFAULT_LIVE_NOTIFICATION_SETTINGS,
-  );
-  const [notificationsReady, setNotificationsReady] = useState(Platform.OS !== "android");
-  const notificationQueue = useRef<ReturnType<
-    typeof createQueuedSave<LiveNotificationSettings>
-  > | null>(null);
   const [notificationPermission, setNotificationPermission] = useState<string | null>(null);
-  const [notificationError, setNotificationError] = useState<string | null>(null);
 
   function updateHaptics(value: boolean) {
     const version = ++hapticsSaveVersion;
@@ -127,12 +110,18 @@ export default function General() {
   }
 
   useEffect(() => {
-    if (Platform.OS === "android") {
-      void getLiveNotificationSettings()
-        .then(setNotifications)
-        .catch(() => undefined)
-        .finally(() => setNotificationsReady(true));
-    }
+    if (Platform.OS !== "android") return;
+    void Promise.all([getLiveNotificationSettings(), loadSessionToken()])
+      .then(([settings, token]) =>
+        setLiveNotificationSettings(
+          { ...DEFAULT_LIVE_NOTIFICATION_SETTINGS, ...settings, liveConnection: true },
+          currentApiBase(),
+          token ?? "",
+          selectedSpaceId() ?? "",
+        ),
+      )
+      .catch(() => undefined);
+    void registerPushToken();
   }, []);
 
   useFocusEffect(
@@ -164,44 +153,6 @@ export default function General() {
       };
     }, []),
   );
-
-  function updateNotifications(next: LiveNotificationSettings) {
-    notificationQueue.current ??= createQueuedSave(notifications, {
-      onChange: setNotifications,
-      equals: (a, b) =>
-        a.liveConnection === b.liveConnection &&
-        a.messages === b.messages &&
-        a.scheduledTasks === b.scheduledTasks &&
-        a.needsAttention === b.needsAttention,
-      save: async (settings) => {
-        await setLiveNotificationSettings(
-          settings,
-          currentApiBase(),
-          await loadSessionToken(),
-          selectedSpaceId() ?? "",
-        );
-      },
-      onSaved: async (settings) => {
-        if (settings.liveConnection && !(await canPostPromotedNotifications())) {
-          await openPromotedNotificationSettings();
-        }
-        await registerPushToken();
-      },
-      onError: (cause) => setNotificationError(errorText(cause, t`Could not update notifications`)),
-    });
-    setNotificationError(null);
-    notificationQueue.current.update(next);
-  }
-
-  const soundSwitch =
-    me?.chatPreferences?.notificationSounds === undefined ? null : (
-      <SettingsSwitch
-        label={t`Sound for alerts that need attention`}
-        value={me.chatPreferences.notificationSounds}
-        disabled={chatSaveDisabled}
-        onChange={(notificationSounds) => chatSave.run({ notificationSounds })}
-      />
-    );
 
   return (
     <SettingsScreen>
@@ -256,80 +207,17 @@ export default function General() {
           title={t`Language`}
           value={APP_LOCALE_LABELS[locale]}
         />
-        {appIcon?.supported ? (
-          <SettingsRow
-            accessibilityRole="button"
-            accessibilityLabel={t`App icon`}
-            accessibilityValue={{ text: appIconLabel(appIcon.icon) }}
-            chevron="right"
-            onPress={() => router.push("/app-icon")}
-            title={t`App icon`}
-            value={appIconLabel(appIcon.icon)}
-          />
-        ) : null}
         <SettingsSwitch label={t`Haptics`} value={hapticsEnabled} onChange={updateHaptics} />
       </SettingsGroup>
 
-      {Platform.OS === "android" ? (
+      {Platform.OS === "android" && notificationPermission === "denied" ? (
         <SettingsGroup accessibilityLabel={t`Notifications`} label={t`Notifications`}>
-          {notificationPermission === "denied" ? (
-            <SettingsRow
-              accessibilityRole="button"
-              detail={t`Android blocked notifications.`}
-              onPress={() => void openLiveNotificationSettings()}
-              title={t`Notifications`}
-            />
-          ) : null}
-          <SettingsSwitch
-            label={t`Live working status`}
-            value={notifications.liveConnection}
-            disabled={!notificationsReady}
-            onChange={(liveConnection) =>
-              void updateNotifications({ ...notifications, liveConnection })
-            }
-          />
-          <SettingsSwitch
-            label={t`Agent messages`}
-            detail={t`Replies and completed work`}
-            value={notifications.messages}
-            disabled={!notificationsReady}
-            onChange={(messages) => void updateNotifications({ ...notifications, messages })}
-          />
-          <SettingsSwitch
-            label={t`Scheduled tasks`}
-            value={notifications.scheduledTasks}
-            disabled={!notificationsReady}
-            onChange={(scheduledTasks) =>
-              void updateNotifications({ ...notifications, scheduledTasks })
-            }
-          />
-          <SettingsSwitch
-            label={t`Needs attention`}
-            detail={t`Questions, approvals, takeover`}
-            value={notifications.needsAttention}
-            disabled={!notificationsReady}
-            onChange={(needsAttention) =>
-              void updateNotifications({ ...notifications, needsAttention })
-            }
-          />
-          {soundSwitch}
-          {hasLiveUpdateSettings() ? (
-            <SettingsRow
-              accessibilityRole="button"
-              onPress={() => void openPromotedNotificationSettings()}
-              title={t`Live update settings`}
-            />
-          ) : null}
           <SettingsRow
             accessibilityRole="button"
+            detail={t`Android blocked notifications.`}
             onPress={() => void openLiveNotificationSettings()}
-            title={t`Notification settings`}
+            title={t`Notifications`}
           />
-          {notificationError ? <Text style={styles.error}>{notificationError}</Text> : null}
-        </SettingsGroup>
-      ) : soundSwitch ? (
-        <SettingsGroup accessibilityLabel={t`Notifications`} label={t`Notifications`}>
-          {soundSwitch}
         </SettingsGroup>
       ) : null}
 

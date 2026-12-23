@@ -92,6 +92,10 @@ export const MeSchema = z.object({
   accountCreatedAt: z.string().optional(),
   /** Product changelog entry ids this user has dismissed. Absent from older servers. */
   dismissedChangelogIds: z.array(z.string()).optional(),
+  /** DOP for a trusted Dominican Republic signal; otherwise USD. Absent from older servers. */
+  displayCurrency: z.enum(["DOP", "USD"]).optional(),
+  /** USD→DOP rate used only after conversion. Absent when DOP cannot be shown. */
+  usdToDopRate: z.number().positive().optional(),
 });
 export type Me = z.infer<typeof MeSchema>;
 

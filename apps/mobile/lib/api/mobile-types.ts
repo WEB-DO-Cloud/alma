@@ -82,6 +82,8 @@ export type MobileMe = Pick<
   | "chatPreferences"
   | "accountCreatedAt"
   | "dismissedChangelogIds"
+  | "displayCurrency"
+  | "usdToDopRate"
 >;
 export type MobileModel = ModelCatalogEntry;
 /** Shared DTO includes headerNames only; header values remain in the server secret. */

@@ -739,6 +739,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
     messagingInstallations,
     deploymentMessagingSettings: messagingSetup.deploymentSettings,
     personalLinq: messagingSetup.personalLinq,
+    whatsappBusiness: messagingSetup.whatsappBusiness,
     messagingWebhookOrigin: env.inboundOrigin ?? env.apiUrl ?? env.webOrigin,
     messagingDelivery,
     messaging: messagingRouterStatus(messaging, env.messagingOpenSignup, env.teamChatBotId),

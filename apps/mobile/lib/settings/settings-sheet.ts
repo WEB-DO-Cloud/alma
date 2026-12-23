@@ -91,7 +91,21 @@ export function linkScreen(link: string): string {
   );
 }
 
+const hiddenSettingsScreens = new Set([
+  "app-icon",
+  "bot-template",
+  "bot-templates",
+  "labs",
+  "memory",
+  "memory-note",
+  "models",
+  "skill",
+  "skills",
+  "voice",
+]);
+
 /** Whether a link opens a settings page. */
 export function isSettingsLink(link: string): boolean {
-  return settingsScreens.has(linkScreen(link));
+  const screen = linkScreen(link);
+  return settingsScreens.has(screen) && !hiddenSettingsScreens.has(screen);
 }

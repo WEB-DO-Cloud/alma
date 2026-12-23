@@ -279,21 +279,24 @@ it("opens a linked billing section once billing turns out to be on", async () =>
   }
 });
 
-it("edits the account's models, voice, confirmations, and vault", async () => {
+it("edits the account's confirmations and vault, and keeps models and voice hidden", async () => {
   scopes.length = 0;
   const props = { space: acme, spaces };
   const { container, rerender, cleanup } = await render({ ...props, section: "models" });
   try {
-    for (const section of ["models", "voice", "confirmations", "vault"] as const) {
+    expect(
+      container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section"),
+    ).toBe("general");
+    for (const section of ["voice", "confirmations", "vault"] as const) {
       await rerender({ ...props, section });
     }
     const vaultNav = container.querySelector('[data-testid="settings-nav-vault"]');
     expect(vaultNav?.textContent).toBe("Vault");
     expect(vaultNav?.getAttribute("aria-current")).toBe("page");
     expect(container.querySelector("h2")?.textContent).toBe("Vault");
-    expect(new Set(scopes)).toEqual(
-      new Set(["models:account", "voice:account", "confirmations:account", "vault:account"]),
-    );
+    expect(container.querySelector('[data-testid="settings-nav-models"]')).toBeNull();
+    expect(container.querySelector('[data-testid="settings-nav-voice"]')).toBeNull();
+    expect(new Set(scopes)).toEqual(new Set(["confirmations:account", "vault:account"]));
   } finally {
     await cleanup();
   }
@@ -301,9 +304,11 @@ it("edits the account's models, voice, confirmations, and vault", async () => {
 
 it("reads account settings without naming the Space the app is showing", async () => {
   providerConfig.mockReset();
-  const { cleanup } = await render({ space: spaces[1], spaces, section: "memory" });
+  const { container, cleanup } = await render({ space: spaces[1], spaces, section: "memory" });
   try {
-    expect(providerConfig).toHaveBeenCalledWith(null);
+    expect(
+      container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section"),
+    ).toBe("general");
     expect(providerConfig).not.toHaveBeenCalledWith(spaces[1]!.id);
   } finally {
     await cleanup();
@@ -372,9 +377,11 @@ it("says what a page is for only where its name does not", async () => {
   }
   const voice = await render({ section: "voice" });
   try {
-    expect(voice.container.querySelector("h2 + p")?.textContent).toBe(
-      "Calls, dictation, and replies read aloud.",
-    );
+    expect(
+      voice.container
+        .querySelector("[data-settings-section]")
+        ?.getAttribute("data-settings-section"),
+    ).toBe("general");
   } finally {
     await voice.cleanup();
   }

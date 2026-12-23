@@ -182,6 +182,70 @@ function titleCase(value: string): string {
   return value ? value[0]!.toUpperCase() + value.slice(1) : value;
 }
 
+/**
+ * Bind a WhatsApp Business sender to the installation's bot. The first sender
+ * uses the owner's identity on that bot; later numbers get their own synthetic
+ * user so each customer keeps a separate address.
+ */
+export async function bindWhatsAppBusinessIdentity(
+  prisma: PrismaClient,
+  request: {
+    address: string;
+    displayName?: string | null;
+    dmThreadId?: string | null;
+    inboundAt?: Date;
+    installationId: string;
+    spaceId: string;
+    botId: string;
+    userId: string;
+  },
+): Promise<void> {
+  const where = {
+    provider_address: { provider: "whatsapp-business", address: request.address },
+  } as const;
+  const existing = await prisma.messagingIdentity.findUnique({ where });
+  if (existing) return;
+  const ownerTaken = await prisma.messagingIdentity.findUnique({
+    where: { botId_userId: { botId: request.botId, userId: request.userId } },
+  });
+  let userId = request.userId;
+  if (ownerTaken) {
+    userId = messagingUserId("whatsapp-business", request.address);
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      await prisma.user
+        .create({
+          data: {
+            id: userId,
+            name: displayName(request.displayName, `WhatsApp ${request.address.slice(-4)}`),
+            email: `msg-${randomBytes(16).toString("hex")}@messaging.invalid`,
+            emailVerified: false,
+          },
+        })
+        .catch((error: unknown) => {
+          if (!isUniqueViolation(error)) throw error;
+        });
+    }
+  }
+  try {
+    await prisma.messagingIdentity.create({
+      data: {
+        provider: "whatsapp-business",
+        address: request.address,
+        displayName: request.displayName ?? null,
+        dmThreadId: request.dmThreadId ?? null,
+        lastInboundAt: request.inboundAt ?? new Date(),
+        installationId: request.installationId,
+        userId,
+        spaceId: request.spaceId,
+        botId: request.botId,
+      },
+    });
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+  }
+}
+
 /** Advances `lastInboundAt` monotonically without a read-modify-write regression under concurrency. */
 export async function advanceLastInboundAt(
   db: Pick<PrismaClient, "messagingIdentity">,

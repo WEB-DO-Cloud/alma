@@ -21,8 +21,20 @@ const PACKAGES = [
 ];
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const checkout = join(app, ".exact/checkout/packages");
-if (!existsSync(checkout)) {
+
+function checkoutPackages() {
+  const linked = join(app, ".exact/checkout/packages");
+  if (existsSync(linked)) return { packages: linked, relative: "../../.exact/checkout/packages" };
+  const override = process.env.EXACT?.trim() || process.env.EXACT2?.trim();
+  if (override) {
+    const fromEnv = join(resolve(override), "packages");
+    if (existsSync(fromEnv)) return { packages: fromEnv, relative: fromEnv };
+  }
+  return null;
+}
+
+const checkout = checkoutPackages();
+if (!checkout) {
   console.error("No Exact checkout yet: run `bun exact.mjs --help` first.");
   process.exit(1);
 }
@@ -31,5 +43,5 @@ mkdirSync(scope, { recursive: true });
 for (const name of PACKAGES) {
   const link = join(scope, name);
   rmSync(link, { recursive: true, force: true });
-  symlinkSync(join("../../.exact/checkout/packages", name), link);
+  symlinkSync(join(checkout.relative, name), link);
 }

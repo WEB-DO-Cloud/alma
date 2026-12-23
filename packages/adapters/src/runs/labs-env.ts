@@ -7,6 +7,9 @@ const BOARD_ENV = "TICKET_BOARD_ENABLED";
 const DEPLOYMENT_LAB_ENV: Partial<Record<LabFeature, string>> = { board: BOARD_ENV };
 
 export function deploymentLabsFromEnv(source: Record<string, string | undefined>): LabFeature[] {
+  // ALMA turns Mail, Calendar, Board, CRM and Brief updates on for every account.
+  // Operators can restore per-account Labs opt-in with ALMA_LABS_OPT_IN=true.
+  if (source.ALMA_LABS_OPT_IN !== "true") return [...LAB_FEATURES];
   return LAB_FEATURES.filter((feature) => {
     const env = DEPLOYMENT_LAB_ENV[feature];
     return env !== undefined && source[env] === "true";
