@@ -1,10 +1,11 @@
 import { useLingui } from "@lingui/react/macro";
 import { useListSearch } from "@rakazo/chat-ui/hooks";
 import type { LabFeature } from "@rakazo/contracts";
+import { labCopy } from "@rakazo/i18n/workspace-apps";
 import { useEffect, useRef, useState } from "react";
 import { desktopBridge } from "../../lib/platform/desktop";
+import { useEventListener } from "../../lib/use-event-listener";
 import type { SettingsSection } from "../shell/shell-overlay-url";
-import { useLabCopy } from "./LabsSettingsPanel";
 import type { SettingsNavItem } from "./settings-nav";
 
 type Result = { item: SettingsNavItem; label?: string; keywords?: string[] };
@@ -18,7 +19,7 @@ export function useSettingsSearch(
 ) {
   const { t } = useLingui();
   const desktop = desktopBridge();
-  const copy = useLabCopy();
+  const copy = labCopy();
   const sections: Result[] = items.map((item) => ({ item, keywords: item.keywords }));
   const results = sections.flatMap(({ item, keywords }) => {
     const rows: Result[] = [{ item, keywords }];
@@ -71,9 +72,14 @@ export function useSettingsSearch(
   const searchInput = useRef<HTMLInputElement>(null);
   const [jump, setJump] = useState<{ id: SettingsSection; label?: string } | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  useEventListener(jump ? document : null, "focusin", () => setJump(null));
   useEffect(() => {
     const body = scrollRef.current;
     if (!jump || jump.id !== section || !body) return;
+    if (active) {
+      setJump(null);
+      return;
+    }
     body.scrollTop = 0;
     if (!jump.label) {
       setJump(null);
@@ -100,7 +106,7 @@ export function useSettingsSearch(
     });
     observer.observe(body, { childList: true, subtree: true });
     return () => observer.disconnect();
-  }, [jump, section]);
+  }, [active, jump, section]);
 
   function select(id: SettingsSection, label?: string) {
     setJump(active ? { id, label } : null);

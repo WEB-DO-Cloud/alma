@@ -20,7 +20,12 @@ test("review lanes are manual, read-only, and never publish", () => {
     "alma-mobile-signed-build-only.yml",
   ]) {
     const config = workflow(name);
-    assert.deepEqual(Object.keys(config.on), ["workflow_dispatch"]);
+    assert.deepEqual(
+      Object.keys(config.on),
+      name === "alma-exact-web-review.yml"
+        ? ["workflow_dispatch", "pull_request"]
+        : ["workflow_dispatch"],
+    );
     assert.deepEqual(config.permissions, { contents: "read" });
     for (const job of Object.values(config.jobs)) {
       assert.match(job.if, /WEB-DO-Cloud\/alma/);

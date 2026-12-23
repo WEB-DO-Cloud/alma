@@ -38,11 +38,6 @@ const STATE: Record<BillingStatus["state"], string> = {
 const DATE_LABEL = { trial: "Trial ends", ends: "Ends", renews: "Renews" };
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium" });
 const hoursFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
-const computerHoursFormat = new Intl.NumberFormat("en-US", {
-  style: "unit",
-  unit: "hour",
-  maximumFractionDigits: 1,
-});
 
 function currency(amount: number, code = "USD"): string {
   return new Intl.NumberFormat("en-US", { currency: code, style: "currency" }).format(amount);
@@ -258,7 +253,6 @@ const emptyBilling = {
 export const billingSources: Pick<
   Sources,
   | "billingOverview"
-  | "billingComputerUsage"
   | "startBillingBrowser"
   | "startOwnKeyPlan"
   | "refreshBilling"
@@ -271,20 +265,6 @@ export const billingSources: Pick<
     spaceId
       ? formatSummary(spaceId, await rpc(store, "billing/status", undefined, { space: spaceId }))
       : emptyBilling,
-  billingComputerUsage: async ([spaceId], store) => {
-    const { computers, otherHours } = await rpc(store, "billing/computerUsage", undefined, {
-      space: spaceId,
-    });
-    return {
-      rows: computers.map((computer) => ({
-        key: computer.id,
-        name:
-          computer.scope === "team" ? "Team Computer" : (computer.botName ?? "Private Computer"),
-        hours: computerHoursFormat.format(computer.hours),
-      })),
-      other: otherHours > 0 ? computerHoursFormat.format(otherHours) : "",
-    };
-  },
   startOwnKeyPlan: async ([spaceId, key, period], store) => {
     let url = "";
     const { error } = await reply(async () => {

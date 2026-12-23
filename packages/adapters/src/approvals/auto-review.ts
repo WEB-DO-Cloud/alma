@@ -457,15 +457,15 @@ function readStrictVerdict(text: string): z.infer<typeof AutoReviewVerdict> | un
 /** JSON.parse keeps the last of repeated keys; call only on text it has already accepted. */
 function hasRepeatedTopLevelKey(json: string): boolean {
   const keys = new Set<string>();
-  const colon = /\s*:/y;
   let depth = 0;
   for (let i = 0; i < json.length; i++) {
     const ch = json[i];
     if (ch === '"') {
       const start = i;
       for (i++; json[i] !== '"'; i++) if (json[i] === "\\") i++;
-      colon.lastIndex = i + 1;
-      if (depth === 1 && colon.test(json)) {
+      let next = i + 1;
+      while (next < json.length && json.charCodeAt(next) <= 32) next += 1;
+      if (depth === 1 && json[next] === ":") {
         const key: string = JSON.parse(json.slice(start, i + 1));
         if (keys.has(key)) return true;
         keys.add(key);
@@ -525,6 +525,7 @@ export async function runAutoReviewJudge(
             region: input.region,
             zeroDataRetention: input.zeroDataRetention,
             baseUrl: input.baseUrl,
+            apiProtocol: input.apiProtocol,
             headers: input.headers,
             allowPrivateEndpoint: input.allowPrivateEndpoint,
             cacheCapabilities: input.cacheCapabilities,
@@ -615,6 +616,7 @@ export type LlmAutoReviewOptions = {
   region?: string;
   zeroDataRetention?: boolean;
   baseUrl?: string;
+  apiProtocol?: AgentRunModel["apiProtocol"];
   headers?: Record<string, string>;
   allowPrivateEndpoint?: boolean;
   cacheCapabilities?: CacheCapabilities;

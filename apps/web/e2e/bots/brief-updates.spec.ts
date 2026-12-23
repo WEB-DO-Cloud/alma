@@ -9,7 +9,6 @@ test("short texts are on by default and the per-bot switch saves", async ({ page
   await expect(briefUpdates).toBeVisible();
   await briefUpdates.click();
   await expect(briefUpdates).toBeChecked();
-  // The switch stays disabled until the save lands, so the reload below reads it.
   await expect(briefUpdates).toBeEnabled();
   await captureScreenshot(page, testInfo, "bot-settings-brief-updates");
   await page.reload();

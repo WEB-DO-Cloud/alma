@@ -9,7 +9,7 @@ This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b83
 - Standard clients also hide Approvals, Server, Usage, Credits and Send feedback. Auto approval stays the default underneath. Users stay on `app.alma.com.do`. Rate ALMA appears only on iOS and Android and opens the App Store (`id6829162072`) or Google Play (`do.alma.app`) listing. Empty settings cards are omitted when those rows were their only contents.
 - Billing hides the Computer hours card (`Computer hours left`, `Resets`, `Hours by computer` and its detail) and the Credits / Available credits section. Plan, Renews and Invite friends stay visible.
 - Chat notification choices are hidden. Notifications stay on by default, subject to the OS permission prompt.
-- Mail, Calendar, Board, CRM/Collections and Brief updates are on for every account. `ALMA_LABS_OPT_IN=true` restores the upstream Labs opt-in.
+- Mail, Calendar, Board and CRM/Collections are on for every account. `ALMA_LABS_OPT_IN=true` restores the upstream Labs opt-in. Short texts are now a default-true account preference for new bots, with the choice hidden.
 - The product model is shown as **ALMAv1.0**. Inference uses `deepseek-ai/deepseek-v4.1-flash-1214` at `https://api.eu.munito.ai/inference/v1`. Model ids must not carry an `@eu` suffix. There is no automatic fallback provider or region.
 - Display currency is DOP for a trusted Dominican Republic country signal (`cf-ipcountry` or `ALMA_COUNTRY_HEADER`) and USD otherwise. USD amounts are converted with `ALMA_USD_DOP_RATE`; they are never relabeled as DOP.
 - Outbound inference, embeddings and Honcho payloads go through the private GLiNER2 privacy gateway. The backend fails closed when the detector is missing, times out or returns invalid output.

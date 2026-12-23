@@ -990,11 +990,8 @@ function connectInvitePair(
 
 /** Outbox keys for unsolicited DMs that reply-only platforms keep inside ALMA. */
 function isUnsolicitedDirectKey(idempotencyKey: string): boolean {
-  return (
-    idempotencyKey.startsWith("routine:") ||
-    idempotencyKey.startsWith("connect:") ||
-    idempotencyKey.startsWith("command:connected:") ||
-    idempotencyKey.startsWith("invite:")
+  return ["routine:", "connect:", "command:connected:", "invite:"].some((prefix) =>
+    idempotencyKey.startsWith(prefix),
   );
 }
 
