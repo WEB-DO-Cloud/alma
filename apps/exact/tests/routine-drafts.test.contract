@@ -20,7 +20,7 @@ answer fetch "https://rakazo.test/rpc/spaceSettings/overrides" with 200 {"json":
 answer fetch "https://rakazo.test/rpc/bots/listArchived" with 200 {"json": []}
 answer fetch "https://rakazo.test/rpc/groups/listArchived" with 200 {"json": []}
 answer fetch "https://rakazo.test/rpc/health" with 200 {"json": {"ok": true, "version": "1.2.3"}}
-answer fetch "https://rakazo.test/rpc/bots/get" with 200 {"json": {"id": "b1", "name": "Research", "instructions": "Cite sources."}}
+answer fetch "https://rakazo.test/rpc/bots/get" with 200 {"json": {"id": "b1", "name": "Research", "instructions": "Cite sources.", "webhookConfigured": false}}
 
 answer fetch "https://rakazo.test/rpc/routines/list" with 200 {"json":[]}
 

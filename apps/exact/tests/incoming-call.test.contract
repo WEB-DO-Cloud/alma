@@ -150,6 +150,10 @@ test "A failed spoken follow-up leaves the current turn waiting"
   clock data
   clock settle
   clock +1500
+  // The live message can arrive during the recording; let the resulting
+  // call-progress read settle before using its Send control.
+  clock data
+  clock settle
   tap "send-voice-turn"
   clock data
   clock settle
