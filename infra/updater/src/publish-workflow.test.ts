@@ -31,8 +31,8 @@ interface WorkflowJob {
   concurrency?: { group: string; queue?: string; "cancel-in-progress": boolean };
 }
 
-// Assert the live holds independently, then exercise the preserved guards as a
-// fixture. A commented condition must never be mistaken for a live hold.
+// Assert remaining live holds independently, then exercise any preserved guards
+// as a fixture. A commented condition must never be mistaken for a live hold.
 const ciText = readFileSync(path.join(workflowsDir, "ci.yml"), "utf8");
 function stagedConditions(text: string) {
   return text.replace(
@@ -40,16 +40,21 @@ function stagedConditions(text: string) {
     (_, guard: string) => `    if: ${guard.replace(/^ {4}# /gm, "    ")}`,
   );
 }
-it("keeps image builds, production and OTA on hold", () => {
-  for (const [text, jobs] of [
-    [workflowText, ["check", "build", "build-depot", "publish"]],
-    [
-      ciText,
-      ["production-image", "publish-mobile-update", "deploy-production", "deployment-blocked"],
-    ],
-  ] as const) {
-    const live = parse(text);
-    for (const job of jobs) expect(live.jobs[job].if).toBe("$" + "{{ false }}");
+it("keeps production and OTA on hold", () => {
+  const live = parse(ciText);
+  for (const job of [
+    "production-image",
+    "publish-mobile-update",
+    "deploy-production",
+    "deployment-blocked",
+  ]) {
+    expect(live.jobs[job].if).toBe("$" + "{{ false }}");
+  }
+});
+it("publishes server images from the live workflow", () => {
+  const live = parse(workflowText);
+  for (const job of ["check", "build", "build-depot", "publish"]) {
+    expect(live.jobs[job].if).not.toBe("$" + "{{ false }}");
   }
 });
 const workflow = parse(stagedConditions(workflowText)) as {
@@ -168,7 +173,7 @@ describe("server image publish workflow", () => {
   });
 
   it("gates production on tests and the scanned AMD64 app independently of multi-arch publication", () => {
-    expect(workflow.on.push).toEqual({ tags: ["v*"] });
+    expect(workflow.on.push).toEqual({ branches: ["main"], tags: ["v*"] });
     expect(workflow.on).toHaveProperty("workflow_dispatch");
     expect(workflow.on.schedule).toEqual([{ cron: "37 */2 * * *" }]);
     expect(workflow.jobs.check.if).toBe("github.event_name != 'pull_request'");

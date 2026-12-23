@@ -1,14 +1,16 @@
 name: publish-server-image
 
 # Release tags publish the source-addressed image used by in-app updates plus the human-readable
-# semver tags, and advance edge when the release is ahead of it. Scheduled (every 2 hours when
-# main changed) and manual main builds publish sha-<commit> and edge independently of the
-# production rollout. Pull requests build with a read-only token and isolated cache.
+# semver tags, and advance edge when the release is ahead of it. Pushes to main, scheduled
+# builds (every 2 hours when main changed) and manual main builds publish sha-<commit> and
+# edge independently of the production rollout. Pull requests build with a read-only token
+# and isolated cache.
 #
 # Published builds run on Depot when the DEPOT_PROJECT_ID repository variable names a project, and
 # on GitHub's runners otherwise (forks) or when a Depot build fails. Pull requests never use Depot.
 on:
   push:
+    branches: ["main"]
     tags: ["v*"]
   schedule:
     - cron: "37 */2 * * *"
@@ -35,7 +37,7 @@ env:
   # docker/metadata-action otherwise truncates commit tags to seven collision-prone characters.
   DOCKER_METADATA_SHORT_SHA_LENGTH: 40
 
-# Serialize nightly and manual main snapshots so an older build cannot overtake a newer one.
+# Serialize main, nightly and manual snapshots so an older build cannot overtake a newer one.
 concurrency:
   group: publish-server-image-${{ github.event.pull_request.number || (github.ref == 'refs/heads/main' && 'main') || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -126,9 +128,7 @@ jobs:
 
   check:
     name: Check whether edge needs a build
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -172,12 +172,10 @@ jobs:
   build:
     name: Build ${{ matrix.name }} ${{ matrix.arch }}
     # A Depot outage must not block publication, so any failed Depot build rebuilds every image here.
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: >-
-    #   !cancelled() && github.event_name != 'pull_request' &&
-    #   needs.check.outputs.should_build == 'true' &&
-    #   (vars.DEPOT_PROJECT_ID == '' || contains(needs.build-depot.outputs.*, 'failed'))
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' &&
+      needs.check.outputs.should_build == 'true' &&
+      (vars.DEPOT_PROJECT_ID == '' || contains(needs.build-depot.outputs.*, 'failed'))
     needs: [check, build-depot]
     # Each architecture builds natively on its own runner and pushes by digest only.
     # No QEMU: GitHub hosts native arm64 runners, and emulated arm64 took hours for the
@@ -235,12 +233,10 @@ jobs:
 
   build-depot:
     name: Build ${{ matrix.name }} on Depot
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: >-
-    #   github.event_name != 'pull_request' &&
-    #   needs.check.outputs.should_build == 'true' &&
-    #   vars.DEPOT_PROJECT_ID != ''
+    if: >-
+      github.event_name != 'pull_request' &&
+      needs.check.outputs.should_build == 'true' &&
+      vars.DEPOT_PROJECT_ID != ''
     needs: [check]
     # Each Depot image is checked, tagged, and attested in this job without a second runner.
     # Per-image locks bound builds and protect moving tags while other CI runs independently.
@@ -349,10 +345,8 @@ jobs:
   publish:
     name: Publish ${{ matrix.name }} image
     # Native GitHub builds still need to combine their two architecture artifacts.
-    # Cutover hold. Review this job separately before restoring its original condition.
-    if: ${{ false }}
-    # if: >-
-    #   !cancelled() && github.event_name != 'pull_request' && needs.build.result == 'success'
+    if: >-
+      !cancelled() && github.event_name != 'pull_request' && needs.build.result == 'success'
     needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
