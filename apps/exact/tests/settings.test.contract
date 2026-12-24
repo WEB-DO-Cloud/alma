@@ -419,89 +419,6 @@ test "the account's passkeys are renamed and deleted" on web, macos
   clock data
   expect tree missing "passkey-pk1"
 
-test "Generating matching bot photos opens a saved draft without sending it"
-  answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1","botAvatarSet":"organic"}}
-  answer fetch "https://rakazo.test/rpc/botAvatars/generation" with 200 {"json":{"available":true}}
-  answer fetch "https://rakazo.test/rpc/botAvatars/createDesigner" with 200 {"json":{"id":"designer","name":"Avatar designer","spaceId":"s1"}}
-  answer fetch "https://rakazo.test/rpc/threads/get" with 200 {"json":{"threadId":"designer-thread","botId":"designer","cursor":0,"olderCursor":null,"run":null,"messages":[]}}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/general"
-  clock data
-  clock settle
-  tap "generate-matching-bot-photos"
-  clock data
-  clock settle
-  expect text "composer" == "Make a matching set of profile pictures for every other bot in this space. Ask me what style I'd like first. Then make one picture per bot, all at once, and show me the set. Once I'm happy, set each one as that bot's picture. Keep them here so I can swap one later."
-  expect sent sendMessage times == 0
-  reload
-  clock data
-  clock settle
-  expect text "composer" == "Make a matching set of profile pictures for every other bot in this space. Ask me what style I'd like first. Then make one picture per bot, all at once, and show me the set. Once I'm happy, set each one as that bot's picture. Keep them here so I can swap one later."
-
-test "The Mac designer draft survives a save in another chat" on macos
-  answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1","botAvatarSet":"organic"}}
-  answer fetch "https://rakazo.test/rpc/botAvatars/generation" with 200 {"json":{"available":true}}
-  answer fetch "https://rakazo.test/rpc/botAvatars/createDesigner" with 200 {"json":{"id":"designer","name":"Avatar designer","spaceId":"s1"}}
-  answer fetch "https://rakazo.test/rpc/threads/get" with 200 {"json":{"threadId":"designer-thread","botId":"designer","cursor":0,"olderCursor":null,"run":null,"messages":[]}}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  tap "chat-b1"
-  clock data
-  expect tree has "composer"
-  tap "open-settings"
-  session settings
-  clock data
-  tap "settings-general"
-  clock data
-  clock settle
-  tap "generate-matching-bot-photos"
-  clock data
-  clock settle
-  expect tree has "open-avatar-designer"
-  session main
-  type "composer" "Keep the research notes."
-  clock data
-  session settings
-  tap "open-avatar-designer"
-  session main
-  clock data
-  clock settle
-  expect text "composer" == "Make a matching set of profile pictures for every other bot in this space. Ask me what style I'd like first. Then make one picture per bot, all at once, and show me the set. Once I'm happy, set each one as that bot's picture. Keep them here so I can swap one later."
-  session settings
-  expect text "settings-title" == "General"
-  expect tree missing "composer"
-  session main
-  type "home" "/chat/bot/b1"
-  reload
-  clock data
-  clock settle
-  expect text "composer" == "Keep the research notes."
-
-test "A matching-photo save failure retries on the same designer" on web
-  answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1","botAvatarSet":"organic"}}
-  answer fetch "https://rakazo.test/rpc/botAvatars/generation" with 200 {"json":{"available":true}}
-  answer source createAvatarDesigner with {"id":"designer","requestId":"","error":"Could not save the photo request. Try again."}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/general"
-  clock data
-  clock settle
-  tap "generate-matching-bot-photos"
-  clock data
-  expect text "avatar-designer-error" == "Could not save the photo request. Try again."
-  tap "generate-matching-bot-photos"
-  expect sent createAvatarDesigner.1 == "designer"
-
 test "ALMA General saves language and timezone while hiding managed preferences" on web, macos
   answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1","botAvatarSet":"organic","locale":"en","timezone":"Pacific/Auckland","chatPreferences":{"composerModelPicker":true,"streamReplies":true,"shortReplies":true,"notificationSounds":true},"labs":["board"],"labsAvailable":["mail"]}}
   type "server" "rakazo.test"
@@ -543,8 +460,7 @@ test "ALMA does not expose Labs even when the server offers features" on web, ma
   expect tree missing "labs-pane"
   expect tree missing "lab-mail"
 
-test "AI data sharing allows a service after asking, and withdraws them all" on web, macos
-  answer fetch "https://rakazo.test/rpc/aiConsent/status" with 200 {"json": {"scope": "sc1", "version": "v1", "recipients": [{"key": "model:acme", "name": "Acme AI", "use": "model", "detail": "Runs your bots", "privacyUrl": "https://acme.example/privacy", "allowed": false}, {"key": "memory:recall", "name": "Recall", "use": "memory", "detail": "", "privacyUrl": "javascript:alert(1)", "allowed": true}]}}
+test "AI data sharing stays hidden on standard clients" on web, macos
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -553,24 +469,9 @@ test "AI data sharing allows a service after asking, and withdraws them all" on 
   type "home" "/settings/ai-data-sharing"
   clock data
   clock settle
-  expect tree has "ai-group-model"
-  expect tree has "ai-group-memory"
-  expect tree missing "ai-group-voice"
-  // Only web addresses become links: Acme's policy and ALMA's.
-  expect tree has "ai-privacy-1"
-  expect tree missing "ai-privacy-2"
-  tap "ai-model:acme"
-  clock settle
-  answer fetch "https://rakazo.test/rpc/aiConsent/allow" with 200 {"json": {"scope": "sc1", "version": "v1", "recipients": []}}
-  tap "ai-allow-confirm"
-  clock data
-  expect tree missing "ai-sharing-change-error"
-  answer fetch "https://rakazo.test/rpc/aiConsent/revoke" with 500 {"json": {"message": "Could not load permissions."}}
-  tap "ai-withdraw"
-  clock settle
-  tap "ai-withdraw-confirm"
-  clock data
-  expect text "ai-sharing-change-error" == "Could not load permissions."
+  expect text "settings-title" == "Account"
+  expect tree missing "ai-group-model"
+  expect tree missing "ai-sharing-pane"
 
 test "the Spaces section opens a Space, where its owner sees its members and renames it" on web, macos
   answer fetch "https://rakazo.test/rpc/spaces/list" with 200 {"json": {"current": {"id": "s1", "name": "Personal"}, "spaces": [{"id": "s1", "name": "Personal", "canRename": true, "groups": [], "bots": []}]}}
@@ -657,171 +558,6 @@ test "on a phone, settings push each section and a chat's bar opens its bot"
   clock data
   clock settle
   expect text "bot-name" == "Research"
-
-test "the Skills section edits, creates and deletes a skill" on web, macos
-  answer fetch "https://rakazo.test/rpc/agentSkills/list" with 200 {"json": [{"id": "k1", "name": "release-notes", "description": "Writes release notes", "source": "user", "readOnly": false}, {"id": "k2", "name": "plugin-skill", "description": "From a plugin", "source": "plugin", "readOnly": true}]}
-  answer fetch "https://rakazo.test/rpc/agentSkills/get" with 200 {"json": {"id": "k1", "name": "release-notes", "description": "Writes release notes", "content": "---\nname: release-notes\n---\nOld", "source": "user", "readOnly": false, "createdAt": "2026-01-01T08:00:00.000Z", "updatedAt": "2026-01-01T08:00:00.000Z"}}
-  answer fetch "https://rakazo.test/rpc/organizations/list" with 200 {"json": {"organizations": [], "activeOrganizationId": null}}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/skills"
-  clock data
-  clock settle
-  expect tree has "skill-k1"
-  expect tree missing "skill-k2"
-  tap "skill-k1"
-  clock data
-  expect text "skill-title" == "release-notes"
-  expect disabled "skill-save"
-  answer fetch "https://rakazo.test/rpc/agentSkills/update" with 400 {"json": {"code": "BAD_REQUEST", "message": "The skill needs a description"}}
-  type "skill-content" "New steps"
-  tap "skill-save"
-  clock data
-  expect text "skill-save-error" == "The skill needs a description"
-  answer fetch "https://rakazo.test/rpc/agentSkills/update" with 200 {"json": {"id": "k1", "name": "release-notes", "description": "Writes release notes", "content": "New", "source": "user", "readOnly": false, "createdAt": "2026-01-01T08:00:00.000Z", "updatedAt": "2026-01-01T08:00:00.000Z"}}
-  tap "skill-save"
-  clock data
-  expect tree has "skill-new"
-  tap "skill-new"
-  clock data
-  expect text "skill-title" == "New skill"
-  expect tree missing "skill-delete"
-  expect tree missing "skill-share"
-  answer fetch "https://rakazo.test/rpc/agentSkills/create" with 200 {"json": {"id": "k3", "name": "my-skill", "description": "d", "content": "c", "source": "user", "readOnly": false, "createdAt": "2026-01-01T08:00:00.000Z", "updatedAt": "2026-01-01T08:00:00.000Z"}}
-  type "skill-content" "Sorts issues"
-  tap "skill-save"
-  clock data
-  expect tree has "skill-k1"
-  tap "skill-k1"
-  clock data
-  answer fetch "https://rakazo.test/rpc/agentSkills/remove" with 200 {"json": {"ok": true}}
-  answer fetch "https://rakazo.test/rpc/agentSkills/list" with 200 {"json": []}
-  tap "skill-delete"
-  clock settle
-  tap "skill-delete-confirm"
-  clock data
-  expect tree missing "skill-k1"
-  expect tree has "skill-new"
-
-test "Skills finds a catalog pack and lists it after installation" on web, macos
-  answer fetch "https://rakazo.test/rpc/agentSkills/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/organizations/list" with 200 {"json":{"activeOrganizationId":null,"organizations":[]}}
-  answer fetch "https://rakazo.test/rpc/mcp/servers/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/capabilities/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/marketplace/catalog" with 200 {"json":{"entries":[{"id":"p1","name":"meeting-pack","displayName":"Meeting Pack","description":"Prepare meeting notes","keywords":["minutes"],"category":"productivity","logo":null,"homepage":null,"domains":[],"registry":"main","source":"github:fixture/meeting-pack","installedSource":"github:fixture/meeting-pack","hasConnector":false,"skillCount":1}],"unavailableRegistries":[],"skippedEntries":0}}
-  answer fetch "https://rakazo.test/rpc/capabilities/pluginPreview" with 200 {"json":{"format":"agent-plugins","name":"Meeting Pack","version":null,"description":"Prepare meeting notes","author":null,"homepage":null,"repository":null,"license":null,"keywords":[],"resolvedSha":"0123456789abcdef0123456789abcdef01234567","pinnedSource":"github:fixture/meeting-pack@0123456","installedSource":"github:fixture/meeting-pack","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","skills":[{"name":"prepare-notes","description":"Draft meeting notes"}],"mcpServers":[],"skipped":[]}}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/skills"
-  clock data
-  clock settle
-  type "skill-pack-search" "minute"
-  clock data
-  tap "skill-pack-p1"
-  clock data
-  clock settle
-  expect tree has "plugin-install"
-  answer fetch "https://rakazo.test/rpc/capabilities/install" with 200 {"json":{"id":"k1","kind":"plugin","name":"Meeting Pack","source":"github:fixture/meeting-pack","version":null,"digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","secretConfigured":false,"config":{"format":"agent-plugins","name":"Meeting Pack","version":null,"description":"Prepare meeting notes","author":null,"homepage":null,"repository":null,"license":null,"keywords":[],"resolvedSha":"0123456789abcdef0123456789abcdef01234567","pinnedSource":"github:fixture/meeting-pack@0123456","installedSource":"github:fixture/meeting-pack","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","skills":[{"name":"prepare-notes","description":"Draft meeting notes"}],"mcpServers":[],"skipped":[],"parts":["skills"]},"createdAt":"2026-01-01T09:00:00.000Z"}}
-  answer fetch "https://rakazo.test/rpc/capabilities/list" with 200 {"json":[{"id":"k1","kind":"plugin","name":"Meeting Pack","source":"github:fixture/meeting-pack","version":null,"digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","secretConfigured":false,"config":{"format":"agent-plugins","name":"Meeting Pack","version":null,"description":"Prepare meeting notes","author":null,"homepage":null,"repository":null,"license":null,"keywords":[],"resolvedSha":"0123456789abcdef0123456789abcdef01234567","pinnedSource":"github:fixture/meeting-pack@0123456","installedSource":"github:fixture/meeting-pack","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","skills":[{"name":"prepare-notes","description":"Draft meeting notes"}],"mcpServers":[],"skipped":[],"parts":["skills"]},"createdAt":"2026-01-01T09:00:00.000Z"}]}
-  tap "plugin-install"
-  clock data
-  clock settle
-  expect tree has "plugin-skills"
-  tap "skill-pack-back"
-  clock data
-  expect tree has "skill-pack-installed-k1"
-  expect tree missing "skill-pack-p1"
-
-test "a GitHub plugin preview opened from Skills offers only the skill part" on web, macos
-  answer fetch "https://rakazo.test/rpc/agentSkills/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/organizations/list" with 200 {"json":{"activeOrganizationId":null,"organizations":[]}}
-  answer fetch "https://rakazo.test/rpc/mcp/servers/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/capabilities/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/marketplace/catalog" with 200 {"json":{"entries":[{"id":"p1","name":"meeting-pack","displayName":"Meeting Pack","description":"Prepare meeting notes","keywords":["minutes"],"category":"productivity","logo":null,"homepage":null,"domains":[],"registry":"main","source":"github:fixture/meeting-pack","installedSource":"github:fixture/meeting-pack","hasConnector":false,"skillCount":1}],"unavailableRegistries":[],"skippedEntries":0}}
-  answer fetch "https://rakazo.test/rpc/capabilities/pluginPreview" with 200 {"json":{"format":"agent-plugins","name":"Dual Pack","version":null,"description":"Prepare meeting notes","author":null,"homepage":null,"repository":null,"license":null,"keywords":[],"resolvedSha":"0123456789abcdef0123456789abcdef01234567","pinnedSource":"github:fixture/dual-pack@0123456","installedSource":"github:fixture/dual-pack","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","skills":[{"name":"prepare-notes","description":"Draft meeting notes"}],"mcpServers":[{"name":"tasks","transport":"streamable_http","endpoint":"https://tasks.rakazo.test/mcp","staticHeaderKeys":[]}],"skipped":[]}}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/skills"
-  clock data
-  clock settle
-  tap "skill-pack-git"
-  type "skill-pack-url" "https://github.com/fixture/dual-pack"
-  tap "skill-pack-preview"
-  clock data
-  clock settle
-  expect tree has "plugin-install"
-  expect tree missing "plugin-connector"
-  answer fetch "https://rakazo.test/rpc/capabilities/install" with 200 {"json":{"id":"k1","kind":"plugin","name":"Dual Pack","source":"github:fixture/dual-pack","version":null,"digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","secretConfigured":false,"config":{"format":"agent-plugins","name":"Dual Pack","version":null,"description":"Prepare meeting notes","author":null,"homepage":null,"repository":null,"license":null,"keywords":[],"resolvedSha":"0123456789abcdef0123456789abcdef01234567","pinnedSource":"github:fixture/dual-pack@0123456","installedSource":"github:fixture/dual-pack","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","skills":[{"name":"prepare-notes","description":"Draft meeting notes"}],"mcpServers":[{"name":"tasks","transport":"streamable_http","endpoint":"https://tasks.rakazo.test/mcp","staticHeaderKeys":[]}],"skipped":[],"parts":["skills"]},"createdAt":"2026-01-01T09:00:00.000Z"}}
-  answer fetch "https://rakazo.test/rpc/capabilities/list" with 200 {"json":[{"id":"k1","kind":"plugin","name":"Dual Pack","source":"github:fixture/dual-pack","version":null,"digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","secretConfigured":false,"config":{"format":"agent-plugins","name":"Dual Pack","version":null,"description":"Prepare meeting notes","author":null,"homepage":null,"repository":null,"license":null,"keywords":[],"resolvedSha":"0123456789abcdef0123456789abcdef01234567","pinnedSource":"github:fixture/dual-pack@0123456","installedSource":"github:fixture/dual-pack","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","skills":[{"name":"prepare-notes","description":"Draft meeting notes"}],"mcpServers":[{"name":"tasks","transport":"streamable_http","endpoint":"https://tasks.rakazo.test/mcp","staticHeaderKeys":[]}],"skipped":[],"parts":["skills"]},"createdAt":"2026-01-01T09:00:00.000Z"}]}
-  tap "plugin-install"
-  clock data
-  clock settle
-  expect tree has "plugin-skills"
-  expect tree missing "plugin-connector"
-
-test "an installed pack with older metadata can turn off its last skill part" on web, macos
-  answer fetch "https://rakazo.test/rpc/agentSkills/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/organizations/list" with 200 {"json":{"activeOrganizationId":null,"organizations":[]}}
-  answer fetch "https://rakazo.test/rpc/mcp/servers/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/marketplace/catalog" with 200 {"json":{"entries":[{"id":"p1","name":"meeting-pack","displayName":"Meeting Pack","description":"Prepare meeting notes","keywords":["minutes"],"category":"productivity","logo":null,"homepage":null,"domains":[],"registry":"main","source":"github:fixture/meeting-pack","installedSource":"github:fixture/meeting-pack","hasConnector":false,"skillCount":1}],"unavailableRegistries":[],"skippedEntries":0}}
-  answer fetch "https://rakazo.test/rpc/capabilities/pluginPreview" with 200 {"json":{"format":"agent-plugins","name":"Meeting Pack","version":null,"description":"Prepare meeting notes","author":null,"homepage":null,"repository":null,"license":null,"keywords":[],"resolvedSha":"0123456789abcdef0123456789abcdef01234567","pinnedSource":"github:fixture/meeting-pack@0123456","installedSource":"github:fixture/meeting-pack","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","skills":[{"name":"prepare-notes","description":"Draft meeting notes"}],"mcpServers":[],"skipped":[]}}
-  answer fetch "https://rakazo.test/rpc/capabilities/list" with 200 {"json":[{"id":"k2","kind":"plugin","name":"Meeting Pack","source":"github:fixture/meeting-pack","version":null,"digest":null,"secretConfigured":false,"config":{"parts":["skills"]},"createdAt":"2026-01-01T09:00:00.000Z"}]}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/skills"
-  clock data
-  clock settle
-  tap "skill-pack-installed-k2"
-  clock data
-  clock settle
-  expect tree has "plugin-skills"
-  answer fetch "https://rakazo.test/rpc/capabilities/pluginParts" with 200 {"json":{"ok":true}}
-  answer fetch "https://rakazo.test/rpc/capabilities/list" with 200 {"json":[]}
-  tap "plugin-skills"
-  clock data
-  clock settle
-  expect tree has "skills-pane"
-  expect tree missing "skill-pack-installed-k2"
-  expect tree has "skill-pack-p1"
-
-test "turning off a pack leaves its connector installed and closes the Skills detail" on web, macos
-  answer fetch "https://rakazo.test/rpc/agentSkills/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/organizations/list" with 200 {"json":{"activeOrganizationId":null,"organizations":[]}}
-  answer fetch "https://rakazo.test/rpc/mcp/servers/list" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/marketplace/catalog" with 200 {"json":{"entries":[],"unavailableRegistries":[],"skippedEntries":0}}
-  answer fetch "https://rakazo.test/rpc/capabilities/list" with 200 {"json":[{"id":"k3","kind":"plugin","name":"Meeting Pack","source":"github:fixture/meeting-pack","version":null,"digest":null,"secretConfigured":false,"config":{"parts":["connector","skills"],"skills":[{"name":"prepare-notes","description":"Draft notes"}]},"createdAt":"2026-01-01T09:00:00.000Z"}]}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/skills"
-  clock data
-  clock settle
-  tap "skill-pack-installed-k3"
-  clock data
-  clock settle
-  expect tree has "plugin-skills"
-  answer fetch "https://rakazo.test/rpc/capabilities/pluginParts" with 200 {"json":{"ok":true}}
-  answer fetch "https://rakazo.test/rpc/capabilities/list" with 200 {"json":[{"id":"k3","kind":"plugin","name":"Meeting Pack","source":"github:fixture/meeting-pack","version":null,"digest":null,"secretConfigured":false,"config":{"parts":["connector"],"skills":[{"name":"prepare-notes","description":"Draft notes"}]},"createdAt":"2026-01-01T09:00:00.000Z"}]}
-  tap "plugin-skills"
-  clock data
-  clock settle
-  expect sent setPluginParts.4 == ["connector"]
-  expect tree has "skills-pane"
-  expect tree missing "skill-pack-installed-k3"
 
 test "the Account section confirms API key creation, shows the key once, and can revoke it"
   size 402x874
@@ -945,7 +681,7 @@ test "Desktop sidebar density hides chat previews and survives reload" on web
   expect text "preview-b1" == "The report is ready."
 
 
-test "the app icon link leads to General on the web" on web
+test "the app icon link falls back to Account on the web" on web
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -954,8 +690,9 @@ test "the app icon link leads to General on the web" on web
   type "home" "/settings/app-icon"
   clock data
   clock settle
-  expect text "settings-title" == "General"
-  expect tree has "general-pane"
+  expect text "settings-title" == "Account"
+  expect tree missing "app-icon-pane"
+  expect tree missing "general-pane"
 
 test "a person can change the installed app icon and restore the original" on ios
   prefer extension app-icon.icons=["sunglasses","bowtie"]

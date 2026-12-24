@@ -1,4 +1,9 @@
-import { messagingChatApps, messagingProviderName } from "@rakazo/core/messaging-providers";
+import {
+  messagingChatApps,
+  messagingProviderName,
+  visibleAlmaMessagingApps,
+  visibleAlmaMessagingProviders,
+} from "@rakazo/core/messaging-providers";
 import { messagingRequests } from "@rakazo/core/messaging-requests";
 import type { Result, Sources } from "../../app.contract.d.ts";
 import { Refusal, reply, rpc } from "../api/client.ts";
@@ -22,15 +27,20 @@ export const messagingSources: Pick<
       rpc(store, "messaging/channels/list", undefined, options),
       rpc(store, "messaging/connections/list", undefined, options),
     ]);
-    const providers = status.enabled ? status.providers : [];
+    const providers = visibleAlmaMessagingProviders(status.enabled ? status.providers : []);
+    const identities = visibleAlmaMessagingApps(status.identities);
     const { installable, installProviders, linkProviders, otherIdentities } = messagingChatApps({
       providers,
       installAvailable: saved.available,
       installations: saved.installations,
-      identities: status.identities,
+      identities,
     });
-    const { invites, connectionRequests } = messagingRequests({ status, channels, connections });
-    const claimedBots = new Set(status.identities.map((identity) => identity.botId));
+    const { invites, connectionRequests } = messagingRequests({
+      status: { ...status, identities },
+      channels: visibleAlmaMessagingApps(channels),
+      connections,
+    });
+    const claimedBots = new Set(identities.map((identity) => identity.botId));
     const bots =
       status.linkableBots ??
       (await rpc(store, "spaces/list", {}, options)).spaces.flatMap((space) =>
@@ -78,7 +88,7 @@ export const messagingSources: Pick<
             (saved.personalLinkAvailable === true &&
               providers.includes(provider) &&
               installProviders.includes(provider)),
-          identities: status.identities
+          identities: identities
             .filter((row) => row.provider === provider)
             .map((row) => ({
               id: row.id,

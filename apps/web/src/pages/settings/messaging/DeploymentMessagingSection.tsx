@@ -4,6 +4,7 @@ import type {
   DeploymentMessagingProvider,
   MessagingStatus,
 } from "@rakazo/contracts";
+import { visibleAlmaSetupApps } from "@rakazo/core";
 import { fetchFresh } from "@rakazo/core/query";
 import {
   Button,
@@ -44,13 +45,14 @@ export function DeploymentMessagingSection({
   onChanged: () => Promise<void>;
 }) {
   if (status.canManageDeployment) return <DeploymentMessagingControls onChanged={onChanged} />;
-  if (!status.setupApps?.length) return null;
+  const setupApps = visibleAlmaSetupApps(status.setupApps);
+  if (!setupApps.length) return null;
   return (
     <section>
       <SectionHeading variant="label">
         <Trans>Server chat apps</Trans>
       </SectionHeading>
-      <p className="mt-1 text-body">{status.setupApps.join(", ")}</p>
+      <p className="mt-1 text-body">{setupApps.join(", ")}</p>
       <p className="mt-1 text-body-sm text-muted-foreground">
         <Trans>Ask your server operator to enable these apps.</Trans>{" "}
         {onAdminSetup ? (

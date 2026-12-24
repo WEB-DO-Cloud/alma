@@ -22,33 +22,6 @@ answer fetch "https://rakazo.test/rpc/groups/listArchived" with 200 {"json": []}
 answer fetch "https://rakazo.test/rpc/health" with 200 {"json": {"ok": true, "version": "1.2.3"}}
 answer fetch "https://rakazo.test/rpc/bots/get" with 200 {"json": {"id": "b1", "name": "Research", "instructions": "Cite sources."}}
 
-test "A device voice choice belongs to the bot that picked it"
-  answer source speechSynthesisVoices with {"voices":[{"voiceURI":"fixture-default","name":"System voice","lang":"en-US","localService":true,"default":true,"apple":null,"android":null},{"voiceURI":"fixture-alternate","name":"Alternate voice","lang":"en-GB","localService":true,"default":false,"apple":null,"android":null}]}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/voice"
-  clock data
-  clock settle
-  tap "device-voice"
-  type "home" "/bot/b1"
-  clock data
-  clock settle
-  type "bot-device-voice" "fixture-alternate"
-  clock data
-  expect text "bot-device-voice" == "fixture-alternate"
-  type "home" "/bot/b2"
-  clock data
-  clock settle
-  expect text "bot-device-voice" == ""
-  type "home" "/bot/b1"
-  clock data
-  reload
-  clock data
-  expect text "bot-device-voice" == "fixture-alternate"
-
 test "generating an avatar adds the request to the bot's unsent draft"
   answer fetch "https://rakazo.test/rpc/botAvatars/generation" with 200 {"json":{"available":true}}
   type "server" "rakazo.test"
@@ -569,41 +542,6 @@ test "a switch the server refuses says why" on web, macos
   tap "bot-own-computer"
   clock data
   expect text "bot-switch-error" == "This Space has no computers."
-
-test "a memory note that changed while it was edited offers the latest or keeps the edit" on web, macos
-  answer fetch "https://rakazo.test/rpc/memory/list" with 200 {"json": [{"id": "d1", "scope": "shared", "botId": null, "path": "MEMORY.md", "content": "Likes tea", "revision": 1, "updatedAt": "2026-01-01T08:00:00.000Z"}, {"id": "d2", "scope": "shared", "botId": null, "path": "people.md", "content": "Grace", "revision": 1, "updatedAt": "2026-01-01T08:00:00.000Z"}]}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/memory"
-  clock data
-  clock settle
-  expect tree has "memory-d2"
-  tap "memory-d1"
-  clock data
-  expect text "note-content" == "Likes tea"
-  expect tree missing "note-delete"
-  answer fetch "https://rakazo.test/rpc/memory/update" with 409 {"json": {"code": "CONFLICT", "message": "Changed"}}
-  answer fetch "https://rakazo.test/rpc/memory/list" with 200 {"json": [{"id": "d1", "scope": "shared", "botId": null, "path": "MEMORY.md", "content": "Likes coffee", "revision": 2, "updatedAt": "2026-01-01T09:00:00.000Z"}]}
-  type "note-content" "Likes green tea"
-  tap "note-save"
-  clock data
-  clock settle
-  tap "note-use-latest"
-  clock settle
-  expect text "note-content" == "Likes coffee"
-  expect disabled "note-save"
-  type "note-content" "Likes black coffee"
-  tap "note-save"
-  clock data
-  clock settle
-  answer fetch "https://rakazo.test/rpc/memory/update" with 200 {"json": {"id": "d1", "scope": "shared", "botId": null, "path": "MEMORY.md", "content": "Likes black coffee", "revision": 3, "updatedAt": "2026-01-01T09:00:00.000Z"}}
-  tap "note-save-mine"
-  clock data
-  expect tree has "memory-d1"
-  expect tree missing "note-content"
 
 test "a template shows what it adds and creates its bot, which opens" on web, macos
   answer fetch "https://rakazo.test/rpc/bots/templates" with 200 {"json": [{"id": "inbox-triage", "version": 2, "name": "Inbox triage", "summary": "Sorts new email", "sample": "**12 new**", "description": "", "instructions": "Sort the inbox.", "skills": [{"name": "Triage", "description": "d", "body": "Read each email."}], "routines": [{"name": "Morning sort", "prompt": "Sort it", "crons": ["0 8 * * 1-5"]}], "apps": ["mail"], "botId": null}]}

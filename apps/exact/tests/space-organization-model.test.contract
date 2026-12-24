@@ -27,7 +27,7 @@ test "Choosing a shared model makes it the Space's main model"
   clock settle
   expect text "role-main-0-title" == "Shared gateway"
   expect text "role-main-0-detail" == "Organization"
-  expect text "role-main-1-title" == "Long"
+  expect text "role-main-1-title" == "ALMAv1.0"
 
 test "Removing the shared main model restores the Space's own choice"
   answer fetch "https://rakazo.test/rpc/models/organizationConnections/available" with 200 {"json":{"connections":[{"id":"o-model","provider":"acme","modelId":"acme-swift","label":"Shared gateway"}],"selectedId":"o-model","canManage":false}}
@@ -45,12 +45,9 @@ test "Removing the shared main model restores the Space's own choice"
   tap "role-main-0-remove"
   clock data
   clock settle
-  expect text "role-main-0-title" == "Swift"
+  expect text "role-main-0-title" == "ALMAv1.0"
 
-test "An inherited Space can choose a shared model from account settings"
-  answer fetch "https://rakazo.test/rpc/spaceSettings/overrides" with 200 {"json":[]}
-  answer fetch "https://rakazo.test/rpc/models/list" with 200 {"json":[{"provider":"acme","providerName":"Acme","id":"acme-swift","label":"Swift"}]}
-  answer fetch "https://rakazo.test/rpc/models/organizationConnections/available" with 200 {"json":{"connections":[{"id":"o-model","provider":"acme","modelId":"acme-swift","label":"Shared gateway"}],"selectedId":null,"canManage":false}}
+test "Account Models settings stay hidden on standard clients"
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -59,12 +56,8 @@ test "An inherited Space can choose a shared model from account settings"
   type "home" "/settings/models"
   clock data
   clock settle
-  tap "role-main-pick"
-  answer fetch "https://rakazo.test/rpc/models/organizationConnections/available" with 200 {"json":{"connections":[{"id":"o-model","provider":"acme","modelId":"acme-swift","label":"Shared gateway"}],"selectedId":"o-model","canManage":false}}
-  tap "pick-main-2"
-  clock data
-  clock settle
-  expect text "role-main-0-title" == "Shared gateway"
+  expect text "settings-title" == "Account"
+  expect tree missing "models-pane"
 
 test "A failed organization model read keeps the main model closed until retry succeeds"
   answer fetch "https://rakazo.test/rpc/models/organizationConnections/available" with 503 {"json":{"message":"Temporarily unavailable."}}
@@ -113,4 +106,4 @@ test "A removed shared model can be cleared so the Space model runs again"
   tap "role-main-0-remove"
   clock data
   clock settle
-  expect text "role-main-0-title" == "Swift"
+  expect text "role-main-0-title" == "ALMAv1.0"

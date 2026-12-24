@@ -168,13 +168,13 @@ test "the command menu opens a settings pane" on web, macos
   tap "sign-in-submit"
   clock data
   type "home" key "Meta+k"
-  type "command-search" "settings: memory"
+  type "command-search" "settings: messaging"
   type "command-search" key "Enter"
   clock data
   clock settle
-  expect text "settings-title" == "Memory"
+  expect text "settings-title" == "Messaging apps"
 
-test "the command menu can open Labs when the account has a Lab" on web, macos
+test "the command menu hides Labs even when the account has a Lab" on web, macos
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -186,12 +186,10 @@ test "the command menu can open Labs when the account has a Lab" on web, macos
   clock data
   type "home" key "Meta+k"
   type "command-search" "labs"
-  expect tree has "command-action:settings-labs"
-  tap "command-action:settings-labs"
-  clock data
-  clock settle
-  expect text "settings-title" == "Labs"
-  expect tree has "lab-board"
+  expect tree missing "command-action:settings-labs"
+  expect tree missing "command-action:settings-memory"
+  expect tree missing "command-action:settings-models"
+  expect tree missing "command-action:settings-voice"
 
 test "the new and focus shortcuts open the create menu and the composer" on web, macos
   type "server" "rakazo.test"

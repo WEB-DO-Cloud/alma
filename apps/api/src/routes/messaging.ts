@@ -1,7 +1,15 @@
 import { ORPCError } from "@orpc/server";
 import { createAdapterContext, MessagingInstallRefusedError } from "@rakazo/adapter-kit";
 import { deploymentMessagingDescriptor } from "@rakazo/adapters";
-import { ClientError, displayName, messagingProviderName } from "@rakazo/core";
+import {
+  almaSetupAppProviders,
+  ClientError,
+  displayName,
+  isHiddenAlmaMessagingApp,
+  messagingProviderName,
+  visibleAlmaMessagingApps,
+  visibleAlmaMessagingProviders,
+} from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
   assertCanChangeBot,
@@ -99,9 +107,12 @@ export function messagingRoutes(ctx: RouterContext) {
               }),
             )
           : undefined;
-        const linked = new Set(identities.map((identity) => identity.botId));
-        const providers =
-          (await deps.messaging?.resolveProviders?.()) ?? deps.messaging?.providers ?? [];
+        const linked = new Set(
+          visibleAlmaMessagingApps(identities).map((identity) => identity.botId),
+        );
+        const providers = visibleAlmaMessagingProviders(
+          (await deps.messaging?.resolveProviders?.()) ?? deps.messaging?.providers ?? [],
+        );
         // Only a bot's creator starts its routines from chat, so only they learn it answers channels.
         const channelBot = deps.messaging?.channelBot;
         const ownsChannelBot =
@@ -156,23 +167,23 @@ export function messagingRoutes(ctx: RouterContext) {
           if (!providers.includes(provider)) continue;
           channelBots.set(`${botId}\0${provider}`, { botId, provider });
         }
-        const personalLinqAvailable = Boolean(deps.personalLinq);
         const canManageDeployment = deps.deploymentMessagingSettings
           ? await canManageMessaging(deps, userId)
           : false;
         const availableApps = new Set(providers.map(messagingProviderName));
         if (workspaceProvider) availableApps.add(messagingProviderName(workspaceProvider));
-        if (personalLinqAvailable) {
-          availableApps.add(messagingProviderName("linq"));
-          availableApps.add(messagingProviderName("linq-whatsapp"));
-        }
+        if (deps.whatsappBusiness) availableApps.add(messagingProviderName("whatsapp"));
         const setupApps = [
-          ...new Set(deps.deploymentMessagingSettings?.providers().map(messagingProviderName)),
+          ...new Set(
+            almaSetupAppProviders(deps.deploymentMessagingSettings?.providers() ?? []).map(
+              messagingProviderName,
+            ),
+          ),
         ].filter((name) => !availableApps.has(name));
         const baseEnabled = deps.messaging?.resolveProviders
           ? providers.length > 0 || Boolean(deps.messagingInstallations)
           : (deps.messaging?.enabled ?? false);
-        const enabled = baseEnabled || personalLinqAvailable || canManageDeployment;
+        const enabled = baseEnabled || Boolean(deps.whatsappBusiness) || canManageDeployment;
         return {
           enabled,
           providers,
@@ -181,11 +192,10 @@ export function messagingRoutes(ctx: RouterContext) {
             deps.messaging?.addresses ??
             {},
           openSignup: deps.messaging?.openSignup ?? false,
-          ...(personalLinqAvailable && { personalLinqAvailable }),
           ...(canManageDeployment && { canManageDeployment }),
           ...(setupApps.length && { setupApps }),
           identities: await Promise.all(
-            identities
+            visibleAlmaMessagingApps(identities)
               .filter((identity) => identity.provider !== "whatsapp-linked")
               .map(async (identity) => ({
                 ...(await messagingIdentityDto(deps.prisma, userId, identity)),
@@ -535,12 +545,8 @@ export function messagingRoutes(ctx: RouterContext) {
         }),
       },
       personal: {
-        list: authed.messaging.personal.list.handler(async ({ context }) => {
-          if (!deps.personalLinq) return { available: false, connections: [] };
-          return {
-            available: true,
-            connections: await deps.personalLinq.list(context.actor),
-          };
+        list: authed.messaging.personal.list.handler(async () => {
+          return { available: false, connections: [] };
         }),
         prepare: authed.messaging.personal.prepare.handler(async ({ input }) => {
           if (!deps.personalLinq) throw new ORPCError("BAD_REQUEST");
@@ -617,7 +623,9 @@ export function messagingRoutes(ctx: RouterContext) {
           const active = new Set(activeProviders);
           const providers = deps.deploymentMessagingSettings
             .providers()
-            .filter((provider) => provider !== workspaceProvider)
+            .filter(
+              (provider) => provider !== workspaceProvider && !isHiddenAlmaMessagingApp(provider),
+            )
             .map((provider) => {
               const entry = loaded.get(provider);
               const webhookUrl = deploymentWebhookUrl(deps.messagingWebhookOrigin, provider);

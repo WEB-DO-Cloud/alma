@@ -16,6 +16,7 @@ This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b83
 - Outbound inference, embeddings and Honcho payloads go through the private GLiNER2 privacy gateway. The backend fails closed when the detector is missing, times out or returns invalid output.
 - Honcho workspaces are isolated per organization and Space. A configured workspace id that would cross tenants is ignored.
 - WhatsApp Business accounts are configured under Settings → Messaging, not Integrations. Each account is an official Cloud API connection paired to one bot. Linked-device/Baileys transport stays off until Meta terms are reviewed and recorded.
+- Messaging settings hide Linq, Telegram and Feishu. Users see WhatsApp Business, WhatsApp linked devices, Slack and Microsoft Teams. The operator placeholder lists only remaining server chat apps, and is omitted when none remain.
 - Production deploy, OTA and store publishing stay gated (`if: ${{ false }}` or operator holds) until signing and cutover are approved.
 - Every bot ships the built-in `seo-aeo-geo-audit` skill. When asked to generate, run, re-run or compare an SEO, AEO or GEO audit report, or a website or AI search visibility audit, the bot reads that skill and follows its read-only audit procedure.
 
