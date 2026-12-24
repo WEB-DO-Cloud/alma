@@ -19,6 +19,7 @@ This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b83
 - Messaging settings hide Linq, Telegram and Feishu. Users see WhatsApp Business, WhatsApp linked devices, Slack and Microsoft Teams. The operator placeholder lists only remaining server chat apps, and is omitted when none remain.
 - Production deploy, OTA and store publishing stay gated (`if: ${{ false }}` or operator holds) until signing and cutover are approved.
 - Every bot ships the built-in `seo-aeo-geo-audit` skill. When asked to generate, run, re-run or compare an SEO, AEO or GEO audit report, or a website or AI search visibility audit, the bot reads that skill and follows its read-only audit procedure.
+- Web and desktop never show the periodic GitHub star prompt after sending messages. Desktop hosts the web UI. Mobile has no equivalent prompt. Store rating on iOS and Android stays.
 
 ## Still-applicable exceptions
 

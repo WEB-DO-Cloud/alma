@@ -7,32 +7,22 @@ import {
   signup,
 } from "../helpers/helpers";
 
-test("asks for a GitHub star after a few messages", async ({ page }, testInfo) => {
+test("does not ask for a GitHub star after a few messages", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await signup(page, `star-prompt-${Date.now()}@rakazo.test`, "password12", "Sample");
   await completeOnboarding(page);
   await rpc(page, "onboarding/dismissFocus", { botId: activeBotId(page) });
+  // A restored prompt used to appear on the next send after five messages.
   await page.evaluate(() => localStorage.setItem("rakazo.githubStarPrompt.sent", "5"));
 
   const composer = page.getByRole("combobox", { name: /Message/ });
   await composer.fill("What should I work on today?");
   await composer.press("Enter");
+  await expect(
+    page.getByTestId("transcript").getByText("What should I work on today?", { exact: true }),
+  ).toBeVisible();
 
   const prompt = page.getByRole("complementary", { name: "Star on GitHub" });
-  await expect(prompt).toBeVisible();
-  await expect(prompt.getByRole("link", { name: "Star on GitHub" })).toHaveAttribute(
-    "href",
-    "https://github.com/WEB-DO-Cloud/alma",
-  );
+  await expect(prompt).toHaveCount(0);
   await captureScreenshot(page, testInfo, "github-star-prompt");
-
-  await prompt.getByRole("button", { name: "Not now" }).click();
-  await expect(prompt).toBeHidden();
-  await page.reload();
-  await composer.fill("And tomorrow?");
-  await composer.press("Enter");
-  await expect(
-    page.getByTestId("transcript").getByText("And tomorrow?", { exact: true }),
-  ).toBeVisible();
-  await expect(prompt).toBeHidden();
 });
