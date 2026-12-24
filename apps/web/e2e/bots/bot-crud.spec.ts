@@ -270,8 +270,13 @@ test("bot creation, editing, and deletion persist", async ({ page }, testInfo) =
 
   await editName("Atlas");
   await openBotSettings(page);
+  // Description saves on blur. Reload would abort that request and restore the previous text.
+  const descriptionSaved = page.waitForResponse(
+    (response) => response.url().includes("/rpc/bots/update") && response.ok(),
+  );
   await descriptionInput.fill("Builds durable, source-backed research briefs.");
   await descriptionInput.blur();
+  await descriptionSaved;
   await expect(botList.getByRole("button", { name: /^Atlas/ })).toBeVisible();
   await expect(page.getByPlaceholder("Message Atlas")).toBeVisible();
   await captureScreenshot(page, testInfo, "28-edited-bot-profile");

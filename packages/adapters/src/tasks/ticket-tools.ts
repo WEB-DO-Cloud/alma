@@ -14,8 +14,10 @@ import {
   ensureBoard,
   findTicket,
   listTicketComments,
+  safeIsSpaceOwner,
   toTicketCommentDto,
   toTicketDto,
+  visibleBotWhere,
 } from "@rakazo/db";
 import { TOOL_RESULT_TEXT_LIMIT } from "../runtime/pi/pi-runtime-limits.js";
 import type { TicketChangeNotifier } from "./ticket-changes.js";
@@ -41,18 +43,23 @@ function coerceInputStatus(value: string) {
   return parsed.success ? parsed.data : undefined;
 }
 /**
- * An assignee must be one of the acting user's own bots, as the HTTP API
- * requires through `repos.getBot`. Assigning wakes the bot, which runs as its
- * owner, so another member's bot in the same space is not a valid target.
+ * An assignee must be an active bot in this Space that the acting user can
+ * access, matching `repos.getBot`. Assigning wakes the bot as its owner.
  */
-async function ownBotInSpace(
+async function accessibleBotInSpace(
   deps: TicketToolDeps,
   input: { spaceId: string; userId: string },
   botId: string,
 ) {
+  const spaceOwner = await safeIsSpaceOwner(deps.prisma, input);
   return Boolean(
     await deps.prisma.bot.findFirst({
-      where: { id: botId, spaceId: input.spaceId, userId: input.userId, archivedAt: null },
+      where: {
+        id: botId,
+        spaceId: input.spaceId,
+        archivedAt: null,
+        AND: [visibleBotWhere(input.userId, spaceOwner)],
+      },
       select: { id: true },
     }),
   );
@@ -230,7 +237,8 @@ export async function createTicket(
   });
   if (!parsed.success) return { error: ticketInputError(parsed.error) };
   const data = parsed.data;
-  if (!(await ownBotInSpace(deps, input, data.assigneeBotId))) return { error: "Unknown bot." };
+  if (!(await accessibleBotInSpace(deps, input, data.assigneeBotId)))
+    return { error: "Unknown bot." };
   const board = await ensureBoard(deps.prisma, input.spaceId);
   const row = await deps.prisma.$transaction(async (tx) => {
     const number = await allocateTicketNumber(tx, board.id);
@@ -276,7 +284,7 @@ export async function updateTicket(
   const parsed = UpdateTicketInput.safeParse({ ...input, assigneeBotId: input.ownerBotId });
   if (!parsed.success) return { error: ticketInputError(parsed.error) };
   const data = parsed.data;
-  if (data.assigneeBotId && !(await ownBotInSpace(deps, input, data.assigneeBotId)))
+  if (data.assigneeBotId && !(await accessibleBotInSpace(deps, input, data.assigneeBotId)))
     return { error: "Unknown bot." };
   const board = await ensureBoard(deps.prisma, input.spaceId);
   const result = await deps.prisma.$transaction(async (tx) => {
@@ -315,12 +323,12 @@ export async function updateTicket(
   });
   if (!result) return { error: "Ticket not found." };
   // A new assignee was checked above. A restore keeps the assignee, so it wakes
-  // that bot only when it belongs to the acting user.
+  // that bot only when the acting user can access it.
   const wakeAssignee =
     result.wake &&
     (result.reassigned ||
       (result.row.assigneeBotId !== null &&
-        (await ownBotInSpace(deps, input, result.row.assigneeBotId))));
+        (await accessibleBotInSpace(deps, input, result.row.assigneeBotId))));
   await deps.onTicketChange?.({
     spaceId: input.spaceId,
     boardId: board.id,

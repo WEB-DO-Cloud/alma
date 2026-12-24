@@ -385,7 +385,7 @@ describe("ticket mutations", () => {
     expect(changes).toHaveBeenNthCalledWith(2, expect.objectContaining({ wakeAssignee: false }));
   });
 
-  it("restores another member's archived ticket without waking that member's bot", async () => {
+  it("restores a ticket assigned to an inaccessible bot without waking it", async () => {
     const s = mutationDeps(ticket({ archivedAt: NOW }));
     s.prisma.bot.findFirst.mockResolvedValue(null as never);
 
@@ -394,7 +394,20 @@ describe("ticket mutations", () => {
     ).resolves.toEqual({ ticket: expect.objectContaining({ archivedAt: null }) });
 
     expect(s.prisma.bot.findFirst).toHaveBeenCalledWith({
-      where: { id: "bot-1", spaceId: "ws", userId: "user-2", archivedAt: null },
+      where: {
+        id: "bot-1",
+        spaceId: "ws",
+        archivedAt: null,
+        AND: [
+          {
+            OR: [
+              { access: "space" },
+              { userId: "user-2" },
+              { members: { some: { userId: "user-2" } } },
+            ],
+          },
+        ],
+      },
       select: { id: true },
     });
     expect(s.changes).toHaveBeenCalledWith(
@@ -575,7 +588,52 @@ describe("ticket mutations", () => {
       where: { number: 1, spaceId: "ws", boardId: "board-1" },
     });
   });
-  it("only assigns the acting user's own bots", async () => {
+  it("assigns a Space-shared bot owned by another member", async () => {
+    const s = mutationDeps();
+    const created = await createTicket(s.deps, {
+      spaceId: "ws",
+      botId: "bot-1",
+      userId: "user-2",
+      title: "Ship",
+      ownerBotId: "shared-bot",
+    });
+    expect(created).toEqual({
+      ticket: expect.objectContaining({ title: "Ship", assigneeBotId: "shared-bot" }),
+    });
+    await expect(
+      updateTicket(s.deps, {
+        spaceId: "ws",
+        userId: "user-2",
+        id: "t1",
+        ownerBotId: "shared-bot",
+      }),
+    ).resolves.toEqual({
+      ticket: expect.objectContaining({ assigneeBotId: "shared-bot" }),
+    });
+    for (const [query] of s.prisma.bot.findFirst.mock.calls as unknown as [unknown][]) {
+      expect(query).toEqual({
+        where: {
+          id: "shared-bot",
+          spaceId: "ws",
+          archivedAt: null,
+          AND: [
+            {
+              OR: [
+                { access: "space" },
+                { userId: "user-2" },
+                { members: { some: { userId: "user-2" } } },
+              ],
+            },
+          ],
+        },
+        select: { id: true },
+      });
+    }
+    expect(s.changes).toHaveBeenCalledWith(
+      expect.objectContaining({ assigneeBotId: "shared-bot", wakeAssignee: true }),
+    );
+  });
+  it("rejects another member's private or non-shared bot", async () => {
     const s = mutationDeps();
     s.prisma.bot.findFirst.mockResolvedValue(null as never);
     await expect(
@@ -597,7 +655,20 @@ describe("ticket mutations", () => {
     ).resolves.toEqual({ error: "Unknown bot." });
     for (const [query] of s.prisma.bot.findFirst.mock.calls as unknown as [unknown][]) {
       expect(query).toEqual({
-        where: { id: "other-members-bot", spaceId: "ws", userId: "user-1", archivedAt: null },
+        where: {
+          id: "other-members-bot",
+          spaceId: "ws",
+          archivedAt: null,
+          AND: [
+            {
+              OR: [
+                { access: "space" },
+                { userId: "user-1" },
+                { members: { some: { userId: "user-1" } } },
+              ],
+            },
+          ],
+        },
         select: { id: true },
       });
     }

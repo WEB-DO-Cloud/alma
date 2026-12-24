@@ -28,9 +28,13 @@ it("runs shared board assignments on the shared thread even for a private bot", 
   );
 
   expect(tx.task.create).toHaveBeenCalledWith({
-    data: expect.objectContaining({ threadId: bot.thread.id }),
+    data: expect.objectContaining({ threadId: bot.thread.id, userId: bot.userId }),
   });
   expect(tx.run.create).toHaveBeenCalledWith({
-    data: expect.objectContaining({ threadId: bot.thread.id, taskId: "task-1" }),
+    data: expect.objectContaining({
+      threadId: bot.thread.id,
+      taskId: "task-1",
+      userId: bot.userId,
+    }),
   });
 });
