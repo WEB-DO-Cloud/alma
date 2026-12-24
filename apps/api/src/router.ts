@@ -218,6 +218,7 @@ export interface RouterDeps {
     /** Labs features this deployment turns on for every account. */
     deploymentLabs?: LabFeature[];
     usdToDopRate?: number;
+    boardSuggestionsEnabled?: boolean;
     phoneCallsEnabled?: boolean;
     /** Desktop apps can get notifications while closed. */
     desktopPushEnabled?: boolean;
@@ -310,6 +311,7 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     publishedInboundOrigin: env.publishedInboundOrigin,
     deploymentLabs: env.deploymentLabs,
     usdToDopRate: env.usdToDopRate,
+    boardSuggestionsEnabled: env.boardSuggestionsEnabled,
     deploymentVoice: env.deploymentVoice,
     phoneCallsEnabled: env.phoneCallsEnabled,
     desktopPushEnabled: Boolean(env.apnsVoip),
