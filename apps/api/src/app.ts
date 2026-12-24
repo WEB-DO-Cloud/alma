@@ -607,7 +607,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
           billingEnabled: modelCreditsEnabled,
         },
         { reconcileDeadJobs: seatPool ? createDeadJobPruner(seatPool) : undefined },
-        { messagingDelivery, teamChat },
+        { messagingDelivery, teamChat, boardSuggestions: runtimeEnv },
       )
     : undefined;
   reconciler?.start();

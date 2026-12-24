@@ -306,7 +306,7 @@ async function main() {
       reconcileHomeStorage: homeStorageSweeper(home, shutdown.signal),
       reconcileDeadJobs: inMemoryJobs ? undefined : createDeadJobPruner(pool),
     },
-    { messagingDelivery, teamChat },
+    { messagingDelivery, teamChat, boardSuggestions: env },
   );
   let stopHealth: (() => Promise<void>) | undefined;
   let stopping = false;
