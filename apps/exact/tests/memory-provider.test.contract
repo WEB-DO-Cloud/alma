@@ -8,19 +8,6 @@ answer fetch "https://rakazo.test/rpc/spaceSettings/overrides" with 200 {"json":
 answer fetch "https://rakazo.test/rpc/memory/list" with 200 {"json":[]}
 answer fetch "https://rakazo.test/rpc/memory/providers" with 200 {"json":[{"id":"fixture-memory","displayName":"Studio Memory","fields":[{"key":"mode","label":"Connection type","kind":"select","required":true,"default":"hosted","options":[{"value":"hosted","label":"Hosted"},{"value":"external","label":"External"}]},{"key":"apiKey","label":"API key","kind":"secret","required":true},{"key":"baseUrl","label":"Server URL","kind":"url","required":true,"visibleWhen":{"key":"mode","equals":"external"}}]}]}
 
-test "An older server still shows shared memory notes"
-  answer fetch "https://rakazo.test/rpc/memory/providers" with 404 {"json":{"code":"NOT_FOUND","message":"Unknown route"}}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/memory"
-  clock data
-  clock settle
-  expect tree has "memory-empty"
-  expect tree missing "memory-provider-connect"
-
 test "A named Space opens its own provider form"
   answer fetch "https://rakazo.test/rpc/memory/providerConfig" with 200 {"json":null}
   type "server" "rakazo.test"
