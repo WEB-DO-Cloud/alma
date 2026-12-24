@@ -425,7 +425,7 @@ describe("messaging.status", () => {
       parseAdminArgs(["messaging", "access", action, actor.userId])!.run(context);
     const status = async () => (await (await call(handler, actor, "messaging/status")).json()).json;
     const list = () => call(handler, actor, "messaging/deployment/list");
-    expect((await status()).setupApps).toEqual(["Slack", "Microsoft Teams", "Telegram"]);
+    expect((await status()).setupApps).toEqual(["Slack", "Microsoft Teams"]);
     await expect(access("grant")).rejects.toThrow(/unverified/);
     account.emailVerified = true;
     expect((await list()).status).toBe(403);

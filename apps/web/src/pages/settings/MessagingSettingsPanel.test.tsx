@@ -34,6 +34,18 @@ const messaging = vi.hoisted(() => ({
     setEnabled: vi.fn(),
     remove: vi.fn(),
   },
+  whatsappBusiness: {
+    list: vi.fn(async () => ({ available: true, connections: [] })),
+    save: vi.fn(),
+    remove: vi.fn(),
+  },
+  whatsappLinked: {
+    list: vi.fn(async () => ({ available: false, connections: [] })),
+    start: vi.fn(),
+    status: vi.fn(),
+    reconnect: vi.fn(),
+    remove: vi.fn(),
+  },
   link: {
     start: vi.fn(async () => ({
       code: "ABCD-2345",
@@ -49,7 +61,11 @@ const api = vi.hoisted(() => ({
     // The member's Spaces with their bots, here the one Space whose bots `bots.list` reads.
     list: vi.fn(
       async (): Promise<unknown> => ({
-        current: { externalConversations: [] },
+        current: {
+          id: "space-1",
+          bots: await api.bots.list(),
+          externalConversations: [],
+        },
         spaces: [
           { id: "space-1", name: "Home", bots: await api.bots.list(), externalConversations: [] },
         ],
@@ -145,14 +161,14 @@ import { MessagingSettingsPanel } from "./MessagingSettingsPanel";
 
 const identity = {
   id: "mi-1",
-  provider: "telegram",
+  provider: "teams",
   address: "424242",
   botId: "bot-1",
   botName: "Chief",
 };
 
 function statusWith(identities: (typeof identity)[]) {
-  return { enabled: true, providers: ["telegram"], openSignup: false, identities };
+  return { enabled: true, providers: ["teams"], openSignup: false, identities };
 }
 
 let container: HTMLDivElement;
@@ -227,12 +243,12 @@ it("opens the server setup form without any active chat apps", async () => {
     available: true,
     providers: [
       {
-        provider: "telegram",
-        label: "Telegram",
+        provider: "teams",
+        label: "Microsoft Teams",
         configured: false,
         enabled: false,
         source: "none",
-        webhookUrl: "https://api.example.test/api/v1/messaging/webhook/telegram",
+        webhookUrl: "https://api.example.test/api/v1/messaging/webhook/teams",
         fields: [{ key: "botToken", label: "Bot token", required: true, secret: true }],
       },
     ],
@@ -251,8 +267,11 @@ it("keeps the next chat app editor open when a previous save finishes refreshing
   messaging.status.mockResolvedValue({ ...statusWith([]), canManageDeployment: true });
   const list = {
     available: true,
-    providers: ["Telegram", "Slack"].map((label) => ({
-      provider: label.toLowerCase(),
+    providers: [
+      { provider: "teams", label: "Microsoft Teams" },
+      { provider: "slack", label: "Slack" },
+    ].map(({ provider, label }) => ({
+      provider,
       label,
       configured: false,
       enabled: false,
@@ -280,13 +299,13 @@ it("keeps the next chat app editor open when a previous save finishes refreshing
   expect(container.querySelector("form")?.textContent).toContain("Slack");
 });
 
-function telegramItem() {
-  return rowButton("Telegram", "Connect");
+function teamsItem() {
+  return rowButton("Microsoft Teams", "Connect");
 }
 
 async function startLink() {
   await renderOverlay();
-  await act(async () => telegramItem().click());
+  await act(async () => teamsItem().click());
   expect(container.querySelector('[data-testid="messaging-link-code"]')).not.toBeNull();
 }
 
@@ -397,7 +416,7 @@ it("ignores a previous code's pending response after issuing a new code", async 
   const pending = deferred<ReturnType<typeof statusWith>>();
   messaging.status.mockReturnValueOnce(pending.promise);
   await act(async () => vi.advanceTimersByTimeAsync(3_000));
-  await act(async () => telegramItem().click());
+  await act(async () => teamsItem().click());
   const calls = messaging.status.mock.calls.length;
   await act(async () => pending.resolve(statusWith([identity])));
 
@@ -433,8 +452,7 @@ it("connects Slack to the user's only bot through workspace authorization", asyn
   messaging.installations.start.mockResolvedValue({ url: "https://slack.example.test/authorize" });
   try {
     await renderOverlay();
-    const buttons = [...container.querySelectorAll("button")];
-    expect(buttons.map((button) => button.textContent)).toEqual(["Connect"]);
+    expect(rowButton("Slack", "Connect")).toBeDefined();
     await act(async () => rowButton("Slack", "Connect").click());
     expect(messaging.installations.start).toHaveBeenCalledWith({ botId: "bot-1" });
     expect(messaging.link.start).not.toHaveBeenCalled();
@@ -448,11 +466,11 @@ it("connects Slack to the user's only bot through workspace authorization", asyn
 it("lists Slack and code-linked apps as rows with the same Connect action", async () => {
   messaging.status.mockResolvedValue({
     ...statusWith([]),
-    providers: ["slack", "telegram", "teams"],
+    providers: ["slack", "teams"],
   });
   messaging.installations.list.mockResolvedValue({ available: true, installations: [] });
   await renderOverlay();
-  for (const app of ["Slack", "Telegram", "Microsoft Teams"]) rowButton(app, "Connect");
+  for (const app of ["Slack", "Microsoft Teams"]) rowButton(app, "Connect");
   expect(container.textContent).not.toContain("teams");
   await act(async () => rowButton("Microsoft Teams", "Connect").click());
   expect(messaging.link.start).toHaveBeenCalledWith({ botId: "bot-1" });
@@ -468,9 +486,9 @@ it("asks which bot a chat app links to when there are several", async () => {
     { id: "bot-2", name: "Team" },
   ]);
   await renderOverlay();
-  await act(async () => rowButton("Telegram", "Team").click());
+  await act(async () => rowButton("Microsoft Teams", "Team").click());
   expect(messaging.link.start).toHaveBeenCalledWith({ botId: "bot-2" });
-  expect(appRow("Telegram").textContent).toContain("ABCD-2345");
+  expect(appRow("Microsoft Teams").textContent).toContain("ABCD-2345");
 });
 
 it("connects Slack to the bot the user picks, named with its Space", async () => {
@@ -498,7 +516,7 @@ it("connects Slack to the bot the user picks, named with its Space", async () =>
 it("offers the bots of every Space, each named with its Space", async () => {
   messaging.status.mockResolvedValue(statusWith([]));
   api.spaces.list.mockResolvedValueOnce({
-    current: { externalConversations: [] },
+    current: { id: "space-1", bots: [], externalConversations: [] },
     spaces: [
       {
         id: "space-1",
@@ -515,8 +533,8 @@ it("offers the bots of every Space, each named with its Space", async () => {
     ],
   });
   await renderOverlay();
-  expect(rowButton("Telegram", "ChiefHome")).toBeDefined();
-  await act(async () => rowButton("Telegram", "ResearchAcme team").click());
+  expect(rowButton("Microsoft Teams", "ChiefHome")).toBeDefined();
+  await act(async () => rowButton("Microsoft Teams", "ResearchAcme team").click());
   expect(messaging.link.start).toHaveBeenCalledWith({ botId: "bot-9" });
 });
 
@@ -531,7 +549,7 @@ it("keeps code linking for legacy Slack deployments", async () => {
 it("links DMs to the bot that answers in the workspace", async () => {
   messaging.status.mockResolvedValue({
     ...statusWith([identity]),
-    providers: ["slack", "telegram"],
+    providers: ["slack", "teams"],
   });
   messaging.installations.list.mockResolvedValue({
     available: true,
@@ -648,8 +666,8 @@ it("keeps a removed Slack workspace gone when an older read lands after it", asy
 it("says which line to send the code to and shows a one-tap link and QR code", async () => {
   messaging.status.mockResolvedValue({
     ...statusWith([]),
-    providers: ["linq", "linq-whatsapp"],
-    addresses: { linq: "+15550001111", "linq-whatsapp": "+33155500001" },
+    providers: ["sendblue", "whatsapp"],
+    addresses: { sendblue: "+15550001111", whatsapp: "+33155500001" },
   });
   await renderOverlay();
   await act(async () => rowButton("iMessage", "Connect").click());
@@ -708,12 +726,12 @@ it("lets members link personal DMs without owning the workspace connection", asy
 });
 
 it("keeps other apps usable and withholds Slack when its setup method cannot load", async () => {
-  messaging.status.mockResolvedValue({ ...statusWith([]), providers: ["slack", "telegram"] });
+  messaging.status.mockResolvedValue({ ...statusWith([]), providers: ["slack", "teams"] });
   messaging.installations.list.mockRejectedValue(new Error("unavailable"));
   await renderOverlay();
-  expect(telegramItem().disabled).toBe(false);
+  expect(teamsItem().disabled).toBe(false);
   expect(container.textContent).not.toContain("Slack");
-  await act(async () => telegramItem().click());
+  await act(async () => teamsItem().click());
   expect(messaging.link.start).toHaveBeenCalledWith({ botId: "bot-1" });
 });
 
@@ -770,8 +788,8 @@ it("does not issue another code while one request is in flight", async () => {
   await renderOverlay();
   const reads = messaging.status.mock.calls.length;
   await act(async () => {
-    telegramItem().click();
-    telegramItem().click();
+    teamsItem().click();
+    teamsItem().click();
   });
   expect(messaging.link.start).toHaveBeenCalledTimes(1);
   await act(async () =>
@@ -787,7 +805,7 @@ it("ignores a code that arrives after the panel closes", async () => {
   const pending = deferred<{ code: string; expiresAt: string }>();
   messaging.link.start.mockReturnValueOnce(pending.promise);
   await renderOverlay();
-  await act(async () => telegramItem().click());
+  await act(async () => teamsItem().click());
   const reads = messaging.status.mock.calls.length;
   await act(async () => root.unmount());
   root = createRoot(container);
@@ -806,12 +824,12 @@ it("blocks issuance across remounts until the previous request settles", async (
   const pending = deferred<{ code: string; expiresAt: string }>();
   messaging.link.start.mockReturnValueOnce(pending.promise);
   await renderOverlay();
-  await act(async () => telegramItem().click());
+  await act(async () => teamsItem().click());
   await act(async () => root.unmount());
   root = createRoot(container);
   await renderOverlay();
-  expect(telegramItem().disabled).toBe(true);
-  await act(async () => telegramItem().click());
+  expect(teamsItem().disabled).toBe(true);
+  await act(async () => teamsItem().click());
   expect(messaging.link.start).toHaveBeenCalledTimes(1);
   await act(async () =>
     pending.resolve({
@@ -820,8 +838,8 @@ it("blocks issuance across remounts until the previous request settles", async (
     }),
   );
   expect(container.textContent).not.toContain("CLOSED-CODE");
-  expect(telegramItem().disabled).toBe(false);
-  await act(async () => telegramItem().click());
+  expect(teamsItem().disabled).toBe(false);
+  await act(async () => teamsItem().click());
   expect(messaging.link.start).toHaveBeenCalledTimes(2);
   expect(container.textContent).toContain("ABCD-2345");
 });
@@ -834,15 +852,15 @@ it("moves a linked app to another bot with a code instead of unlinking it", asyn
   ]);
   await renderOverlay();
   // One control per row: the row's actions sit in its options menu.
-  const [options] = appRow("Telegram").querySelectorAll("button");
-  expect(options?.getAttribute("aria-label")).toBe("Options for Telegram");
-  expect(rowButton("Telegram", "Change bot")).toBeDefined();
-  // Chief already answers Telegram.
-  expect(rowButton("Telegram", "Chief").disabled).toBe(true);
-  await act(async () => rowButton("Telegram", "Team").click());
+  const [options] = appRow("Microsoft Teams").querySelectorAll("button");
+  expect(options?.getAttribute("aria-label")).toBe("Options for Microsoft Teams");
+  expect(rowButton("Microsoft Teams", "Change bot")).toBeDefined();
+  // Chief already answers Microsoft Teams.
+  expect(rowButton("Microsoft Teams", "Chief").disabled).toBe(true);
+  await act(async () => rowButton("Microsoft Teams", "Team").click());
   expect(messaging.link.start).toHaveBeenCalledWith({ botId: "bot-2" });
   expect(messaging.identities.unlink).not.toHaveBeenCalled();
-  expect(appRow("Telegram").textContent).toContain("ABCD-2345");
+  expect(appRow("Microsoft Teams").textContent).toContain("ABCD-2345");
 });
 
 it("moves a connected workspace to another of the user's bots in its space", async () => {
@@ -871,18 +889,18 @@ it("moves a connected workspace to another of the user's bots in its space", asy
 it("shows bots already linked elsewhere as unavailable", async () => {
   messaging.status.mockResolvedValue({
     ...statusWith([identity]),
-    providers: ["telegram", "whatsapp"],
+    providers: ["teams", "whatsapp"],
   });
   await renderOverlay();
-  // The only bot answers Telegram: Connect still opens the menu, which says why.
+  // The only bot answers Microsoft Teams: Connect still opens the menu, which says why.
   expect(rowButton("WhatsApp", "Connect").disabled).toBe(false);
-  expect(rowButton("WhatsApp", "ChiefLinked to Telegram").disabled).toBe(true);
+  expect(rowButton("WhatsApp", "ChiefLinked to Microsoft Teams").disabled).toBe(true);
 });
 
 it("links a free bot when another is already linked elsewhere", async () => {
   messaging.status.mockResolvedValue({
     ...statusWith([identity]),
-    providers: ["telegram", "whatsapp"],
+    providers: ["teams", "whatsapp"],
   });
   api.bots.list.mockResolvedValue([
     { id: "bot-1", name: "Chief" },
@@ -900,7 +918,7 @@ it("says what each request asks and answers it by its own id", async () => {
       id: "cm-1",
       channelId: "ch-1",
       identityId: "mi-1",
-      provider: "telegram",
+      provider: "teams",
       name: "Family",
       status: "invited",
       memberCount: 3,
@@ -926,7 +944,7 @@ it("says what each request asks and answers it by its own id", async () => {
     return row;
   };
   const invite = request("Chief was invited to Family");
-  expect(invite.textContent).toContain("Telegram group");
+  expect(invite.textContent).toContain("Microsoft Teams group");
   const connection = request("Dana's Assistant wants to connect to Chief");
 
   await act(async () => [...invite.querySelectorAll("button")][0]?.click());
@@ -954,4 +972,22 @@ it("opens Slack installation in a fresh tab instead of reusing a named cross-ori
   expect(open).toHaveBeenCalledWith("about:blank", "_blank");
   expect(popup.opener).toBeNull();
   expect(popup.location.href).toBe("https://slack.example/oauth");
+});
+
+it("hides Linq, Telegram and Feishu from Messaging settings", async () => {
+  messaging.status.mockResolvedValue({
+    enabled: true,
+    providers: ["slack", "teams", "telegram", "lark", "linq", "linq-whatsapp"],
+    setupApps: ["Telegram", "Feishu", "Microsoft Teams"],
+    openSignup: false,
+    identities: [
+      { id: "mi-t", provider: "telegram", address: "424242", botId: "bot-1", botName: "Chief" },
+    ],
+  });
+  await renderOverlay();
+  expect(container.textContent).toContain("Microsoft Teams");
+  expect(container.textContent).not.toContain("Telegram");
+  expect(container.textContent).not.toContain("Feishu");
+  expect(container.textContent).not.toContain("Linq");
+  expect(container.textContent).not.toContain("Bring your own Linq account");
 });
