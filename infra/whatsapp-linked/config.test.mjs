@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { test } from "node:test";
-import { allowedLinkedOrigin, linkedBrokerConfigFromEnv } from "./config.mjs";
+import { allowedLinkedOrigin, linkedBrokerConfigFromEnv, parseApprovedPairs } from "./config.mjs";
 
 const env = {
   ALMA_WHATSAPP_LINKED_ENABLED: "true",
@@ -58,4 +58,24 @@ test("broker refuses a public HTTP callback origin", () => {
       ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN: "http://example.test",
     }),
   );
+});
+
+test("broker accepts Dominican Republic numbers as business or recipient", () => {
+  for (const phone of ["+18095550111", "+18295550111", "+18495550111"]) {
+    for (const pair of [
+      { business: phone, recipient: "+33612345678", userId: "user-a", spaceId: "space-a" },
+      { business: "+33123456789", recipient: phone, userId: "user-a", spaceId: "space-a" },
+    ]) {
+      assert.equal(parseApprovedPairs(JSON.stringify([pair])).size, 1);
+    }
+  }
+});
+
+test("broker rejects non-eligible +1 area codes", () => {
+  for (const pair of [
+    { business: "+12125550111", recipient: "+33612345678", userId: "user-a", spaceId: "space-a" },
+    { business: "+33123456789", recipient: "+12125550111", userId: "user-a", spaceId: "space-a" },
+  ]) {
+    assert.throws(() => parseApprovedPairs(JSON.stringify([pair])));
+  }
 });

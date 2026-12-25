@@ -25,7 +25,9 @@ It uses Baileys 7.3.0, an unofficial linked-device library, not an authorized
 WhatsApp Business Platform provider. Do not use it to circumvent WhatsApp's
 terms, account restrictions or market restrictions. An operator must establish
 and record explicit provider/account/market authorization before enabling it.
-The Dominican Republic is not in the published AI-provider eligibility list
+Pairing accepts Dominican Republic numbers in E.164 form with area codes
+`+1809`, `+1829` and `+1849`. Other `+1` area codes stay blocked. The
+Dominican Republic is not in the published AI-provider eligibility list
 reviewed on 2026-12-23. A successful QR scan is not evidence of permission.
 See [Meta's AI-provider policy](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/ai-providers)
 and [Baileys upstream](https://github.com/WhiskeySockets/Baileys).

@@ -7,8 +7,9 @@ export const LINKED_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const installationIdPattern = /^[a-f0-9]{32}$/u;
 export const phonePattern = /^\+[1-9]\d{7,14}$/u;
 
-// Meta's currently published AI-provider markets (reviewed 2026-12-23).
-// Use only explicit recipient numbers, not a country inferred from IP or server location.
+// Meta's currently published AI-provider markets (reviewed 2026-12-23), plus
+// Dominican Republic NANP area codes. Use only explicit recipient numbers, not
+// a country inferred from IP or server location. Other +1 area codes stay blocked.
 const eligiblePrefixes = [
   "30",
   "31",
@@ -42,6 +43,9 @@ const eligiblePrefixes = [
   "420",
   "421",
   "423",
+  "1809",
+  "1829",
+  "1849",
 ];
 
 function eligiblePhone(phone: string): boolean {
