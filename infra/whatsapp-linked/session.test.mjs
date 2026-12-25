@@ -68,5 +68,11 @@ test("only approved live text DMs can enter ALMA", () => {
     null,
   );
   assert.equal(senderPhone("33612345678:1@s.whatsapp.net", decode), recipient);
-  assert.equal(eligible("+18095550111"), false);
+});
+test("Dominican Republic NANP numbers are eligible; other +1 area codes are not", () => {
+  for (const phone of ["+18095550111", "+18295550111", "+18495550111"]) {
+    assert.equal(eligible(phone), true);
+  }
+  assert.equal(eligible("+12125550111"), false);
+  assert.equal(eligible("+14165550111"), false);
 });

@@ -34,12 +34,34 @@ describe("authorized linked-device broker boundary", () => {
     ["ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF", ""],
     ["ALMA_WHATSAPP_LINKED_GATEWAY_URL", "http://example.test"],
     ["ALMA_WHATSAPP_LINKED_GATEWAY_URL", "https://user:pass@example.test"],
-    [
-      "ALMA_WHATSAPP_LINKED_APPROVED_PAIRS",
-      JSON.stringify([{ ...pair, business: "+18095550111" }]),
-    ],
   ])("fails closed for %s", (key, value) =>
     expect(linkedGatewayFromEnv({ ...env, [key]: value })).toBeNull(),
+  );
+  it.each([{ business: "+12125550111" }, { recipient: "+12125550111" }])(
+    "rejects non-eligible +1 numbers %j",
+    (override) =>
+      expect(
+        linkedGatewayFromEnv({
+          ...env,
+          ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: JSON.stringify([{ ...pair, ...override }]),
+        }),
+      ).toBeNull(),
+  );
+  it.each(["+18095550111", "+18295550111", "+18495550111"])(
+    "accepts Dominican Republic number %s as business or recipient",
+    (phone) => {
+      for (const drPair of [
+        { ...pair, business: phone },
+        { ...pair, recipient: phone },
+      ]) {
+        const settings = linkedGatewayFromEnv({
+          ...env,
+          ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: JSON.stringify([drPair]),
+        });
+        expect(settings).not.toBeNull();
+        expect(new WhatsAppLinkedGateway(settings!).allowed(drPair)).toBe(true);
+      }
+    },
   );
   it.each(["false", "true", undefined])(
     "enables pairing when PRIVACY_GATEWAY_REQUIRED is %s",
