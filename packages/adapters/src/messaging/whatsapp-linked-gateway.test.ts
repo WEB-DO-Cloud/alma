@@ -8,7 +8,11 @@ import {
   WhatsAppLinkedGateway,
 } from "./whatsapp-linked-gateway.js";
 import type { WhatsAppLinkedInstallations } from "./whatsapp-linked-installations.js";
-import { linkedThread } from "./whatsapp-linked-installations.js";
+import {
+  linkedReplyContact,
+  linkedThread,
+  parseLinkedContactNonce,
+} from "./whatsapp-linked-installations.js";
 import { WhatsAppLinkedMessagingSurface } from "./whatsapp-linked-surface.js";
 
 const pair = {
@@ -89,6 +93,33 @@ describe("authorized linked-device broker boundary", () => {
     expect(gateway.allowed({ ...pair, spaceId: "foreign" })).toBe(false);
     expect(gateway.allowed({ ...pair, userId: "foreign" })).toBe(false);
     expect(gateway.settings.pairs.has(pairKey(pair))).toBe(true);
+  });
+  it("accepts an all-contacts approved pair", () => {
+    const allContacts = { ...pair, recipient: "*" };
+    const settings = linkedGatewayFromEnv({
+      ...env,
+      ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: JSON.stringify([allContacts]),
+    });
+    expect(settings).not.toBeNull();
+    expect(new WhatsAppLinkedGateway(settings!).allowed(allContacts)).toBe(true);
+    expect(
+      linkedGatewayFromEnv({
+        ...env,
+        ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: JSON.stringify([
+          { ...pair, recipient: "*", business: pair.recipient },
+        ]),
+      }),
+    ).not.toBeNull();
+  });
+  it("still rejects a one-to-one pair whose numbers are the same", () => {
+    expect(
+      linkedGatewayFromEnv({
+        ...env,
+        ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: JSON.stringify([
+          { ...pair, recipient: pair.business },
+        ]),
+      }),
+    ).toBeNull();
   });
   it("never returns a stale pairing QR", async () => {
     const fetcher = vi.fn(async () =>
@@ -229,5 +260,135 @@ describe("linked-device routing", () => {
     store.lastInbound.mockResolvedValue(new Date(0));
     await expect(surface.sendToThread(request, context)).rejects.toThrow();
     expect(gateway.send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("all-contacts linked-device routing", () => {
+  const allPair = { ...pair, recipient: "*" };
+  function setupAll() {
+    const row = { ...allPair, id, generation, botId: "bot-a" };
+    const gateway = {
+      settings: linkedGatewayFromEnv({
+        ...env,
+        ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: JSON.stringify([allPair]),
+      })!,
+      status: vi.fn(async () => ({ state: "connected" })),
+      send: vi.fn(async () => ({ handle: "reply" })),
+    };
+    const store = {
+      gateway,
+      load: vi.fn(async () => row),
+      verifyInbound: vi.fn(async () => true),
+      lastInbound: vi.fn(async () => new Date()),
+    };
+    const fallback = {
+      onInbound: vi.fn(),
+      platforms: () => [],
+      sendToThread: vi.fn(),
+    } as unknown as MessagingSurface;
+    const surface = new WhatsAppLinkedMessagingSurface(
+      store as unknown as WhatsAppLinkedInstallations,
+      fallback,
+    );
+    const sink = vi.fn(async () => {});
+    surface.onInbound(sink);
+    function webhook(overrides: object = {}) {
+      const body = JSON.stringify({
+        generation,
+        messageId: "example",
+        from: "+33699999999",
+        fromLabel: "Marie",
+        text: "Hello",
+        sentAt: new Date().toISOString(),
+        ...overrides,
+      });
+      const signature =
+        "sha256=" +
+        createHmac("sha256", env.ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET).update(body).digest("hex");
+      return surface.handleInstallationWebhook(
+        "whatsapp-linked",
+        id,
+        new Request("https://api.example.test", {
+          method: "POST",
+          body,
+          headers: { "x-alma-signature": signature },
+        }),
+      );
+    }
+    return { row, surface, sink, store, gateway, webhook };
+  }
+  it("delivers any contact with sender metadata on a per-contact thread", async () => {
+    const { webhook, sink } = setupAll();
+    expect((await webhook())?.status).toBe(204);
+    expect(sink).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: `${id}:*`,
+        fromLabel: "Marie (+33699999999)",
+        handle: `${id}:+33699999999:example`,
+        threadId: linkedThread(id, "+33699999999"),
+        content: "Marie (+33699999999): Hello",
+      }),
+    );
+  });
+  it("rejects the linked account itself and keeps replies on the contact thread", async () => {
+    const { webhook, sink, surface, gateway, row } = setupAll();
+    expect((await webhook({ from: pair.business }))?.status).toBe(403);
+    expect(sink).not.toHaveBeenCalled();
+    const context = {
+      operationId: "op",
+      traceId: "trace",
+      spaceId: pair.spaceId,
+      userId: pair.userId,
+      botId: row.botId,
+      signal: new AbortController().signal,
+    };
+    await expect(
+      surface.sendToThread(
+        { threadId: linkedThread(id, "*"), body: "Reply", idempotencyKey: "msg:1" },
+        context,
+      ),
+    ).rejects.toThrow();
+    expect(
+      await surface.sendToThread(
+        {
+          threadId: linkedThread(id, "+33699999999"),
+          body: "Reply",
+          idempotencyKey: "msg:2",
+        },
+        context,
+      ),
+    ).toEqual({ handle: `${id}:reply` });
+    expect(gateway.send).toHaveBeenCalledWith(
+      id,
+      row,
+      generation,
+      "Reply",
+      "msg:2",
+      context.signal,
+      "+33699999999",
+    );
+  });
+  it("recovers the reply contact from the inbound message nonce", async () => {
+    expect(
+      parseLinkedContactNonce(`messaging:whatsapp-linked:${id}:+33699999999:example`, id),
+    ).toBe("+33699999999");
+    expect(parseLinkedContactNonce(`messaging:whatsapp-linked:${id}:example`, id)).toBeNull();
+    const prisma = {
+      message: {
+        findUnique: vi.fn(async ({ where }: { where: { id: string } }) =>
+          where.id === "bot-reply"
+            ? { clientNonce: null, runId: "run-1" }
+            : {
+                clientNonce: `messaging:whatsapp-linked:${id}:+33611111111:one`,
+                runId: "run-1",
+              },
+        ),
+      },
+      run: {
+        findUnique: vi.fn(async () => ({ sourceMessageId: "inbound", delegatedFromRunId: null })),
+      },
+    };
+    expect(await linkedReplyContact(prisma as never, id, "bot-reply")).toBe("+33611111111");
+    expect(await linkedReplyContact(prisma as never, id, null)).toBeNull();
   });
 });

@@ -27,6 +27,7 @@ import {
   pruneStaleDeliveryReceipts,
 } from "./messaging-delivery-status.js";
 import { attachmentLoader, fileArtifactId } from "./outbound-files.js";
+import { linkedOutboundThread } from "./whatsapp-linked-installations.js";
 
 /**
  * Margin under vendor consecutive-outbound caps (sendblue enforces one hard):
@@ -732,7 +733,9 @@ export class MessagingOutboundQueue {
         identity.outboundSinceInbound >= MESSAGING_DM_OUTBOUND_CAP
       )
         return { kind: "held" };
-      const threadId = await this.resolveDirectThread(identity, context);
+      const threadId =
+        (await linkedOutboundThread(this.deps.prisma, identity, row.sourceMessageId)) ??
+        (await this.resolveDirectThread(identity, context));
       const invitePair = connectInvitePair(row.idempotencyKey);
       if (invitePair) {
         const result = await this.sendConnectInvite(
@@ -896,10 +899,7 @@ export class MessagingOutboundQueue {
     }
   }
 
-  /**
-   * DM rows address the identity, not a thread: the conversation id is learned from inbound
-   * webhooks and cached, with a provider lookup as fallback for identities that predate it.
-   */
+  /** DM rows use the identity's cached conversation id, or a provider lookup if it is missing. */
   private async resolveDirectThread(
     identity: IdentityRow,
     context: AdapterContext,

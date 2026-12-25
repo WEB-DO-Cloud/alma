@@ -300,11 +300,15 @@ async function prepareDirectEvent(
     // Provider timestamps advance monotonically via a conditional write so concurrent
     // callbacks or delayed replays never regress a reply window.
     const isNotOlder = !existing.lastInboundAt || observedInboundAt >= existing.lastInboundAt;
+    // All-contacts linked devices keep one identity; per-contact reply threads are recovered
+    // from the inbound handle so a later sender cannot steal an earlier reply.
+    const linkedAllContacts =
+      event.provider === "whatsapp-linked" && existing.address.endsWith(":*");
     await deps.prisma.messagingIdentity.update({
       where: { id: existing.id },
       data: {
         outboundSinceInbound: 0,
-        ...(isNotOlder ? { dmThreadId: event.threadId } : {}),
+        ...(isNotOlder && !linkedAllContacts ? { dmThreadId: event.threadId } : {}),
         displayName: senderName(event) ?? undefined,
         ...(releasesHeld ? { capReleaseHandle: event.handle } : {}),
       },

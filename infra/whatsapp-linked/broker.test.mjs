@@ -108,6 +108,111 @@ test("two independently authorized QR sessions, signed inbound and deduplicated 
     await broker.close();
   }
 });
+test("all-contacts sessions deliver any sender and reply only to that contact", async () => {
+  const allPair = { ...pair, recipient: "*" };
+  const records = new Map();
+  const sockets = [];
+  const callbacks = [];
+  const sends = [];
+  const broker = createLinkedBroker({
+    storage: {
+      load: async (key) => structuredClone(records.get(key) ?? null),
+      save: async (key, value) => {
+        records.set(key, structuredClone(value));
+      },
+      remove: async (key) => {
+        records.delete(key);
+      },
+    },
+    pairs: new Set([pairKey(allPair)]),
+    origin: "https://api.example.test",
+    secret,
+    driver: {
+      makeWASocket: () => {
+        const socket = {
+          ev: new EventEmitter(),
+          user: {},
+          sendMessage: async (jid, data) => {
+            sends.push({ jid, data });
+            return { key: { id: "sent" } };
+          },
+          end() {},
+          logout: async () => {},
+        };
+        sockets.push(socket);
+        return socket;
+      },
+      DisconnectReason: { restartRequired: 515 },
+      initAuthCreds: () => ({}),
+      jidDecode: (jid) => {
+        const [user, server] = jid.split("@");
+        return { user, server };
+      },
+      proto: {},
+    },
+    fetcher: async (url, options) => {
+      callbacks.push({ url, options });
+      return new Response(null, { status: 204 });
+    },
+  });
+  try {
+    await broker.execute(id, "start", { ...allPair, generation });
+    sockets[0].user.id = "33123456789@s.whatsapp.net";
+    sockets[0].ev.emit("connection.update", { connection: "open" });
+    const first = {
+      key: { fromMe: false, remoteJid: "33611111111@s.whatsapp.net", id: "one" },
+      pushName: "Ada",
+      messageTimestamp: Date.now() / 1000,
+      message: { conversation: "Hi" },
+    };
+    const second = {
+      key: { fromMe: false, remoteJid: "33622222222@s.whatsapp.net", id: "two" },
+      messageTimestamp: Date.now() / 1000,
+      message: { conversation: "Hello" },
+    };
+    sockets[0].ev.emit("messages.upsert", { type: "notify", messages: [first, second] });
+    for (let n = 0; n < 40 && callbacks.length < 2; n++)
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(callbacks.length, 2);
+    assert.equal(JSON.parse(callbacks[0].options.body).from, "+33611111111");
+    assert.equal(JSON.parse(callbacks[0].options.body).fromLabel, "Ada");
+    assert.equal(JSON.parse(callbacks[1].options.body).from, "+33622222222");
+    await broker.execute(id, "send", {
+      generation,
+      to: "+33611111111",
+      body: "Reply Ada",
+      idempotencyKey: "msg:ada",
+    });
+    await broker.execute(id, "send", {
+      generation,
+      to: "+33622222222",
+      body: "Reply other",
+      idempotencyKey: "msg:other",
+    });
+    assert.deepEqual(
+      sends.map((item) => item.jid),
+      ["33611111111@s.whatsapp.net", "33622222222@s.whatsapp.net"],
+    );
+    await assert.rejects(
+      broker.execute(id, "send", {
+        generation,
+        to: "+33633333333",
+        body: "Nope",
+        idempotencyKey: "msg:unknown",
+      }),
+    );
+    await assert.rejects(
+      broker.execute(id, "send", {
+        generation,
+        to: allPair.business,
+        body: "Nope",
+        idempotencyKey: "msg:self",
+      }),
+    );
+  } finally {
+    await broker.close();
+  }
+});
 test("incorrect business account cannot become connected", async () => {
   const { broker, sockets } = fixture();
   try {

@@ -6,6 +6,11 @@ export const LINKED_PROVIDER = "whatsapp-linked";
 export const LINKED_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const installationIdPattern = /^[a-f0-9]{32}$/u;
 export const phonePattern = /^\+[1-9]\d{7,14}$/u;
+export const recipientPattern = /^(\+[1-9]\d{7,14}|\*)$/u;
+
+export function isAllContactsRecipient(recipient: string): boolean {
+  return recipient === "*";
+}
 
 // Meta's currently published AI-provider markets (reviewed 2026-12-23), plus
 // Dominican Republic NANP area codes. Use only explicit recipient numbers, not
@@ -70,12 +75,19 @@ export const LinkedIncoming = z
     generation: z.string().regex(installationIdPattern),
     messageId: z.string().regex(/^[A-Za-z0-9_.:-]{1,160}$/u),
     from: z.string().regex(phonePattern),
+    fromLabel: z.string().trim().min(1).max(128).optional(),
     text: z.string().trim().min(1).max(16_384),
     sentAt: z.string().datetime(),
   })
   .strict();
 
 type LinkedPair = { business: string; recipient: string; userId: string; spaceId: string };
+
+function approvedLinkedPair(pair: LinkedPair): boolean {
+  if (!eligiblePhone(pair.business) || !pair.userId || !pair.spaceId) return false;
+  if (isAllContactsRecipient(pair.recipient)) return true;
+  return eligiblePhone(pair.recipient) && pair.business !== pair.recipient;
+}
 type LinkedGatewaySettings = {
   origin: string;
   token: string;
@@ -124,7 +136,7 @@ export function linkedGatewayFromEnv(
         z
           .object({
             business: z.string(),
-            recipient: z.string(),
+            recipient: z.string().regex(recipientPattern),
             userId: z.string().min(1),
             spaceId: z.string().min(1),
           })
@@ -133,12 +145,7 @@ export function linkedGatewayFromEnv(
       .max(1000)
       .parse(JSON.parse(env.ALMA_WHATSAPP_LINKED_APPROVED_PAIRS ?? "[]"));
     for (const pair of approved) {
-      if (
-        !eligiblePhone(pair.business) ||
-        !eligiblePhone(pair.recipient) ||
-        pair.business === pair.recipient
-      )
-        return null;
+      if (!approvedLinkedPair(pair)) return null;
       pairs.add(pairKey(pair));
     }
   } catch {
@@ -173,11 +180,7 @@ export class WhatsAppLinkedGateway {
   }
 
   allowed(pair: LinkedPair): boolean {
-    return (
-      eligiblePhone(pair.business) &&
-      eligiblePhone(pair.recipient) &&
-      this.settings.pairs.has(pairKey(pair))
-    );
+    return approvedLinkedPair(pair) && this.settings.pairs.has(pairKey(pair));
   }
 
   private async request(
@@ -243,18 +246,16 @@ export class WhatsAppLinkedGateway {
     body: string,
     idempotencyKey: string,
     signal: AbortSignal,
+    to = pair.recipient,
   ) {
     if (!this.allowed(pair)) throw new Error("WhatsApp pair is not authorized");
+    if (isAllContactsRecipient(pair.recipient)) {
+      if (!phonePattern.test(to) || to === pair.business)
+        throw new Error("WhatsApp linked reply refused");
+    } else if (to !== pair.recipient) throw new Error("WhatsApp linked reply refused");
     return z
       .object({ handle: z.string().min(1).max(160) })
-      .parse(
-        await this.request(
-          id,
-          "send",
-          { generation, to: pair.recipient, body, idempotencyKey },
-          signal,
-        ),
-      );
+      .parse(await this.request(id, "send", { generation, to, body, idempotencyKey }, signal));
   }
 }
 

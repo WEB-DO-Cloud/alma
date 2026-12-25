@@ -120,6 +120,28 @@ describe("Exact WhatsApp linked-device data sources", () => {
       expect(result.expiresAt).toBe(0);
     }
   });
+  it("starts all-contacts pairing without a second phone number", async () => {
+    rpc.mockResolvedValueOnce({
+      id: "device",
+      status: {
+        state: "pairing",
+        qr: "SYNTHETIC_ONLY_QR",
+        expiresAt: new Date(Date.now() + 50_000).toISOString(),
+      },
+    });
+    const result = await whatsappLinkedSources.changeWhatsAppLinked(
+      ["space-a", "start", "", "private", "+33627993951", "*"],
+      store,
+      storage,
+    );
+    expect(result.error).toBe("");
+    expect(rpc).toHaveBeenCalledExactlyOnceWith(
+      store,
+      "messaging/whatsappLinked/start",
+      { botId: "private", business: "+33627993951", recipient: "*" },
+      scope,
+    );
+  });
   it("does not call the pairing endpoint with an invalid number or missing bot", async () => {
     const result = await whatsappLinkedSources.changeWhatsAppLinked(
       ["space-a", "start", "", "", "bad", "+33612345678"],
