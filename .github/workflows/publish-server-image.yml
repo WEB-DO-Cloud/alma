@@ -24,6 +24,7 @@ on:
       - "infra/compose/**"
       - "infra/sandboxes/**"
       - "infra/updater/**"
+      - "infra/whatsapp-linked/**"
       - "patches/**"
       - "**/package.json"
       - "pnpm-lock.yaml"
@@ -76,6 +77,9 @@ jobs:
           - name: computer
             dockerfile: infra/sandboxes/computer/Dockerfile
             context: infra/sandboxes/computer
+          - name: whatsapp-linked
+            dockerfile: infra/whatsapp-linked/Dockerfile
+            context: .
     steps:
       - id: repo
         # Image names must be lowercase; a repository's owner or name may not be.
@@ -156,7 +160,7 @@ jobs:
             exit 0
           fi
           repo_lower="${REPO,,}"
-          for name in app updater computer; do
+          for name in app updater computer whatsapp-linked; do
             revisions="$(docker buildx imagetools inspect "ghcr.io/${repo_lower}/${name}:edge" \
               --format '{{range .Image}}{{or (index .Config.Labels "org.opencontainers.image.revision") "missing"}}{{println}}{{end}}' 2>/dev/null \
               | tr '[:upper:]' '[:lower:]' | sort -u || true)"
@@ -188,7 +192,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [app, updater, computer]
+        name: [app, updater, computer, whatsapp-linked]
         arch: [amd64, arm64]
         include:
           # Only the updater image contains the Docker CLI; the application image stays unprivileged.
@@ -202,6 +206,9 @@ jobs:
           - name: computer
             dockerfile: infra/sandboxes/computer/Dockerfile
             context: infra/sandboxes/computer
+          - name: whatsapp-linked
+            dockerfile: infra/whatsapp-linked/Dockerfile
+            context: .
           - arch: amd64
             runner: ubuntu-latest
           - arch: arm64
@@ -253,6 +260,7 @@ jobs:
       app: ${{ steps.depot.outputs.app }}
       updater: ${{ steps.depot.outputs.updater }}
       computer: ${{ steps.depot.outputs.computer }}
+      whatsapp-linked: ${{ steps.depot.outputs.whatsapp-linked }}
     concurrency:
       group: publish-image-${{ matrix.name }}
       cancel-in-progress: false
@@ -270,6 +278,9 @@ jobs:
           - name: computer
             dockerfile: infra/sandboxes/computer/Dockerfile
             context: infra/sandboxes/computer
+          - name: whatsapp-linked
+            dockerfile: infra/whatsapp-linked/Dockerfile
+            context: .
     steps:
       - id: repo
         # Image names must be lowercase; a repository's owner or name may not be.
@@ -366,6 +377,7 @@ jobs:
           - name: app
           - name: updater
           - name: computer
+          - name: whatsapp-linked
     steps:
       - id: repo
         # Image names must be lowercase; a repository's owner or name may not be.

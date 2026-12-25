@@ -176,9 +176,10 @@ this repository that is:
 
 | Image                             | Contents                                                                |
 | --------------------------------- | ----------------------------------------------------------------------- |
-| `ghcr.io/web-do-cloud/alma/app`      | api, worker, web, and sandbox supervisor — one image, multiple commands |
-| `ghcr.io/web-do-cloud/alma/computer` | Linux desktop used as each bot computer                                 |
-| `ghcr.io/web-do-cloud/alma/updater`  | the updater sidecar, plus the Docker CLI                                |
+| `ghcr.io/web-do-cloud/alma/app`              | api, worker, web, and sandbox supervisor — one image, multiple commands |
+| `ghcr.io/web-do-cloud/alma/computer`         | Linux desktop used as each bot computer                                 |
+| `ghcr.io/web-do-cloud/alma/updater`          | the updater sidecar, plus the Docker CLI                                |
+| `ghcr.io/web-do-cloud/alma/whatsapp-linked`  | optional WhatsApp linked-device QR broker                               |
 
 `infra/compose/docker-compose.images.yml` is the no-checkout path for those app and computer tags
 plus Postgres. The supervisor runs from the app image on the internal network only (not a separate
