@@ -36,11 +36,14 @@ and [Baileys upstream](https://github.com/WhiskeySockets/Baileys).
 
 The web/desktop settings show **WhatsApp linked devices** under Messaging.
 An authorized messaging administrator chooses an owned private bot and
-enters the two pre-approved E.164 numbers. The broker generates a short-lived
-QR code to scan in WhatsApp Business → Linked devices. Refresh status after
-scanning; reconnect on a transient outage. Multiple Business numbers each
-use an independent installation and a distinct private bot: the existing
-single-identity-per-bot/user constraint prevents cross-account reply fan-out.
+enters the pre-approved WhatsApp number. Pairing can keep the original
+one-to-one rule (one approved contact number) or use all-contacts mode
+(`recipient: "*"`) so every contact who messages that linked account reaches
+the bot. The broker generates a short-lived QR code to scan in WhatsApp →
+Linked devices. Refresh status after scanning; reconnect on a transient
+outage. Multiple linked numbers each use an independent installation and a
+distinct private bot: the existing single-identity-per-bot/user constraint
+prevents cross-account reply fan-out.
 To change bots, revoke the installation and pair a new one. Mobile lists the
 connections and directs setup/management to web or desktop. Exact also provides
 QR pairing, status, reconnect and revoke under Settings → Messaging.
@@ -57,7 +60,7 @@ broker's protected environment**, never in a client or checked-in .env:
 | --- | --- |
 | `ALMA_WHATSAPP_LINKED_ENABLED` | Must be `true`; default off |
 | `ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF` | Documented provider/account and market approval reference |
-| `ALMA_WHATSAPP_LINKED_APPROVED_PAIRS` | JSON array of exact business and personal numbers, ALMA user and Space IDs. Example format: `[{"business":"+33123456789","recipient":"+33612345678","userId":"EXAMPLE_USER","spaceId":"EXAMPLE_SPACE"}]` (fictional, not authorized numbers) |
+| `ALMA_WHATSAPP_LINKED_APPROVED_PAIRS` | JSON array of exact linked numbers, ALMA user and Space IDs. One-to-one example: `[{"business":"+33123456789","recipient":"+33612345678","userId":"EXAMPLE_USER","spaceId":"EXAMPLE_SPACE"}]`. All-contacts example: `[{"business":"+33627993951","recipient":"*","userId":"EXAMPLE_USER","spaceId":"EXAMPLE_SPACE"}]` (fictional, not authorized numbers) |
 | `ALMA_WHATSAPP_LINKED_GATEWAY_URL` | Broker origin for API and worker. HTTPS, or HTTP on a Compose service name such as `http://whatsapp-linked:4318` |
 | `ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN` | Independently generated >=32-character bearer token |
 | `ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET` | Separate >=32-character callback HMAC secret |
@@ -82,10 +85,13 @@ WhatsApp sessions; after a crash verify the old process is gone before removing
 a stale lock. A process restart requires manual reconnect. No socket starts
 until an authorized pairing/reconnect call.
 
-The broker accepts only new, text-only DMs from the exact pre-approved
-personal number, confirms that the linked account phone matches the approved
-Business number, ignores history, groups, media and own messages, and
-reserves message IDs and outbound idempotency keys before delivery.
+The broker accepts only new, text-only DMs, confirms that the linked account
+phone matches the approved number, ignores history, groups, media, WhatsApp
+status broadcasts and own messages, and reserves message IDs and outbound
+idempotency keys before delivery. One-to-one pairs still accept only the
+approved contact. All-contacts pairs accept any contact on that account,
+keep the sender phone and display name, and send each reply only to the
+contact whose inbound message started it.
 Ambiguous outcomes are not automatically resent. ALMA verifies the signed
 callback, generation, owner, Space, bot and sender; no external identity is
 auto-provisioned. Reply delivery uses the normal ALMA chat path, with a

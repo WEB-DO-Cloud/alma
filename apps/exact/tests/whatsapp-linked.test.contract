@@ -62,7 +62,7 @@ test "Exact reconnects, hides a closed QR and revokes only the selected installa
   clock data
   clock settle
   expect tree missing "wa-linked-status-existing"
-  expect text "wa-linked-warning" == "ALMA disconnected. Unlink the device from WhatsApp Business too."
+  expect text "wa-linked-warning" == "ALMA disconnected. Unlink the device from WhatsApp too."
 
 test "Pairing is unavailable without operator approval"
   answer fetch "https://rakazo.test/rpc/messaging/whatsappLinked/list" with 200 {"json":{"available":false,"connections":[]}}

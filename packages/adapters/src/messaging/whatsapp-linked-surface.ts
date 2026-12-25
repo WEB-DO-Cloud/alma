@@ -6,19 +6,27 @@ import type {
   MessagingSendResult,
   MessagingSurface,
 } from "@rakazo/adapter-kit";
+import { sanitizeMessagingLabel } from "@rakazo/core";
 import { whatsappOutbound } from "../providers/messaging/whatsapp/whatsapp-messaging.js";
 import {
   installationIdPattern,
+  isAllContactsRecipient,
   LINKED_PROVIDER,
   LINKED_WINDOW_MS,
   LinkedIncoming,
+  phonePattern,
   verifyLinkedSignature,
 } from "./whatsapp-linked-gateway.js";
 import type {
   LinkedInstallation,
   WhatsAppLinkedInstallations,
 } from "./whatsapp-linked-installations.js";
-import { linkedAddress, linkedThread } from "./whatsapp-linked-installations.js";
+import {
+  linkedAddress,
+  linkedInboundHandle,
+  linkedThread,
+  parseLinkedContactThread,
+} from "./whatsapp-linked-installations.js";
 
 const descriptor: MessagingPlatformDescriptor = {
   provider: LINKED_PROVIDER,
@@ -121,8 +129,13 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
     }
     if (!event.success) return new Response(null, { status: 400 });
     const row = await this.store.load(id);
-    if (!row || event.data.generation !== row.generation || event.data.from !== row.recipient)
+    if (!row || event.data.generation !== row.generation)
       return new Response(null, { status: 403 });
+    const allContacts = isAllContactsRecipient(row.recipient);
+    if (allContacts) {
+      if (!phonePattern.test(event.data.from) || event.data.from === row.business)
+        return new Response(null, { status: 403 });
+    } else if (event.data.from !== row.recipient) return new Response(null, { status: 403 });
     const sentAt = new Date(event.data.sentAt);
     if (!isRecent(sentAt)) return new Response(null, { status: 204 });
     if (!this.sink) return new Response(null, { status: 503 });
@@ -131,18 +144,20 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
       return new Response(null, { status: 403 });
     if (!(await this.store.verifyInbound(row, sentAt))) return new Response(null, { status: 403 });
     const address = linkedAddress(id, row.recipient);
+    const sender = allContacts ? event.data.from : row.recipient;
+    const fromLabel = allContacts ? linkedSenderLabel(event.data.from, event.data.fromLabel) : null;
     await this.sink({
       type: "message",
       provider: LINKED_PROVIDER,
-      handle: `${id}:${event.data.messageId}`,
+      handle: linkedInboundHandle(id, event.data.messageId, allContacts ? sender : undefined),
       sentAt,
-      threadId: linkedThread(id, row.recipient),
+      threadId: linkedThread(id, sender),
       isDirect: true,
       from: address,
-      fromLabel: null,
+      fromLabel,
       channelName: null,
       participants: [address],
-      content: event.data.text,
+      content: fromLabel ? `${fromLabel}: ${event.data.text}` : event.data.text,
       mediaUrl: null,
       workspaceId: id,
       installationId: id,
@@ -159,7 +174,11 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
   ): Promise<LinkedInstallation | null> {
     const id = address.slice(0, 32);
     const row = await this.store.load(id);
-    if (!row || address !== linkedAddress(id, row.recipient)) return null;
+    if (!row) return null;
+    if (isAllContactsRecipient(row.recipient)) {
+      const contact = parseLinkedContactThread(`${prefix}${address}`, id);
+      if (address !== linkedAddress(id, row.recipient) && !contact) return null;
+    } else if (address !== linkedAddress(id, row.recipient)) return null;
     if (
       context &&
       (row.userId !== context.userId ||
@@ -193,6 +212,14 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
       request.body.length > 4096
     )
       throw new Error("WhatsApp linked reply refused");
+    const recipient = parseLinkedContactThread(request.threadId, row.id);
+    const to =
+      recipient && !isAllContactsRecipient(recipient)
+        ? recipient
+        : isAllContactsRecipient(row.recipient)
+          ? null
+          : row.recipient;
+    if (!to) throw new Error("WhatsApp linked reply refused");
     const result = await this.store.gateway.send(
       row.id,
       row,
@@ -200,6 +227,7 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
       request.body,
       request.idempotencyKey,
       context.signal,
+      to,
     );
     return { handle: `${row.id}:${result.handle}` };
   }
@@ -210,10 +238,16 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
     const row = await this.resolve(address, context);
     if (!row || !isRecent(await this.store.lastInbound(row)))
       throw new Error("WhatsApp linked reply refused");
-    return linkedThread(row.id, row.recipient);
+    const recipient = parseLinkedContactThread(`${prefix}${address}`, row.id);
+    return linkedThread(row.id, recipient ?? row.recipient);
   }
 
   async acknowledge(threadId: string, handle: string, context: AdapterContext) {
     if (!threadId.startsWith(prefix)) await this.fallback.acknowledge(threadId, handle, context);
   }
+}
+
+function linkedSenderLabel(phone: string, name?: string) {
+  const label = name ? sanitizeMessagingLabel(name) : "";
+  return label ? `${label} (${phone})` : phone;
 }

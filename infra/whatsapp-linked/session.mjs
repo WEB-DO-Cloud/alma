@@ -6,6 +6,8 @@ import { join } from "node:path";
 
 export const idPattern = /^[a-f0-9]{32}$/u;
 export const phonePattern = /^\+[1-9]\d{7,14}$/u;
+export const allContactsRecipient = "*";
+export const isAllContacts = (recipient) => recipient === allContactsRecipient;
 export const windowMs = 86_400_000;
 export const recent = (ms, now = Date.now()) =>
   Number.isFinite(ms) && ms <= now + 60_000 && ms > now - windowMs;
@@ -97,17 +99,39 @@ export function senderPhone(jid, decode) {
   const phone = "+" + value.user;
   return phonePattern.test(phone) ? phone : null;
 }
-export function inboundMessage(message, recipient, decode, now = Date.now()) {
-  if (message.key?.fromMe !== false || senderPhone(message.key.remoteJid, decode) !== recipient)
-    return null;
+function inboundSender(message, decode) {
+  return (
+    senderPhone(message.key?.remoteJid, decode) ?? senderPhone(message.key?.remoteJidAlt, decode)
+  );
+}
+function ignoredChat(jid) {
+  return (
+    typeof jid !== "string" ||
+    jid === "status@broadcast" ||
+    jid.endsWith("@broadcast") ||
+    jid.endsWith("@g.us")
+  );
+}
+export function inboundMessage(message, recipient, decode, now = Date.now(), business) {
+  if (message.key?.fromMe !== false || ignoredChat(message.key.remoteJid)) return null;
+  const from = inboundSender(message, decode);
+  if (!from) return null;
+  if (isAllContacts(recipient)) {
+    if (business && from === business) return null;
+  } else if (from !== recipient) return null;
   if (!/^[A-Za-z0-9_.:-]{1,160}$/u.test(message.key.id ?? "")) return null;
   const timestamp = Number(message.messageTimestamp) * 1000;
   if (!recent(timestamp, now)) return null;
   const text = message.message?.conversation ?? message.message?.extendedTextMessage?.text;
   if (typeof text !== "string" || !text.trim() || text.length > 16_384) return null;
+  const fromLabel =
+    typeof message.pushName === "string" && message.pushName.trim()
+      ? message.pushName.trim().slice(0, 128)
+      : undefined;
   return {
     messageId: message.key.id,
-    from: recipient,
+    from,
+    ...(fromLabel ? { fromLabel } : {}),
     text: text.trim(),
     sentAt: new Date(timestamp).toISOString(),
   };

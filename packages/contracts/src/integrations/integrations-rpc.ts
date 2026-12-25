@@ -483,7 +483,7 @@ export const integrationsRpc = {
           z.object({
             botId: Id,
             business: z.string().regex(/^\+[1-9]\d{7,14}$/u),
-            recipient: z.string().regex(/^\+[1-9]\d{7,14}$/u),
+            recipient: z.string().regex(/^(\+[1-9]\d{7,14}|\*)$/u),
           }),
         )
         .output(z.object({ id: Id, status: WhatsAppLinkedStatusSchema })),

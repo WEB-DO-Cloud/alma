@@ -3,7 +3,9 @@ import {
   digest,
   idPattern,
   inboundMessage,
+  isAllContacts,
   pairKey,
+  phonePattern,
   recent,
   Serial,
   senderPhone,
@@ -45,7 +47,13 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
   async function deliver(id, session, message) {
     if (live.get(id) !== session || session.state !== "connected" || !allowed(session.data.pair))
       return;
-    const payload = inboundMessage(message, session.data.pair.recipient, jidDecode);
+    const payload = inboundMessage(
+      message,
+      session.data.pair.recipient,
+      jidDecode,
+      Date.now(),
+      session.data.pair.business,
+    );
     if (!payload) return;
     // Do not forward history, group, media, own messages or callbacks from a retired socket.
     const seen = digest(payload.messageId);
@@ -54,6 +62,11 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
     // The user can resend a failed message; no silent automatic retry.
     session.data.received[seen] = Date.parse(payload.sentAt);
     session.data.lastInbound = Math.max(session.data.lastInbound ?? 0, Date.parse(payload.sentAt));
+    session.data.lastInboundBySender ??= {};
+    session.data.lastInboundBySender[payload.from] = Math.max(
+      session.data.lastInboundBySender[payload.from] ?? 0,
+      Date.parse(payload.sentAt),
+    );
     for (const [hash, date] of Object.entries(session.data.received))
       if (!recent(date)) delete session.data.received[hash];
     await write(id, session.data);
@@ -228,11 +241,20 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
     }
     if (!data || !allowed(data.pair)) throw new Error("Unknown session");
     if (name === "status") return visible(existing);
+    const allContacts = isAllContacts(data.pair.recipient);
+    const replyWindow = allContacts
+      ? data.lastInboundBySender?.[body.to]
+      : data.lastInbound;
+    const allowedRecipient = allContacts
+      ? phonePattern.test(body.to) &&
+        body.to !== data.pair.business &&
+        recent(data.lastInboundBySender?.[body.to])
+      : body.to === data.pair.recipient && recent(data.lastInbound);
     if (
       name !== "send" ||
       existing?.state !== "connected" ||
-      !recent(data.lastInbound) ||
-      body.to !== data.pair.recipient ||
+      !allowedRecipient ||
+      !recent(replyWindow) ||
       typeof body.body !== "string" ||
       !body.body.trim() ||
       body.body.length > 4096 ||

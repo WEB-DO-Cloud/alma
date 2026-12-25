@@ -7,12 +7,18 @@ import { IsolationError, isUniqueViolation, runAsSystem } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
 import type { WhatsAppLinkedGateway } from "./whatsapp-linked-gateway.js";
-import { installationIdPattern, LINKED_PROVIDER, phonePattern } from "./whatsapp-linked-gateway.js";
+import {
+  installationIdPattern,
+  isAllContactsRecipient,
+  LINKED_PROVIDER,
+  phonePattern,
+  recipientPattern,
+} from "./whatsapp-linked-gateway.js";
 
 const credentials = z.object({
   generation: z.string().regex(installationIdPattern),
   business: z.string().regex(phonePattern),
-  recipient: z.string().regex(phonePattern),
+  recipient: z.string().regex(recipientPattern),
 });
 export type LinkedInstallation = z.infer<typeof credentials> & {
   id: string;
@@ -23,6 +29,83 @@ export type LinkedInstallation = z.infer<typeof credentials> & {
 export const linkedAddress = (id: string, recipient: string) => `${id}:${recipient}`;
 export const linkedThread = (id: string, recipient: string) =>
   `${LINKED_PROVIDER}~${linkedAddress(id, recipient)}`;
+export const linkedInboundHandle = (id: string, messageId: string, sender?: string) =>
+  sender ? `${id}:${sender}:${messageId}` : `${id}:${messageId}`;
+
+function parseLinkedContactHandle(handle: string, installationId: string): string | null {
+  const prefix = `${installationId}:`;
+  if (!handle.startsWith(prefix)) return null;
+  const rest = handle.slice(prefix.length);
+  if (!rest.startsWith("+")) return null;
+  const colon = rest.indexOf(":");
+  if (colon < 0) return null;
+  const phone = rest.slice(0, colon);
+  return phonePattern.test(phone) ? phone : null;
+}
+
+export function parseLinkedContactNonce(
+  clientNonce: string | null | undefined,
+  installationId: string,
+): string | null {
+  const prefix = `messaging:${LINKED_PROVIDER}:`;
+  if (!clientNonce?.startsWith(prefix)) return null;
+  return parseLinkedContactHandle(clientNonce.slice(prefix.length), installationId);
+}
+
+export function parseLinkedContactThread(threadId: string, installationId: string): string | null {
+  const prefix = `${LINKED_PROVIDER}~${installationId}:`;
+  if (!threadId.startsWith(prefix)) return null;
+  const recipient = threadId.slice(prefix.length);
+  return phonePattern.test(recipient) || isAllContactsRecipient(recipient) ? recipient : null;
+}
+
+/** Resolve the WhatsApp contact a linked-device reply belongs to from the originating inbound. */
+export async function linkedReplyContact(
+  prisma: PrismaClient,
+  installationId: string,
+  sourceMessageId: string | null,
+): Promise<string | null> {
+  let messageId = sourceMessageId;
+  const visited = new Set<string>();
+  for (let depth = 0; messageId && depth < 8; depth += 1) {
+    if (visited.has(messageId)) return null;
+    visited.add(messageId);
+    const message = await prisma.message.findUnique({
+      where: { id: messageId },
+      select: { clientNonce: true, runId: true },
+    });
+    const phone = parseLinkedContactNonce(message?.clientNonce, installationId);
+    if (phone) return phone;
+    if (!message?.runId) return null;
+    const run = await prisma.run.findUnique({
+      where: { id: message.runId },
+      select: { sourceMessageId: true, delegatedFromRunId: true },
+    });
+    if (run?.sourceMessageId && run.sourceMessageId !== messageId) {
+      messageId = run.sourceMessageId;
+      continue;
+    }
+    if (!run?.delegatedFromRunId) return null;
+    const origin = await prisma.run.findUnique({
+      where: { id: run.delegatedFromRunId },
+      select: { sourceMessageId: true },
+    });
+    messageId = origin?.sourceMessageId ?? null;
+  }
+  return null;
+}
+
+export async function linkedOutboundThread(
+  prisma: PrismaClient,
+  identity: { provider: string; address: string },
+  sourceMessageId: string | null,
+): Promise<string | null> {
+  if (identity.provider !== LINKED_PROVIDER || !identity.address.endsWith(":*")) return null;
+  const installationId = identity.address.slice(0, 32);
+  const contact = await linkedReplyContact(prisma, installationId, sourceMessageId);
+  if (!contact) throw new Error("WhatsApp linked reply refused");
+  return linkedThread(installationId, contact);
+}
 
 export class WhatsAppLinkedInstallations {
   constructor(

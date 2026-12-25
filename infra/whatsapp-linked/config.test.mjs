@@ -71,6 +71,17 @@ test("broker accepts Dominican Republic numbers as business or recipient", () =>
   }
 });
 
+test("broker accepts an all-contacts approved pair", () => {
+  assert.equal(
+    parseApprovedPairs(
+      JSON.stringify([
+        { business: "+33627993951", recipient: "*", userId: "user-a", spaceId: "space-a" },
+      ]),
+    ).size,
+    1,
+  );
+});
+
 test("broker rejects non-eligible +1 area codes", () => {
   for (const pair of [
     { business: "+12125550111", recipient: "+33612345678", userId: "user-a", spaceId: "space-a" },

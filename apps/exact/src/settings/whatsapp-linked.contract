@@ -44,6 +44,7 @@ component WhatsAppLinkedPane
   state botId = ""
   state business = ""
   state recipient = ""
+  state audience = "one"
   state panelOpen = false
   state revokeId = ""
   state expired = false
@@ -63,6 +64,7 @@ component WhatsAppLinkedPane
     botId = ""
     business = ""
     recipient = ""
+    audience = "one"
     panelOpen = false
     revokeId = ""
     expired = false
@@ -76,12 +78,19 @@ component WhatsAppLinkedPane
     botId = ""
     business = ""
     recipient = ""
+    audience = "one"
   action pickBot(id: string)
     botId = id
   action editBusiness(value: string)
     business = value
   action editRecipient(value: string)
     recipient = value
+  action pickAudience(value: string)
+    audience = value
+    if value == "all"
+      recipient = "*"
+    else if recipient == "*"
+      recipient = ""
   action keepEditing
     formOpen = true
   action cancelForm
@@ -89,6 +98,7 @@ component WhatsAppLinkedPane
     panelOpen = false
     business = ""
     recipient = ""
+    audience = "one"
   action start
     if current and linked.available and formShown and not busy and botId != "" and business != "" and recipient != ""
       panelOpen = true
@@ -106,6 +116,7 @@ component WhatsAppLinkedPane
       formOpen = false
       business = ""
       recipient = ""
+      audience = "one"
   action closePanel
     panelOpen = false
     expired = true
@@ -150,7 +161,7 @@ component WhatsAppLinkedPane
               SettingsButton(label="Revoke", kind="secondary", enabled=(not busy), press=askRevoke(connection.id), testId=`wa-linked-revoke-${connection.id}`)
         if linked.available
           column padding=16 gap=8
-            text "One private bot per approved Business number. Replies only to the approved personal number." color="muted-foreground" font="-exact-footnote"
+            text "One private bot per approved WhatsApp number. Replies stay with the contact who wrote." color="muted-foreground" font="-exact-footnote"
             if linked.bots.length == 0
               text "Create an unlinked private bot in this Space first." color="muted-foreground" testId="wa-linked-needs-bot"
             else if not formShown
@@ -161,12 +172,17 @@ component WhatsAppLinkedPane
                 option "Choose a bot" value=""
                 for bot in linked.bots key=bot.id
                   option bot.name value=bot.id
-              FieldLabel(label="Approved Business number")
-              TextField(value=business, label="Business number", placeholder="+33123456789", kind="tel", align="left", limit=16, focus=false, disabled=busy, edit=editBusiness, submit=keepEditing, testId="wa-linked-business-input")
-              FieldLabel(label="Approved personal number")
-              TextField(value=recipient, label="Personal number", placeholder="+33612345678", kind="tel", align="left", limit=16, focus=false, disabled=busy, edit=editRecipient, submit=keepEditing, testId="wa-linked-recipient-input")
+              FieldLabel(label="WhatsApp number")
+              TextField(value=business, label="WhatsApp number", placeholder="+33123456789", kind="tel", align="left", limit=16, focus=false, disabled=busy, edit=editBusiness, submit=keepEditing, testId="wa-linked-business-input")
+              FieldLabel(label="Who can message")
+              select value=audience change=pickAudience disabled=busy aria-label="Who can message" testId="wa-linked-audience"
+                option "One contact" value="one"
+                option "All contacts" value="all"
+              if audience != "all"
+                FieldLabel(label="Contact number")
+                TextField(value=recipient, label="Contact number", placeholder="+33612345678", kind="tel", align="left", limit=16, focus=false, disabled=busy, edit=editRecipient, submit=keepEditing, testId="wa-linked-recipient-input")
               row gap=8 flex-wrap="wrap"
-                SettingsButton(label="Generate QR code", kind="primary", enabled=(not busy and botId != "" and business != "" and recipient != ""), press=start, testId="wa-linked-start")
+                SettingsButton(label="Generate QR code", kind="primary", enabled=(not busy and botId != "" and business != "" and (audience == "all" or recipient != "")), press=start, testId="wa-linked-start")
                 SettingsButton(label="Cancel", kind="secondary", enabled=(not busy), press=cancelForm, testId="wa-linked-cancel")
         if busy and scope == spaceId
           row padding=16 justify-content="center"
@@ -178,7 +194,7 @@ component WhatsAppLinkedPane
             else if result.warning != ""
               SettingsError(message=result.warning, testId="wa-linked-warning")
             else if qrShown
-              text "In WhatsApp Business, open Linked devices and scan this code."
+              text "In WhatsApp, open Linked devices and scan this code."
               svg width=220 height=220 viewBox=result.frame aria-label="WhatsApp pairing QR code" testId="wa-linked-qr"
                 rect x=0 y=0 width=result.modules height=result.modules fill="white"
                 path d=result.path fill="black"
@@ -197,7 +213,7 @@ component WhatsAppLinkedPane
     dialog id="wa-linked-revoke" aria-label="Revoke WhatsApp connection?" padding=16 border-radius="radius.sheet"
       column gap=16
         text "Revoke WhatsApp connection?" role="heading"
-        text "This disconnects ALMA from the selected Business number."
+        text "This disconnects ALMA from the selected WhatsApp number."
         row gap=8 justify-content="end"
           SettingsButton(label="Cancel", kind="secondary", enabled=true, press=cancelRevoke, testId="wa-linked-revoke-cancel")
           SettingsButton(label="Revoke", kind="destructive", enabled=(not busy), press=confirmRevoke, testId="wa-linked-revoke-confirm")

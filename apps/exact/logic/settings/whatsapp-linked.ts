@@ -99,12 +99,19 @@ export const whatsappLinkedSources: Pick<
       switch (kind) {
         case "start": {
           const number = /^\+[1-9]\d{7,14}$/u;
-          if (!botId || !number.test(business.trim()) || !number.test(recipient.trim()))
-            throw new Refusal("Choose a private bot and enter both international phone numbers.");
+          const recipientValue = recipient.trim();
+          if (
+            !botId ||
+            !number.test(business.trim()) ||
+            (recipientValue !== "*" && !number.test(recipientValue))
+          )
+            throw new Refusal(
+              "Choose a private bot and enter the WhatsApp number, plus a contact number unless every contact is allowed.",
+            );
           const started = await rpc(
             store,
             "messaging/whatsappLinked/start",
-            { botId, business: business.trim(), recipient: recipient.trim() },
+            { botId, business: business.trim(), recipient: recipientValue },
             options,
           );
           result.id = started.id;
@@ -121,7 +128,7 @@ export const whatsappLinkedSources: Pick<
           const removed = await rpc(store, "messaging/whatsappLinked/remove", { id }, options);
           result.state = "revoked";
           if (!removed.remoteRevoked)
-            result.warning = "ALMA disconnected. Unlink the device from WhatsApp Business too.";
+            result.warning = "ALMA disconnected. Unlink the device from WhatsApp too.";
           return;
         }
         default:

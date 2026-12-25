@@ -69,6 +69,66 @@ test("only approved live text DMs can enter ALMA", () => {
   );
   assert.equal(senderPhone("33612345678:1@s.whatsapp.net", decode), recipient);
 });
+test("all-contacts mode accepts any live DM and ignores status, groups and the linked account", () => {
+  const now = Date.now();
+  const message = {
+    key: { fromMe: false, remoteJid: "33699999999@s.whatsapp.net", id: "sample" },
+    pushName: "Marie",
+    messageTimestamp: now / 1000,
+    message: { conversation: "Hello" },
+  };
+  const accepted = inboundMessage(message, "*", decode, now, "+33627993951");
+  assert.equal(accepted.from, "+33699999999");
+  assert.equal(accepted.fromLabel, "Marie");
+  assert.equal(accepted.text, "Hello");
+  assert.equal(
+    inboundMessage(
+      { ...message, key: { ...message.key, remoteJid: "status@broadcast" } },
+      "*",
+      decode,
+      now,
+      "+33627993951",
+    ),
+    null,
+  );
+  assert.equal(
+    inboundMessage(
+      { ...message, key: { ...message.key, remoteJid: "33699999999@g.us" } },
+      "*",
+      decode,
+      now,
+      "+33627993951",
+    ),
+    null,
+  );
+  assert.equal(
+    inboundMessage(
+      { ...message, key: { ...message.key, remoteJid: "33627993951@s.whatsapp.net" } },
+      "*",
+      decode,
+      now,
+      "+33627993951",
+    ),
+    null,
+  );
+  assert.equal(
+    inboundMessage(
+      {
+        ...message,
+        key: {
+          ...message.key,
+          remoteJid: "abcd@lid",
+          remoteJidAlt: "33699999999@s.whatsapp.net",
+        },
+      },
+      "*",
+      decode,
+      now,
+      "+33627993951",
+    ).from,
+    "+33699999999",
+  );
+});
 test("Dominican Republic NANP numbers are eligible; other +1 area codes are not", () => {
   for (const phone of ["+18095550111", "+18295550111", "+18495550111"]) {
     assert.equal(eligible(phone), true);

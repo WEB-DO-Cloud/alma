@@ -1,7 +1,16 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useTimeout } from "@rakazo/chat-ui/hooks";
 import type { WhatsAppLinkedStatus } from "@rakazo/contracts";
-import { Button, Field, FieldLabel, Input, OptionSelect, toast } from "@rakazo/ui-web";
+import {
+  Button,
+  Field,
+  FieldLabel,
+  Input,
+  OptionSelect,
+  ToggleGroup,
+  ToggleGroupItem,
+  toast,
+} from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { QrCode } from "../../../components/QrCode";
@@ -23,6 +32,7 @@ export function WhatsAppLinkedSection({
   const [botId, setBotId] = useState("");
   const [business, setBusiness] = useState("");
   const [recipient, setRecipient] = useState("");
+  const [allContacts, setAllContacts] = useState(false);
   const [pairing, setPairing] = useState<{ id: string; status: WhatsAppLinkedStatus } | null>(null);
   const expiry = pairing?.status.expiresAt;
   const expireIn = useMemo(
@@ -123,11 +133,11 @@ export function WhatsAppLinkedSection({
             />
           ))}
           <SettingsRow
-            label={<Trans>Add a WhatsApp Business linked device</Trans>}
+            label={<Trans>Add a WhatsApp linked device</Trans>}
             description={
               <Trans>
-                One private bot per authorized business number. Replies only to the approved
-                personal number.
+                One private bot per authorized WhatsApp number. Replies stay with the contact who
+                wrote.
               </Trans>
             }
             control={
@@ -138,6 +148,7 @@ export function WhatsAppLinkedSection({
                 onClick={() => {
                   setOpen(!open);
                   setBotId(bots[0]?.id ?? "");
+                  setAllContacts(false);
                   setPairing(null);
                 }}
               >
@@ -156,28 +167,51 @@ export function WhatsAppLinkedSection({
                 />
               </Field>
               <Field>
-                <FieldLabel>{t`Approved business number (international format)`}</FieldLabel>
+                <FieldLabel>{t`WhatsApp number (international format)`}</FieldLabel>
                 <Input value={business} onChange={(event) => setBusiness(event.target.value)} />
               </Field>
               <Field>
-                <FieldLabel>{t`Approved personal number (international format)`}</FieldLabel>
-                <Input value={recipient} onChange={(event) => setRecipient(event.target.value)} />
+                <FieldLabel>{t`Who can message`}</FieldLabel>
+                <ToggleGroup
+                  variant="segmented"
+                  size="sm"
+                  spacing={1}
+                  value={[allContacts ? "all" : "one"]}
+                  onValueChange={(values) => {
+                    const next = values[0];
+                    if (next === "all" || next === "one") setAllContacts(next === "all");
+                  }}
+                >
+                  <ToggleGroupItem value="one">
+                    <Trans>One contact</Trans>
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="all">
+                    <Trans>All contacts</Trans>
+                  </ToggleGroupItem>
+                </ToggleGroup>
               </Field>
+              {allContacts ? null : (
+                <Field>
+                  <FieldLabel>{t`Contact number (international format)`}</FieldLabel>
+                  <Input value={recipient} onChange={(event) => setRecipient(event.target.value)} />
+                </Field>
+              )}
               <Button
                 size="sm"
-                disabled={busy || !botId || !business || !recipient}
+                disabled={busy || !botId || !business || (!allContacts && !recipient)}
                 onClick={() =>
                   act(async (rpc) => {
                     setPairing(
                       await rpc.messaging.whatsappLinked.start({
                         botId,
                         business: business.trim(),
-                        recipient: recipient.trim(),
+                        recipient: allContacts ? "*" : recipient.trim(),
                       }),
                     );
                     setOpen(false);
                     setRecipient("");
                     setBusiness("");
+                    setAllContacts(false);
                   })
                 }
               >
@@ -190,7 +224,7 @@ export function WhatsAppLinkedSection({
               {pairing.status.state === "pairing" ? (
                 <>
                   <p>
-                    <Trans>In WhatsApp Business, open Linked devices and scan this code.</Trans>
+                    <Trans>In WhatsApp, open Linked devices and scan this code.</Trans>
                   </p>
                   {pairing.status.qr ? (
                     <QrCode

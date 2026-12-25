@@ -1,4 +1,4 @@
-import { eligible, pairKey } from "./session.mjs";
+import { eligible, isAllContacts, pairKey } from "./session.mjs";
 
 /** HTTPS anywhere, or HTTP on loopback and single-label Compose service names. */
 export function allowedLinkedOrigin(value) {
@@ -21,12 +21,12 @@ export function parseApprovedPairs(raw) {
     approved.map((pair) => {
       if (
         !eligible(pair.business) ||
-        !eligible(pair.recipient) ||
-        pair.business === pair.recipient ||
         typeof pair.userId !== "string" ||
         !pair.userId ||
         typeof pair.spaceId !== "string" ||
-        !pair.spaceId
+        !pair.spaceId ||
+        (!isAllContacts(pair.recipient) &&
+          (!eligible(pair.recipient) || pair.business === pair.recipient))
       )
         throw new Error();
       return pairKey(pair);
