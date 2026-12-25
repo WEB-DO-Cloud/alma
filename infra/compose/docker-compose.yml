@@ -64,8 +64,12 @@ x-app-environment: &app-environment # Runtime
   PRIVACY_GATEWAY_URL:
   PRIVACY_GATEWAY_TOKEN:
   PRIVACY_GATEWAY_REQUIRED:
-  ALMA_USD_DOP_RATE:
-  ALMA_COUNTRY_HEADER:
+  ALMA_WHATSAPP_LINKED_ENABLED:
+  ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF:
+  ALMA_WHATSAPP_LINKED_APPROVED_PAIRS:
+  ALMA_WHATSAPP_LINKED_GATEWAY_URL:
+  ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN:
+  ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET:
   BOARD_SUGGESTIONS_ENABLED:
   AUTH_RATE_LIMIT_ENABLED:
   USER_DEVICES_ENABLED:
@@ -586,6 +590,8 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       <<: *app-environment
+      ALMA_USD_DOP_RATE:
+      ALMA_COUNTRY_HEADER:
       # Sign-in, sessions, billing and inbound webhooks: API only.
       # Where the ingress forwards to: the inbound listener, never the app port.
       INGRESS_UPSTREAM_URL: http://api:${INGRESS_PORT:-3101}

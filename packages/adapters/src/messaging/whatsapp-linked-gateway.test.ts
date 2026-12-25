@@ -26,17 +26,12 @@ const env = {
   ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET: "b".repeat(32),
   ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF: "synthetic approval",
   ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: JSON.stringify([pair]),
-  PRIVACY_GATEWAY_REQUIRED: "true",
-  PRIVACY_GATEWAY_URL: "http://privacy",
-  PRIVACY_GATEWAY_TOKEN: "synthetic",
 };
 
 describe("authorized linked-device broker boundary", () => {
   it.each([
     ["ALMA_WHATSAPP_LINKED_ENABLED", "false"],
     ["ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF", ""],
-    ["PRIVACY_GATEWAY_REQUIRED", "false"],
-    ["PRIVACY_GATEWAY_TOKEN", ""],
     ["ALMA_WHATSAPP_LINKED_GATEWAY_URL", "http://example.test"],
     ["ALMA_WHATSAPP_LINKED_GATEWAY_URL", "https://user:pass@example.test"],
     [
@@ -46,6 +41,26 @@ describe("authorized linked-device broker boundary", () => {
   ])("fails closed for %s", (key, value) =>
     expect(linkedGatewayFromEnv({ ...env, [key]: value })).toBeNull(),
   );
+  it.each(["false", "true", undefined])(
+    "enables pairing when PRIVACY_GATEWAY_REQUIRED is %s",
+    (required) => {
+      const settings = linkedGatewayFromEnv({
+        ...env,
+        PRIVACY_GATEWAY_REQUIRED: required,
+        PRIVACY_GATEWAY_URL: required === "true" ? "http://privacy" : undefined,
+        PRIVACY_GATEWAY_TOKEN: required === "true" ? "synthetic" : undefined,
+      });
+      expect(settings?.origin).toBe("https://linked.example.test");
+    },
+  );
+  it("accepts a private Compose broker origin over HTTP", () => {
+    expect(
+      linkedGatewayFromEnv({
+        ...env,
+        ALMA_WHATSAPP_LINKED_GATEWAY_URL: "http://whatsapp-linked:4318",
+      })?.origin,
+    ).toBe("http://whatsapp-linked:4318");
+  });
   it("requires exact approved space and owner", () => {
     const gateway = new WhatsAppLinkedGateway(linkedGatewayFromEnv(env)!);
     expect(gateway.allowed(pair)).toBe(true);

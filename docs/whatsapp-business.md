@@ -14,7 +14,8 @@ Meta’s WhatsApp Business terms and AI Provider policy still apply. A general-p
 
 Linked-device or Baileys transport is **not enabled**. Do not turn it on until the current WhatsApp and Meta terms have been reviewed and the decision is recorded. Tests use synthetic fixtures only.
 
-Inference for WhatsApp turns uses the same privacy gateway as in-app chat.
+Inference for WhatsApp turns uses the same privacy gateway as in-app chat when
+that gateway is configured.
 
 ## Linked-device QR pilot (Baileys)
 
@@ -29,7 +30,7 @@ reviewed on 2026-12-23. A successful QR scan is not evidence of permission.
 See [Meta's AI-provider policy](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing/ai-providers)
 and [Baileys upstream](https://github.com/WhiskeySockets/Baileys).
 
-### Pilot configuration (not production deployment)
+### Configuration
 
 The web/desktop settings show **WhatsApp linked devices** under Messaging.
 An authorized messaging administrator chooses an owned private bot and
@@ -42,6 +43,11 @@ To change bots, revoke the installation and pair a new one. Mobile lists the
 connections and directs setup/management to web or desktop. Exact also provides
 QR pairing, status, reconnect and revoke under Settings → Messaging.
 
+Pairing is enabled by `ALMA_WHATSAPP_LINKED_ENABLED=true` plus the broker URL,
+tokens, authorization reference and approved pairs. It does **not** require
+`PRIVACY_GATEWAY_REQUIRED=true`. When a deployment already requires the privacy
+gateway for inference, keep that setting; pairing continues to work beside it.
+
 Configure the following **only in the API, worker and separately operated
 broker's protected environment**, never in a client or checked-in .env:
 
@@ -50,26 +56,29 @@ broker's protected environment**, never in a client or checked-in .env:
 | `ALMA_WHATSAPP_LINKED_ENABLED` | Must be `true`; default off |
 | `ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF` | Documented provider/account and market approval reference |
 | `ALMA_WHATSAPP_LINKED_APPROVED_PAIRS` | JSON array of exact business and personal numbers, ALMA user and Space IDs. Example format: `[{"business":"+33123456789","recipient":"+33612345678","userId":"EXAMPLE_USER","spaceId":"EXAMPLE_SPACE"}]` (fictional, not authorized numbers) |
-| `ALMA_WHATSAPP_LINKED_GATEWAY_URL` | Private HTTPS broker origin, API and worker only |
+| `ALMA_WHATSAPP_LINKED_GATEWAY_URL` | Broker origin for API and worker. HTTPS, or HTTP on a Compose service name such as `http://whatsapp-linked:4318` |
 | `ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN` | Independently generated >=32-character bearer token |
 | `ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET` | Separate >=32-character callback HMAC secret |
-| `PRIVACY_GATEWAY_REQUIRED` | Must be `true` in API, worker and broker |
-| `PRIVACY_GATEWAY_URL`, `PRIVACY_GATEWAY_TOKEN` | Dedicated fail-closed anonymization gateway in API and worker |
-| `ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN` | Fixed HTTPS ALMA API origin for broker callbacks |
+| `ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN` | Fixed ALMA API origin for broker callbacks. HTTPS in production, or HTTP on a Compose service name such as `http://api:3100` |
 | `ALMA_WHATSAPP_LINKED_STORAGE_DIR` | Dedicated encrypted persistent directory (broker only) |
 | `ALMA_WHATSAPP_LINKED_STORAGE_KEY` | Random 32-byte base64 AES key (broker only, back up separately) |
-| `ALMA_WHATSAPP_LINKED_PORT` | Loopback port, default 4318 |
+| `ALMA_WHATSAPP_LINKED_PORT` | Listen port, default 4318 |
+| `ALMA_WHATSAPP_LINKED_BIND` | Listen address. Default `127.0.0.1`; the container image sets `0.0.0.0` |
+
+GitHub Actions publishes `ghcr.io/web-do-cloud/alma/whatsapp-linked` from
+`infra/whatsapp-linked/Dockerfile`. Merge
+`infra/compose/docker-compose.whatsapp-linked.yml` with the stack file to run
+that image on the private Compose network. Do not publish port 4318.
 
 Run `npm ci --ignore-scripts`, `npm audit --omit=dev --audit-level=high`
 and `npm test` in the standalone broker directory. After explicit approval
 only, the operator can run `npm start` under a dedicated service identity
-with a private HTTPS reverse proxy (not a public ingress). Allow its fixed
+with a private reverse proxy (not a public ingress). Allow its fixed
 ALMA callback endpoint; do not proxy arbitrary destination URLs. One broker
 process per encrypted data directory: the exclusive lock prevents duplicate
 WhatsApp sessions; after a crash verify the old process is gone before removing
 a stale lock. A process restart requires manual reconnect. No socket starts
-until an authorized pairing/reconnect call. Do not add the broker to the
-default ALMA Compose stack until validated in a permitted staging environment.
+until an authorized pairing/reconnect call.
 
 The broker accepts only new, text-only DMs from the exact pre-approved
 personal number, confirms that the linked account phone matches the approved
@@ -77,8 +86,9 @@ Business number, ignores history, groups, media and own messages, and
 reserves message IDs and outbound idempotency keys before delivery.
 Ambiguous outcomes are not automatically resent. ALMA verifies the signed
 callback, generation, owner, Space, bot and sender; no external identity is
-auto-provisioned. Reply delivery uses the normal ALMA chat and anonymization
-gateway, with a 24-hour reply window. Perform sensitive approvals in ALMA,
+auto-provisioned. Reply delivery uses the normal ALMA chat path, with a
+24-hour reply window. When the privacy gateway is configured, inference still
+uses it. Perform sensitive approvals in ALMA,
 not via linked-device owner commands. No unsolicited campaigns, broadcasts
 or arbitrary customer access. QR codes are transient; Signal credentials
 are encrypted separately for each installation. If remote logout cannot be

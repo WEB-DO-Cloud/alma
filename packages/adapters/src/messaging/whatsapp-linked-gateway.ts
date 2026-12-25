@@ -83,29 +83,34 @@ export function pairKey(pair: LinkedPair) {
   return JSON.stringify([pair.business, pair.recipient, pair.userId, pair.spaceId]);
 }
 
+/** HTTPS anywhere, or HTTP on loopback and single-label Compose service names. */
+function allowedLinkedOrigin(value: string | undefined): URL | null {
+  const url = URL.parse(value ?? "");
+  if (!url || url.username || url.password || url.search || url.hash || url.pathname !== "/")
+    return null;
+  if (url.protocol === "https:") return url;
+  if (url.protocol !== "http:") return null;
+  const host = url.hostname;
+  if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]")
+    return url;
+  if (!host.includes(".")) return url;
+  return null;
+}
+
 export function linkedGatewayFromEnv(
   env: Record<string, string | undefined>,
 ): LinkedGatewaySettings | null {
   // Do not enable on a developer machine or simply because a number can be linked.
   if (env.ALMA_WHATSAPP_LINKED_ENABLED !== "true") return null;
-  const url = URL.parse(env.ALMA_WHATSAPP_LINKED_GATEWAY_URL ?? "");
+  const url = allowedLinkedOrigin(env.ALMA_WHATSAPP_LINKED_GATEWAY_URL);
   const token = env.ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN ?? "";
   const webhookSecret = env.ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET ?? "";
   if (
     !url ||
-    url.protocol !== "https:" ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash ||
-    url.pathname !== "/" ||
     token.length < 32 ||
     webhookSecret.length < 32 ||
     token === webhookSecret ||
-    !env.ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF?.trim() ||
-    env.PRIVACY_GATEWAY_REQUIRED !== "true" ||
-    !env.PRIVACY_GATEWAY_URL ||
-    !env.PRIVACY_GATEWAY_TOKEN
+    !env.ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF?.trim()
   )
     return null;
   const pairs = new Set<string>();

@@ -127,6 +127,7 @@ callbacks.
 | `AUTH_RATE_LIMIT_ENABLED`     | on in production | Rate-limits sign-in and other credential routes. `true` turns it on for an install that runs without `NODE_ENV=production`. Set it on the API.                                       |
 | `MAX_API_KEYS_PER_ACCOUNT`    | `50`             | Maximum number of API keys one account may hold (positive integer). Set it on the API.                                                                                               |
 | `API_KEY_REQUESTS_PER_MINUTE` | `60`             | Requests each API key or MCP OAuth client may make per minute (positive integer). Reported in `/api/v1/openapi.json` and applied to existing keys on API restart. Set it on the API. |
+| `ALMA_WHATSAPP_LINKED_ENABLED` | off            | `true` enables WhatsApp linked-device Private QR pairing when the broker URL, tokens, authorization reference and approved pairs are set. Independent of `PRIVACY_GATEWAY_REQUIRED`. See [WhatsApp Business](./whatsapp-business.md). |
 
 ## Chat history retention
 

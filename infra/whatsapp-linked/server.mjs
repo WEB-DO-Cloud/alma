@@ -3,59 +3,12 @@ import { mkdir, open, unlink } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { createLinkedBroker } from "./broker.mjs";
-import { EncryptedSessions, eligible, pairKey } from "./session.mjs";
+import { linkedBrokerConfigFromEnv } from "./config.mjs";
+import { EncryptedSessions } from "./session.mjs";
 
-const env = process.env;
-const token = env.ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN ?? "";
-const secret = env.ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET ?? "";
-const key = Buffer.from(env.ALMA_WHATSAPP_LINKED_STORAGE_KEY ?? "", "base64");
-const origin = URL.parse(env.ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN ?? "");
-let pairs;
-try {
-  const approved = JSON.parse(env.ALMA_WHATSAPP_LINKED_APPROVED_PAIRS ?? "[]");
-  if (!Array.isArray(approved) || approved.length > 1000) throw new Error();
-  pairs = new Set(
-    approved.map((pair) => {
-      if (
-        !eligible(pair.business) ||
-        !eligible(pair.recipient) ||
-        pair.business === pair.recipient ||
-        typeof pair.userId !== "string" ||
-        !pair.userId ||
-        typeof pair.spaceId !== "string" ||
-        !pair.spaceId
-      )
-        throw new Error();
-      return pairKey(pair);
-    }),
-  );
-} catch {
-  throw new Error("Invalid approved pair configuration");
-}
-
-if (
-  env.ALMA_WHATSAPP_LINKED_ENABLED !== "true" ||
-  env.PRIVACY_GATEWAY_REQUIRED !== "true" ||
-  !env.ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF?.trim() ||
-  !pairs.size ||
-  token.length < 32 ||
-  secret.length < 32 ||
-  token === secret ||
-  key.length !== 32 ||
-  !origin ||
-  origin.protocol !== "https:" ||
-  origin.username ||
-  origin.password ||
-  origin.pathname !== "/" ||
-  origin.search ||
-  origin.hash
-) {
-  throw new Error(
-    "Linked-device broker disabled: documented authorization, approved pairs, privacy and secure configuration required.",
-  );
-}
-const dir = env.ALMA_WHATSAPP_LINKED_STORAGE_DIR;
-if (!dir) throw new Error("Encrypted persistent session directory required");
+const { token, secret, key, origin, pairs, dir, port, bind } = linkedBrokerConfigFromEnv(
+  process.env,
+);
 await mkdir(dir, { recursive: true, mode: 0o700 });
 const lockPath = join(dir, ".broker.lock");
 const lock = await open(lockPath, "wx", 0o600);
@@ -78,7 +31,7 @@ const broker = createLinkedBroker({
 
 function authorized(request) {
   const actual = Buffer.from(request.headers.authorization ?? "");
-  const required = Buffer.from("Bearer " + token);
+  const required = Buffer.from(`Bearer ${token}`);
   return actual.length === required.length && timingSafeEqual(actual, required);
 }
 async function input(request) {
@@ -94,6 +47,10 @@ async function input(request) {
 const server = createServer(async (request, response) => {
   response.setHeader("cache-control", "no-store");
   response.setHeader("content-type", "application/json");
+  if (request.method === "GET" && request.url === "/health") {
+    response.writeHead(200).end('{"ok":true}');
+    return;
+  }
   const route = /^\/v1\/sessions\/([a-f0-9]{32})\/(start|status|revoke|send)$/u.exec(
     request.url ?? "",
   );
@@ -109,8 +66,8 @@ const server = createServer(async (request, response) => {
     response.writeHead(409).end("{}");
   }
 });
-// Loopback-only by default. Put behind a private authenticated HTTPS proxy, never the public web app.
-server.listen(Number(env.ALMA_WHATSAPP_LINKED_PORT ?? 4318), "127.0.0.1");
+// Loopback by default. Containers set ALMA_WHATSAPP_LINKED_BIND=0.0.0.0 on a private network.
+server.listen(port, bind);
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, async () => {
     server.close();
