@@ -22,7 +22,8 @@ import { skillsRpc } from "../skills/skills-rpc.js";
 import { spacesRpc } from "../spaces/spaces-rpc.js";
 import { threadsRpc } from "../threads/threads-rpc.js";
 
-export const appContract = {
+// Split so the inferred router type stays serializable as procedures are added.
+const appContractCore = {
   ...accountRpc,
   ...billingRpc,
   ...spacesRpc,
@@ -32,6 +33,8 @@ export const appContract = {
   ...devicesRpc,
   ...modelsRpc,
   ...botsRpc,
+};
+const appContractRest = {
   ...threadsRpc,
   ...meetingsRpc,
   ...meetingCalendarRpc,
@@ -43,7 +46,12 @@ export const appContract = {
   ...runsRpc,
 };
 
-export type AppContract = typeof appContract;
+export const appContract: typeof appContractCore & typeof appContractRest = {
+  ...appContractCore,
+  ...appContractRest,
+};
+
+export type AppContract = typeof appContractCore & typeof appContractRest;
 
 type ProcedurePaths<Router, Prefix extends string = ""> = {
   [Key in keyof Router & string]: Router[Key] extends AnyContractProcedure

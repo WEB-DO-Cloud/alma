@@ -283,6 +283,18 @@ export function fakeDatabase() {
     // The previous release's table, still counted before a stored value is deleted.
     botSecret: { count: vi.fn(async () => 0) },
     integrationProviderConfig: { count: vi.fn(async () => 0) },
+    space: {
+      findUnique: vi.fn(async ({ where }: { where: { id: string } }) => ({
+        id: where.id,
+        organizationId: "org-1",
+      })),
+    },
+    organizationVaultCredential: {
+      findMany: vi.fn(async () => []),
+      findFirst: vi.fn(async () => null),
+      count: vi.fn(async () => 0),
+      updateMany: vi.fn(async () => ({ count: 0 })),
+    },
     // The member's settings lock always finds the membership row.
     $queryRaw: vi.fn(async () => [{ locked: 1 }]),
   };

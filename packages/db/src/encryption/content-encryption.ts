@@ -772,6 +772,11 @@ export function withContentEncryption(prisma: PrismaClient, ring: ContentKeyRing
             const where = (args as RecordValue).where;
             if (isRecord(where) && typeof where.id === "string") ring.forget(`user:${where.id}`);
           }
+          if (model === "Organization" && ["delete", "deleteMany"].includes(operation)) {
+            const where = (args as RecordValue).where;
+            if (isRecord(where) && typeof where.id === "string")
+              ring.forget(`org-vault:${where.id}`);
+          }
           let next = await sealWrites(model, operation, (args ?? {}) as RecordValue);
           if (NO_ROWS.has(operation)) return query(next);
           const planned = plan(model, next);

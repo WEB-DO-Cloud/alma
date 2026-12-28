@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OrganizationLoginOrigin } from "./organization-vault.js";
+import { OrganizationLoginOrigin, OrganizationVaultCredentialPut } from "./organization-vault.js";
 
 describe("organization login site", () => {
   it("keeps only the HTTPS origin", () => {
@@ -15,5 +15,36 @@ describe("organization login site", () => {
     "https://fake:fake@example.test",
   ])("rejects %s", (site) => {
     expect(OrganizationLoginOrigin.safeParse(site).success).toBe(false);
+  });
+});
+
+describe("organization shared credentials", () => {
+  it("accepts an API key and a command variable, and refuses a login", () => {
+    expect(
+      OrganizationVaultCredentialPut.safeParse({
+        destination: {
+          name: "hostex",
+          origin: "https://api.example.test",
+          auth: { type: "bearer" },
+        },
+        value: "token",
+      }).success,
+    ).toBe(true);
+    expect(
+      OrganizationVaultCredentialPut.safeParse({
+        destination: { name: "hostex-token", origin: "", auth: { type: "command" } },
+        value: "token",
+      }).success,
+    ).toBe(true);
+    expect(
+      OrganizationVaultCredentialPut.safeParse({
+        destination: {
+          name: "site-login",
+          origin: "https://example.test",
+          auth: { type: "login" },
+        },
+        value: "secret",
+      }).success,
+    ).toBe(false);
   });
 });

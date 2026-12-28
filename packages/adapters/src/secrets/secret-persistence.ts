@@ -147,6 +147,7 @@ const secretTables = {
   Secret: "secrets",
   BotSecret: "bot_secrets",
   VaultCredential: "vault_credentials",
+  OrganizationVaultCredential: "organization_vault_credentials",
   IntegrationProviderConfig: "integration_provider_configs",
 };
 const parentTables = { User: "user", Space: "spaces", Bot: "bots", Organization: "organization" };

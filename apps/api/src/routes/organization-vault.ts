@@ -1,5 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { ProtectedBrowserError } from "@rakazo/adapters";
+import {
+  listOrganizationVaultCredentials,
+  ProtectedBrowserError,
+  removeOrganizationVaultCredential,
+  saveOrganizationVaultCredential,
+} from "@rakazo/adapters";
 import { organizationSignInProblems } from "@rakazo/contracts/organization-vault-problems";
 import { ClientError, deadlineSignal } from "@rakazo/core";
 import {
@@ -125,6 +130,7 @@ export function organizationVaultRoutes({ deps, authed }: RouterContext) {
         async (tx, organizationId) => ({
           signInAvailable: Boolean(deps.organizationLoginBrowser),
           logins: await listLogins(tx, organizationId),
+          credentials: await listOrganizationVaultCredentials(deps.prisma, organizationId),
           agents: await tx.bot.findMany({
             where: { archivedAt: null, space: { organizationId } },
             select: { id: true, name: true },
@@ -339,6 +345,23 @@ export function organizationVaultRoutes({ deps, authed }: RouterContext) {
         if (!count) throw new OrganizationLoginNotFoundError();
         return { ok: true as const };
       }),
+    ),
+    putCredential: vault.putCredential.handler(({ context, input }) =>
+      change(context.actor, (tx, organizationId) =>
+        saveOrganizationVaultCredential(
+          deps.prisma,
+          tx,
+          deps.secrets,
+          context.actor,
+          organizationId,
+          input,
+        ),
+      ),
+    ),
+    removeCredential: vault.removeCredential.handler(({ context, input }) =>
+      change(context.actor, (tx, organizationId) =>
+        removeOrganizationVaultCredential(tx, organizationId, input.credentialId),
+      ),
     ),
   };
 }
