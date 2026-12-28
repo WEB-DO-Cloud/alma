@@ -130,6 +130,7 @@
     },
     "dmg": {
       "title": "${productName}",
+      "icon": "assets/icon.icns",
       "iconSize": 100,
       "window": {
         "width": 660,

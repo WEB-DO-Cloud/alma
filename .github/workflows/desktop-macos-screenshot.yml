@@ -35,16 +35,16 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-workspace
       - run: pnpm --filter @rakazo/desktop build
-      - name: Verify packaged Tahoe icon and legacy fallback
+      - name: Verify packaged ALMA icon
         run: |
           pnpm --filter @rakazo/web build
           CSC_IDENTITY_AUTO_DISCOVERY=false pnpm --filter @rakazo/desktop exec electron-builder --mac --dir --publish never -c.mac.identity=null -c.mac.notarize=false
-          xcrun assetutil --info apps/desktop/out/mac-arm64/ALMA.app/Contents/Resources/Assets.car > "$RUNNER_TEMP/icon-assets.json"
-          jq -e 'any(.[]; .Name == "Icon" and .AssetType == "IconImageStack") and any(.[]; .Name == "Icon_Assets/orange-bot" and .AssetType == "Image")' "$RUNNER_TEMP/icon-assets.json"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' apps/desktop/out/mac-arm64/ALMA.app/Contents/Info.plist)" = icon.icns
           iconutil -c iconset apps/desktop/out/mac-arm64/ALMA.app/Contents/Resources/icon.icns -o "$RUNNER_TEMP/fallback.iconset"
+          sips -s format png "$RUNNER_TEMP/fallback.iconset/icon_16x16.png" --out "$RUNNER_TEMP/fallback-16.png"
           sips -s format png "$RUNNER_TEMP/fallback.iconset/icon_128x128@2x.png" --out "$RUNNER_TEMP/fallback-decoded.png"
+          test -s "$RUNNER_TEMP/fallback-16.png"
           test -s "$RUNNER_TEMP/fallback-decoded.png"
-          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' apps/desktop/out/mac-arm64/ALMA.app/Contents/Info.plist)" = Icon
         env:
           RAKAZO_ALLOW_DEV_SECRETS: "1"
       - name: Capture packaged macOS setup window and Dock

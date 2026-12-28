@@ -32,7 +32,10 @@ fi
 test ! -e "$resources/server-bundle.json"
 icon="$(info CFBundleIconFile)"
 test -s "$resources/${icon%.icns}.icns"
+test -s "$mount/.VolumeIcon.icns"
+cmp -s "$mount/.VolumeIcon.icns" "$resources/${icon%.icns}.icns"
 iconutil -c iconset "$resources/${icon%.icns}.icns" -o "$RUNNER_TEMP/check.iconset"
+test -s "$RUNNER_TEMP/check.iconset/icon_16x16.png"
 test -s "$RUNNER_TEMP/check.iconset/icon_512x512@2x.png"
 for name in speech point mac-apps; do
   lipo "$resources/$name/rakazo-$name" -verify_arch "$MACH_CPU"
