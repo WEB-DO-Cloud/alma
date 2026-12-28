@@ -1,7 +1,5 @@
 import type { ConnectorApp } from "@rakazo/adapter-kit";
-import { isBoardSuggestionRun } from "@rakazo/contracts";
 import { isBackgroundRunTrigger, redactSecrets } from "@rakazo/core";
-import { normalizedHttpUrl } from "@rakazo/core/egress";
 import { getLogger } from "@rakazo/logging";
 import { executeCloudAgentTool } from "../../cloud-agents/cloud-agent-service.js";
 import { connectApp } from "../../integrations/connect-app.js";
@@ -51,8 +49,7 @@ export async function connectorTool(ctx: RunContext, call: ToolCall) {
   if (deps.connector) {
     let result: unknown = { error: `unknown tool ${name}` };
     // Background work posts no cards, so it does not fetch the app either.
-    const withApp =
-      Boolean(deps.artifacts) && !isBackgroundRunTrigger(run.trigger) && !isBoardSuggestionRun(run);
+    const withApp = Boolean(deps.artifacts) && !isBackgroundRunTrigger(run.trigger);
     // An app the Space's owner stopped allowing since the run started is gone for this call.
     const allowedContext = await withAllowedConnections(deps.prisma, context);
     for await (const event of deps.connector.execute(
@@ -65,8 +62,8 @@ export async function connectorTool(ctx: RunContext, call: ToolCall) {
       },
       {
         ...allowedContext,
-        askPerson: isBoardSuggestionRun(run) ? undefined : toolAskFor(ctx),
-        readComputerFile: isBoardSuggestionRun(run) ? undefined : connectorFileReader(ctx, call),
+        askPerson: toolAskFor(ctx),
+        readComputerFile: connectorFileReader(ctx, call),
       },
     )) {
       if (event.type === "app") {
@@ -187,13 +184,7 @@ export const integrationTools: ToolHandlers = {
   async web_search(ctx, call) {
     const { context } = ctx;
     const { args } = call;
-    const found = await webSearchFromTool(ctx.providers.web, context, args);
-    // A result's exact URL was chosen by the search index, not by text in this run.
-    for (const hit of ("results" in found && found.results) || []) {
-      const url = normalizedHttpUrl(hit.url);
-      if (url) ctx.trust.searchResultUrls.add(url);
-    }
-    return call.finish(found);
+    return call.finish(await webSearchFromTool(ctx.providers.web, context, args));
   },
   async web_fetch(ctx, call) {
     const { context } = ctx;

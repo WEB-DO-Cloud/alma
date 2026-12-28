@@ -1,5 +1,6 @@
 import type { KeyObject } from "node:crypto";
 import { createSign, generateKeyPairSync, verify } from "node:crypto";
+import type { StorePlanGeneration } from "@rakazo/contracts";
 import {
   GOOGLE_PLAY_AI_CREDITS,
   GOOGLE_PLAY_OWN_KEY,
@@ -58,6 +59,7 @@ export class GooglePlayEmulator {
       accountId?: string;
       interval?: "month" | "year";
       trial?: boolean;
+      plan?: StorePlanGeneration | "immediate";
       amountCents?: number;
     } = {},
   ) {
@@ -66,6 +68,12 @@ export class GooglePlayEmulator {
       input.amountCents === undefined ? null : googlePlayCreditProductId(input.amountCents);
     if (input.amountCents !== undefined && !creditProduct)
       throw new Error(`No Play credit product for ${input.amountCents}`);
+    const basePlans =
+      input.plan === "immediate"
+        ? GOOGLE_PLAY_OWN_KEY.immediateBasePlans
+        : input.plan === "unified"
+          ? GOOGLE_PLAY_OWN_KEY.unifiedBasePlans
+          : GOOGLE_PLAY_OWN_KEY.basePlans;
     this.subscriptions.set(token, {
       subscriptionState: "SUBSCRIPTION_STATE_ACTIVE",
       accountId: input.accountId,
@@ -73,7 +81,7 @@ export class GooglePlayEmulator {
       productId: creditProduct ?? GOOGLE_PLAY_OWN_KEY.productId,
       basePlanId: creditProduct
         ? GOOGLE_PLAY_AI_CREDITS.basePlan
-        : GOOGLE_PLAY_OWN_KEY.basePlans[input.interval ?? "month"],
+        : basePlans[input.interval ?? "month"],
       startTime,
       servicePeriodStartTime: startTime,
       expiryTime: new Date(this.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),

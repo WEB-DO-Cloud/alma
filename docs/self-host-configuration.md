@@ -117,17 +117,17 @@ callbacks.
 
 ## Feature switches
 
-| Variable                      | Default          | Effect                                                                                                                                                                               |
-| ----------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `TICKET_BOARD_ENABLED`        | `false`          | Turns Tasks on for every account. Otherwise each person turns it on in **Settings → Labs**. Set it on the API and worker.                                                            |
-| `BOARD_SUGGESTIONS_ENABLED`   | `false`          | Enables opt-in private Board suggestion scans. Enable on API and worker only after upgrading every process; see [Tasks](./board.md#suggestions).                                     |
-| `USER_DEVICES_ENABLED`        | on               | `false` stops signed-in desktop apps from letting bots run commands on the user's own computer. Set it on the API and worker.                                                        |
-| `PI_SESSION_RECORDING`        | off              | `true` records agent sessions as JSONL under `DATA_DIR/pi-sessions`. The files are not encrypted, so do not use it on a shared or multi-tenant install.                              |
-| `PRIVACY_POLICY_URL`          | ALMA's policy  | The privacy policy linked from the AI data-sharing notice. Set it on the API.                                                                                                        |
-| `AUTH_RATE_LIMIT_ENABLED`     | on in production | Rate-limits sign-in and other credential routes. `true` turns it on for an install that runs without `NODE_ENV=production`. Set it on the API.                                       |
-| `MAX_API_KEYS_PER_ACCOUNT`    | `50`             | Maximum number of API keys one account may hold (positive integer). Set it on the API.                                                                                               |
-| `API_KEY_REQUESTS_PER_MINUTE` | `60`             | Requests each API key or MCP OAuth client may make per minute (positive integer). Reported in `/api/v1/openapi.json` and applied to existing keys on API restart. Set it on the API. |
-| `ALMA_WHATSAPP_LINKED_ENABLED` | off            | `true` enables WhatsApp linked-device Private QR pairing when the broker URL, tokens, authorization reference and approved pairs are set. Independent of `PRIVACY_GATEWAY_REQUIRED`. See [WhatsApp Business](./whatsapp-business.md). |
+| Variable                       | Default          | Effect                                                                                                                                                                                                                                |
+| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TICKET_BOARD_ENABLED`         | `false`          | Turns Tasks on for every account. Otherwise each person turns it on in **Settings → Labs**. Set it on the API and worker.                                                                                                             |
+| `BOARD_SUGGESTIONS_ENABLED`    | `false`          | Enables opt-in private Board suggestion scans. Enable on API and worker only after upgrading every process; see [Tasks](./board.md#suggestions).                                                                                      |
+| `USER_DEVICES_ENABLED`         | on               | `false` stops signed-in desktop apps from letting bots run commands on the user's own computer. Set it on the API and worker.                                                                                                         |
+| `PI_SESSION_RECORDING`         | off              | `true` records agent sessions as JSONL under `DATA_DIR/pi-sessions`. The files are not encrypted, so do not use it on a shared or multi-tenant install.                                                                               |
+| `PRIVACY_POLICY_URL`           | ALMA's policy    | The privacy policy linked from the AI data-sharing notice. Set it on the API.                                                                                                                                                         |
+| `AUTH_RATE_LIMIT_ENABLED`      | on in production | Rate-limits sign-in and other credential routes. `true` turns it on for an install that runs without `NODE_ENV=production`. Set it on the API.                                                                                        |
+| `MAX_API_KEYS_PER_ACCOUNT`     | `50`             | Maximum number of API keys one account may hold (positive integer). Set it on the API.                                                                                                                                                |
+| `API_KEY_REQUESTS_PER_MINUTE`  | `60`             | Requests each API key or MCP OAuth client may make per minute (positive integer). Reported in `/api/v1/openapi.json` and applied to existing keys on API restart. Set it on the API.                                                  |
+| `ALMA_WHATSAPP_LINKED_ENABLED` | off              | `true` enables WhatsApp linked-device Private QR pairing when the broker URL, tokens, authorization reference and approved pairs are set. Independent of `PRIVACY_GATEWAY_REQUIRED`. See [WhatsApp Business](./whatsapp-business.md). |
 
 ## Chat history retention
 
@@ -239,8 +239,10 @@ Each API and worker container runs on about one CPU core. On a host with more co
 `RAKAZO_API_REPLICAS` and `RAKAZO_WORKER_REPLICAS` (default `1` each) run several; they share work
 through Postgres and Caddy spreads requests across the API containers. The deploy script applies a
 new count on its next run, starting that many new containers before it stops the old ones, so
-leave memory for twice the count during a deploy. With more than one API container, give Telegram
-bots and iMessage projects a webhook secret: without one each API polls for the same messages.
+leave memory for twice the count during a deploy. With more than one API container, register a
+webhook for every [Telegram bot](./self-host-integrations.md#telegram) and receive
+[iMessage through Photon](./self-host-integrations.md#imessage-through-photon) by webhook. Otherwise
+each API reads the same messages itself, and Telegram allows only one reader per bot.
 
 A deploy also briefly needs twice the database connections. Each API and worker container holds up
 to `DB_POOL_MAX` connections plus a few for live updates, and Postgres allows 100 in all by default;

@@ -197,7 +197,9 @@ export function PlanUsageRows() {
           className="flex items-baseline justify-between gap-3 px-4 py-3"
         >
           <span className="text-body font-medium text-foreground">{t`Credits`}</span>
-          <span className="text-body tabular-nums text-foreground">{t`${usd(creditsUsd)} left`}</span>
+          <span className="text-body tabular-nums text-foreground">
+            {t`${usd(creditsUsd)} left`}
+          </span>
         </div>
       ) : null}
       {media ? (

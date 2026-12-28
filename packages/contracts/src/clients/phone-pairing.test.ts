@@ -24,9 +24,7 @@ describe("phone-pairing contracts", () => {
 
   it("builds and parses LAN HTTP and HTTPS pairing URLs", () => {
     const lanUrl = buildPhonePairingUrl("http://192.168.1.20:45173", VALID_CODE);
-    expect(lanUrl).toBe(
-      `alma://pair?server=http%3A%2F%2F192.168.1.20%3A45173&code=${VALID_CODE}`,
-    );
+    expect(lanUrl).toBe(`alma://pair?server=http%3A%2F%2F192.168.1.20%3A45173&code=${VALID_CODE}`);
     expect(parsePhonePairingUrl(lanUrl!)).toEqual({
       ok: true,
       server: "http://192.168.1.20:45173",

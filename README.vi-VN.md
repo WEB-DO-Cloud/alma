@@ -1,10 +1,8 @@
 # ALMA
 
-
 ![ALMA — AI teammates you actually own](./docs/readme-hero.png)
 
 ALMA là AI agent mã nguồn mở cho các trợ lý chạy liên tục, tự lưu trữ trên máy của bạn. ALMA có trên web, ứng dụng desktop Electron và di động. Bạn có thể dùng mô hình và nhà cung cấp máy tính của riêng mình, hoặc chạy toàn bộ hệ thống trên máy cục bộ.
-
 
 ## Bắt đầu nhanh (published images)
 
@@ -58,6 +56,5 @@ bash install-images.sh
 - [Bộ nhớ](./docs/memory.md)
 
 Câu hỏi và ý tưởng, mời trao đổi tại [cộng đồng Discord của ALMA](https://github.com/WEB-DO-Cloud/alma/discussions).
-
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

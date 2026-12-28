@@ -130,8 +130,8 @@ capability config, fixtures, logs, or snapshots; use the encrypted secret store 
 
 ## Contact
 
-| Address                                           | Use for                                               |
-| ------------------------------------------------- | ----------------------------------------------------- |
+| Address                                               | Use for                                               |
+| ----------------------------------------------------- | ----------------------------------------------------- |
 | [security@alma.invalid](mailto:security@alma.invalid) | Vulnerabilities only — see [SECURITY.md](SECURITY.md) |
 | [support@alma.invalid](mailto:support@alma.invalid)   | User and support questions                            |
 | [elie@alma.invalid](mailto:elie@alma.invalid)         | Maintainer                                            |

@@ -19,7 +19,7 @@ type CredentialModelRef = {
   modelLabels?: Readonly<Record<string, string>>;
 };
 
-import { modelOptionKey, resolveSelectableModelId } from "./model-providers.js";
+import { modelOptionKey, resolveSelectableModelId } from "./model-option-key.js";
 
 export function freeFormChoice(
   credential: CredentialModelRef,

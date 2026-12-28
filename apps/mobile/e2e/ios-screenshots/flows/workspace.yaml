@@ -5,13 +5,13 @@ name: Workspace
     file: ../subflows/sign-in.yaml
     env:
       RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
-- openLink: "alma:///board"
+- openLink: "alma:///collections"
 - extendedWaitUntil:
-    visible: ".*Draft the launch announcement.*"
+    visible: ".*Collections.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: 01-board
+- takeScreenshot: 01-collections
 - openLink: "alma:///approvals"
 - extendedWaitUntil:
     visible: ".*example.com.*"

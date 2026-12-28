@@ -56,14 +56,13 @@ import {
   resolveScreenProxySecret,
   resolveSupervisorToken,
 } from "@rakazo/core/node/secrets-guard";
+import { billingConfiguration } from "@rakazo/db";
 import { getLogger, monitoringPseudonymSecret } from "@rakazo/logging";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { parseCreditCodes } from "./billing/credit-codes.js";
 import { MAX_API_KEYS_PER_ACCOUNT } from "./bot-access/api-key-routes.js";
 import type { DeploymentVoice } from "./voice/deployment-config.js";
 import { deploymentVoiceFromEnv } from "./voice/deployment-config.js";
-
-export { resolveCloudAgentProvider, resolveSandboxProvider } from "@rakazo/adapters";
 
 export interface AppEnv extends MessagingEnvironmentValues {
   firstAccountSetup?: boolean;
@@ -115,7 +114,6 @@ export interface AppEnv extends MessagingEnvironmentValues {
   piSessionRecording: boolean;
   /** Labs features this deployment turns on for every account. */
   deploymentLabs: LabFeature[];
-  boardSuggestionsEnabled?: boolean;
   /** USER_DEVICES_ENABLED=false stops users connecting their own computers. Default on. */
   userDevicesEnabled: boolean;
   /** Private address peers use to reach this instance's desktop sockets, if different from its bind address. */
@@ -268,6 +266,8 @@ function userDeviceForwardOrigin(value: string | undefined): string | undefined 
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   secretStoreOptionsFromEnv(source);
+  // Fails closed: an invalid billing configuration stops the API before it charges anything.
+  billingConfiguration(source);
   if (sandboxCommandTimeoutExceedsMax(source)) {
     getLogger().warn("SANDBOX_COMMAND_TIMEOUT_MS is above the maximum; using the maximum", {
       maximumMs: MAX_SANDBOX_COMMAND_TIMEOUT_MS,
@@ -436,7 +436,6 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     dataDir: source.DATA_DIR ?? "./data",
     piSessionRecording: source.PI_SESSION_RECORDING === "true",
     deploymentLabs: deploymentLabsFromEnv(source),
-    boardSuggestionsEnabled: source.BOARD_SUGGESTIONS_ENABLED === "true",
     userDevicesEnabled: parseEnvFlag("USER_DEVICES_ENABLED", source.USER_DEVICES_ENABLED, true),
     userDeviceForwardOrigin: userDeviceForwardOrigin(source.USER_DEVICE_FORWARD_ORIGIN),
     computerSettingsEnabled: source.COMPUTER_SETTINGS_ENABLED === "true",

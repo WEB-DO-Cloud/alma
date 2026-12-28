@@ -267,7 +267,7 @@ it("offers a retry when the model list fails to load", async () => {
 });
 
 it.each([false, true])(
-  "uses starter credits without checkout (classic picker %s)",
+  "uses starter credits without switching plans or opening checkout",
   async (classicModelPicker) => {
     vi.clearAllMocks();
     vi.mocked(rpc.onboarding.firstBot).mockReturnValueOnce(deferred<{ botId: string }>().promise);
@@ -281,6 +281,20 @@ it.each([false, true])(
         </MemoryRouter>,
       ),
     );
+    await act(async () =>
+      account.resolve({
+        needsModel: false,
+        starterCredits: true,
+        needsSignupSurvey: false,
+        billingEnabled: true,
+      }),
+    );
+    for (const label of ["ALMA credits", "Continue"])
+      await act(async () =>
+        [...document.querySelectorAll("button")]
+          .find((button) => button.textContent === label)!
+          .click(),
+      );
     await act(async () =>
       account.resolve({
         needsModel: false,

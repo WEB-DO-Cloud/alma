@@ -2,16 +2,13 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-
 ![ALMA：由你掌控的 AI 队友](./docs/readme-hero.png)
 
 ALMA 是 Grok Bot 的开源、自托管替代方案。
 
 给每个 AI Bot 分配一份工作。每个 Bot 都有自己的记忆、例行任务、应用和计算机。在自己的机器上运行，模型随你选。
 
-
 它也是 Meta Muse、OpenAI Dots、Instinct、OpenClaw、Hermes Agent 和 Claude Duet 的替代方案。
-
 
 本文是 [英文 README](./README.md) 的简体中文译文。[自托管指南](./docs/zh-CN/self-host.md)已提供中文。
 
@@ -337,7 +334,6 @@ pnpm test:e2e
 
 ## 与其他产品对比
 
-
 ## 致谢
 
 - [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
@@ -370,6 +366,5 @@ pnpm test:e2e
 ALMA 采用 [Apache License 2.0](./LICENSE) 许可证。
 
 欢迎在 [ALMA Discord 社区](https://github.com/WEB-DO-Cloud/alma/discussions)交流问题与想法。
-
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

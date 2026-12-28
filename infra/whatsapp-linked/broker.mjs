@@ -242,9 +242,7 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
     if (!data || !allowed(data.pair)) throw new Error("Unknown session");
     if (name === "status") return visible(existing);
     const allContacts = isAllContacts(data.pair.recipient);
-    const replyWindow = allContacts
-      ? data.lastInboundBySender?.[body.to]
-      : data.lastInbound;
+    const replyWindow = allContacts ? data.lastInboundBySender?.[body.to] : data.lastInbound;
     const allowedRecipient = allContacts
       ? phonePattern.test(body.to) &&
         body.to !== data.pair.business &&

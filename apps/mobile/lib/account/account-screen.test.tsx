@@ -481,7 +481,7 @@ beforeEach(() => {
     name: "Tester",
     email: "tester@example.test",
     labs: [],
-    labsAvailable: ["board"],
+    labsAvailable: ["calendar"],
   };
   account.rules = [];
   account.messaging = { enabled: true };
@@ -940,6 +940,7 @@ it.each([false, true])(
         "Integrations",
         "Artifacts",
         "Pages shared with you",
+        "Lists",
       ];
       expect(titles).toEqual(["tester@example.test", ...links]);
       expect(titles).not.toContain("Approvals");
@@ -1059,7 +1060,7 @@ it("shows the spending limit only once its read says so, and leaves it out when 
   vi.mocked(rpc).mockImplementation(fallback);
 });
 
-it("shows the Board shortcut only to accounts that turned it on in Labs", async () => {
+it("shows the Calendar shortcut only to accounts that turned it on in Labs", async () => {
   const titles = (view: Awaited<ReturnType<typeof renderAccount>>) =>
     Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
   account.me = { ...account.me, labs: [] };
@@ -1068,9 +1069,9 @@ it("shows the Board shortcut only to accounts that turned it on in Labs", async 
   expect(titles(off)).not.toContain("Tasks");
   act(() => root?.unmount());
 
-  account.me = { ...account.me, labs: ["mail", "calendar", "board", "collections"] };
+  account.me = { ...account.me, labs: ["mail", "calendar"] };
   const on = titles(await renderAccount());
-  expect(on).toEqual(expect.arrayContaining(["Mail", "Calendar", "Tasks", "CRM"]));
+  expect(on).toEqual(expect.arrayContaining(["Mail", "Calendar", "Lists", "Lists"]));
   expect(on).not.toContain("mail");
   expect(on).not.toContain("calendar");
   expect(on).not.toContain("collections");
@@ -1079,61 +1080,61 @@ it("shows the Board shortcut only to accounts that turned it on in Labs", async 
 it.each([{ available: [] }, { available: ["future_lab"] }])(
   "hides Labs when no available feature is known ($available)",
   async ({ available }) => {
-    account.me = { ...account.me, labs: ["board"], labsAvailable: available };
+    account.me = { ...account.me, labs: ["calendar"], labsAvailable: available };
     const view = await renderAccount();
     const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
     expect(titles).not.toContain("Labs");
-    expect(titles).toContain("Tasks");
+    expect(titles).toContain("Calendar");
   },
 );
 
 it("shows known Labs switches when the server advertises a newer feature", async () => {
-  account.me = { ...account.me, labsAvailable: ["board", "future_lab"] };
+  account.me = { ...account.me, labsAvailable: ["calendar", "future_lab"] };
   const view = await renderAccount(Labs);
   const labels = Array.from(view.screen.querySelectorAll('[role="switch"]'), (control) =>
     control.getAttribute("aria-label"),
   );
-  expect(labels).toEqual(["Tasks"]);
+  expect(labels).toEqual(["Calendar"]);
 });
 
 it("holds a Labs switch while it saves, then reads the account again", async () => {
   account.me = { ...account.me, labs: [] };
   const view = await renderAccount(Labs);
-  const board = () =>
-    view.screen.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Tasks"]')!;
-  expect(board().getAttribute("aria-checked")).toBe("false");
+  const calendar = () =>
+    view.screen.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Calendar"]')!;
+  expect(calendar().getAttribute("aria-checked")).toBe("false");
 
   const { saving, reads } = holdPreferenceSave();
   const before = reads();
-  await act(async () => board().click());
+  await act(async () => calendar().click());
   expect(rpc).toHaveBeenCalledWith(
     "preferences/update",
-    { labToggle: { feature: "board", enabled: true } },
+    { labToggle: { feature: "calendar", enabled: true } },
     expect.anything(),
   );
-  expect(board().getAttribute("aria-checked")).toBe("true");
-  expect(board().disabled).toBe(true);
-  account.me = { ...account.me, labs: ["board"] };
+  expect(calendar().getAttribute("aria-checked")).toBe("true");
+  expect(calendar().disabled).toBe(true);
+  account.me = { ...account.me, labs: ["calendar"] };
   await act(async () => saving.resolve({}));
   await act(flush);
   expect(reads()).toBe(before + 1);
-  expect(board().getAttribute("aria-checked")).toBe("true");
-  expect(board().disabled).toBe(false);
+  expect(calendar().getAttribute("aria-checked")).toBe("true");
+  expect(calendar().disabled).toBe(false);
 });
 
 it("keeps refreshed Labs choices when another switch is saving and then fails", async () => {
-  account.me = { ...account.me, labs: ["board"], labsAvailable: ["board", "mail"] };
+  account.me = { ...account.me, labs: ["calendar"], labsAvailable: ["calendar", "mail"] };
   const view = await renderAccount(Labs);
-  const board = () =>
-    view.screen.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Tasks"]')!;
+  const calendar = () =>
+    view.screen.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Calendar"]')!;
   const { saving } = holdPreferenceSave();
-  await act(async () => board().click());
+  await act(async () => calendar().click());
   expect(rpc).toHaveBeenLastCalledWith(
     "preferences/update",
-    { labToggle: { feature: "board", enabled: false } },
+    { labToggle: { feature: "calendar", enabled: false } },
     expect.anything(),
   );
-  expect(board().getAttribute("aria-checked")).toBe("false");
+  expect(calendar().getAttribute("aria-checked")).toBe("false");
   await act(async () => {
     queryClient.setQueryData(accountRpcQuery("me").queryKey, (me) =>
       me ? { ...me, labs: [...me.labs, "mail" as const] } : me,
@@ -1142,11 +1143,11 @@ it("keeps refreshed Labs choices when another switch is saving and then fails", 
   await act(flush);
   const mail = view.screen.querySelector<HTMLButtonElement>('[role="switch"][aria-label="Mail"]')!;
   expect(mail.getAttribute("aria-checked")).toBe("true");
-  expect(board().getAttribute("aria-checked")).toBe("false");
+  expect(calendar().getAttribute("aria-checked")).toBe("false");
   await act(async () => saving.reject(new Error("offline")));
   await act(flush);
-  expect(board().getAttribute("aria-checked")).toBe("true");
-  expect(board().disabled).toBe(false);
+  expect(calendar().getAttribute("aria-checked")).toBe("true");
+  expect(calendar().disabled).toBe(false);
   expect(mail.getAttribute("aria-checked")).toBe("true");
   expect(Alert.alert).toHaveBeenCalledWith("Labs", "offline");
 });

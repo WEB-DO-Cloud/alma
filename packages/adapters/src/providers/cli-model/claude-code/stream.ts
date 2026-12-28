@@ -49,9 +49,9 @@ import {
   transcriptHashes,
   workingFolder,
 } from "./sessions.js";
+import { startToolInventory, TOOL_SERVER } from "./tool-inventory.js";
 
 /** The CLI lists each MCP tool as `mcp__<server>__<tool>`. */
-const TOOL_SERVER = "rakazo";
 const TOOL_PREFIX = `mcp__${TOOL_SERVER}__`;
 
 /**
@@ -374,6 +374,7 @@ export function streamClaudeCode(
   void (async () => {
     let child: ClaudeCodeProcess | undefined;
     let files: string | undefined;
+    let inventory: Awaited<ReturnType<typeof startToolInventory>> | undefined;
     /** The session this step continues, and the sessions it started, settled at the end. */
     let taken: { session: SavedSession; key: string } | undefined;
     let place: { configDir: string; cwd: string } | undefined;
@@ -432,22 +433,11 @@ export function streamClaudeCode(
         "--disable-slash-commands",
       ];
       if (tools.length) {
-        const manifestFile = join(files, "tools.json");
-        const server = join(files, "inventory.mjs");
+        inventory = await startToolInventory(manifest);
         const config = join(files, "mcp.json");
-        await writeFile(manifestFile, JSON.stringify(manifest), { mode: 0o600 });
-        await writeFile(server, INVENTORY_SERVER, { mode: 0o600 });
         await writeFile(
           config,
-          JSON.stringify({
-            mcpServers: {
-              [TOOL_SERVER]: {
-                type: "stdio",
-                command: process.execPath,
-                args: [server, manifestFile],
-              },
-            },
-          }),
+          JSON.stringify({ mcpServers: { [TOOL_SERVER]: inventory.config } }),
           { mode: 0o600 },
         );
         args.push("--mcp-config", config);
@@ -800,6 +790,7 @@ export function streamClaudeCode(
       options.signal?.removeEventListener("abort", stop);
       // One turn is all ALMA asks for: the CLI is done once the reply is complete.
       child?.stop();
+      await inventory?.close();
       if (place) {
         for (const id of launched) if (id !== saved) forgetSessionFiles({ id, ...place });
       }

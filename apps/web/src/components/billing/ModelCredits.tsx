@@ -10,6 +10,7 @@ import {
   isCancelledTrial,
   ModelCreditAmountSchema,
   offeredCreditAmounts,
+  usdToCredits,
 } from "@rakazo/contracts";
 import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
 import {
@@ -17,6 +18,7 @@ import {
   formatBillingAmount,
   formatBillingDate,
   formatBillingPrice,
+  formatCredits,
 } from "@rakazo/i18n/billing";
 import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import { Button, SectionHeading, toast } from "@rakazo/ui-web";
@@ -191,7 +193,7 @@ export function ModelCreditsSettings({
       {ownKeyPrice || status.storeManaged ? (
         <SettingsCard data-testid="own-key-plan">
           <SectionHeading variant="label">
-            <Trans>Your subscription or API key</Trans>
+            {status.unifiedPlan ? <Trans>Plan</Trans> : <Trans>Your subscription or API key</Trans>}
           </SectionHeading>
           {ownKeyPrice ? (
             <p className="mt-2 text-display font-medium tabular-nums">{ownKeyPrice}</p>
@@ -378,7 +380,7 @@ export function ModelCreditsSettings({
         }
         confirmLabel={<Trans>Switch</Trans>}
       />
-      {status.canManage ? (
+      {status.canManage && !status.unifiedPlan ? (
         <SettingsCard>
           <SectionHeading variant="label">
             <Trans>AI included</Trans>
@@ -451,6 +453,19 @@ export function ModelCreditsSettings({
             </Button>
           ) : null}
         </SettingsCard>
+      ) : status.canManage && status.unifiedPlan && status.hasCustomer ? (
+        <Button
+          variant="ghost"
+          disabled={pending}
+          onClick={() =>
+            action(async (client) => {
+              const { url } = await client.billing.portal();
+              window.location.assign(url);
+            })
+          }
+        >
+          <Trans>Manage billing</Trans>
+        </Button>
       ) : null}
       {status.canManage && status.funding === "byok" && (status.balanceUsd ?? 0) > 0 ? (
         <Button

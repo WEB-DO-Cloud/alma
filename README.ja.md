@@ -2,16 +2,13 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-
 ![ALMA：本当に自分のものにできる AI チームメイト](./docs/readme-hero.png)
 
 ALMA は、Grok Bot のオープンソースかつセルフホスト可能な代替ツールです。
 
 AI ボットごとに仕事を任せましょう。それぞれがメモリ、ルーティン、アプリ、コンピューターを持ちます。自分のマシンで、好きなモデルを使って動かせます。
 
-
 Meta Muse、OpenAI Dots、Instinct、OpenClaw、Hermes Agent、Claude Duet の代替ツールでもあります。
-
 
 このドキュメントは[英語版 README](./README.md) の日本語訳です。リンク先のドキュメントは現在英語のみです。
 
@@ -314,7 +311,6 @@ pnpm test:e2e
 
 ## ALMA と他製品の比較
 
-
 ## 謝辞
 
 - [Inbox Zero](https://getinboxzero.com/?utm_source=github&utm_medium=referral&utm_campaign=alma_readme)
@@ -345,6 +341,5 @@ pnpm test:e2e
 ALMA は [Apache License 2.0](./LICENSE) のもとでライセンスされています。
 
 質問やアイデアは [ALMA Discord コミュニティ](https://github.com/WEB-DO-Cloud/alma/discussions)でお気軽にどうぞ。
-
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

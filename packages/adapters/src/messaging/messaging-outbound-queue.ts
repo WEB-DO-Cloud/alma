@@ -20,6 +20,7 @@ import {
 import { getLogger } from "@rakazo/logging";
 import { isLinkedChat } from "../threads/linked-chat-thread.js";
 import { MessagingSendError, providerOfThreadId } from "./chat-sdk-surface.js";
+import { messageBotName } from "./message-bot-name.js";
 import {
   applyMessagingOutboundStatus,
   lockDeliveryHandle,
@@ -28,14 +29,12 @@ import {
 } from "./messaging-delivery-status.js";
 import { attachmentLoader, fileArtifactId } from "./outbound-files.js";
 import { linkedOutboundThread } from "./whatsapp-linked-installations.js";
-
 /**
  * Margin under vendor consecutive-outbound caps (sendblue enforces one hard):
  * past this many DMs without a reply from the owner, rows stay pending until
  * the next inbound resets the counter.
  */
 export const MESSAGING_DM_OUTBOUND_CAP = 140;
-
 /**
  * How long one send may take, file upload included. Providers that take the abort signal stop
  * there; the vendor clients ALMA configures (Slack, Sendblue) already give up well before it.
@@ -758,6 +757,7 @@ export class MessagingOutboundQueue {
           body: row.body,
           idempotencyKey: row.idempotencyKey,
           ...(attachment ? { attachment } : {}),
+          botName: await messageBotName(this.deps.prisma, platform, row),
         },
         context,
       );
@@ -795,13 +795,14 @@ export class MessagingOutboundQueue {
       row.sourceMessageId && (group || file)
         ? await this.deps.prisma.message.findUnique({
             where: { id: row.sourceMessageId },
-            select: { thread: { select: { userId: true, spaceId: true } } },
+            select: { botId: true, thread: { select: { userId: true, spaceId: true } } },
           })
-        : null;
+        : undefined;
     // A reply a deactivated person's bot queued for a group is not posted after all.
     if (group && source && (await accountDeactivated(this.deps.prisma, source.thread.userId)))
       return { kind: "failed" };
-    const markdown = file ? (await this.resolvePlatform(provider))?.outbound?.markdown : undefined;
+    const platform = file || !group ? await this.resolvePlatform(provider) : undefined;
+    const markdown = platform?.outbound?.markdown;
     const attachment = file ? source && (await attach(source.thread.spaceId, markdown)) : undefined;
     if (attachment === null) return { kind: "failed" };
     const sent = await this.deps.messaging.sendToThread(
@@ -810,6 +811,7 @@ export class MessagingOutboundQueue {
         body: row.body,
         idempotencyKey: row.idempotencyKey,
         ...(attachment ? { attachment } : {}),
+        botName: group ? undefined : await messageBotName(this.deps.prisma, platform, row, source),
       },
       context,
     );

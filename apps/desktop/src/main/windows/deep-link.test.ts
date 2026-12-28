@@ -96,9 +96,7 @@ describe("extractDeepLinkFromArgv", () => {
 describe("parseSsoLink", () => {
   it("reads the attempt, the page to open, the provider's refusal and the one-time code", () => {
     expect(
-      parseSsoLink(
-        "alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fapp&code=code_1",
-      ),
+      parseSsoLink("alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fapp&code=code_1"),
     ).toEqual({
       nonce: "6f1c",
       returnTo: "https://rakazo.example/app",
@@ -117,9 +115,7 @@ describe("parseSsoLink", () => {
     });
     // A code the server would not have issued is dropped, so the page lands without a session.
     expect(
-      parseSsoLink(
-        "alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example&code=has%20spaces",
-      ),
+      parseSsoLink("alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example&code=has%20spaces"),
     ).toMatchObject({ code: null });
   });
 
@@ -142,9 +138,7 @@ describe("parseSsoLink", () => {
   });
 
   it("is not a bot deep link", () => {
-    expect(
-      parseDeepLink("alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example"),
-    ).toBeNull();
+    expect(parseDeepLink("alma://sso?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example")).toBeNull();
   });
 });
 

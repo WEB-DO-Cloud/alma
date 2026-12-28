@@ -14,8 +14,6 @@ export function importStatusText(status: AgentImportStatus): string {
     case "needs_review":
       return "Contains code to run";
     case "unsupported":
-      return status.reason === "not_in_catalog"
-        ? "Not in ALMA's catalog"
-        : "Not supported in ALMA";
+      return status.reason === "not_in_catalog" ? "Not in ALMA's catalog" : "Not supported in ALMA";
   }
 }

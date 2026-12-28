@@ -170,10 +170,10 @@ it("opens integrations and keeps the existing account actions and links", async 
   expect([...menu.querySelectorAll("button, a")].map((row) => row.textContent)).toEqual([
     "Settings",
     "Artifacts",
+    "Dashboard",
     "Mail",
     "Calendar",
-    "Tasks",
-    "CRM",
+    "Lists",
     "Get the mobile app",
     "Docs",
     "Log out",

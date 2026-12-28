@@ -2,7 +2,6 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | [日本語](./README.ja.md)
 
-
 ![ALMA — AI teammates you actually own](./docs/readme-hero.png)
 
 ALMA is an open source, self-hosted alternative to Grok Bot.
@@ -10,10 +9,10 @@ ALMA is an open source, self-hosted alternative to Grok Bot.
 Give each AI bot a job. Each one has its own memory, routines, apps, and computer. Run it on your
 own machine, with the model you choose.
 
-
 It is also an alternative to Meta Muse, OpenAI Dots, Instinct, OpenClaw, Hermes Agent, and Claude
 Duet.
 
+Looking for the experimental clients? See [Blood Bot](./apps/blood-bot/) (pre-alpha) or [ALMA Exact](./apps/exact/) (alpha).
 
 ## Features
 
@@ -358,6 +357,5 @@ issue.
 ALMA is licensed under the [Apache License 2.0](./LICENSE).
 
 Questions and ideas are welcome in the [ALMA discussions](https://github.com/WEB-DO-Cloud/alma/discussions).
-
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

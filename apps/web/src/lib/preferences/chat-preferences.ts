@@ -3,7 +3,7 @@ import { composerModelPickerPreference } from "../models/composer-model-picker-p
 import type { SpaceQueries } from "../query/query";
 import { responseStreamingPreference } from "./response-streaming";
 
-const deviceChatPreferences = {
+export const deviceChatPreferences = {
   composerModelPicker: composerModelPickerPreference,
   streamReplies: responseStreamingPreference,
 };

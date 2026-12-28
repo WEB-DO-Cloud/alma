@@ -58,7 +58,13 @@ import type { UiLocale } from "../../lib/locale/ui-locale";
 import { UI_LOCALES } from "../../lib/locale/ui-locale";
 import type { BotsSidebarDensity } from "../../lib/preferences/bots-sidebar-density-pref";
 import { botsSidebarDensityPreference } from "../../lib/preferences/bots-sidebar-density-pref";
-import { chatPreferencesQuery } from "../../lib/preferences/chat-preferences";
+import {
+  chatPreferencesQuery,
+  deviceChatPreferences,
+  useChatPreferences,
+} from "../../lib/preferences/chat-preferences";
+import type { CollectionsRailVisibility } from "../../lib/preferences/collections-rail-pref";
+import { collectionsRailPreference } from "../../lib/preferences/collections-rail-pref";
 import { remoteImagesPreference } from "../../lib/preferences/remote-images-preference";
 import { useQueryUserId, useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
@@ -137,6 +143,8 @@ export function GeneralSettingsPanels({
   const localeRequestRef = useRef(0);
   const sidebarDensity = botsSidebarDensityPreference.use();
   const sidebarDensityLabelId = useId();
+  const collectionsRail = collectionsRailPreference.use();
+  const collectionsRailLabelId = useId();
   const showToolActivity = toolActivityPreference.use();
   const enterToSend = composerEnterToSendPreference.use();
   const loadRemoteImages = remoteImagesPreference.use();
@@ -322,6 +330,36 @@ export function GeneralSettingsPanels({
               </ToggleGroupItem>
               <ToggleGroupItem value="compact" data-testid="bots-sidebar-density-compact">
                 <Trans>Compact</Trans>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          }
+        />
+        <SettingsRow
+          label={
+            <span id={collectionsRailLabelId}>
+              <Trans>Lists in sidebar</Trans>
+            </span>
+          }
+          control={
+            <ToggleGroup
+              aria-labelledby={collectionsRailLabelId}
+              data-testid="collections-rail-visibility-select"
+              value={[collectionsRail]}
+              onValueChange={([next]) => {
+                if (next) collectionsRailPreference.set(next as CollectionsRailVisibility);
+              }}
+              spacing={1}
+              variant="segmented"
+              className="grid min-w-0 grid-cols-3"
+            >
+              <ToggleGroupItem value="auto" data-testid="collections-rail-auto">
+                <Trans>Auto</Trans>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="show" data-testid="collections-rail-show">
+                <Trans>Show</Trans>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="hide" data-testid="collections-rail-hide">
+                <Trans>Hide</Trans>
               </ToggleGroupItem>
             </ToggleGroup>
           }

@@ -174,12 +174,12 @@ because a Space can have more than one account for the same app.
 `${{ github.repository }}` rather than hardcoded, so a fork's CI fills the fork's own namespace. For
 this repository that is:
 
-| Image                             | Contents                                                                |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| `ghcr.io/web-do-cloud/alma/app`              | api, worker, web, and sandbox supervisor — one image, multiple commands |
-| `ghcr.io/web-do-cloud/alma/computer`         | Linux desktop used as each bot computer                                 |
-| `ghcr.io/web-do-cloud/alma/updater`          | the updater sidecar, plus the Docker CLI                                |
-| `ghcr.io/web-do-cloud/alma/whatsapp-linked`  | optional WhatsApp linked-device QR broker                               |
+| Image                                       | Contents                                                                |
+| ------------------------------------------- | ----------------------------------------------------------------------- |
+| `ghcr.io/web-do-cloud/alma/app`             | api, worker, web, and sandbox supervisor — one image, multiple commands |
+| `ghcr.io/web-do-cloud/alma/computer`        | Linux desktop used as each bot computer                                 |
+| `ghcr.io/web-do-cloud/alma/updater`         | the updater sidecar, plus the Docker CLI                                |
+| `ghcr.io/web-do-cloud/alma/whatsapp-linked` | optional WhatsApp linked-device QR broker                               |
 
 `infra/compose/docker-compose.images.yml` is the no-checkout path for those app and computer tags
 plus Postgres. The supervisor runs from the app image on the internal network only (not a separate
@@ -197,6 +197,7 @@ your CI cannot publish into someone else's.
 | `latest`              | stable `vX.Y.Z` tags only (not prereleases)      | yes, to the newest stable release             |
 | `sha-<full-commit>`   | release tags, scheduled builds and manual runs   | source-addressed; used by the updater sidecar |
 | `edge`                | scheduled/manual main builds and stable releases | yes, to the newest published snapshot         |
+| `unchecked`           | each Depot build, before its checks; do not use  | yes, to the newest Depot build                |
 
 Ordinary main pushes build only the AMD64 cloud app when production deployment is enabled.
 They leave self-hosted tags unchanged. Scheduled builds run every two hours when `main` has
@@ -211,8 +212,8 @@ artifacts in a separate publication job. Scheduled snapshots can update `edge` e
 main advances during the build. Manual runs and retries only move `edge` at the current main tip,
 and stable releases advance `edge` only when ahead of it.
 Production deployment remains serialized and deploys the exact revision that passed its checks.
-Before any tag points at a new app image, CI fails the publish if it holds a `.env` file, a `.git` directory or a
-private key (`infra/compose/check-image.sh`). Until a
+Before any tag other than `unchecked` points at a new app image, CI fails the publish if it holds a
+`.env` file, a `.git` directory or a private key (`infra/compose/check-image.sh`). Until a
 stable `vX.Y.Z` has been published, GHCR may only have `edge` and `sha-*` tags; do not pin
 `latest` unless that tag exists in the registry.
 
