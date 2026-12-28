@@ -746,10 +746,27 @@ describe("setup", () => {
   });
 });
 
-it("renders ALMA setup without preselecting or opening a hosted service", async () => {
+it("offers ALMA Cloud first and continues without a typed address", async () => {
   const harness = await boot(null);
   expect(document.querySelector("h1")?.textContent).toBe("Welcome to ALMA");
-  expect(element<HTMLInputElement>("mode-existing").checked).toBe(true);
-  expect(element<HTMLInputElement>("mode-cloud").disabled).toBe(true);
+  expect(document.querySelector<HTMLLabelElement>('label[for="mode-cloud"]')?.hidden).toBe(false);
+  expect(element<HTMLInputElement>("mode-cloud").disabled).toBe(false);
+  expect(element<HTMLInputElement>("mode-cloud").checked).toBe(true);
+  expect(element<HTMLInputElement>("mode-existing").checked).toBe(false);
+  expect(element("panel-existing").hidden).toBe(true);
+  expect(element<HTMLButtonElement>("check").hidden).toBe(true);
+  expect(element<HTMLButtonElement>("continue").disabled).toBe(false);
   expect(harness.starts()).toBe(0);
+
+  submitForm();
+  await flush();
+  expect(harness.saves).toEqual([{ mode: "existing", serverUrl: CLOUD_URL }]);
+});
+
+it("reselects ALMA Cloud when that hosted address was saved", async () => {
+  await boot({ mode: "existing", serverUrl: CLOUD_URL });
+  expect(element<HTMLInputElement>("mode-cloud").checked).toBe(true);
+  expect(element<HTMLInputElement>("mode-existing").checked).toBe(false);
+  expect(element("panel-existing").hidden).toBe(true);
+  expect(element<HTMLInputElement>("server-url").value).toBe("");
 });
