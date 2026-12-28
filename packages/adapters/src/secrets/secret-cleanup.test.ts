@@ -23,6 +23,7 @@ const SECRET_TABLES = [
   "secret",
   "botSecret",
   "vaultCredential",
+  "organizationVaultCredential",
   "integrationProviderConfig",
 ] as const;
 const anyRow: SecretCleanup = { kind: "secret_tables", recordId: "secret-a", ref: REF };
@@ -40,6 +41,7 @@ function fixture(held: string | null = null, remote = true) {
     secret: { findUnique: row("ciphertext"), count: count() },
     botSecret: { count: count() },
     vaultCredential: { count: count() },
+    organizationVaultCredential: { count: count() },
     integrationProviderConfig: { count: count() },
     messagingInstallation: { findUnique: row("ciphertext") },
     deploymentSettings: { findUnique: purchase },

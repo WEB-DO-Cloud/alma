@@ -14,17 +14,35 @@ import {
 import { INFISICAL_REF_PREFIX } from "../../providers/secret-store/infisical/infisical-secret-store.js";
 import { isPermanentDecryptFailure } from "../secrets.js";
 
-type VaultRow = { id: string; userId: string; spaceId: string | null };
+type VaultRow = {
+  id: string;
+  userId?: string;
+  spaceId?: string | null;
+  organizationId?: string;
+};
 
 // Vault keys sit beside the space keys under scopes no Space id can take: the account vault
 // belongs to no Space, and a Space's content key exists long before `migrate` moves its vault.
-const keyScope = (row: VaultRow) => (row.spaceId ? `vault:${row.spaceId}` : `user:${row.userId}`);
-const location = (row: VaultRow): ContentLocation => ({
-  table: "vault_credentials",
-  column: "ciphertext",
-  rowId: row.id,
-  owner: row.userId,
-});
+const keyScope = (row: VaultRow) =>
+  row.organizationId
+    ? `org-vault:${row.organizationId}`
+    : row.spaceId
+      ? `vault:${row.spaceId}`
+      : `user:${row.userId}`;
+const location = (row: VaultRow): ContentLocation =>
+  row.organizationId
+    ? {
+        table: "organization_vault_credentials",
+        column: "ciphertext",
+        rowId: row.id,
+        owner: row.organizationId,
+      }
+    : {
+        table: "vault_credentials",
+        column: "ciphertext",
+        rowId: row.id,
+        owner: row.userId!,
+      };
 
 function ringOf(prisma: PrismaClient) {
   const ring = contentEncryptionOf(prisma)?.ring;
@@ -168,105 +186,137 @@ export async function migrateVaultValues(
   // stale after another process rotates; loading every historical version also needlessly
   // depends on master keys that the current value does not use.
   const newestOf = (scope: string) => interruptible(newestVaultKey(prisma, scope), context.signal);
-  let cursor = "";
-  while (true) {
-    context.signal.throwIfAborted();
-    const batch = await prisma.vaultCredential.findMany({
-      where: { id: { gt: cursor } },
-      orderBy: { id: "asc" },
-      take: 200,
-      select: { id: true, userId: true, spaceId: true, ciphertext: true, updatedAt: true },
-    });
-    if (!batch.length) break;
-    cursor = batch.at(-1)!.id;
-    for (const row of batch) {
-      // Each item may wait on the key manager, so an interruption stops before the next one.
+  const tables = [
+    {
+      findMany: (cursor: string) =>
+        prisma.vaultCredential.findMany({
+          where: { id: { gt: cursor } },
+          orderBy: { id: "asc" as const },
+          take: 200,
+          select: {
+            id: true,
+            userId: true,
+            spaceId: true,
+            ciphertext: true,
+            updatedAt: true,
+          },
+        }),
+      updateMany: (row: { id: string; ciphertext: string; updatedAt: Date }, next: string) =>
+        prisma.vaultCredential.updateMany({
+          where: { id: row.id, ciphertext: row.ciphertext, updatedAt: row.updatedAt },
+          data: { ciphertext: next, updatedAt: row.updatedAt },
+        }),
+      count: (id: string) => prisma.vaultCredential.count({ where: { id } }),
+    },
+    {
+      findMany: (cursor: string) =>
+        prisma.organizationVaultCredential.findMany({
+          where: { id: { gt: cursor } },
+          orderBy: { id: "asc" as const },
+          take: 200,
+          select: { id: true, organizationId: true, ciphertext: true, updatedAt: true },
+        }),
+      updateMany: (row: { id: string; ciphertext: string; updatedAt: Date }, next: string) =>
+        prisma.organizationVaultCredential.updateMany({
+          where: { id: row.id, ciphertext: row.ciphertext, updatedAt: row.updatedAt },
+          data: { ciphertext: next, updatedAt: row.updatedAt },
+        }),
+      count: (id: string) => prisma.organizationVaultCredential.count({ where: { id } }),
+    },
+  ];
+  for (const table of tables) {
+    let cursor = "";
+    while (true) {
       context.signal.throwIfAborted();
-      const keyId = ciphertextKeyId(row.ciphertext);
-      // A value in the previous format, not a sealed one naming no key: that one is damaged and
-      // read, so it is reported.
-      const previous = !row.ciphertext.startsWith(CIPHERTEXT_PREFIX);
-      if (
-        row.ciphertext.startsWith(INFISICAL_REF_PREFIX) ||
-        (previous && options.mode === "decrypt")
-      ) {
-        counts.verified++;
-        continue;
-      }
-      // Re-encryption moves only items already under a vault key. One in the previous format
-      // stays as it is, readable by the previous release, until `migrate`, which alone creates a
-      // vault's first key.
-      if (previous && options.mode === "reencrypt") {
-        counts.notMigrated++;
-        continue;
-      }
-      let step = "read";
-      let status: "migrated" | "concurrent" | "failed";
-      try {
-        const scope = keyScope(row);
-        const newest = options.mode === "reencrypt" ? await newestOf(scope) : undefined;
-        if (keyId && (options.mode === "encrypt" || keyId === newest?.id)) {
-          // Already under its vault's key (its newest, to re-encrypt): read, never rewritten, so
-          // an unreadable item is reported.
-          await openSealedVaultValue(prisma, row, context.signal);
+      const batch = await table.findMany(cursor);
+      if (!batch.length) break;
+      cursor = batch.at(-1)!.id;
+      for (const row of batch) {
+        // Each item may wait on the key manager, so an interruption stops before the next one.
+        context.signal.throwIfAborted();
+        const keyId = ciphertextKeyId(row.ciphertext);
+        // A value in the previous format, not a sealed one naming no key: that one is damaged and
+        // read, so it is reported.
+        const previous = !row.ciphertext.startsWith(CIPHERTEXT_PREFIX);
+        if (
+          row.ciphertext.startsWith(INFISICAL_REF_PREFIX) ||
+          (previous && options.mode === "decrypt")
+        ) {
           counts.verified++;
           continue;
         }
-        const plaintext = await openVaultValue(prisma, store, row, context.signal);
-        // A preview reads each value but creates no key and writes nothing.
-        if (options.dryRun) {
-          counts.planned++;
-          options.report?.(row, "planned");
+        // Re-encryption moves only items already under a vault key. One in the previous format
+        // stays as it is, readable by the previous release, until `migrate`, which alone creates a
+        // vault's first key.
+        if (previous && options.mode === "reencrypt") {
+          counts.notMigrated++;
           continue;
         }
-        step = "write";
-        let next: string;
-        if (options.mode === "decrypt")
-          next = (await store.put(plaintext, context, { recordId: row.id })).ciphertext;
-        else if (options.mode === "encrypt") {
-          const key =
-            (await newestOf(scope)) ??
-            (await interruptible(ringOf(prisma).current(scope, context.signal), context.signal));
-          next = encryptText(key, location(row), plaintext);
+        let step = "read";
+        let status: "migrated" | "concurrent" | "failed";
+        try {
+          const scope = keyScope(row);
+          const newest = options.mode === "reencrypt" ? await newestOf(scope) : undefined;
+          if (keyId && (options.mode === "encrypt" || keyId === newest?.id)) {
+            // Already under its vault's key (its newest, to re-encrypt): read, never rewritten, so
+            // an unreadable item is reported.
+            await openSealedVaultValue(prisma, row, context.signal);
+            counts.verified++;
+            continue;
+          }
+          const plaintext = await openVaultValue(prisma, store, row, context.signal);
+          // A preview reads each value but creates no key and writes nothing.
+          if (options.dryRun) {
+            counts.planned++;
+            options.report?.(row, "planned");
+            continue;
+          }
+          step = "write";
+          let next: string;
+          if (options.mode === "decrypt")
+            next = (await store.put(plaintext, context, { recordId: row.id })).ciphertext;
+          else if (options.mode === "encrypt") {
+            const key =
+              (await newestOf(scope)) ??
+              (await interruptible(ringOf(prisma).current(scope, context.signal), context.signal));
+            next = encryptText(key, location(row), plaintext);
+          }
+          // Its vault's keys were deleted with its member, Space or organization after the item was read.
+          else if (!newest) throw new VaultKeyOwnerGoneError();
+          else next = encryptText(newest, location(row), plaintext);
+          step = "check";
+          if (
+            (await openVaultValue(prisma, store, { ...row, ciphertext: next }, context.signal)) !==
+            plaintext
+          )
+            throw new ContentDecryptionError("Rewritten vault value did not round-trip");
+          step = "save";
+          const { count } = await table.updateMany(row, next);
+          status = count === 1 ? "migrated" : "concurrent";
+        } catch (error) {
+          context.signal.throwIfAborted();
+          // Its owner was deleted meanwhile, and the item with it: its vault's keys are
+          // shredded too, so a read of the item fails, which is no fault of the item. Whether the
+          // item is still there decides; when that cannot be read, the failure stands.
+          const gone =
+            error instanceof VaultKeyOwnerGoneError ||
+            (await table.count(row.id).then(
+              (count) => count === 0,
+              () => false,
+            ));
+          context.signal.throwIfAborted();
+          if (gone) status = "concurrent";
+          else {
+            counts.failed++;
+            options.report?.(row, "failed", failureReason(step, error));
+            continue;
+          }
         }
-        // Its vault's keys were deleted with its member or Space after the item was read.
-        else if (!newest) throw new VaultKeyOwnerGoneError();
-        else next = encryptText(newest, location(row), plaintext);
-        step = "check";
-        if (
-          (await openVaultValue(prisma, store, { ...row, ciphertext: next }, context.signal)) !==
-          plaintext
-        )
-          throw new ContentDecryptionError("Rewritten vault value did not round-trip");
-        step = "save";
-        const { count } = await prisma.vaultCredential.updateMany({
-          where: { id: row.id, ciphertext: row.ciphertext, updatedAt: row.updatedAt },
-          data: { ciphertext: next, updatedAt: row.updatedAt },
-        });
-        status = count === 1 ? "migrated" : "concurrent";
-      } catch (error) {
-        context.signal.throwIfAborted();
-        // Its member or Space was deleted meanwhile, and the item with it: its vault's keys are
-        // shredded too, so a read of the item fails, which is no fault of the item. Whether the
-        // item is still there decides; when that cannot be read, the failure stands.
-        const gone =
-          error instanceof VaultKeyOwnerGoneError ||
-          (await prisma.vaultCredential.count({ where: { id: row.id } }).then(
-            (count) => count === 0,
-            () => false,
-          ));
-        context.signal.throwIfAborted();
-        if (gone) status = "concurrent";
-        else {
-          counts.failed++;
-          options.report?.(row, "failed", failureReason(step, error));
-          continue;
-        }
+        counts[status]++;
+        options.report?.(row, status);
       }
-      counts[status]++;
-      options.report?.(row, status);
+      if (batch.length < 200) break;
     }
-    if (batch.length < 200) break;
   }
   return counts;
 }
@@ -278,10 +328,17 @@ export async function migrateVaultValues(
 export async function vaultItemsNotUnderKeys(
   prisma: PrismaClient,
 ): Promise<{ rows: number; waiting: number }> {
-  const [counts] = await prisma.$queryRaw<Array<{ rows: bigint; waiting: bigint }>>`
+  const [member] = await prisma.$queryRaw<Array<{ rows: bigint; waiting: bigint }>>`
     SELECT count(*) AS rows, count(*) FILTER (WHERE ciphertext NOT LIKE ${`${CIPHERTEXT_PREFIX}%`}
       AND ciphertext NOT LIKE ${`${INFISICAL_REF_PREFIX}%`}) AS waiting FROM vault_credentials`;
-  return { rows: Number(counts!.rows), waiting: Number(counts!.waiting) };
+  const [shared] = await prisma.$queryRaw<Array<{ rows: bigint; waiting: bigint }>>`
+    SELECT count(*) AS rows, count(*) FILTER (WHERE ciphertext NOT LIKE ${`${CIPHERTEXT_PREFIX}%`}
+      AND ciphertext NOT LIKE ${`${INFISICAL_REF_PREFIX}%`}) AS waiting
+    FROM organization_vault_credentials`;
+  return {
+    rows: Number(member!.rows) + Number(shared!.rows),
+    waiting: Number(member!.waiting) + Number(shared!.waiting),
+  };
 }
 
 /**
@@ -296,40 +353,53 @@ export async function vaultItemsUnderOlderKeys(
   prisma: PrismaClient,
 ): Promise<{ older: number; damaged: number }> {
   const count = { older: 0, damaged: 0 };
-  let cursor = "";
-  while (true) {
-    const batch = await prisma.vaultCredential.findMany({
-      where: { id: { gt: cursor }, ciphertext: { startsWith: CIPHERTEXT_PREFIX } },
-      orderBy: { id: "asc" },
-      take: 1000,
-      select: { id: true, userId: true, spaceId: true, ciphertext: true },
-    });
-    if (!batch.length) break;
-    // Both result sets are bounded by this batch, regardless of vault count or key history.
-    const ids = [...new Set(batch.flatMap((row) => ciphertextKeyId(row.ciphertext) ?? []))];
-    const scopes = [...new Set(batch.map(keyScope))];
-    const [records, versions] = await Promise.all([
-      prisma.spaceKey.findMany({
-        where: { id: { in: ids } },
-        select: { id: true, spaceId: true, version: true },
+  const tables = [
+    (cursor: string) =>
+      prisma.vaultCredential.findMany({
+        where: { id: { gt: cursor }, ciphertext: { startsWith: CIPHERTEXT_PREFIX } },
+        orderBy: { id: "asc" as const },
+        take: 1000,
+        select: { id: true, userId: true, spaceId: true, ciphertext: true },
       }),
-      prisma.spaceKey.groupBy({
-        by: ["spaceId"],
-        where: { spaceId: { in: scopes } },
-        _max: { version: true },
+    (cursor: string) =>
+      prisma.organizationVaultCredential.findMany({
+        where: { id: { gt: cursor }, ciphertext: { startsWith: CIPHERTEXT_PREFIX } },
+        orderBy: { id: "asc" as const },
+        take: 1000,
+        select: { id: true, organizationId: true, ciphertext: true },
       }),
-    ]);
-    const keys = new Map(records.map((key) => [key.id, key]));
-    const newest = new Map(versions.map((key) => [key.spaceId, key._max.version]));
-    for (const row of batch) {
-      const keyId = ciphertextKeyId(row.ciphertext);
-      const key = keyId ? keys.get(keyId) : undefined;
-      const scope = keyScope(row);
-      if (!key || key.spaceId !== scope) count.damaged++;
-      else if (key.version < (newest.get(scope) ?? key.version)) count.older++;
+  ];
+  for (const findMany of tables) {
+    let cursor = "";
+    while (true) {
+      const batch = await findMany(cursor);
+      if (!batch.length) break;
+      // Both result sets are bounded by this batch, regardless of vault count or key history.
+      const ids = [...new Set(batch.flatMap((row) => ciphertextKeyId(row.ciphertext) ?? []))];
+      const scopes = [...new Set(batch.map(keyScope))];
+      const [records, versions] = await Promise.all([
+        prisma.spaceKey.findMany({
+          where: { id: { in: ids } },
+          select: { id: true, spaceId: true, version: true },
+        }),
+        prisma.spaceKey.groupBy({
+          by: ["spaceId"],
+          where: { spaceId: { in: scopes } },
+          _max: { version: true },
+        }),
+      ]);
+      const keys = new Map(records.map((key) => [key.id, key]));
+      const newest = new Map(versions.map((key) => [key.spaceId, key._max.version]));
+      for (const row of batch) {
+        const keyId = ciphertextKeyId(row.ciphertext);
+        const key = keyId ? keys.get(keyId) : undefined;
+        const scope = keyScope(row);
+        if (!key || key.spaceId !== scope) count.damaged++;
+        else if (key.version < (newest.get(scope) ?? key.version)) count.older++;
+      }
+      if (batch.length < 1000) break;
+      cursor = batch.at(-1)!.id;
     }
-    if (batch.length < 1000) break;
-    cursor = batch.at(-1)!.id;
   }
   return count;
 }
@@ -356,7 +426,11 @@ export async function rotateVaultKeys(
       by: ["spaceId"],
       where: {
         spaceId: { gt: cursor },
-        OR: [{ spaceId: { startsWith: "user:" } }, { spaceId: { startsWith: "vault:" } }],
+        OR: [
+          { spaceId: { startsWith: "user:" } },
+          { spaceId: { startsWith: "vault:" } },
+          { spaceId: { startsWith: "org-vault:" } },
+        ],
       },
       orderBy: { spaceId: "asc" },
       take: 200,

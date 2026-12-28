@@ -776,6 +776,7 @@ model Organization {
   referredBy   Referral?           @relation("ReferredOrganization")
   referrals    Referral[]          @relation("ReferrerOrganization")
   organizationLogins OrganizationLogin[]
+  organizationVaultCredentials OrganizationVaultCredential[]
   mcpServers   McpServer[]
   connections  Connection[]
   secrets      Secret[]
@@ -1394,6 +1395,7 @@ model SpaceVoicePreference {
 
 model Bot {
   organizationLoginGrants OrganizationLoginGrant[]
+  organizationVaultCredentialGrants OrganizationVaultCredentialGrant[]
   meetingSessions MeetingSession[]
   screenGeneration Int @default(0)
   id                String            @id @default(cuid())
@@ -3529,6 +3531,40 @@ model OrganizationLoginGrant {
   @@id([loginId, botId])
   @@index([botId])
   @@map("organization_login_grants")
+}
+
+/// An organization's shared API keys and command variables. Members' own vault items of the same
+/// name win at runtime; these rows fill in for every Space in the organization otherwise.
+model OrganizationVaultCredential {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  title          String   @default("")
+  note           String   @default("")
+  origin         String
+  auth           Json
+  ciphertext     String
+  policy         String   @default("allow")
+  grants         OrganizationVaultCredentialGrant[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("organization_vault_credentials")
+}
+
+/// Bots that may use a shared organization credential. No rows means every bot in the organization.
+model OrganizationVaultCredentialGrant {
+  credentialId String
+  credential   OrganizationVaultCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  botId        String
+  bot          Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@id([credentialId, botId])
+  @@index([botId])
+  @@map("organization_vault_credential_grants")
 }
 
 /// A member's vault items: logins, cards, contacts, API credentials and command variables. A null

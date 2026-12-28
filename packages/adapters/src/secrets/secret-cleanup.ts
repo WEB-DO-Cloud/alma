@@ -25,6 +25,7 @@ export interface SecretCleanupDeps {
     | "secret"
     | "botSecret"
     | "vaultCredential"
+    | "organizationVaultCredential"
     | "integrationProviderConfig"
     | "messagingInstallation"
     | "deploymentSettings"
@@ -81,6 +82,7 @@ async function secretTablesHold(prisma: Holders, ref: string): Promise<boolean> 
     (await prisma.secret.count({ where })) ||
       (await prisma.botSecret.count({ where })) ||
       (await prisma.vaultCredential.count({ where })) ||
+      (await prisma.organizationVaultCredential.count({ where })) ||
       (await prisma.integrationProviderConfig.count({ where })),
   );
 }

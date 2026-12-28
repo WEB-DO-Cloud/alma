@@ -36,6 +36,8 @@ it("propagates a lease database failure even after the protected sign-in deadlin
           create: handler,
           setAgents: handler,
           remove: handler,
+          putCredential: handler,
+          removeCredential: handler,
         },
       },
     },

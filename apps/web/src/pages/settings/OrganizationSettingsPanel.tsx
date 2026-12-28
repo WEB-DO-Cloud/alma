@@ -282,7 +282,7 @@ function OrganizationSettings({
         )}
         {manager && (
           <SettingsListRow
-            label={<Trans>Shared logins</Trans>}
+            label={<Trans>Shared vault</Trans>}
             onClick={() => onPageChange("vault")}
             className="px-4 last:rounded-b-xl"
           />

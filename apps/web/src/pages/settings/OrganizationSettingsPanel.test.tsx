@@ -512,6 +512,7 @@ it("reads and revokes shared logins through the displayed organization's Space",
         botIds: [],
       },
     ],
+    credentials: [],
   });
   const client = new QueryClient();
   await act(async () =>

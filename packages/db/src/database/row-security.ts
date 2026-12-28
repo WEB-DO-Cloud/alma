@@ -151,6 +151,8 @@ export const ROW_SECURITY_MODELS: ReadonlySet<string> = new Set([
   "BotSecret",
   "OrganizationLogin",
   "OrganizationLoginGrant",
+  "OrganizationVaultCredential",
+  "OrganizationVaultCredentialGrant",
   "VaultCredential",
   "VaultCredentialBot",
   "VaultCredentialLimit",
