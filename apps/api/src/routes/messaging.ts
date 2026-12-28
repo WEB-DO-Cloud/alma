@@ -629,7 +629,10 @@ export function messagingRoutes(ctx: RouterContext) {
             .map((provider) => {
               const entry = loaded.get(provider);
               const webhookUrl = deploymentWebhookUrl(deps.messagingWebhookOrigin, provider);
-              const descriptor = deploymentMessagingDescriptor(provider);
+              const descriptor = deploymentMessagingDescriptor(
+                provider,
+                entry && entry.state !== "absent" ? entry.summary.details : undefined,
+              );
               if (entry && entry.state !== "absent") {
                 return {
                   provider,
@@ -702,7 +705,7 @@ export function messagingRoutes(ctx: RouterContext) {
           await deps.messaging?.resolveProviders?.();
           return {
             provider: summary.provider,
-            ...deploymentMessagingDescriptor(summary.provider),
+            ...deploymentMessagingDescriptor(summary.provider, summary.details),
             configured: true,
             enabled: summary.enabled,
             source: "database" as const,
@@ -730,7 +733,7 @@ export function messagingRoutes(ctx: RouterContext) {
           await deps.messaging?.resolveProviders?.();
           return {
             provider: summary.provider,
-            ...deploymentMessagingDescriptor(summary.provider),
+            ...deploymentMessagingDescriptor(summary.provider, summary.details),
             configured: true,
             enabled: summary.enabled,
             source: "database" as const,

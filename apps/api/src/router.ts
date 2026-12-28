@@ -14,6 +14,7 @@ import type {
   TransactionalEmailProvider,
 } from "@rakazo/adapter-kit";
 import type {
+  AppTriggerService,
   CloudAgentConnection,
   CodexLiveCatalog,
   ComputerSignInClient,
@@ -46,7 +47,6 @@ import type {
   ProviderCatalogCache,
   PushTokenStore,
   RemoteConnectorDependencies,
-  TicketChangeNotifier,
   UserCloudAgents,
   UserDeviceGateway,
   verifyModelServesAgents,
@@ -57,7 +57,7 @@ import type {
 import { computerProviderRegistry, computerSignInClient } from "@rakazo/adapters";
 import type { Auth } from "@rakazo/auth";
 import type { LabFeature, ModelCredential, NavLink } from "@rakazo/contracts";
-import type { BoardEvents, PrismaClient, ThreadEvents } from "@rakazo/db";
+import type { PrismaClient, ThreadEvents } from "@rakazo/db";
 import type { BillingService } from "./billing/billing.js";
 import type { CreditCode } from "./billing/credit-codes.js";
 import { apiKeysRoutes } from "./bot-access/api-key-routes.js";
@@ -69,7 +69,6 @@ import { meetingRoutes } from "./meetings/meeting-routes.js";
 import { phoneCallRoutes } from "./phone-calls/phone-call-routes.js";
 import { accountRoutes } from "./routes/account.js";
 import { availabilityRoutes } from "./routes/availability.js";
-import { boardsRoutes } from "./routes/boards.js";
 import { botAvatarRoutes } from "./routes/bot-avatars.js";
 import { botsRoutes } from "./routes/bots.js";
 import { browserSyncRoutes } from "./routes/browser-sync.js";
@@ -100,16 +99,15 @@ import { spendingLimitRoutes } from "./routes/spending-limit.js";
 import { threadsRoutes } from "./routes/threads.js";
 
 export { botIntroPrompt } from "./bots/hidden-turns.prompt.js";
-export { nextConnectionLabel } from "./models/model-credentials.js";
 export { enqueueBotIntroRun } from "./routes/bots.js";
 export { HEARTBEAT_MS, SESSION_RECHECK_MS } from "./routes/shared.js";
-export { callMarkerClientNonce } from "./routes/threads.js";
 
 export interface RouterDeps {
   meetings?: MeetingService;
   /** Calls bots place to phone numbers; absent where telephony is not configured. */
   phoneCalls?: PhoneCallService;
   meetingCalendar?: MeetingCalendarService;
+  appTriggers?: AppTriggerService;
   meetingAnswers?: ReturnType<typeof createMeetingAnswers>;
   pushTokens: PushTokenStore;
   /** Absent when the deployment cannot update a phone's live status card. */
@@ -128,8 +126,6 @@ export interface RouterDeps {
   prisma: PrismaClient;
   events: ThreadEvents;
   realtime?: RealtimeFanout;
-  boardEvents: BoardEvents;
-  ticketChanges: TicketChangeNotifier;
   auth: Auth;
   jobs: JobPublisher;
   pageRevisions?: Pick<ReturnType<typeof createPageRevisions>, "start" | "recipient">;
@@ -218,7 +214,6 @@ export interface RouterDeps {
     /** Labs features this deployment turns on for every account. */
     deploymentLabs?: LabFeature[];
     usdToDopRate?: number;
-    boardSuggestionsEnabled?: boolean;
     phoneCallsEnabled?: boolean;
     /** Desktop apps can get notifications while closed. */
     desktopPushEnabled?: boolean;
@@ -284,7 +279,6 @@ export function createRouter(deps: RouterDeps) {
     ...cloudAccountRoutes(ctx),
     ...memoryRoutes(ctx),
     ...routinesRoutes(ctx),
-    ...boardsRoutes(ctx),
     ...capabilitiesRoutes(ctx),
     ...mcpRoutes(ctx),
     ...onboardingRoutes(ctx),
@@ -311,7 +305,6 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     publishedInboundOrigin: env.publishedInboundOrigin,
     deploymentLabs: env.deploymentLabs,
     usdToDopRate: env.usdToDopRate,
-    boardSuggestionsEnabled: env.boardSuggestionsEnabled,
     deploymentVoice: env.deploymentVoice,
     phoneCallsEnabled: env.phoneCallsEnabled,
     desktopPushEnabled: Boolean(env.apnsVoip),

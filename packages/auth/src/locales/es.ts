@@ -55,8 +55,7 @@ export const ES_MESSAGES: Record<string, string> = {
     "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que vuelvas a suscribirte.",
   "Your saved computer files will be deleted on {date} unless you choose a plan.":
     "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que elijas un plan.",
-  "{inviter} invited you to {organization} on ALMA":
-    "{inviter} te invitó a {organization} en ALMA",
+  "{inviter} invited you to {organization} on ALMA": "{inviter} te invitó a {organization} en ALMA",
   "{inviter} invited you to join {organization} on ALMA.":
     "{inviter} te invitó a unirte a {organization} en ALMA.",
   "Join {organization}": "Unirte a {organization}",

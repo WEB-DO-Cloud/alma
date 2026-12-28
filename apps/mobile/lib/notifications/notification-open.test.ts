@@ -233,12 +233,12 @@ describe("message notification routes", () => {
       pathname: "/group-thread",
       params: { groupId: "g", messageId: "m" },
     });
-    expect(
-      notificationOpenTargetFromLink("alma://group-thread?groupId=g&messageId=m%2F1"),
-    ).toEqual({
-      pathname: "/group-thread",
-      params: { groupId: "g", messageId: "m/1" },
-    });
+    expect(notificationOpenTargetFromLink("alma://group-thread?groupId=g&messageId=m%2F1")).toEqual(
+      {
+        pathname: "/group-thread",
+        params: { groupId: "g", messageId: "m/1" },
+      },
+    );
     expect(notificationOpenTarget({ botId: "b", messageId: "  " })).toEqual({
       pathname: "/thread",
       params: { botId: "b" },

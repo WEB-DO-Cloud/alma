@@ -8,18 +8,18 @@ import type {
   StorePurchase,
 } from "@rakazo/adapter-kit";
 import { BILLING_REQUEST_TIMEOUT_MS } from "@rakazo/adapter-kit";
-import type { ByokInterval } from "@rakazo/contracts";
 import {
   APP_STORE_TOKEN_PREFIX,
-  byokTierPriceCents,
   GOOGLE_PLAY_AI_CREDITS,
   GOOGLE_PLAY_OWN_KEY,
   googlePlayCreditAmountCents,
+  googlePlayPlanForBasePlan,
   googlePlaySubscriptionsUrl,
   isGooglePlaySubscription,
 } from "@rakazo/contracts";
 import { readBoundedJsonResponse } from "@rakazo/core";
 import { z } from "zod";
+import { storeSubscriptionSnapshot } from "../../../billing/store-snapshot.js";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const API_BASE = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications";
@@ -87,7 +87,7 @@ const pushClaimsSchema = z.object({
   email_verified: z.boolean(),
 });
 
-/** Plans sold through Google Play, read with the Play Developer API. */
+/** The own-key plan sold through Google Play, read with the Play Developer API. */
 export class GooglePlayBillingProvider implements StoreBillingProvider {
   private readonly fetch: typeof fetch;
   private readonly now: () => number;
@@ -314,7 +314,6 @@ function playLineItem(subscription: GoogleSubscription): PlayLineItem | undefine
   return subscription.lineItems.find((line) => isGooglePlaySubscription(line.productId));
 }
 
-/** The Play subscription's plan, or null when it holds none this server sells. */
 async function playSnapshot(
   purchaseToken: string,
   subscription: GoogleSubscription,
@@ -322,36 +321,38 @@ async function playSnapshot(
   now: number,
   orderStart: (orderId: string) => Promise<Date>,
 ): Promise<BillingSubscriptionSnapshot | null> {
+  if (googlePlayCreditAmountCents(item.productId))
+    return creditSnapshot(purchaseToken, subscription, item, now, orderStart);
+  return ownKeySnapshot(purchaseToken, subscription, now, orderStart);
+}
+
+async function creditSnapshot(
+  purchaseToken: string,
+  subscription: GoogleSubscription,
+  item: PlayLineItem,
+  now: number,
+  orderStart: (orderId: string) => Promise<Date>,
+): Promise<BillingSubscriptionSnapshot | null> {
   const creditAmountCents = googlePlayCreditAmountCents(item.productId);
-  const interval = creditAmountCents
-    ? item.offerDetails?.basePlanId === GOOGLE_PLAY_AI_CREDITS.basePlan
-      ? "month"
-      : null
-    : basePlanInterval(item.offerDetails?.basePlanId);
-  if (!interval) return null;
+  if (!creditAmountCents || item.offerDetails?.basePlanId !== GOOGLE_PLAY_AI_CREDITS.basePlan)
+    return null;
   const expiresAt = item.expiryTime ? new Date(item.expiryTime) : null;
   if (expiresAt && !Number.isFinite(expiresAt.getTime())) return null;
   const unexpired = expiresAt !== null && expiresAt.getTime() > now;
-  const trial = !creditAmountCents && item.offerPhase?.freeTrial !== undefined;
-  const status = playStatus(subscription.subscriptionState, unexpired, trial);
+  const status = playStatus(subscription.subscriptionState, unexpired, false);
   if (!status) return null;
   const access = status === "active" || status === "trialing";
-  // The subscription start stays fixed across renewals. Each successful order funds a new period.
   const currentPeriodStartsAt = !access
     ? null
-    : trial
-      ? z.coerce.date().parse(subscription.startTime)
-      : await orderStart(z.string().min(1).parse(item.latestSuccessfulOrderId));
-  const paid =
-    access && !trial && subscription.subscriptionState !== "SUBSCRIPTION_STATE_IN_GRACE_PERIOD";
+    : await orderStart(z.string().min(1).parse(item.latestSuccessfulOrderId));
+  const paid = access && subscription.subscriptionState !== "SUBSCRIPTION_STATE_IN_GRACE_PERIOD";
   return {
-    // Subscription ids can reach analytics. Keep the purchase credential out of them.
     subscriptionId: `play_${createHash("sha256").update(purchaseToken).digest("hex")}`,
     subscriptionItemId: item.productId,
-    priceId: `${item.productId}:${item.offerDetails!.basePlanId}`,
+    priceId: `${item.productId}:${item.offerDetails.basePlanId}`,
     status,
     seats: 1,
-    trialEndsAt: trial ? expiresAt : null,
+    trialEndsAt: null,
     currentPeriodStartsAt,
     currentPeriodEndsAt: expiresAt,
     cancelAtPeriodEnd:
@@ -360,15 +361,7 @@ async function playSnapshot(
         item.autoRenewingPlan?.autoRenewEnabled === false),
     endedAt: status === "canceled" ? expiresAt : null,
     ...(paid && currentPeriodStartsAt ? { paidAt: currentPeriodStartsAt } : {}),
-    ...(creditAmountCents
-      ? { creditAmountCents }
-      : {
-          byokPlan: true,
-          // The USD tier price determines allowances only. Play sets the local charge.
-          byokPriceCents: byokTierPriceCents("standard", interval) ?? undefined,
-          byokInterval: interval,
-          byokTier: "standard" as const,
-        }),
+    creditAmountCents,
   };
 }
 
@@ -388,9 +381,50 @@ function creditPurchase(
   };
 }
 
-function basePlanInterval(basePlanId: string | undefined): ByokInterval | null {
-  const plans = GOOGLE_PLAY_OWN_KEY.basePlans;
-  return basePlanId === plans.month ? "month" : basePlanId === plans.year ? "year" : null;
+/** The own-key plan in a Play subscription, or null when it holds none. */
+async function ownKeySnapshot(
+  purchaseToken: string,
+  subscription: GoogleSubscription,
+  now: number,
+  orderStart: (orderId: string) => Promise<Date>,
+): Promise<BillingSubscriptionSnapshot | null> {
+  const item = subscription.lineItems.find(
+    (line) => line.productId === GOOGLE_PLAY_OWN_KEY.productId,
+  );
+  const plan = item ? googlePlayPlanForBasePlan(item.offerDetails?.basePlanId) : null;
+  if (!item || !plan) return null;
+  const expiresAt = item.expiryTime ? new Date(item.expiryTime) : null;
+  if (expiresAt && !Number.isFinite(expiresAt.getTime())) return null;
+  const unexpired = expiresAt !== null && expiresAt.getTime() > now;
+  const trial = item.offerPhase?.freeTrial !== undefined;
+  const status = playStatus(subscription.subscriptionState, unexpired, trial);
+  if (!status) return null;
+  const access = status === "active" || status === "trialing";
+  // The subscription start stays fixed across renewals. Each successful order funds a new period.
+  const currentPeriodStartsAt = !access
+    ? null
+    : trial
+      ? z.coerce.date().parse(subscription.startTime)
+      : await orderStart(z.string().min(1).parse(item.latestSuccessfulOrderId));
+  const paid =
+    access && !trial && subscription.subscriptionState !== "SUBSCRIPTION_STATE_IN_GRACE_PERIOD";
+  return storeSubscriptionSnapshot({
+    prefix: "play",
+    idSource: purchaseToken,
+    subscriptionItemId: item.productId,
+    priceId: `${item.productId}:${item.offerDetails!.basePlanId}`,
+    status,
+    plan,
+    trialEndsAt: trial ? expiresAt : null,
+    currentPeriodStartsAt,
+    currentPeriodEndsAt: expiresAt,
+    cancelAtPeriodEnd:
+      access &&
+      (subscription.subscriptionState === "SUBSCRIPTION_STATE_CANCELED" ||
+        item.autoRenewingPlan?.autoRenewEnabled === false),
+    endedAt: status === "canceled" ? expiresAt : null,
+    ...(paid && currentPeriodStartsAt ? { paidAt: currentPeriodStartsAt } : {}),
+  });
 }
 
 /** Play keeps access through a grace period and after a cancellation until the period ends. */

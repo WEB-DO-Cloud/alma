@@ -282,4 +282,34 @@ describe("desktop deep-link events", () => {
     app.emit("open-url", { preventDefault: vi.fn() }, "alma://app/bot-1");
     expect(onSsoLink).not.toHaveBeenCalled();
   });
+
+  it("schedules a single relaunch with stripped one-shot args when a second launch arrives mid-quit, except during an update install", () => {
+    const relaunch = vi.fn();
+    const app = Object.assign(new EventEmitter(), { relaunch }) as unknown as EventEmitter &
+      Pick<App, "on" | "relaunch">;
+    const reopen = vi.fn();
+    registerDeepLinkHandlers(app, {
+      initialArgv: ["ALMA.exe", "--point-ask", "alma://app/old-bot"],
+      isOpening: () => false,
+      reopen,
+      onClosedPageServer: vi.fn(),
+      onSsoLink: vi.fn(),
+    });
+    desktop.quitting = true;
+    desktop.installingUpdate = true;
+    try {
+      app.emit("second-instance", {}, ["ALMA.exe"]);
+      expect(relaunch).not.toHaveBeenCalled();
+
+      desktop.installingUpdate = false;
+      app.emit("second-instance", {}, ["ALMA.exe", "alma://app/new-bot"]);
+      app.emit("second-instance", {}, ["ALMA.exe"]);
+      expect(relaunch).toHaveBeenCalledOnce();
+      expect(relaunch).toHaveBeenCalledWith({ args: ["alma://app/new-bot"] });
+      expect(reopen).not.toHaveBeenCalled();
+    } finally {
+      desktop.quitting = false;
+      desktop.installingUpdate = false;
+    }
+  });
 });

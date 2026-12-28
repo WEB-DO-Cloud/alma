@@ -159,7 +159,7 @@ async function render(props: Partial<React.ComponentProps<typeof SettingsOverlay
             timezone={null}
             onTimezoneChange={async () => undefined}
             labs={[]}
-            labsAvailable={["board"]}
+            labsAvailable={["calendar"]}
             onLabToggle={async () => undefined}
             onClose={() => undefined}
             section="general"
@@ -362,7 +362,7 @@ it("hides Labs navigation independently of feature flags", async () => {
   try {
     expect(container.querySelector('[data-testid="settings-nav-labs"]')).toBeNull();
     expect(shown()).toBe("general");
-    await rerender({ section: "labs", labsAvailable: ["board"] });
+    await rerender({ section: "labs", labsAvailable: ["calendar"] });
     expect(container.querySelector('[data-testid="settings-nav-labs"]')).toBeNull();
     expect(shown()).toBe("labs");
   } finally {
@@ -496,7 +496,7 @@ it("does not expose hidden sections through search", async () => {
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
         input,
-        "kanban",
+        "calendar",
       );
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });

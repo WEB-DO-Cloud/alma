@@ -5,7 +5,6 @@ import { clampCatalogThinkingLevel } from "@rakazo/core";
 import * as Clipboard from "expo-clipboard";
 import type { RefObject } from "react";
 import { useCallback, useRef, useState } from "react";
-import { Platform } from "react-native";
 import type { rpc as apiRpc } from "../api/api";
 import type { MobileModel, MobileModelCredential } from "../api/mobile-types";
 import { errorText } from "../api/user-error";
@@ -113,20 +112,11 @@ export function useSubscriptionSignIn({
           return;
         }
         reportSignInStep("code_copied", loginId);
-        if (sheetLoginIdRef.current === loginId) return;
       }
       error = t`Could not open the sign-in page. Try again.`;
-      // Marked open before the sheet appears; the app may not re-render underneath it.
-      if (Platform.OS === "android") showSheet(loginId);
-      const sheet = await openProviderPage(login.verificationUri, () => {
-        reportSignInStep("sheet_closed", loginId);
-        if (sheetLoginIdRef.current === loginId) showSheet(null);
-      });
-      if (sheet) reportSignInStep("sheet_opened", loginId);
-      else if (sheetLoginIdRef.current === loginId) showSheet(null);
+      await openProviderPage(login.verificationUri);
       reportSignInStep("page_opened", loginId);
     } catch {
-      if (sheetLoginIdRef.current === loginId) showSheet(null);
       if (isCurrent(loginId)) publishFeedback("connection", { error });
     } finally {
       if (openingLoginIdRef.current === loginId) openingLoginIdRef.current = null;
@@ -158,7 +148,6 @@ export function useSubscriptionSignIn({
   }
   return {
     ...signIn,
-    pageOpen: signIn.oauth !== null && sheetLoginId === signIn.oauth.loginId,
     cancelOAuth,
     leaveSignIn,
     openSignInPage,

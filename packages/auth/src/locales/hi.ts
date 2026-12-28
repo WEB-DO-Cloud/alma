@@ -33,8 +33,7 @@ export const HI_MESSAGES: Record<string, string> = {
     "अगर आपने कोई प्लगइन नहीं भेजा है, तो इस ईमेल को अनदेखा करें।",
   "{name} is in the ALMA marketplace": "{name} ALMA मार्केटप्लेस में है",
   "Your ALMA plugin submission: {name}": "आपका ALMA प्लगइन सबमिशन: {name}",
-  "{name} is now listed in the ALMA plugin marketplace.":
-    "{name} अब ALMA प्लगइन मार्केटप्लेस में लिस्ट है।",
+  "{name} is now listed in the ALMA plugin marketplace.": "{name} अब ALMA प्लगइन मार्केटप्लेस में लिस्ट है।",
   "We couldn't list {name} in the ALMA plugin marketplace.":
     "हम {name} को ALMA प्लगइन मार्केटप्लेस में लिस्ट नहीं कर सके।",
   "Confirm your ALMA page claim": "ALMA पर अपने पेज दावे की पुष्टि करें",

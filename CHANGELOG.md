@@ -6,6 +6,54 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-27
+
+### Improved
+
+- Upstream platform updates merged into ALMA.
+
+## [0.45.0] - 2026-12-27
+
+### Improved
+
+- Upstream platform updates merged into ALMA.
+
+## [0.44.1] - 2026-12-26
+
+### Improved
+
+- Upstream platform updates merged into ALMA.
+
+## [0.44.0] - 2026-12-26
+
+### Improved
+
+- Upstream platform updates merged into ALMA.
+
+## [0.43.0] - 2026-12-25
+
+### Improved
+
+- Upstream platform updates merged into ALMA.
+
+## [0.42.0] - 2026-12-24
+
+### Improved
+
+- Upstream platform updates merged into ALMA.
+
+## [0.41.0] - 2026-12-23
+
+### Improved
+
+- Upstream platform updates merged into ALMA.
+
+## [0.40.0] - 2026-12-22
+
+### Improved
+
+- Upstream platform updates merged into ALMA.
+
 ## [1.0.33] - 2026-12-23
 
 ### Added

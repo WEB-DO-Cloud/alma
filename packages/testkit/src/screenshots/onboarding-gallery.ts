@@ -22,6 +22,7 @@ import {
 import { EXPERIMENTS } from "@rakazo/contracts";
 import { createDb } from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
+import { TEST_BILLING_CONFIGURATION } from "../billing-configuration.js";
 import { disposableDatabaseEnv } from "../cli/postgres.js";
 import { runProcess } from "../cli/process.js";
 import { createModelConnectionFixtureFetch } from "../model-connection-fixture.js";
@@ -188,6 +189,8 @@ async function startOnboardingBackend(input: {
     SIGNUP_ALLOWLIST: "",
     EXPERIMENTS: "onboarding-walkthrough",
     PAYMENT_WALLET_PROVIDER: "emulator",
+    // The emulator bills, so it needs plans to sell.
+    BILLING_CONFIGURATION: JSON.stringify(TEST_BILLING_CONFIGURATION),
     LOG_LEVEL: "warn",
     CI: "1",
   });
@@ -337,9 +340,7 @@ async function captureWebWalkthroughVariant(input: {
         await snap(page, "09-survey-reason");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
       } else {
-        await page
-          .getByRole("heading", { name: /Welcome to ALMA/i })
-          .waitFor({ timeout: 20_000 });
+        await page.getByRole("heading", { name: /Welcome to ALMA/i }).waitFor({ timeout: 20_000 });
         await snap(page, "03-classic-survey");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
       }

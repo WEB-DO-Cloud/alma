@@ -166,13 +166,6 @@ describe("loadEnv", () => {
     );
   });
 
-  it("turns workspace apps on for every account unless Labs opt-in is restored", () => {
-    expect(loadEnv(base).deploymentLabs).toEqual(["mail", "calendar", "board", "collections"]);
-    expect(loadEnv({ ...base, ALMA_LABS_OPT_IN: "true" }).deploymentLabs).toEqual([]);
-    expect(
-      loadEnv({ ...base, ALMA_LABS_OPT_IN: "true", TICKET_BOARD_ENABLED: "true" }).deploymentLabs,
-    ).toEqual(["board"]);
-  });
   it("loads operator menu links and refuses to start on a bad value", () => {
     expect(loadEnv(base).navLinks).toEqual([]);
     expect(

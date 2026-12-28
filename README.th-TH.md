@@ -1,10 +1,8 @@
 # ALMA
 
-
 ![ALMA — AI teammates you actually own](./docs/readme-hero.png)
 
 ALMA เป็น AI agent โอเพนซอร์สสำหรับ bot ที่ทำงานต่อเนื่องและผู้ช่วยที่ self-host บนเครื่องคุณ มีบนเว็บ เดสก์ท็อป Electron และมือถือ นำโมเดลและ computer provider มาเองหรือรันทั้งสแต็ก local ได้
-
 
 ## เริ่มเร็ว (published images)
 
@@ -58,6 +56,5 @@ bash install-images.sh
 - [ความจำ](./docs/th-TH/memory.md)
 
 คำถามและไอเดียพูดคุยได้ใน [ชุมชน Discord ของ ALMA](https://github.com/WEB-DO-Cloud/alma/discussions)
-
 
 ALMA is a fork of [Rakazo](https://github.com/elie222/rakazo). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

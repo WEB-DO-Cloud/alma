@@ -25,17 +25,17 @@ The output is a client-ready report: scores out of 100 per pillar, every finding
 
 Collect what is available; do not block on missing private access. A public-only audit is valid.
 
-| Input | Why | If missing |
-|---|---|---|
-| Domain / URL(s) to audit | Scope | Ask for it |
-| Business model and audience (e.g. real estate agency, hotel, restaurant, SaaS, law firm) | Chooses the buyer-question map, schema types and local checks | Infer from the site and say so |
-| Target markets, cities/areas and languages | International and local checks, prompt language | Infer from the site's languages |
-| Client's brand: logo, brand colors, fonts | Report styling | Take colors from the site's CSS and logo; keep contrast ≥ 4.5:1 |
-| Report language and recipient | Write the report in the client's language | Use the site's main language |
-| Google Search Console, GA4, Google Business Profile access | Index coverage, queries, clicks, field Core Web Vitals, GBP data | Public checks only; mark these items "not measured" |
-| CMS / hosting platform | Realistic fix snippets (WordPress/Rank Math/Yoast, static, Next.js, hosted site builders) | Detect from headers and HTML |
-| Known competitors (2–4) | Benchmark | Pick competitors that appear for the category searches |
-| Previous audit of the same site | Before/after comparison | Treat this run as the baseline |
+| Input                                                                                    | Why                                                                                       | If missing                                                      |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Domain / URL(s) to audit                                                                 | Scope                                                                                     | Ask for it                                                      |
+| Business model and audience (e.g. real estate agency, hotel, restaurant, SaaS, law firm) | Chooses the buyer-question map, schema types and local checks                             | Infer from the site and say so                                  |
+| Target markets, cities/areas and languages                                               | International and local checks, prompt language                                           | Infer from the site's languages                                 |
+| Client's brand: logo, brand colors, fonts                                                | Report styling                                                                            | Take colors from the site's CSS and logo; keep contrast ≥ 4.5:1 |
+| Report language and recipient                                                            | Write the report in the client's language                                                 | Use the site's main language                                    |
+| Google Search Console, GA4, Google Business Profile access                               | Index coverage, queries, clicks, field Core Web Vitals, GBP data                          | Public checks only; mark these items "not measured"             |
+| CMS / hosting platform                                                                   | Realistic fix snippets (WordPress/Rank Math/Yoast, static, Next.js, hosted site builders) | Detect from headers and HTML                                    |
+| Known competitors (2–4)                                                                  | Benchmark                                                                                 | Pick competitors that appear for the category searches          |
+| Previous audit of the same site                                                          | Before/after comparison                                                                   | Treat this run as the baseline                                  |
 
 Record the collection date and time with the time zone.
 
@@ -55,6 +55,7 @@ Record the collection date and time with the time zone.
 Measure, don't guess. Every claim in the report must come from a check run on the audit date. If a check fails or cannot run, write "not measured" rather than a value.
 
 ### 3.1 Host, protocol and status variants
+
 ```bash
 UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
 for u in https://example.com/ https://www.example.com/ http://example.com/ http://www.example.com/ \
@@ -68,6 +69,7 @@ curl -sSI -A "$UA" https://example.com/ | grep -i -E '^(server|strict-transport|
 Check: HTTPS served; http and www/apex variants redirect in one hop to the canonical https host (watch for redirects that land on `http://`); a missing URL returns a real 404 (not a soft 200); security headers; compression and caching.
 
 ### 3.2 robots.txt, sitemaps, llms.txt
+
 ```bash
 curl -sS -A "$UA" https://example.com/robots.txt
 curl -sS -A "$UA" https://example.com/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' > urls.txt
@@ -77,6 +79,7 @@ curl -sS -o llms.txt -w '%{http_code}\n' -A "$UA" https://example.com/llms.txt
 Check: robots.txt exists and declares the sitemap; no important paths (CSS, JS, images, content) are disallowed; sitemap URLs return 200, are canonical and indexable; note lastmod if present. If the sitemap is an index, expand the child sitemaps.
 
 ### 3.3 Per-page on-page extraction
+
 For each URL in scope, fetch the raw HTML and extract: HTTP status, `<title>` and length, meta description and length, `<link rel=canonical>`, meta robots / X-Robots-Tag, `<html lang>`, hreflang links, H1 count and text, H2/H3 list, image count and images with missing/generic alt or missing width/height, Open Graph / Twitter tags, JSON-LD blocks and their `@type`s (and whether each parses), word count, internal links, visible FAQ blocks, phone (`tel:`), WhatsApp links, address, map embed, social profile links, legal links (privacy/terms), analytics tags (GA4/GTM/pixels), and placeholder text left in the copy (e.g. `[...]`, "lorem ipsum", "TBD").
 
 A small parser (Python `html.parser`, BeautifulSoup, or a headless browser for JavaScript-rendered sites) is enough. For JS-rendered sites, compare raw HTML with the rendered DOM: content and schema that appear only after JavaScript runs may not be read reliably by crawlers.
@@ -84,6 +87,7 @@ A small parser (Python `html.parser`, BeautifulSoup, or a headless browser for J
 Thresholds used in the reports: title 30–60 characters; meta description 70–160 characters; exactly one H1 per page; titles and descriptions unique across pages.
 
 ### 3.4 Speed and Core Web Vitals
+
 ```bash
 npx lighthouse https://example.com/ --quiet --output=json --output-path=lh_home_mobile.json --form-factor=mobile --chrome-flags="--headless=new"
 npx lighthouse https://example.com/ --quiet --output=json --output-path=lh_home_desktop.json --preset=desktop --chrome-flags="--headless=new"
@@ -91,13 +95,16 @@ npx lighthouse https://example.com/ --quiet --output=json --output-path=lh_home_
 Test the homepage and one representative template (listing, product, service page), mobile and desktop. Record Performance, Accessibility, Best Practices, SEO scores, LCP, CLS, TBT/INP, total page weight, request count and image weight. Targets: LCP < 2.5 s, CLS < 0.1, INP < 200 ms, Lighthouse Performance 90+. Lighthouse is lab data; field Core Web Vitals come only from Search Console / CrUX. If a surprising result appears, re-run it (2–3 times) before reporting it, and say it was confirmed.
 
 ### 3.5 Structured data
+
 ```bash
 curl -sS -A "$UA" https://example.com/ | python3 -c "import sys,re,json;[print(json.dumps(json.loads(b),ensure_ascii=False)[:1500]) for b in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>',sys.stdin.read(),re.S)]"
 ```
 Check: an entity type suited to the business on the homepage (Organization, LocalBusiness, RealEstateAgent, Hotel, LodgingBusiness, Restaurant, LegalService, SoftwareApplication…); recommended entity fields (name, url, logo as a real logo file, description, address, telephone, opening hours, geo, areaServed, sameAs social profiles, stable @id); template schema (Product/Offer, RealEstateListing, Article with author, BreadcrumbList, Event); FAQPage only where a visible FAQ exists; no parse errors; no contradictions between schema and visible text. Validate with Google's Rich Results Test or the Schema Markup Validator when available.
 
 ### 3.6 AI and search crawler access
+
 Send the homepage with each crawler's user agent and compare with robots.txt rules:
+
 ```bash
 while IFS='|' read n ua; do printf '%s | ' "$n"; curl -sS -m 30 -A "$ua" -o /dev/null -w '%{http_code}\n' https://example.com/; done <<'B'
 GPTBot|Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)
@@ -117,7 +124,9 @@ B
 A 403/challenge from a firewall or CDN bot protection counts as blocked even if robots.txt allows the bot. User-agent tests are indicative only: real crawlers are also verified by IP. Distinguish training crawlers (GPTBot, Google-Extended, CCBot, ClaudeBot) from live search/answer crawlers (OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User), and explain the difference to the client.
 
 ### 3.7 AI answer spot test and search index
+
 Run 6–10 prompts with the web-search or AI-answer tool available, in the client's languages, and record the prompt, the tool used, the date, and what came back:
+
 - **Brand**: "<brand> <city>", "<domain>"
 - **Facts**: a specific question about the business (prices, capacity, hours, services, policies)
 - **Category**: "best <service> in <city>", "<product type> in <area> for <need>", in each target language
@@ -126,12 +135,14 @@ Run 6–10 prompts with the web-search or AI-answer tool available, in the clien
 For each, mark: **Correct** (the site is cited with accurate facts), **Cited but wrong/stale** (cited with outdated or incorrect facts), **Third-party only** (the business appears only through OTAs, directories or clones), or **Absent** (competitors are cited instead). Note which competitors and third-party sites are cited. Check whether search results show stale pages (old titles, retired URLs) and whether those URLs now redirect. Spot tests are samples, not a ranking study; say which tool was used and never claim results from ChatGPT, Perplexity or AI Overviews unless they were actually queried.
 
 ### 3.8 Local, trust and email (passive)
+
 - Google Business Profile: exists? name, category, address, phone, hours, website link, rating and review count consistent with the site (look it up publicly; owner access only if provided).
 - NAP consistency across the site, schema, GBP, social profiles and major directories/OTAs/marketplaces.
 - About page, team/author pages, reviews/testimonials, legal pages linked in the footer.
 - Passive DNS checks only: SPF, DMARC (`dig +short TXT example.com`, `dig +short TXT _dmarc.example.com`).
 
 ### 3.9 Private data (only if access is provided)
+
 Search Console: indexed vs submitted URLs, top queries and pages, impressions, clicks, CTR, positions, field Core Web Vitals. GA4: organic sessions, landing pages, conversions. Use read-only access and never change settings.
 
 ## 4. Audit checklist
@@ -139,6 +150,7 @@ Search Console: indexed vs submitted URLs, top queries and pages, impressions, c
 ### 4.1 Pillar SEO: Technical, on-page, schema, local, international
 
 **Crawl and indexation**
+
 - HTTPS everywhere; http, www and index.html variants redirect in one hop to the canonical URL
 - robots.txt present, sensible, declares the sitemap
 - XML sitemap present, only canonical 200 URLs, lastmod where possible
@@ -147,9 +159,11 @@ Search Console: indexed vs submitted URLs, top queries and pages, impressions, c
 - No directory listings; no private pages (guest guides, staging, internal docs) indexable or exposing secrets such as passwords or access codes
 
 **Performance**
+
 - Mobile and desktop Lighthouse; LCP, CLS, TBT; page weight and request count; image formats (WebP/AVIF), sizing, lazy loading, preload of the LCP image; unused JavaScript; third-party scripts; caching
 
 **On-page and content**
+
 - Titles 30–60 characters, unique, descriptive, include offer + place/topic + brand
 - Meta descriptions 70–160 characters, unique
 - Exactly one H1 per page that states what the page offers and where
@@ -160,20 +174,24 @@ Search Console: indexed vs submitted URLs, top queries and pages, impressions, c
 - Internal linking to key pages
 
 **Structured data**
+
 - Entity schema with complete fields and sameAs; template schema for listings/products/articles; BreadcrumbList; FAQPage where FAQs are visible; valid JSON-LD
 
 **Local / NAP**
+
 - Name, address, phone shown consistently (footer, contact page, schema)
 - Map / Google Business Profile link; WhatsApp
 - GBP consistency; local landing pages for served areas where relevant
 
 **International / multilingual**
+
 - `html lang` matches the page language and URL folder
 - hreflang present, reciprocal, absolute URLs, targets return 200, x-default set
 - Each language has its own crawlable URL (not a JavaScript-only switch on one URL) with translated titles, descriptions and content
 - Canonicals agree with hreflang; legal pages exist or are correctly linked in each language
 
 **Trust, security and measurement** (reported as findings, scored inside the areas above where relevant)
+
 - Privacy policy / terms linked; About and team; reviews
 - Security headers; SPF / DMARC
 - GA4 / GTM or other measurement present
@@ -198,6 +216,7 @@ Search Console: indexed vs submitted URLs, top queries and pages, impressions, c
 - **Citable assets** (recommendations): answer-first guides, comparison tables, public data sheets, calculators or tools, short articles on professional networks, always using only verified facts.
 
 ### 4.4 Competitor benchmark (optional, when competitors are known or appear in category searches)
+
 Compare 2–4 competitors on: indexable pages and content depth, question coverage, FAQ/schema, speed, local/GBP signals, languages, llms.txt and AI crawler access, and who is cited in the AI spot test. Present as a compact table with the same checks for each site.
 
 ## 5. Scoring model
@@ -206,34 +225,34 @@ Use the same fixed rubric on every audit and re-run so scores are comparable. Ea
 
 **SEO (100)**
 
-| Item | Max | How to score |
-|---|---|---|
-| Crawl & indexation | 20 | Start at 20; deduct for: no robots.txt (−2), no XML sitemap (−3), canonical tags missing (−3 if under half of pages, −1 if some), www/apex not redirected (−1), duplicate indexable home variants (−1), transport failures (−3 if ≥10%, −1 if ≥3%), directory listing on (−1), broken internal links (−1), private pages indexable (−1) |
-| Performance | 20 | 20 × mean mobile Lighthouse Performance / 100, minus 1 per tested page with mobile LCP > 4 s or weight > 5 MB |
-| On-page | 25 | Share of pages with titles 30–60 chars (5) + descriptions 70–160 chars (5) + exactly one H1 (4) + images with descriptive alt (3) + images with width/height (2) + Open Graph (3) + unique titles (3) |
-| Structured data | 15 | Suitable entity type on homepage (4) + share of ~16 recommended entity fields (5) + share of visible-FAQ pages with FAQPage (3) + share of pages with any JSON-LD (3) |
-| Local / NAP | 10 | Judged: address, phone, map/GBP, consistency across site, schema, GBP and listings |
-| International | 10 | html lang correct (2) + hreflang present (2) + absolute hreflang (2) + hreflang targets 200 (2) + x-default (1) + canonicals agree (1). Single-language sites: score language declaration and consistency; if not applicable, keep the item and explain |
+| Item               | Max | How to score                                                                                                                                                                                                                                                                                                                            |
+| ------------------ | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Crawl & indexation | 20  | Start at 20; deduct for: no robots.txt (−2), no XML sitemap (−3), canonical tags missing (−3 if under half of pages, −1 if some), www/apex not redirected (−1), duplicate indexable home variants (−1), transport failures (−3 if ≥10%, −1 if ≥3%), directory listing on (−1), broken internal links (−1), private pages indexable (−1) |
+| Performance        | 20  | 20 × mean mobile Lighthouse Performance / 100, minus 1 per tested page with mobile LCP > 4 s or weight > 5 MB                                                                                                                                                                                                                           |
+| On-page            | 25  | Share of pages with titles 30–60 chars (5) + descriptions 70–160 chars (5) + exactly one H1 (4) + images with descriptive alt (3) + images with width/height (2) + Open Graph (3) + unique titles (3)                                                                                                                                   |
+| Structured data    | 15  | Suitable entity type on homepage (4) + share of ~16 recommended entity fields (5) + share of visible-FAQ pages with FAQPage (3) + share of pages with any JSON-LD (3)                                                                                                                                                                   |
+| Local / NAP        | 10  | Judged: address, phone, map/GBP, consistency across site, schema, GBP and listings                                                                                                                                                                                                                                                      |
+| International      | 10  | html lang correct (2) + hreflang present (2) + absolute hreflang (2) + hreflang targets 200 (2) + x-default (1) + canonicals agree (1). Single-language sites: score language declaration and consistency; if not applicable, keep the item and explain                                                                                 |
 
 **AEO (100)**
 
-| Item | Max | How to score |
-|---|---|---|
-| Buyer/guest-question coverage | 35 | Share of question-map questions covered (partial = half) |
-| FAQ schema on real questions | 20 | FAQPage markup on pages with a visible FAQ (14) + visible FAQ across languages/key pages (6) |
-| Extractable formatting | 20 | Judged: answer-first paragraphs, question headings, lists, tables, plain text |
-| Content depth & freshness | 15 | Judged: guides on core topics, recency, visible dates |
-| Author / E-E-A-T signals | 10 | Judged: authors, team, About, reviews, sources, accurate facts |
+| Item                          | Max | How to score                                                                                 |
+| ----------------------------- | --- | -------------------------------------------------------------------------------------------- |
+| Buyer/guest-question coverage | 35  | Share of question-map questions covered (partial = half)                                     |
+| FAQ schema on real questions  | 20  | FAQPage markup on pages with a visible FAQ (14) + visible FAQ across languages/key pages (6) |
+| Extractable formatting        | 20  | Judged: answer-first paragraphs, question headings, lists, tables, plain text                |
+| Content depth & freshness     | 15  | Judged: guides on core topics, recency, visible dates                                        |
+| Author / E-E-A-T signals      | 10  | Judged: authors, team, About, reviews, sources, accurate facts                               |
 
 **GEO (100)**
 
-| Item | Max | How to score |
-|---|---|---|
-| AI crawler access | 25 | Share of tested crawler user agents getting HTTP 200 (12) + no robots.txt rule blocking AI bots (8) + reliability (5) |
-| llms.txt / machine-readable | 10 | /llms.txt returns 200 (7) + /llms-full.txt returns 200 (3); reduce if content is wrong or stale |
-| Entity clarity | 25 | Judged: consistent description, About, social links, schema @id/sameAs, no confusing collisions |
-| Third-party mentions & consistency | 20 | Judged: mentions, reviews, directories, consistent facts across listings |
-| AI answer spot test | 20 | Judged from 3.7: brand and fact prompts correct, category prompts citing the business |
+| Item                               | Max | How to score                                                                                                          |
+| ---------------------------------- | --- | --------------------------------------------------------------------------------------------------------------------- |
+| AI crawler access                  | 25  | Share of tested crawler user agents getting HTTP 200 (12) + no robots.txt rule blocking AI bots (8) + reliability (5) |
+| llms.txt / machine-readable        | 10  | /llms.txt returns 200 (7) + /llms-full.txt returns 200 (3); reduce if content is wrong or stale                       |
+| Entity clarity                     | 25  | Judged: consistent description, About, social links, schema @id/sameAs, no confusing collisions                       |
+| Third-party mentions & consistency | 20  | Judged: mentions, reviews, directories, consistent facts across listings                                              |
+| AI answer spot test                | 20  | Judged from 3.7: brand and fact prompts correct, category prompts citing the business                                 |
 
 **Overall** = 50% SEO + 25% AEO + 25% GEO, rounded down so it is never overstated.
 
@@ -244,6 +263,7 @@ If an item cannot be measured, do not guess: either score it from the public evi
 ## 6. Findings and prioritization
 
 **Each finding** has:
+
 - Number, title in plain language
 - Severity: **Critical** (blocks indexation, exposes private data, or seriously harms trust) · **High** · **Medium** · **Low**
 - Impact (High / Medium / Low), Effort (Low = settings or a few lines; Medium = a few hours of site work or content; High = development or substantial new content)
@@ -254,6 +274,7 @@ If an item cannot be measured, do not guess: either score it from the public evi
 Order findings by severity, then impact, then lowest effort.
 
 **Prioritization outputs**
+
 - Impact-vs-effort matrix (findings placed by number)
 - **Quick wins**: high or useful impact, under a day each (list 5–8)
 - Full action list: #, priority (P1 / P2 / P3), action, effort, impact, owner, related finding
@@ -269,6 +290,7 @@ Order findings by severity, then impact, then lowest effort.
 **Format**: HTML designed for print, exported to PDF (e.g. headless Chrome `--print-to-pdf`), plus the HTML source. Render every page to an image and check it visually: no overflow, cut tables, overlapping text, broken characters or empty pages.
 
 **Structure**
+
 1. **Cover**: report title "SEO, AEO & GEO Audit", site and client name, one-paragraph description of scope, overall score with grade and a one-sentence verdict, SEO / AEO / GEO scores, site and platform, prepared for, data collection date and time with time zone, scope (URLs in sitemap / pages analyzed, pages tested for speed, crawlers tested, read-only).
 2. **01 · Executive summary**: score cards for SEO, AEO, GEO and Overall (with previous scores if a re-run); a short paragraph on what works; 4–6 key findings as bold lead-in + evidence; **biggest opportunity** in one or two sentences; top 5 findings.
 3. **Since the previous run** (re-runs only): item-by-item before / now / change table.
@@ -292,6 +314,7 @@ Order findings by severity, then impact, then lowest effort.
 Merge or drop sections that do not apply (e.g. no local presence for a purely online product), but keep the executive summary first and the scores consistent everywhere.
 
 **Presentation rules**
+
 - Use the **client's own brand colors** and logo (from the brand guide, or extracted from the site CSS and logo). Keep text contrast at least 4.5:1; use neutral backgrounds and clear status colors (OK / Review / Fix).
 - Write for the client: plain language, short sentences, explain technical terms once (e.g. "structured data (JSON-LD)").
 - Write in the client's language.

@@ -601,7 +601,7 @@ export default function Computer() {
             onRelease={releaseComputer}
             disabled={releasing}
           />
-        ) : (
+        ) : computer?.canControl === false ? null : (
           <NativeActionButton
             label={t`Take control`}
             prominence="secondary"
@@ -706,7 +706,7 @@ export default function Computer() {
                     onRelease={releaseComputer}
                     disabled={releasing}
                   />
-                ) : (
+                ) : computer?.canControl === false ? null : (
                   <NativeActionButton
                     label={t`Take control`}
                     prominence="secondary"

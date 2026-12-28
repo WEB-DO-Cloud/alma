@@ -50,24 +50,15 @@ export async function uploadedAttachmentText(page: Page, upload: Response) {
 
 export async function completeOnboarding(page: Page, testInfo?: TestInfo) {
   await page.waitForURL(/\/(onboarding|app)/, { timeout: 20_000 });
-  // Optional Server integrations step (needsSetup). Skip when shown, then the
-  // first bot is created automatically — land in Chief's chat with no form.
   const integrations = page.getByRole("heading", { name: "Server integrations", exact: true });
-  const chief = page.getByText("Chief").first();
-  await integrations.or(chief).waitFor({ timeout: 20_000 });
-  if ((await chief.isVisible().catch(() => false)) && page.url().includes("/app")) {
-    if (testInfo) {
-      await captureScreenshot(page, testInfo, "03-create-first-bot");
-      await captureScreenshot(page, testInfo, "06-onboarding-complete");
-    }
-    return;
-  }
+  const firstChat = page.getByTestId("bot-settings-trigger");
+  await integrations.or(firstChat).waitFor({ timeout: 20_000 });
   if (await integrations.isVisible().catch(() => false)) {
     if (testInfo) await captureScreenshot(page, testInfo, "02-connect-apps");
     await page.getByRole("button", { name: "Skip", exact: true }).click();
   }
   await page.waitForURL(/\/app\//, { timeout: 20_000 });
-  await expect(page.getByText("Chief").first()).toBeVisible();
+  await expect(firstChat).toBeVisible();
   if (testInfo) {
     await captureScreenshot(page, testInfo, "03-create-first-bot");
     await captureScreenshot(page, testInfo, "06-onboarding-complete");
@@ -301,7 +292,85 @@ export async function openUserSettings(
   return settings;
 }
 
-export async function createNamedBot(
+/** The connection page for a provider, titled "Connect X" until it is connected and "X" after. */
+function modelConnectionDialog(page: Page, provider: string) {
+  const name = provider.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return page
+    .getByTestId("model-connection")
+    .filter({ has: page.getByRole("heading", { name: new RegExp(`^(Connect )?${name}$`) }) });
+}
+
+/** A picker option that connects a provider, listed after the connected models with a "Connect" shortcut. */
+function modelConnectOption(page: Page, provider: string) {
+  return page
+    .locator('[role="option"][data-value^="connect:"]')
+    .filter({ has: page.getByText(provider, { exact: true }) });
+}
+
+/**
+ * Opens a model list's picker on the Models settings page and chooses a provider that still
+ * needs connecting. The "main" slot is the list's first row, so connecting there sets the
+ * role's primary model; "fallback" appends through "Add fallback".
+ */
+export async function openModelConnection(
+  page: Page,
+  provider: string,
+  {
+    slot = "main",
+    role = "main",
+    search = provider,
+  }: { slot?: "main" | "fallback"; role?: "main" | "approval"; search?: string } = {},
+) {
+  const section = page.getByTestId(`model-role-${role}`);
+  await (slot === "main"
+    ? section.getByRole("button", { name: /^(Change |Connect a model$)/ }).first()
+    : section.getByRole("button", { name: "Add fallback", exact: true })
+  ).click();
+  await page.getByRole("combobox", { name: "Search models" }).fill(search);
+  await modelConnectOption(page, provider).click();
+  const dialog = modelConnectionDialog(page, provider);
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/**
+ * After a connection the slot's picker reopens on that provider's models. Picks `model`
+ * there, or closes the picker when the test keeps whatever the connection placed.
+ */
+async function pickReopenedModel(page: Page, model?: string) {
+  const search = page.getByRole("combobox", { name: "Search models" });
+  await expect(search).toBeVisible();
+  if (model === undefined) await search.press("Escape");
+  else
+    await page
+      .getByRole("listbox", { name: "Model options" })
+      .getByRole("option", { name: model, exact: true })
+      .first()
+      .click();
+  await expect(search).toBeHidden();
+}
+
+/** Opens the page of the connection that runs a role's row, through the row's menu. */
+async function manageModelConnection(
+  page: Page,
+  provider: string,
+  { role = "main", row = 1 }: { role?: "main" | "approval"; row?: number } = {},
+) {
+  await page
+    .getByTestId(`model-role-${role}`)
+    .getByTestId(`model-role-row-${row}`)
+    .getByRole("button", { name: / options$/ })
+    .click();
+  await page.getByRole("menuitem", { name: "Manage provider", exact: true }).click();
+  const name = provider.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const connection = page
+    .getByTestId("model-provider-page")
+    .filter({ has: page.getByRole("heading", { name: new RegExp(`^${name}`) }) });
+  await expect(connection).toBeVisible();
+  return connection;
+}
+
+export async function createSpaceBot(
   page: Page,
   name: string,
   options: { computerMode?: "team" | "dedicated" } = {},
@@ -313,9 +382,18 @@ export async function createNamedBot(
     notifyOnFinish: true,
     computerMode: options.computerMode ?? "team",
   });
-  await page.goto(`/app/${bot.id}`);
-  await expect(page.getByPlaceholder(`Message ${name}`)).toBeVisible();
   return bot.id;
+}
+
+export async function createNamedBot(
+  page: Page,
+  name: string,
+  options: { computerMode?: "team" | "dedicated" } = {},
+) {
+  const id = await createSpaceBot(page, name, options);
+  await page.goto(`/app/${id}`);
+  await expect(page.getByPlaceholder(`Message ${name}`)).toBeVisible();
+  return id;
 }
 
 /**

@@ -2411,8 +2411,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     title: "ALMA | Alternativa de código aberto ao Grok Bot",
     description:
       "ALMA é a alternativa de código aberto ao Grok Bot. Dê um trabalho a cada bot de IA. Ele trabalha no próprio computador, lembra do que aprende e roda com o modelo que você escolher.",
-    ogImageAlt:
-      "ALMA. Colegas de IA que são realmente seus. Suas chaves, seu modelo, sua máquina.",
+    ogImageAlt: "ALMA. Colegas de IA que são realmente seus. Suas chaves, seu modelo, sua máquina.",
     availableLanguage: "Portuguese",
     skipToContent: "Pular para o conteúdo",
     nav: {
@@ -2599,8 +2598,7 @@ const HOME_COPY: Record<Locale, HomeCopy> = {
     title: "ALMA | Open source alternatief voor Grok Bot",
     description:
       "ALMA is het open source alternatief voor Grok Bot. Geef elke AI-bot een taak. Hij werkt op zijn eigen computer, onthoudt wat hij leert en draait op het model dat jij kiest.",
-    ogImageAlt:
-      "ALMA. AI-teamgenoten die echt van jou zijn. Jouw keys, jouw model, jouw machine.",
+    ogImageAlt: "ALMA. AI-teamgenoten die echt van jou zijn. Jouw keys, jouw model, jouw machine.",
     availableLanguage: "Dutch",
     skipToContent: "Naar inhoud springen",
     nav: {
