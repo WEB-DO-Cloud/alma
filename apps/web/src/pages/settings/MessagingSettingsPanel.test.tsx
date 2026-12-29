@@ -44,6 +44,7 @@ const messaging = vi.hoisted(() => ({
     start: vi.fn(),
     status: vi.fn(),
     reconnect: vi.fn(),
+    setDraftOnly: vi.fn(),
     remove: vi.fn(),
   },
   link: {

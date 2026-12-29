@@ -129,6 +129,11 @@ export interface ExecutorDeps {
       bot: { id: string; userId: string; conversationMode: string },
       privateMemberUserId: string | null,
     ): Promise<boolean>;
+    /** Same identity lookup, plus whether WhatsApp linked keeps replies in ALMA. */
+    identityContext?(
+      bot: { id: string; userId: string; conversationMode: string },
+      privateMemberUserId: string | null,
+    ): Promise<{ hasIdentity: boolean; whatsappLinkedDraftOnly: boolean }>;
     /** Names of the chat apps people can connect on this deployment. */
     chatApps?(): string[];
     /** The chat apps themselves, for the tools that act in a team chat conversation. */

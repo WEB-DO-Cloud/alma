@@ -50,7 +50,12 @@ export const whatsappLinkedSources: Pick<
       try {
         const list = await rpc(store, "messaging/whatsappLinked/list", undefined, options);
         result.available = list.available;
-        result.connections = list.connections;
+        result.connections = list.connections.map((connection) => ({
+          id: connection.id,
+          business: connection.business,
+          botId: connection.botId,
+          botName: connection.botName,
+        }));
       } catch (error) {
         // A self-hosted server from before the linked-device pilot still supports other messaging apps.
         if (error instanceof ApiError && error.status === 404) return;

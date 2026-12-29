@@ -28,7 +28,10 @@ import {
   pruneStaleDeliveryReceipts,
 } from "./messaging-delivery-status.js";
 import { attachmentLoader, fileArtifactId } from "./outbound-files.js";
-import { linkedOutboundThread } from "./whatsapp-linked-installations.js";
+import {
+  linkedInstallationDraftOnly,
+  linkedOutboundThread,
+} from "./whatsapp-linked-installations.js";
 /**
  * Margin under vendor consecutive-outbound caps (sendblue enforces one hard):
  * past this many DMs without a reply from the owner, rows stay pending until
@@ -672,6 +675,7 @@ export class MessagingOutboundQueue {
       // Nothing more reaches a deactivated person's chat app, including what was queued before.
       if (!identity || (await accountDeactivated(this.deps.prisma, identity.userId)))
         return { kind: "failed" };
+      if (await linkedInstallationDraftOnly(this.deps.prisma, identity)) return { kind: "failed" };
       if (identity.provider === "whatsapp-linked") {
         context.spaceId = identity.spaceId;
         context.userId = identity.userId;

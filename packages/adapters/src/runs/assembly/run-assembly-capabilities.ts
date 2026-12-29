@@ -11,6 +11,7 @@ import {
   isOwnerStartedRun,
   messagingChannelPrivacyBlock,
   messagingDmSurfaceNote,
+  messagingDraftOnlyNote,
   nonOwnerChatPrivacyBlock,
 } from "@rakazo/core";
 import {
@@ -525,7 +526,7 @@ export async function resolveRunCapabilities(
   const { credential, resolved, runModelId, runModelProvider, scripted, thinkingLevel } =
     parts.model;
   const { computerAvailable, graphical, modelSeesImages } = parts.computer;
-  const [groupContext, hasMessagingIdentity, paymentWalletEnabled, emailName] = await Promise.all([
+  const [groupContext, identityContext, paymentWalletEnabled, emailName] = await Promise.all([
     conversationThread.groupId
       ? loadGroupContext(
           deps.prisma,
@@ -535,8 +536,16 @@ export async function resolveRunCapabilities(
         )
       : undefined,
     parts.preloaded
-      ? parts.preloaded.hasMessagingIdentity
-      : (deps.messaging?.hasIdentity(bot, parts.records.privateMemberUserId) ?? false),
+      ? {
+          hasIdentity: parts.preloaded.hasMessagingIdentity,
+          whatsappLinkedDraftOnly: parts.preloaded.whatsappLinkedDraftOnly,
+        }
+      : deps.messaging?.identityContext
+        ? deps.messaging.identityContext(bot, parts.records.privateMemberUserId)
+        : (
+            deps.messaging?.hasIdentity(bot, parts.records.privateMemberUserId) ??
+            Promise.resolve(false)
+          ).then((hasIdentity) => ({ hasIdentity, whatsappLinkedDraftOnly: false })),
     deps.paymentWallet
       ? paymentWalletConnected(
           {
@@ -557,6 +566,7 @@ export async function resolveRunCapabilities(
           })
         : null,
   ]);
+  const hasMessagingIdentity = identityContext.hasIdentity;
   // Only a turn in the app can carry a request to connect one.
   const chatApps =
     ["user", "follow_up"].includes(conversationRun.trigger) &&
@@ -566,7 +576,11 @@ export async function resolveRunCapabilities(
       : [];
   const messagingContext =
     [
-      hasMessagingIdentity ? messagingDmSurfaceNote() : null,
+      identityContext.whatsappLinkedDraftOnly
+        ? messagingDraftOnlyNote()
+        : hasMessagingIdentity
+          ? messagingDmSurfaceNote()
+          : null,
       chatApps.length > 0
         ? chatAppConnectNote(chatApps, !bot.disabledBuiltinTools?.includes("connect_app"))
         : null,
