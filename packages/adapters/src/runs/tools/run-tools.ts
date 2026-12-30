@@ -23,7 +23,10 @@ import {
   READ_MEETING_TRANSCRIPT,
 } from "../../meetings/meeting-chat.tool-definition.js";
 import { teamChatTools } from "../../messaging/team-chat/team-chat-tools.js";
-import { BROADCAST_TEAM_CHAT_REPLY } from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
+import {
+  BROADCAST_TEAM_CHAT_REPLY,
+  REPLY_BUSINESS_CHAT,
+} from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
 import { whatsappTools } from "../../messaging/whatsapp-tools.js";
 import {
   ALMA_MODEL_MANAGED_MESSAGE,
@@ -397,18 +400,6 @@ async function dispatchTimedTool(
       refusal("private_chat_tool_unavailable", `${name} is not available in a private chat.`),
     );
   }
-  if (Object.hasOwn(memoryTools, name) && !ctx.tools.offered.some((tool) => tool.name === name)) {
-    return refuse(
-      refusal("memory_tool_unavailable", "This memory tool is unavailable in this run."),
-    );
-  }
-  // Calls belong to the owner's own chat; a run not offered them never places or reads one.
-  if (
-    Object.hasOwn(phoneCallTools, name) &&
-    !ctx.tools.offered.some((tool) => tool.name === name)
-  ) {
-    return refuse(refusal("phone_calls_unavailable", `${name} is not available in this run.`));
-  }
   if (COMPUTER_TOOL_NAMES.has(name) && ctx.computer?.available === false) {
     return refuse(refusal("computer_unavailable", computerUnavailableToolReason(name)));
   }
@@ -449,18 +440,24 @@ async function dispatchTimedTool(
     (ctx.managedAlmaModel || almaManagedModel(ctx.run.modelId))
   )
     return refuse(refusal("model_server_managed", ALMA_MODEL_MANAGED_MESSAGE), request.name);
-  const refused = await prepareToolRequest(ctx, request);
+  const refused = await prepareToolRequest(
+    ctx,
+    request,
+    toolHandler(request.name) !== connectorTool,
+  );
   if (refused) return refuse(refused, request.name);
   noteComputerTaskStep(ctx.state.reply, request.name);
   advance("gate");
   const gate = await gateToolCall(ctx, request, observer);
+  if (request.resolvedTool && ("call" in gate || gate.replayed))
+    observer?.onConnectorToolResolved?.(request.name);
   if ("result" in gate) {
     advance("short_circuit");
     if (gate.replayed) recordOutsideText(ctx, gate.result);
     // A replayed broadcast already answered in the channel, as a fresh one does.
     if (
       gate.replayed &&
-      request.name === BROADCAST_TEAM_CHAT_REPLY &&
+      (request.name === BROADCAST_TEAM_CHAT_REPLY || request.name === REPLY_BUSINESS_CHAT) &&
       (gate.result as { ok?: unknown } | null)?.ok === true
     )
       ctx.state.teamChatBroadcastSent = true;

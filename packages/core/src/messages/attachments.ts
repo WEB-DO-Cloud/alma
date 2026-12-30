@@ -9,6 +9,7 @@ import {
   ARTIFACT_NAME_MAX_LENGTH,
   ATTACHMENT_COUNT_CEILING,
   ATTACHMENT_MAX_BYTES,
+  ATTACHMENT_PLAIN_TEXT_EXTENSIONS,
   attachmentSizeLabel,
   isAllowedAttachmentMimeType,
   isAttachmentImageMimeType,
@@ -176,7 +177,9 @@ export function promptTextForAttachments(
         ? `${note}\n[voice note transcript: ${artifact.transcript}]`
         : note;
     });
-  return [caption, ...notes].filter(Boolean).join("\n\n") || "See attached files.";
+  const prompt = [caption, ...notes].filter(Boolean).join("\n\n");
+  // A send that only quotes a message has neither words nor files of its own.
+  return prompt || (artifacts.length ? "See attached files." : "");
 }
 
 const TOOL_STEP_NOTE_MAX_CHARS = 300;
@@ -372,8 +375,7 @@ const EXTENSION_MIME_TYPES: Record<string, AttachmentMimeType> = {
   ".gif": "image/gif",
   ".pdf": "application/pdf",
   ".epub": "application/epub+zip",
-  ".txt": "text/plain",
-  ".log": "text/plain",
+  ...Object.fromEntries(ATTACHMENT_PLAIN_TEXT_EXTENSIONS.map((ext) => [ext, "text/plain"])),
   ".md": "text/markdown",
   ".markdown": "text/markdown",
   ".csv": "text/csv",

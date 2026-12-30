@@ -1,4 +1,4 @@
-// @vitest-environment jsdom
+// @vitest-environment ctrl-dom
 
 import type { ReactNode } from "react";
 import { act, createElement, useEffect } from "react";
@@ -19,20 +19,31 @@ vi.mock("../../lib/native/haptics", () => ({
   hapticSuccess: vi.fn(),
 }));
 
-const { activeTags, sessionChange, useKeepAwake } = vi.hoisted(() => ({
-  activeTags: new Set<string>(),
-  sessionChange: {
-    generation: 0,
-    listeners: new Set<() => void>(),
-    /** Emulates a sign-in or sign-out: a new generation notifies every observer. */
-    fire() {
-      this.generation += 1;
-      for (const listener of this.listeners) listener();
+const { activeTags, platform, sessionChange, startBackground, stopBackground, useKeepAwake } =
+  vi.hoisted(() => ({
+    activeTags: new Set<string>(),
+    platform: { OS: "android", Version: 35 },
+    sessionChange: {
+      generation: 0,
+      listeners: new Set<() => void>(),
+      /** Emulates a sign-in or sign-out: a new generation notifies every observer. */
+      fire() {
+        this.generation += 1;
+        for (const listener of this.listeners) listener();
+      },
     },
-  },
-  useKeepAwake: vi.fn(),
-}));
+    startBackground: vi.fn(async () => false),
+    stopBackground: vi.fn(async () => undefined),
+    useKeepAwake: vi.fn(),
+  }));
 
+vi.mock("../../lib/calls/call-background", () => ({
+  startCallBackground: startBackground,
+  stopCallBackground: stopBackground,
+}));
+vi.mock("expo-audio", () => ({
+  AudioModule: { getRecordingPermissionsAsync: async () => ({ granted: true }) },
+}));
 vi.mock("expo-keep-awake", () => ({ useKeepAwake }));
 vi.mock("react-native-reanimated", () => ({ useReducedMotion: () => true }));
 vi.mock("react-native-safe-area-context", () => ({
@@ -65,7 +76,7 @@ vi.mock("react-native", () => {
       timing: vi.fn(),
       delay: vi.fn(),
     },
-    Platform: { OS: "android", Version: 35 },
+    Platform: platform,
     StyleSheet: { create: <T,>(styles: T) => styles, hairlineWidth: 1 },
   };
 });
@@ -168,7 +179,11 @@ describe("CallCard background lifetime", () => {
       }, [tag]);
     });
     activeTags.clear();
+    platform.OS = "android";
     sessionChange.generation = 0;
+    startBackground.mockReset();
+    startBackground.mockResolvedValue(false);
+    stopBackground.mockReset();
     container = document.createElement("div");
     document.body.append(container);
     root = createRoot(container);
@@ -270,7 +285,7 @@ describe("CallCard background lifetime", () => {
     expect(hapticImpact).toHaveBeenCalledOnce();
   });
 
-  it("keeps the screen awake for the open call", async () => {
+  it("keeps the screen awake while the native service has not started", async () => {
     act(() => root.render(<CallCard />));
     expect(activeTags.size).toBe(0);
 
@@ -279,10 +294,40 @@ describe("CallCard background lifetime", () => {
       await Promise.resolve();
     });
 
+    expect(startBackground).toHaveBeenCalledWith("Ada");
     expect(activeTags.has("rakazo-call")).toBe(true);
+    expect(useKeepAwake).toHaveBeenCalledWith("rakazo-call", {
+      suppressDeactivateWarnings: true,
+    });
+  });
+
+  it("releases the screen awake hold once the native service starts", async () => {
+    startBackground.mockResolvedValue(true);
+    act(() => root.render(<CallCard />));
+
+    await act(async () => {
+      startCall({ botId: "bot-1", botName: "Ada" }, deps);
+      await Promise.resolve();
+    });
+
+    expect(startBackground).toHaveBeenCalledWith("Ada");
+    expect(activeTags.has("rakazo-call")).toBe(false);
 
     await act(async () => endCall());
-    expect(activeTags.has("rakazo-call")).toBe(false);
+    expect(stopBackground).toHaveBeenCalled();
+  });
+
+  it("keeps the screen awake on iOS without the Android call service", async () => {
+    platform.OS = "ios";
+    act(() => root.render(<CallCard />));
+
+    await act(async () => {
+      startCall({ botId: "bot-1", botName: "Ada" }, deps);
+      await Promise.resolve();
+    });
+
+    expect(startBackground).not.toHaveBeenCalled();
+    expect(activeTags.has("rakazo-call")).toBe(true);
   });
 
   it("shows the signed-in account's initial after a session change", async () => {

@@ -290,6 +290,7 @@ describe("selectBuiltinToolsForRun", () => {
       meetingTranscriptsAvailable: true,
       teamChatCapabilities: {
         broadcastReply: true,
+        businessReply: true,
         messageLinks: true,
         deleteOwnMessage: true,
       },

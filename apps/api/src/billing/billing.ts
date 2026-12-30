@@ -13,7 +13,6 @@ import type {
 import { BillingCheckoutCompletedError, BillingCustomerNotFoundError } from "@rakazo/adapter-kit";
 import type { Experiments } from "@rakazo/adapters";
 import {
-  sandboxAllowance,
   sandboxDisplayedHourMicros,
   sandboxHoursLeft,
   sandboxKindCapabilities,
@@ -25,12 +24,7 @@ import type {
   ByokInterval,
   ByokTier,
 } from "@rakazo/contracts";
-import {
-  INVITED_TRIAL_WEEKS,
-  SANDBOX_SIZE_HOURLY_COST_MICROS,
-  TRIAL_DAYS,
-  usdToCredits,
-} from "@rakazo/contracts";
+import { INVITED_TRIAL_WEEKS, TRIAL_DAYS, usdToCredits } from "@rakazo/contracts";
 import { ClientError, retry } from "@rakazo/core";
 import type { BillingAccount, PrismaClient } from "@rakazo/db";
 import {
@@ -39,12 +33,12 @@ import {
   byokFreeUntil,
   byokPlanFree,
   byokTierPriceCents,
+  computerHourPriceMicros,
   createBillingAccount,
   creditAccount,
-  ensureUnifiedPlanAllowance,
   evictReadCache,
   expireModelCredits,
-  extendByokTrialCheckout,
+  fundableComputerAllowance,
   hasBillingAccess,
   hasModelAccess,
   holdsUnspentCreditGrant,
@@ -66,11 +60,13 @@ import {
   syncCreditPurchases,
   unexpiredCreditAccount,
   unexpiredCreditBalance,
+  usedUpKindLimits,
 } from "@rakazo/db";
 import { bestEffort, getLogger, runWithLogContext } from "@rakazo/logging";
 import { applyAccessGrants, grantCreditCode } from "../auth/access-grants.js";
 import type { ScheduleLifecycleEmail } from "../email/lifecycle-email.js";
 import { activateByokPlan } from "./activate-byok-plan.js";
+import { notifyCreditsAdded, refreshOrganizationCredits } from "./billing-credits-refresh.js";
 import type { BillingService } from "./billing-service.js";
 import { createByokPlanChanger } from "./byok-plan-changes.js";
 import {
@@ -83,6 +79,7 @@ import {
   subscriptionStarted,
   yearlyPlan,
 } from "./byok-terms.js";
+import { trialCheckoutOpened } from "./checkout-emails.js";
 import type { UnderLease } from "./checkout-lease.js";
 import { withCheckoutLease } from "./checkout-lease.js";
 import { createComputerSizes, readComputerUsage } from "./computer-usage.js";
@@ -90,7 +87,7 @@ import { assertCreditAmountOffered, creditAmountsFor } from "./credit-amounts.js
 import { reportCreditsConnected } from "./credits-connected.js";
 import { changeMonthlyCreditAmount } from "./monthly-credits.js";
 import { createPartnerSales } from "./partner-sales.js";
-import { schedulePlanStartEmails } from "./plan-start-emails.js";
+import { schedulePlanEndedEmail, schedulePlanStartEmails } from "./plan-start-emails.js";
 import { createReferrals } from "./referrals.js";
 import { createSeatReconciliation } from "./seat-count.js";
 import { createStoreBilling, departingAccounts, storeCheckoutOpen } from "./store-billing.js";
@@ -110,7 +107,7 @@ export function createBillingService(deps: {
   provider: BillingProvider;
   stores?: StoreBillingProvider[];
   seatBackups?: boolean;
-  /** Prices computer time for the monthly allowance; without it none is shown. */
+  /** Prices computer time; without it no computer time is shown. */
   sandbox?: SandboxProvider;
   /** The deployment's hosted media provider; without one no media balance is shown. */
   mediaGeneration?: MediaGenerationProvider;
@@ -122,6 +119,7 @@ export function createBillingService(deps: {
   experiments?: Experiments;
   partnerProgram?: PartnerProgram;
   scheduleLifecycleEmail?: ScheduleLifecycleEmail;
+  onCreditsAdded?: (organizationId: string) => Promise<void> | void;
 }): BillingService {
   const { prisma, provider } = deps;
   const appUrl = `${deps.webOrigin}/app`;
@@ -213,11 +211,13 @@ export function createBillingService(deps: {
           where: { ...funded, mode: null },
           data,
         });
-        if (added)
+        if (added) {
           await prisma.modelCreditAccount.updateMany({
             where: { ...funded, pendingCreditCheckout: true },
             data,
           });
+          await notifyCreditsAdded(account.organizationId, deps.onCreditsAdded);
+        }
         if (first.count > 0)
           await bestEffort(
             "credits connect analytics",
@@ -271,6 +271,11 @@ export function createBillingService(deps: {
     await bestEffort(
       "billing analytics",
       reportCancellation(previous, live).then(() => reportPlanChange(previous, live, paymentDate)),
+    );
+    await schedulePlanEndedEmail(
+      { schedule: deps.scheduleLifecycleEmail, ownerUserId },
+      previous,
+      live,
     );
   }
 
@@ -504,7 +509,7 @@ export function createBillingService(deps: {
         }
         // The session starts expiring at its creation, so the hold lasts from there too. A
         // failure here must not give the hold back: the session exists and stays payable.
-        if (hold) await extendByokTrialCheckout(prisma, organizationId, hold);
+        if (hold) await trialCheckoutOpened(deps, organizationId, actor.userId, hold);
         return session;
       });
       deps.analytics?.capture(actor.userId, {
@@ -534,7 +539,6 @@ export function createBillingService(deps: {
   const changeByokPlan = createByokPlanChanger({
     prisma,
     provider,
-    sandbox: deps.sandbox,
     managedOrganization,
     sync,
   });
@@ -679,30 +683,41 @@ export function createBillingService(deps: {
     async status(actor) {
       if (modelCredits) {
         const { organizationId, isOwner } = await organization(actor);
-        if (isOwner)
-          await applyAccessGrants(prisma, { ...actor, organizationId }).catch((error) =>
-            getLogger().error("access grant failed", error),
-          );
+        await refreshOrganizationCredits(prisma, actor, organizationId, {
+          isOwner,
+          managedModelsAvailable: deps.managedModelsAvailable,
+          onCreditsAdded: deps.onCreditsAdded,
+        });
         const sized = supportsComputerSizing();
         const media = deps.mediaGeneration;
-        if (deps.managedModelsAvailable !== false) {
-          await ensureUnifiedPlanAllowance(prisma, organizationId);
-        }
-        const [credits, account, computerAllowance, mediaLimits, days, hadTrial, usage, amounts] =
-          await Promise.all([
-            unexpiredCreditAccount(prisma, organizationId),
-            billingAccountForOrganization(prisma, organizationId),
-            deps.sandbox
-              ? sandboxAllowance({ prisma, sandbox: deps.sandbox }, organizationId)
-              : null,
-            media && (media.prices.imageMicros > 0 || media.prices.videoMicros > 0)
-              ? includedKindLimits(prisma, organizationId, ["image", "video"])
-              : [],
-            trialDays(organizationId),
-            organizationOwnerHadTrial(prisma, organizationId, "byok"),
-            monthlyCreditUsage(prisma, organizationId),
-            creditAmountsFor(prisma, organizationId),
-          ]);
+        const hourMicros = deps.sandbox
+          ? sandboxDisplayedHourMicros(deps.sandbox)
+          : (computerHourPriceMicros(undefined) ?? 0);
+        const [
+          credits,
+          account,
+          computerAllowance,
+          mediaLimits,
+          days,
+          hadTrial,
+          usage,
+          amounts,
+          usedUpKinds,
+        ] = await Promise.all([
+          unexpiredCreditAccount(prisma, organizationId),
+          billingAccountForOrganization(prisma, organizationId),
+          deps.sandbox && hourMicros > 0
+            ? fundableComputerAllowance(prisma, organizationId, actor.userId)
+            : null,
+          media && (media.prices.imageMicros > 0 || media.prices.videoMicros > 0)
+            ? includedKindLimits(prisma, organizationId, ["image", "video"])
+            : [],
+          trialDays(organizationId),
+          organizationOwnerHadTrial(prisma, organizationId, "byok"),
+          monthlyCreditUsage(prisma, organizationId),
+          creditAmountsFor(prisma, organizationId),
+          usedUpKindLimits(prisma, organizationId),
+        ]);
         const now = new Date();
         const mediaLimit = mediaLimits.reduce((sum, limit) => sum + limit.limitMicros, 0n);
         const mediaLeft = mediaLimits.reduce((sum, limit) => sum + limit.leftMicros, 0n);
@@ -734,14 +749,12 @@ export function createBillingService(deps: {
             subscribed &&
               isUnifiedPlanPrice(subscribed.tier, subscribed.interval, subscribed.cents),
           );
-        const hourMicros = deps.sandbox && sandboxDisplayedHourMicros(deps.sandbox);
         const offers = byokTierOffers(Boolean(sized), hourMicros);
         const extraUsd = usage ? Number(usage.extraMicros) / MICROS_PER_DOLLAR : 0;
         const showPlanUsage =
           Boolean(usage) &&
           hasBillingAccess(subscriptionStatus) &&
           ((credits.mode === "credits" && Boolean(account?.creditAmountCents)) || unified);
-        const paywallLayout = deps.experiments?.variant("paywall-layout", actor.userId);
         return {
           access,
           ...(account?.storePurchaseToken && {
@@ -752,7 +765,6 @@ export function createBillingService(deps: {
           ...(buyableStores.includes("app-store") && { appStoreBilling: true as const }),
           ...(freePeriodEnded && { freePeriodEnded: true as const }),
           ...(unified && { unifiedPlan: true as const }),
-          ...(paywallLayout && { paywallLayout }),
           funding:
             credits.mode === "byok"
               ? "byok"
@@ -808,12 +820,9 @@ export function createBillingService(deps: {
           currentPeriodEndsAt: account?.currentPeriodEndsAt?.toISOString() ?? null,
           cancelAtPeriodEnd: account?.cancelAtPeriodEnd ?? false,
           hasCustomer: Boolean(account),
-          computerHoursLeft:
-            computerAllowance &&
-            sandboxHoursLeft(
-              computerAllowance,
-              sized ? SANDBOX_SIZE_HOURLY_COST_MICROS.standard : hourMicros,
-            ),
+          computerHoursLeft: computerAllowance
+            ? sandboxHoursLeft(Number(computerAllowance.fundsMicros), hourMicros)
+            : null,
           ...(sized && { standardComputerHours: true as const }),
           computerHoursResetAt: computerAllowance?.resetsAt?.toISOString() ?? null,
           ...(mediaLimit > 0n && {
@@ -822,6 +831,12 @@ export function createBillingService(deps: {
               leftCents: Number(mediaLeft / 10_000n),
               limitCents: Number(mediaLimit / 10_000n),
             },
+          }),
+          ...(usedUpKinds.length > 0 && {
+            usedUpKinds: usedUpKinds.map((entry) => ({
+              kind: entry.kind,
+              resetsAt: entry.resetsAt.toISOString(),
+            })),
           }),
           referral: await referrals.status(organizationId, isOwner),
         };

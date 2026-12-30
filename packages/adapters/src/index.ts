@@ -65,7 +65,7 @@ export type {
   SettingsComputerProvider,
 } from "./computers/computer-provider-descriptor.js";
 export * from "./computers/computer-provider-registry.js";
-export { needsOriginalDisk } from "./computers/computer-recovery.js";
+export { lostComputerDiskUpdate } from "./computers/computer-recovery.js";
 export * from "./computers/computer-shutdown.js";
 export * from "./computers/computer-update.js";
 export * from "./computers/computer-wake.js";
@@ -83,7 +83,7 @@ export * from "./computers/sandbox/agent-environment.js";
 export { formatAgentEnvironmentInstruction } from "./computers/sandbox/agent-environment.prompt.js";
 export * from "./computers/sandbox/configured-sandbox.js";
 export * from "./computers/sandbox/host-aware-sandbox.js";
-export * from "./computers/sandbox/sandbox-allowance.js";
+export * from "./computers/sandbox/sandbox-billing.js";
 export * from "./computers/sandbox/sandbox-errors.js";
 export * from "./computers/sandbox/sandbox-factory.js";
 export * from "./computers/sandbox/sandbox-kind-capabilities.js";
@@ -146,6 +146,7 @@ export * from "./mcp/remote-mcp.js";
 export * from "./media/image-markup.js";
 export * from "./media/media-generation-factory.js";
 export * from "./media/media-generation-provider.js";
+export { MEDIA_JOB_KIND } from "./media/media-generation-tools.js";
 export * from "./media/media-model-choices.js";
 export { imageConnectionProvider } from "./media/media-sources.js";
 export * from "./media/media-usage.js";
@@ -315,6 +316,7 @@ export {
   routineEndInZone,
   runBeforeEnd,
 } from "./routines/routine-end.js";
+export { resumeCreditPausedRoutines } from "./routines/routine-failure-pause.js";
 export * from "./routines/routine-notice.js";
 export * from "./routines/routine-owner-computer.js";
 export { routineGroupThreadId, routineHomeThreadId } from "./routines/routine-thread.js";
@@ -406,6 +408,7 @@ export {
 } from "./secrets/bot-secrets.js";
 export * from "./secrets/key-provider-factory.js";
 export * from "./secrets/run-secret.js";
+export { matchesSecretRef, secretRefDigest } from "./secrets/secret-changes.js";
 export * from "./secrets/secret-cleanup.js";
 export * from "./secrets/secret-migration.js";
 export * from "./secrets/secret-persistence.js";

@@ -395,7 +395,7 @@ export const archivedOverlay: Overlay = (source, _args, answer, writes) => {
   for (const write of writes) {
     if (write.source !== "restoreChat" && write.source !== "deleteChat") continue;
     if ((write.reply as { error?: string } | undefined)?.error) continue;
-    const [, kind, id] = write.args as unknown as [string, string, string];
+    const [, kind, id] = write.args as [string, string, string];
     if (!chats.some((chat) => chat.id === id && chat.kind === kind)) continue;
     if (write.answered) write.keep();
     chats = chats.filter((chat) => !(chat.id === id && chat.kind === kind));

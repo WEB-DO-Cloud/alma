@@ -11,7 +11,7 @@ import {
 } from "@rakazo/contracts";
 import { ownKeySubscriptionCents, subscribedTier, tierPriceCents } from "@rakazo/core";
 import { writeSaved } from "@rakazo/core/query";
-import { formatBillingAmount, formatBillingDate } from "@rakazo/i18n/billing";
+import { formatBillingAmount, formatBillingDate, usedUpKindNotices } from "@rakazo/i18n/billing";
 import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -348,6 +348,15 @@ export default function BillingScreen() {
           ) : null}
         </SettingsGroup>
       ) : null}
+      {usedUpKindNotices(
+        status.usedUpKinds ?? [],
+        locale,
+        status.creditPurchasesEnabled === true,
+      ).map((notice) => (
+        <SettingsGroup key={notice.kind}>
+          <SettingsRow title={notice.label} detail={notice.text} />
+        </SettingsGroup>
+      ))}
       {referral ? (
         <SettingsGroup footer={t`Get a free month for each friend who starts a trial.`}>
           <SettingsRow

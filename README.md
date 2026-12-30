@@ -12,8 +12,6 @@ own machine, with the model you choose.
 It is also an alternative to Meta Muse, OpenAI Dots, Instinct, OpenClaw, Hermes Agent, and Claude
 Duet.
 
-Looking for the experimental clients? See [Blood Bot](./apps/blood-bot/) (pre-alpha) or [ALMA Exact](./apps/exact/) (alpha).
-
 ## Features
 
 - Routines
@@ -209,11 +207,6 @@ Workspace exports reject files above 64 MiB without truncating them. Set `RAILWA
 
 The Electron and Expo apps are clients of the same ALMA API used by the web app.
 
-ALMA Exact, a client built with [Exact](https://github.com/expo/exact), is in **alpha** for macOS,
-iOS and web.
-See [macOS alpha packaging](./apps/exact/README.md#build-a-macos-alpha-download) or
-[run the Exact client from source](./apps/exact/README.md#run-the-macos-alpha).
-
 With the development stack running, launch Electron with:
 
 ```bash
@@ -268,7 +261,7 @@ Português (Brasil), 简体中文, 繁體中文, Español, Русский, Fran�
 **Account → Language**. A device language or
 `EXPO_PUBLIC_DEFAULT_UI_LOCALE` still selects the starting catalog before a saved choice.
 Native Electron setup and menus also support the web UI's languages, following the saved app
-choice or, on first launch, the system language. The marketing homepage (`apps/www`) offers
+choice or, on first launch, the system language. The rakazo.com home page offers
 15 languages through footer links, including `/zh/` and `/zh-tw/`; other marketing pages remain
 primarily English.
 

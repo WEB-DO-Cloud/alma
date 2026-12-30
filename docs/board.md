@@ -1,53 +1,26 @@
-# Tasks
+# Lists
 
 > [!NOTE]
-> Tasks is enabled by default in ALMA. On a self-hosted deployment that opts out of the
-> default Labs policy, enable it with `TICKET_BOARD_ENABLED=true` on the API and worker.
-> See [Configuration](./self-host-configuration.md).
+> Lists replaced the earlier Tasks board. It is available to every account without a
+> **Settings → Labs** toggle, and the `TICKET_BOARD_ENABLED` environment variable has been removed.
 
-Tasks is a shared task list and kanban board that you and your bots both work from. In a wide web
-or desktop window, choose **Tasks** next to **Chats** in the navigation rail. On a narrow web
-screen, choose **Tasks** from the account menu instead. In the iOS and Android apps, choose
-**Tasks** in the **Apps** menu or Settings.
+Lists lets you and your bots keep structured records—such as trackers, inventories, contacts, or
+plans—and view or update them in one place.
 
-Select **New task**, enter a **Title**, choose a bot under **Owner**, and select **Create**.
+- **On web and desktop**, **Lists** is in the navigation rail once you have a list. Change that with
+  **Lists in sidebar** in **Settings → General**. In a narrow window or a phone browser, where there
+  is no rail, go to `/app/collections`. Show a list as a **Table**, **Board**, **Calendar** or
+  **List**.
+- **In the iOS and Android apps**, open **Lists** from your account screen, or from the apps menu once
+  you have a list.
 
-Tasks move through **To do**, **In progress**, **In review**, **Blocked**, **Done** and
-**Won't do**. Each has a title, description, owner, priority and comments. You (and your bots) can
-archive and restore tasks, and filter by **All tasks**, **Open tasks**, or **Archived**. On web
-and desktop, you can also switch between **Kanban** and **Table** views outside **Archived**.
+To start one, select **New list** or ask a bot.
 
-Assign a task to a bot and it starts working on it. Bots can also create, update and comment on
-tasks themselves. Task work stays out of your chats, but a bot that needs you still posts a card in
-its chat.
+Bots can read and update lists directly, and [Pages](./pages.md#apps-built-on-your-lists) can build
+interactive apps backed by your lists.
 
-## Suggestions
+## Your old tasks
 
-Choose **Suggestions** on the Tasks screen (in the task filter on mobile).
-Select one of your own bots with **Private per member** conversations, choose the connected
-accounts it may read, and choose **Enable suggestions**. The bot reviews unfinished work and
-the selected read-only connected apps once a day. It uses your model allowance, only saves up
-to five suggestions per 24 hours, and keeps at most 30 pending suggestions. A source that cannot
-be read does not justify an invented suggestion. This first version supports personal
-managed app connections, not shared organization credentials or arbitrary computer access.
-
-The suggestions are yours alone; they do not create or start work on the shared board.
-Each shows a proposed task, its reason, the source and a deadline if evidenced.
-
-- **Accept** creates an unassigned task in your Space, so other members can see the reviewed task
-  contents. Source links and labels stay private to the suggestion.
-- **Edit & accept** lets you change the title and description and optionally assign an accessible
-  shared bot. Choosing an owner starts work through the ordinary task workflow.
-- **Snooze 1 day** hides the suggestion until tomorrow.
-- **Dismiss** discards it. Repeated source suggestions and matching open tasks are ignored.
-
-Choose **Pause** to stop new checks. Past suggestions remain private until accepted, dismissed
-or expired. Suggestions expire after 30 days or their earlier stated deadline.
-
-The Suggestions view currently works on web, Electron, iOS and Android. Exact does not yet
-include the view.
-
-Self-hosted operators: after **all** API and worker processes run a release supporting
-Board suggestions, set `BOARD_SUGGESTIONS_ENABLED=true` on both. It is off by default to avoid
-a rolling upgrade exposing a suggestion run to an older worker. Before rolling back, turn the
-flag off and drain or stop any existing Board suggestion checks. ALMA enables Tasks by default; an operator can opt out of the default Labs policy.
+If you had any tasks, updating moved them to a list, with their status, priority, assignee,
+description, comments and archived state. It opens as a board on web and desktop. The assignee is now
+plain text, so setting it doesn't start a bot. Ask the bot in chat instead.

@@ -341,8 +341,9 @@ export default function SignIn() {
                         borderRadius: 20,
                         paddingHorizontal: 20,
                         paddingVertical: 24,
+                        gap: 12,
                       }
-                    : undefined
+                    : { gap: 12 }
                 }
               >
                 {presented && emailStep ? (

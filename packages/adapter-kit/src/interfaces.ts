@@ -66,6 +66,7 @@ import type {
   MemorySearchResult,
   MemorySnapshot,
 } from "./memory/memory.js";
+import type { WhatsAppLinkedSurface } from "./messaging/whatsapp-linked-surface.js";
 import type {
   MessagingInboundEvent,
   MessagingInboundMessage,
@@ -506,7 +507,7 @@ export interface HomeExportOptions {
 
 export interface AgentHomeStore {
   describe(): AdapterDescriptor<{ revisions: boolean }>;
-  /** The most one computer save copies; unset means the default of 5 GiB and a million files. */
+  /** The most one computer save copies; unset means the default of 20 GiB and a million files. */
   readonly saveLimits?: WorkspaceExportLimits;
   checkout(botId: string, dest: string, context: AdapterContext): Promise<string>;
   commit(botId: string, src: string, context: AdapterContext): Promise<string>;
@@ -806,7 +807,7 @@ export interface VoiceProvider {
  * orchestration never sees platform wire formats. Webhook verification and
  * payload translation live behind handleWebhook, per platform.
  */
-export interface MessagingSurface {
+export interface MessagingSurface extends WhatsAppLinkedSurface {
   describe(): AdapterDescriptor<{ providers: string[] }>;
   /** Enabled platforms and what each supports. */
   platforms(): MessagingPlatformDescriptor[];
@@ -835,37 +836,6 @@ export interface MessagingSurface {
   onInbound(sink: (event: MessagingInboundEvent) => Promise<void>): void;
   sendToThread(
     request: MessagingSendRequest,
-    context: AdapterContext,
-  ): Promise<MessagingSendResult>;
-  listWhatsAppChats?(
-    request: { installationId: string; limit: number },
-    context: AdapterContext,
-  ): Promise<{
-    chats: Array<{
-      phone: string;
-      name: string;
-      preview: string;
-      at: string | null;
-      unread: number;
-    }>;
-  }>;
-  readWhatsAppChat?(
-    request: { installationId: string; chat: string; limit: number },
-    context: AdapterContext,
-  ): Promise<{
-    phone: string;
-    name: string;
-    messages: Array<{ id: string; text: string; at: string; fromMe: boolean }>;
-  }>;
-  /** Approved WhatsApp send. Draft-only still blocks automatic replies. */
-  sendApprovedWhatsApp?(
-    request: {
-      provider: string;
-      address: string;
-      body: string;
-      idempotencyKey: string;
-      threadId?: string;
-    },
     context: AdapterContext,
   ): Promise<MessagingSendResult>;
   /** Resolve (or create) the 1:1 thread for a provider address. */
@@ -917,6 +887,8 @@ export interface MessagingSurface {
 export interface WebSearchProvider {
   describe(): AdapterDescriptor<WebSearchCapabilities>;
   search(request: WebSearchRequest, context: AdapterContext): Promise<WebSearchHit[]>;
+  /** Search only the configured providers that cannot charge the deployment. */
+  searchFree?(request: WebSearchRequest, context: AdapterContext): Promise<WebSearchHit[]>;
 }
 
 /**

@@ -189,6 +189,7 @@ export async function createPushDelivery(input: {
   jobs: JobPublisher;
   encryptionKey: string;
   expoAccessToken: string | undefined;
+  pushPreviewsEnabled: boolean;
   apnsVoip: ApnsVoipConfig | undefined;
   /** Test-only stand-in; no push provider is built beside it. */
   notifications?: NotificationProvider;
@@ -208,12 +209,13 @@ export async function createPushDelivery(input: {
         )?.notificationSounds === true,
       jobs: input.jobs,
       accessToken: input.expoAccessToken,
+      previews: input.pushPreviewsEnabled,
       voip: await createApnsVoipProvider(apnsVoip),
       desktop: await createApnsDesktopProvider(apnsVoip),
     });
   const activityPush = await createApnsActivityProvider(apnsVoip);
   const workActivities = activityPush
-    ? new WorkActivities(prisma, encryptionKey, activityPush)
+    ? new WorkActivities(prisma, encryptionKey, activityPush, undefined, input.pushPreviewsEnabled)
     : undefined;
   return { pushTokens, notifications, workActivities };
 }

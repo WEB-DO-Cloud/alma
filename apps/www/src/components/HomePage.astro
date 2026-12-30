@@ -42,6 +42,7 @@ import {
   isLocale,
   localeHomePath,
 } from "../i18n/locales";
+import { getSiteCopy } from "../i18n/site";
 import {
   DESKTOP_PLATFORMS,
   desktopDownloadHref,
@@ -122,7 +123,7 @@ const structuredData = homeStructuredData({
   ogImageAlt={copy.ogImageAlt}
 >
   <div class="container">
-    <Header locale={locale} copy={copy.nav} starsLabel={starsLabel} homeHref={homeHref} />
+    <Header locale={locale} copy={getSiteCopy(locale).nav} starsLabel={starsLabel} homeHref={homeHref} />
 
     <main id="main">
       <script is:inline>
@@ -416,10 +417,10 @@ const structuredData = homeStructuredData({
 
     <Footer
       locale={locale}
-      languagesLabel={copy.footer.languagesLabel}
-      navLabel={copy.footer.navLabel}
-      homeLabel={copy.nav.home}
-      linkLabels={copy.footer.links}
+      languagesLabel={getSiteCopy(locale).footer.languagesLabel}
+      navLabel={getSiteCopy(locale).footer.navLabel}
+      homeLabel={getSiteCopy(locale).nav.home}
+      linkLabels={getSiteCopy(locale).footer.links}
       homeHref={homeHref}
     />
   </div>

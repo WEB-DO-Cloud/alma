@@ -704,7 +704,7 @@ describe("acpAgentRuntime", () => {
     expect(requests("session/resume")).toHaveLength(0);
   });
 
-  it("returns unknown-tool guidance for unlisted Rakazo server tools", async () => {
+  it("returns unknown-tool guidance for unlisted ALMA server tools", async () => {
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
 
     const { text, error } = await collect(runtime, request({ prompt: "deferred" }));
@@ -721,6 +721,19 @@ describe("acpAgentRuntime", () => {
     const { error } = await collect(runtime, request({ prompt: "ask permission" }));
 
     expect(error?.message).toContain("tried to use its own tools (bash)");
+  });
+
+  it("cancels permission requests for deniedOwnTools without stopping the turn", async () => {
+    const runtime = acpAgentRuntime(
+      fallback,
+      { ...descriptor(), deniedOwnTools: new Set(["manage_task"]) },
+      { accessCheck: allowed },
+    );
+
+    const { text, error } = await collect(runtime, request({ prompt: "denied-tool-permission" }));
+
+    expect(error).toBeUndefined();
+    expect(JSON.parse(text)).toEqual({ outcome: { outcome: "cancelled" } });
   });
 
   it("approves permission requests for ALMA's own MCP tools", async () => {
