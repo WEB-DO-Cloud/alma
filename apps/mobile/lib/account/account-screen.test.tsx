@@ -32,7 +32,6 @@ import {
   signOut,
 } from "../auth/api-auth";
 import { replaceWithSignIn } from "../auth/auth-routing";
-import { endCallBeforeSessionEnd } from "../calls/call-session";
 import { failing, files } from "../composer/composer-disk.test-support";
 import {
   composerDraftScope,
@@ -380,7 +379,6 @@ vi.mock("../inbox/archived/archived-chats", () => ({
   loadArchivedChats: vi.fn(async () => ({ bots: [], groups: [] })),
 }));
 vi.mock("../auth/auth-routing", () => ({ replaceWithSignIn: vi.fn() }));
-vi.mock("../calls/call-session", () => ({ endCallBeforeSessionEnd: vi.fn(async () => undefined) }));
 vi.mock("./delete-account-prompt", () => ({ promptAccountDeletion: vi.fn() }));
 const haptics = vi.hoisted(() => ({
   enabled: true,
@@ -1192,17 +1190,10 @@ it("warns before sign-out deletes unsent messages and keeps them on cancel", asy
   }
 });
 
-it("hangs up the active call before signing out", async () => {
+it("signs out through the session helper that hangs up an active call", async () => {
   const view = await renderAccount();
-  const order: string[] = [];
-  vi.mocked(endCallBeforeSessionEnd).mockImplementationOnce(async () => {
-    order.push("hang-up");
-  });
-  vi.mocked(signOut).mockImplementationOnce(async () => {
-    order.push("sign-out");
-  });
   await view.press("Sign out");
-  expect(order).toEqual(["hang-up", "sign-out"]);
+  expect(signOut).toHaveBeenCalledOnce();
 });
 
 it("hides Usage, Credits and subscription allowances from settings", async () => {

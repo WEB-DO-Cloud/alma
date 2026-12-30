@@ -21,8 +21,7 @@ export const VI_MESSAGES: Record<string, string> = {
   "This code expires in ten minutes. If you did not request deletion, ignore this email.":
     "Mã này sẽ hết hạn sau 10 phút. Nếu bạn không yêu cầu xoá tài khoản, hãy bỏ qua email này.",
   "Your ALMA confirmation code": "Mã xác nhận ALMA của bạn",
-  "Enter this code in ALMA to confirm it's you:":
-    "Nhập mã này trong ALMA để xác nhận đó là bạn:",
+  "Enter this code in ALMA to confirm it's you:": "Nhập mã này trong ALMA để xác nhận đó là bạn:",
   Unsubscribe: "Huỷ đăng ký nhận email",
   "Open ALMA": "Mở ALMA",
   "We received your ALMA plugin": "Chúng tôi đã nhận được tiện ích mở rộng ALMA của bạn",

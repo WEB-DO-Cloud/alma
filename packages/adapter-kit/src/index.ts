@@ -24,6 +24,7 @@ export * from "./meeting-calendar.js";
 export * from "./meetings.js";
 export * from "./memory/memory.js";
 export * from "./memory/semantic-memory-provider.js";
+export * from "./messaging/whatsapp-linked-surface.js";
 export * from "./messaging.js";
 export * from "./messaging-installations.js";
 export * from "./model-errors.js";

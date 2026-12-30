@@ -1,5 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { deadlineSignal } from "@rakazo/core";
+import { verifyHexHmac } from "@rakazo/core/node/secret-equals";
 import { z } from "zod";
 
 export const LINKED_PROVIDER = "whatsapp-linked";
@@ -161,8 +161,7 @@ export function verifyLinkedSignature(
   signature: string | null,
 ): boolean {
   if (!signature || !/^sha256=[a-f0-9]{64}$/u.test(signature)) return false;
-  const expected = createHmac("sha256", secret).update(body).digest("hex");
-  return timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(signature.slice(7), "hex"));
+  return verifyHexHmac(signature, secret, body, "sha256=");
 }
 
 export class WhatsAppLinkedGateway {

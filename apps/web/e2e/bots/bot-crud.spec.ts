@@ -270,10 +270,6 @@ test("bot creation, editing, and deletion persist", async ({ page }, testInfo) =
 
   await editName("Atlas");
   await openBotSettings(page);
-  // Description saves on blur. Reload would abort that request and restore the previous text.
-  const descriptionSaved = page.waitForResponse(
-    (response) => response.url().includes("/rpc/bots/update") && response.ok(),
-  );
   await descriptionInput.fill("Builds durable, source-backed research briefs.");
   // Saves queue up, so this one can still be waiting behind the name; reloading would drop it.
   const descriptionSaved = page.waitForResponse(

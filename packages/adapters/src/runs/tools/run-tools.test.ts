@@ -118,7 +118,7 @@ describe("dispatchTool audit outcomes", () => {
   ] as const)(
     "refuses managed ALMA model changes through %s before approval",
     async (name, args) => {
-      const ctx = { ...dispatchContext(false), managedAlmaModel: true };
+      const ctx = { ...dispatchContext(), managedAlmaModel: true };
       vi.mocked(gateToolCall).mockClear();
       const result = await applyTool(ctx as never, name, args, "call-1");
       expect(result).toHaveProperty("error");

@@ -19,6 +19,7 @@ import {
   formatBillingDate,
   formatBillingPrice,
   formatCredits,
+  usedUpKindNotices,
 } from "@rakazo/i18n/billing";
 import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
 import { Button, SectionHeading, toast } from "@rakazo/ui-web";
@@ -467,6 +468,16 @@ export function ModelCreditsSettings({
           <Trans>Manage billing</Trans>
         </Button>
       ) : null}
+      {usedUpKindNotices(
+        status.usedUpKinds ?? [],
+        i18n.locale || "en",
+        status.creditPurchasesEnabled === true,
+      ).map((notice) => (
+        <div key={notice.kind} data-testid="used-up-kind" className="mt-3 text-body">
+          <p className="font-medium text-foreground">{notice.label}</p>
+          <p className="text-muted-foreground">{notice.text}</p>
+        </div>
+      ))}
       {status.canManage && status.funding === "byok" && (status.balanceUsd ?? 0) > 0 ? (
         <Button
           variant="ghost"

@@ -7,10 +7,7 @@ describe("deploymentLabsFromEnv", () => {
     expect(deploymentLabsFromEnv({})).toEqual([...LAB_FEATURES]);
   });
 
-  it("restores board-only opt-in when ALMA_LABS_OPT_IN is true", () => {
+  it("restores per-account Labs opt-in when ALMA_LABS_OPT_IN is true", () => {
     expect(deploymentLabsFromEnv({ ALMA_LABS_OPT_IN: "true" })).toEqual([]);
-    expect(
-      deploymentLabsFromEnv({ ALMA_LABS_OPT_IN: "true", TICKET_BOARD_ENABLED: "true" }),
-    ).toEqual(["board"]);
   });
 });

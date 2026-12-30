@@ -9,7 +9,7 @@ This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b83
 - Standard clients also hide Approvals, Server, Usage, Credits and Send feedback. Auto approval stays the default underneath. Users stay on `app.alma.com.do`. Rate ALMA appears only on iOS and Android and opens the App Store (`id6829162072`) or Google Play (`do.alma.app`) listing. Empty settings cards are omitted when those rows were their only contents.
 - Billing hides the Computer hours card (`Computer hours left`, `Resets`, `Hours by computer` and its detail) and the Credits / Available credits section. Plan, Renews and Invite friends stay visible.
 - Chat notification choices are hidden. Notifications stay on by default, subject to the OS permission prompt.
-- Mail, Calendar and CRM/Collections are on for every account. CRM stays on the rail even when a Space has no lists yet. `ALMA_LABS_OPT_IN=true` restores the upstream Labs opt-in. Short texts are now a default-true account preference for new bots, with the choice hidden.
+- Mail, Calendar and Lists/Collections are on for every account. The Lists rail icon follows upstream: it stays hidden until the Space has a list, unless the person chooses Show. `ALMA_LABS_OPT_IN=true` restores the upstream Labs opt-in. Short texts are now a default-true account preference for new bots, with the choice hidden.
 - The product model is shown as **ALMAv1.0**, an AI assistant built for the Dominican Republic. Chat, messaging, voice and bot settings use that public name. Managed ALMA deployments omit model and thinking-level switching. Inference uses `deepseek-ai/deepseek-v4.1-flash-1214` at `https://api.eu.munito.ai/inference/v1`. Model ids must not carry an `@eu` suffix. There is no automatic fallback provider or region.
 - Display currency is DOP for a trusted Dominican Republic country signal (`cf-ipcountry` or `ALMA_COUNTRY_HEADER`) and USD otherwise. USD amounts are converted with `ALMA_USD_DOP_RATE`; they are never relabeled as DOP.
 - Model turns carry a Dominican Republic context layer: official-source routing for regulated questions, local conventions when the account time zone or locale is Dominican, and deterministic RNC, cédula, NCF, payroll and holiday helpers. The layer never assumes every user is in the Dominican Republic.
@@ -23,7 +23,7 @@ This fork starts from [Rakazo](https://github.com/elie222/rakazo) at `a5dc969b83
 
 ## Still-applicable exceptions
 
-- Upstream removed the in-tree Exact and Blood Bot apps; ALMA follows that removal.
+- Exact remains alpha (`do.alma.exact.alpha`) and is not a store identity.
 - Review workflows produce unsigned or test-signed artifacts only.
 - Upstream architecture, migrations compatibility and self-host compose layout stay in place unless a listed deviation requires a change.
 - Historical screenshots, third-party examples and legal attribution may still name Rakazo.

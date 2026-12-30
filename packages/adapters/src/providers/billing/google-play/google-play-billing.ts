@@ -1,5 +1,5 @@
 import type { KeyObject } from "node:crypto";
-import { createHash, createPublicKey, createSign, verify } from "node:crypto";
+import { createPublicKey, createSign, verify } from "node:crypto";
 import type {
   BillingCreditPurchase,
   BillingSubscriptionSnapshot,
@@ -18,6 +18,7 @@ import {
   isGooglePlaySubscription,
 } from "@rakazo/contracts";
 import { readBoundedJsonResponse } from "@rakazo/core";
+import { sha256Hex } from "@rakazo/core/node/opaque-token";
 import { z } from "zod";
 import { storeSubscriptionSnapshot } from "../../../billing/store-snapshot.js";
 
@@ -347,7 +348,7 @@ async function creditSnapshot(
     : await orderStart(z.string().min(1).parse(item.latestSuccessfulOrderId));
   const paid = access && subscription.subscriptionState !== "SUBSCRIPTION_STATE_IN_GRACE_PERIOD";
   return {
-    subscriptionId: `play_${createHash("sha256").update(purchaseToken).digest("hex")}`,
+    subscriptionId: `play_${sha256Hex(purchaseToken)}`,
     subscriptionItemId: item.productId,
     priceId: `${item.productId}:${item.offerDetails.basePlanId}`,
     status,

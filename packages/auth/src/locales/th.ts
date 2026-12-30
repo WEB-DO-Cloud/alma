@@ -34,8 +34,7 @@ export const TH_MESSAGES: Record<string, string> = {
   "Your changes to the {name} page are approved.": "การแก้ไขเพจ {name} ของคุณได้รับการอนุมัติแล้ว",
   "We couldn't approve your changes to the {name} page.":
     "เราไม่สามารถอนุมัติการแก้ไขเพจ {name} ของคุณได้",
-  "Thanks for submitting a plugin to the ALMA marketplace.":
-    "ขอบคุณที่ส่งปลั๊กอินมายังมาร์เก็ตเพลสของ ALMA",
+  "Thanks for submitting a plugin to the ALMA marketplace.": "ขอบคุณที่ส่งปลั๊กอินมายังมาร์เก็ตเพลสของ ALMA",
   "We review every submission and will email you when it's done.":
     "เราตรวจสอบคำขอทุกรายการ และจะส่งอีเมลแจ้งคุณเมื่อตรวจสอบเสร็จ",
   "If you did not submit a plugin, ignore this email.": "หากคุณไม่ได้ส่งปลั๊กอิน โปรดละเว้นอีเมลนี้",
@@ -50,8 +49,7 @@ export const TH_MESSAGES: Record<string, string> = {
     "ไฟล์ที่บันทึกไว้บนคอมพิวเตอร์คลาวด์ของคุณจะถูกลบในวันที่ {date} เว้นแต่คุณจะสมัครใช้งานอีกครั้ง",
   "Your saved computer files will be deleted on {date} unless you choose a plan.":
     "ไฟล์ที่บันทึกไว้บนคอมพิวเตอร์คลาวด์ของคุณจะถูกลบในวันที่ {date} เว้นแต่คุณจะเลือกแพ็กเกจ",
-  "{inviter} invited you to {organization} on ALMA":
-    "{inviter} เชิญคุณเข้าร่วม {organization} บน ALMA",
+  "{inviter} invited you to {organization} on ALMA": "{inviter} เชิญคุณเข้าร่วม {organization} บน ALMA",
   "{inviter} invited you to join {organization} on ALMA.":
     "{inviter} ได้เชิญคุณเข้าร่วม {organization} บน ALMA",
   "Join {organization}": "เข้าร่วม {organization}",

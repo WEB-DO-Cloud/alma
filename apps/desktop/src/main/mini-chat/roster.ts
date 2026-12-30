@@ -14,7 +14,7 @@ import { miniBotLimit, miniSnippetLength } from "./protocol.js";
 export type MenuBot = Pick<
   ListedBot,
   "id" | "name" | "threadId" | "unread" | "color" | "avatarSet" | "notifyOnFinish" | "updatedAt"
-> & { version?: string; photo?: string; preview?: string };
+> & { version?: string; photo?: string; preview: string };
 
 // Reserve room for 200 escaped names, thread IDs, snippets and labels in a 4 MiB packet.
 const iconBudget = 4 * 1024 * 1024 - 640 * 1024;
@@ -69,7 +69,7 @@ export function rosterForSpace(
       threadId: bot.threadId,
       updatedAt: bot.updatedAt,
       unread: bot.unread,
-      preview: snippet(bot),
+      preview: snippet(bot) ?? "",
       color,
       avatarSet: bot.avatarSet,
       notifyOnFinish: bot.notifyOnFinish,

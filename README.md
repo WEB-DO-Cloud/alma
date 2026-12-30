@@ -12,7 +12,6 @@ own machine, with the model you choose.
 It is also an alternative to Meta Muse, OpenAI Dots, Instinct, OpenClaw, Hermes Agent, and Claude
 Duet.
 
-
 ## Features
 
 - Routines
@@ -207,7 +206,6 @@ Workspace exports reject files above 64 MiB without truncating them. Set `RAILWA
 ## Desktop and mobile
 
 The Electron and Expo apps are clients of the same ALMA API used by the web app.
-
 
 With the development stack running, launch Electron with:
 
