@@ -744,7 +744,9 @@ export type ConnectedRun = Awaited<ReturnType<typeof connectRun>>;
 
 export type PreloadedRunMetadata = {
   hasMessagingIdentity: boolean;
+  whatsappLinked: boolean;
   whatsappLinkedDraftOnly: boolean;
+  whatsappSend: boolean;
   emailName: { name: string } | null;
   teammates: Array<{ id: string; name: string; description: string }>;
   otherGroups: Array<{ id: string }>;
@@ -760,7 +762,12 @@ export async function preloadRunMetadata(
   const identityContext = deps.messaging?.identityContext
     ? deps.messaging.identityContext(bot, privateMemberUserId)
     : (deps.messaging?.hasIdentity(bot, privateMemberUserId) ?? Promise.resolve(false)).then(
-        (hasIdentity) => ({ hasIdentity, whatsappLinkedDraftOnly: false }),
+        (hasIdentity) => ({
+          hasIdentity,
+          whatsappLinked: false,
+          whatsappLinkedDraftOnly: false,
+          whatsappSend: false,
+        }),
       );
   const [identity, emailName, teammates, otherGroups, runningSubagents] = await Promise.all([
     identityContext,
@@ -803,7 +810,9 @@ export async function preloadRunMetadata(
   ]);
   return {
     hasMessagingIdentity: identity.hasIdentity,
+    whatsappLinked: identity.whatsappLinked,
     whatsappLinkedDraftOnly: identity.whatsappLinkedDraftOnly,
+    whatsappSend: identity.whatsappSend,
     emailName,
     teammates,
     otherGroups,

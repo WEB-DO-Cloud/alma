@@ -213,6 +213,41 @@ test("all-contacts sessions deliver any sender and reply only to that contact", 
     await broker.close();
   }
 });
+test("recent chats are stored after inbound text and can be listed and read", async () => {
+  const { broker, sockets } = fixture();
+  try {
+    await broker.execute(id, "start", { ...pair, generation });
+    sockets[0].user.id = "33123456789@s.whatsapp.net";
+    sockets[0].ev.emit("connection.update", { connection: "open" });
+    const message = {
+      key: { fromMe: false, remoteJid: "33612345678@s.whatsapp.net", id: "incoming-chat" },
+      messageTimestamp: Date.now() / 1000,
+      pushName: "Alex",
+      message: { conversation: "Hi there" },
+    };
+    sockets[0].ev.emit("messages.upsert", { type: "notify", messages: [message] });
+    for (let n = 0; n < 20; n++) {
+      const listed = await broker.execute(id, "chats", { generation, limit: 10 });
+      if (listed.chats.length) break;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    const listed = await broker.execute(id, "chats", { generation, limit: 10 });
+    assert.equal(listed.chats[0].phone, pair.recipient);
+    assert.equal(listed.chats[0].name, "Alex");
+    assert.equal(listed.chats[0].preview, "Hi there");
+    assert.equal(listed.chats[0].unread, 1);
+    const chat = await broker.execute(id, "messages", {
+      generation,
+      chat: pair.recipient,
+      limit: 20,
+    });
+    assert.equal(chat.messages[0].text, "Hi there");
+    const again = await broker.execute(id, "chats", { generation, limit: 10 });
+    assert.equal(again.chats[0].unread, 0);
+  } finally {
+    await broker.close();
+  }
+});
 test("incorrect business account cannot become connected", async () => {
   const { broker, sockets } = fixture();
   try {

@@ -116,6 +116,13 @@ const BUILTIN_TOOL_ACTIVITY: Record<BuiltinToolName, ActivityFormatter> = {
   delete_email: "Deleting email",
   claim_email_address: "Setting up an email address",
   send_email: "Sending an email",
+  send_whatsapp: "Sending a WhatsApp message",
+  list_whatsapp_chats: "Listing WhatsApp chats",
+  read_whatsapp_chat: "Reading a WhatsApp chat",
+  dr_official_sources: "Checking official sources",
+  dr_validate: "Checking a Dominican identifier",
+  dr_payroll: "Estimating payroll",
+  dr_local_context: "Checking local context",
 
   // Work, scratchpad, collections & schedules
   task_catalog: "Checking tasks and skills",

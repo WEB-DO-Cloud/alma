@@ -13,11 +13,23 @@ export function createMessagingContextLoader(prisma: PrismaClient) {
   ) => {
     // A private bot's shared chat belongs to no one's chat app.
     const userId = privateMemberUserId ?? (isPrivateBot(bot) ? null : bot.userId);
-    if (!userId) return null;
-    return prisma.messagingIdentity.findUnique({
-      where: { botId_userId: { botId: bot.id, userId } },
-      select: { id: true, provider: true, installationId: true },
+    if (userId) {
+      const identity = await prisma.messagingIdentity.findUnique({
+        where: { botId_userId: { botId: bot.id, userId } },
+        select: { id: true, provider: true, installationId: true },
+      });
+      if (identity) return identity;
+    }
+    // Linked WhatsApp is bound to the bot owner. A private-bot chat that missed the
+    // identity row still has that installation, and the owner must be told it is connected.
+    if (privateMemberUserId && privateMemberUserId !== bot.userId) return null;
+    const installation = await prisma.messagingInstallation.findFirst({
+      where: { botId: bot.id, userId: bot.userId, provider: "whatsapp-linked" },
+      select: { id: true },
     });
+    return installation
+      ? { id: installation.id, provider: "whatsapp-linked", installationId: installation.id }
+      : null;
   };
   return {
     hasIdentity: async (
@@ -27,13 +39,24 @@ export function createMessagingContextLoader(prisma: PrismaClient) {
     identityContext: async (
       bot: { id: string; userId: string; conversationMode: string },
       privateMemberUserId: string | null,
-    ): Promise<{ hasIdentity: boolean; whatsappLinkedDraftOnly: boolean }> => {
+    ): Promise<{
+      hasIdentity: boolean;
+      whatsappLinked: boolean;
+      whatsappLinkedDraftOnly: boolean;
+      whatsappSend: boolean;
+    }> => {
       const identity = await identityFor(bot, privateMemberUserId);
+      const whatsappLinked = identity?.provider === "whatsapp-linked";
       return {
         hasIdentity: identity !== null,
+        whatsappLinked,
         whatsappLinkedDraftOnly: identity
           ? await linkedInstallationDraftOnly(prisma, identity)
           : false,
+        whatsappSend:
+          whatsappLinked ||
+          identity?.provider === "whatsapp" ||
+          identity?.provider === "whatsapp-business",
       };
     },
   };

@@ -8,6 +8,7 @@ import { dominicanTools } from "../dominican/dominican.tool-definition.js";
 import { macMessagesTools } from "../mac-messages/mac-messages.tool-definition.js";
 import { meetingTranscriptTool } from "../meetings/meeting-chat.tool-definition.js";
 import { teamChatTools } from "../messaging/team-chat/team-chat-tools.tool-definition.js";
+import { whatsappSendTools } from "../messaging/whatsapp-send.tool-definition.js";
 import { personalCalendarTools } from "../personal-calendar/personal-calendar.tool-definition.js";
 import { personalContactsTools } from "../personal-contacts/personal-contacts.tool-definition.js";
 import { personalLocationTools } from "../personal-location/personal-location.tool-definition.js";
@@ -57,6 +58,7 @@ export const builtinAgentTools: ConnectorTool[] = [
   ...macAppTools,
   ...fleetTools,
   ...dominicanTools,
+  ...whatsappSendTools,
 ];
 
 export { FIND_TOOL, USE_TOOL };

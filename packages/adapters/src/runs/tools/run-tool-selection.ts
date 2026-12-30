@@ -68,6 +68,8 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   GET_TEAM_CHAT_MESSAGE_LINK,
   READ_USAGE,
   "read_email",
+  "list_whatsapp_chats",
+  "read_whatsapp_chat",
   "list_calendars",
   "list_calendar_events",
   "list_reminders",
@@ -319,6 +321,10 @@ export function selectBuiltinToolsForRun(options: {
   emailClaimable?: boolean;
   /** The inbox may be read and this server can send email. */
   emailSend?: boolean;
+  /** The bot has a WhatsApp identity that can send after the owner approves. */
+  whatsappSend?: boolean;
+  /** Linked-device WhatsApp can list and read recent chats. */
+  whatsappLinked?: boolean;
 }) {
   const disabled = disabledBuiltinToolSet(options.disabledBuiltinTools);
   const ownerStartedRun = isOwnerStartedRun(
@@ -421,6 +427,9 @@ export function selectBuiltinToolsForRun(options: {
       (options.voiceCall || tool.name !== "end_call") &&
       (emailMailbox || !EMAIL_INBOX_TOOL_NAMES.has(tool.name)) &&
       ((emailMailbox && options.emailSend) || tool.name !== "send_email") &&
+      (options.whatsappSend || tool.name !== "send_whatsapp") &&
+      (options.whatsappLinked ||
+        (tool.name !== "list_whatsapp_chats" && tool.name !== "read_whatsapp_chat")) &&
       (emailClaimOffered || tool.name !== "claim_email_address") &&
       (options.userComputer || tool.name !== "user_computer_shell") &&
       (options.userComputer || options.userComputerScreen || tool.name !== "user_computer_list") &&

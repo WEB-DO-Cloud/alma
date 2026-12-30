@@ -51,7 +51,7 @@ const server = createServer(async (request, response) => {
     response.writeHead(200).end('{"ok":true}');
     return;
   }
-  const route = /^\/v1\/sessions\/([a-f0-9]{32})\/(start|status|revoke|send)$/u.exec(
+  const route = /^\/v1\/sessions\/([a-f0-9]{32})\/(start|status|revoke|send|chats|messages)$/u.exec(
     request.url ?? "",
   );
   if (!route || request.method !== "POST" || !authorized(request)) {

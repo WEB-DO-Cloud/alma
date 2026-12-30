@@ -11,7 +11,7 @@ import {
   isOwnerStartedRun,
   messagingChannelPrivacyBlock,
   messagingDmSurfaceNote,
-  messagingDraftOnlyNote,
+  messagingLinkedWhatsAppNote,
   nonOwnerChatPrivacyBlock,
 } from "@rakazo/core";
 import {
@@ -538,14 +538,21 @@ export async function resolveRunCapabilities(
     parts.preloaded
       ? {
           hasIdentity: parts.preloaded.hasMessagingIdentity,
+          whatsappLinked: parts.preloaded.whatsappLinked,
           whatsappLinkedDraftOnly: parts.preloaded.whatsappLinkedDraftOnly,
+          whatsappSend: parts.preloaded.whatsappSend,
         }
       : deps.messaging?.identityContext
         ? deps.messaging.identityContext(bot, parts.records.privateMemberUserId)
         : (
             deps.messaging?.hasIdentity(bot, parts.records.privateMemberUserId) ??
             Promise.resolve(false)
-          ).then((hasIdentity) => ({ hasIdentity, whatsappLinkedDraftOnly: false })),
+          ).then((hasIdentity) => ({
+            hasIdentity,
+            whatsappLinked: false,
+            whatsappLinkedDraftOnly: false,
+            whatsappSend: false,
+          })),
     deps.paymentWallet
       ? paymentWalletConnected(
           {
@@ -576,8 +583,8 @@ export async function resolveRunCapabilities(
       : [];
   const messagingContext =
     [
-      identityContext.whatsappLinkedDraftOnly
-        ? messagingDraftOnlyNote()
+      identityContext.whatsappLinked
+        ? messagingLinkedWhatsAppNote(identityContext.whatsappLinkedDraftOnly)
         : hasMessagingIdentity
           ? messagingDmSurfaceNote()
           : null,
@@ -681,6 +688,8 @@ export async function resolveRunCapabilities(
   return {
     groupContext,
     hasMessagingIdentity,
+    whatsappSend: identityContext.whatsappSend,
+    whatsappLinked: identityContext.whatsappLinked,
     paymentWalletEnabled,
     messagingContext,
     mainRunModel,
@@ -749,6 +758,8 @@ export async function selectRunTools(
     emailName,
     graphicalToolsAllowed,
     hasMessagingIdentity,
+    whatsappSend,
+    whatsappLinked,
     ownerStartedRun,
     directOwnerChatRun,
     pageBrowserAllowed,
@@ -867,6 +878,8 @@ export async function selectRunTools(
       emailInbox,
       emailClaimable: Boolean(deps.inboundEmailDomain) && !emailName && run.userId === bot.userId,
       emailSend: Boolean(deps.email),
+      whatsappSend,
+      whatsappLinked,
     }).filter((tool) => helperToolAllowed(tool.name, run.trigger)),
     // Cross-owner agent connections only exist for chat-linked bots. The chat link is its
     // creator's, and a connected agent's messages run as them, so only their runs may

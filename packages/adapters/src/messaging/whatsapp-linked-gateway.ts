@@ -257,6 +257,45 @@ export class WhatsAppLinkedGateway {
       .object({ handle: z.string().min(1).max(160) })
       .parse(await this.request(id, "send", { generation, to, body, idempotencyKey }, signal));
   }
+
+  async chats(id: string, generation: string, limit: number, signal?: AbortSignal) {
+    return z
+      .object({
+        chats: z.array(
+          z.object({
+            phone: z.string().regex(phonePattern),
+            name: z.string().max(128),
+            preview: z.string().max(4096),
+            at: z.string().nullable(),
+            unread: z.number().int().nonnegative(),
+          }),
+        ),
+      })
+      .parse(await this.request(id, "chats", { generation, limit }, signal));
+  }
+
+  async messages(
+    id: string,
+    generation: string,
+    chat: string,
+    limit: number,
+    signal?: AbortSignal,
+  ) {
+    return z
+      .object({
+        phone: z.string().regex(phonePattern),
+        name: z.string().max(128),
+        messages: z.array(
+          z.object({
+            id: z.string().max(160),
+            text: z.string().max(4096),
+            at: z.string(),
+            fromMe: z.boolean(),
+          }),
+        ),
+      })
+      .parse(await this.request(id, "messages", { generation, chat, limit }, signal));
+  }
 }
 
 function safeStatus(input: unknown): z.infer<typeof LinkedStatus> {

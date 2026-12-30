@@ -4,9 +4,12 @@ import {
   idPattern,
   inboundMessage,
   isAllContacts,
+  listChats,
   pairKey,
   phonePattern,
+  readChat,
   recent,
+  recordChatMessage,
   Serial,
   senderPhone,
 } from "./session.mjs";
@@ -67,6 +70,14 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
       session.data.lastInboundBySender[payload.from] ?? 0,
       Date.parse(payload.sentAt),
     );
+    recordChatMessage(session.data, {
+      phone: payload.from,
+      name: payload.fromLabel,
+      id: payload.messageId,
+      text: payload.text,
+      at: payload.sentAt,
+      fromMe: false,
+    });
     for (const [hash, date] of Object.entries(session.data.received))
       if (!recent(date)) delete session.data.received[hash];
     await write(id, session.data);
@@ -241,6 +252,14 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
     }
     if (!data || !allowed(data.pair)) throw new Error("Unknown session");
     if (name === "status") return visible(existing);
+    if (name === "chats" || name === "messages") {
+      if (!data) throw new Error("Unknown session");
+      if (name === "chats") return { chats: listChats(data, body.limit) };
+      const chat = readChat(data, body.chat, body.limit);
+      if (!chat) throw new Error("Chat not found");
+      await write(id, data);
+      return chat;
+    }
     const allContacts = isAllContacts(data.pair.recipient);
     const replyWindow = allContacts ? data.lastInboundBySender?.[body.to] : data.lastInbound;
     const allowedRecipient = allContacts
@@ -279,6 +298,13 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
     });
     if (!result?.key?.id) throw new Error("Delivery outcome uncertain");
     data.sends[sendKey].handle = result.key.id;
+    recordChatMessage(data, {
+      phone: body.to,
+      id: result.key.id,
+      text: body.body,
+      at: new Date().toISOString(),
+      fromMe: true,
+    });
     await write(id, data);
     return { handle: result.key.id };
   }

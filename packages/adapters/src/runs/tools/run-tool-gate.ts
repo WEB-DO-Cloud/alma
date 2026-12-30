@@ -286,7 +286,8 @@ export async function gateToolCall(
   // A reviewed call still fails closed when its review errors, and keeps its approval key.
   const gated = requiresApprovalByDefault;
   // In Ask and Auto these ask a person every time, whatever started the run.
-  const mandatoryInAnyRun = personalDraft || paying || explicitApproval;
+  const whatsappSend = name === "send_whatsapp";
+  const mandatoryInAnyRun = personalDraft || paying || explicitApproval || whatsappSend;
   const resolvedRules = resolveActionApprovalForTools({
     tools: approvalToolNames.map((toolName) => ({
       name: toolName,
@@ -355,7 +356,10 @@ export async function gateToolCall(
   const plan = planActionGate({
     resolved: approvalResolved,
     // A suggested rule changes what the owner approves, so it waits for them even in Never ask.
-    mode: personalDraft || (name === SUGGEST_APPROVAL_RULE && mode === "never") ? "ask" : mode,
+    mode:
+      personalDraft || whatsappSend || (name === SUGGEST_APPROVAL_RULE && mode === "never")
+        ? "ask"
+        : mode,
     mandatory: mandatoryInAnyRun,
     consequential: requiresApprovalByDefault,
     checkerConfigured,
@@ -623,6 +627,7 @@ export async function gateToolCall(
     // or whitelist a broad shell wrapper/subshell or arbitrary Python execution in browser_run.
     onceOnly:
       personalDraft ||
+      whatsappSend ||
       explicitApproval ||
       attachesScreenshot ||
       (name === "shell" && !shellVerdict?.allowsStandingCommandRule) ||
@@ -635,6 +640,7 @@ export async function gateToolCall(
     allowOutgoingDraft:
       Boolean(
         name === "send_email" ||
+          name === "send_whatsapp" ||
           connectorTool?.outgoingDraft ||
           connectorTool?.batch?.outgoingDrafts,
       ) &&

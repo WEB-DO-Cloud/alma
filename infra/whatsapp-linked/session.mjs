@@ -139,3 +139,66 @@ export function inboundMessage(message, recipient, decode, now = Date.now(), bus
 export function digest(value) {
   return createHash("sha256").update(value).digest("hex");
 }
+
+export const CHAT_LIMIT = 50;
+export const CHAT_MESSAGE_LIMIT = 40;
+export const CHAT_TEXT_LIMIT = 4096;
+
+/** Keep a bounded recent-chat log in the encrypted session. History sync stays off. */
+export function recordChatMessage(data, entry) {
+  const phone = entry.phone;
+  if (!phonePattern.test(phone) || typeof entry.text !== "string" || !entry.text.trim()) return;
+  data.chats ??= {};
+  data.chats[phone] ??= { name: "", unread: 0, messages: [] };
+  const chat = data.chats[phone];
+  if (entry.name) chat.name = String(entry.name).slice(0, 128);
+  const text = entry.text.trim().slice(0, CHAT_TEXT_LIMIT);
+  chat.messages.push({
+    id: String(entry.id).slice(0, 160),
+    text,
+    at: entry.at,
+    fromMe: entry.fromMe === true,
+  });
+  if (chat.messages.length > CHAT_MESSAGE_LIMIT)
+    chat.messages.splice(0, chat.messages.length - CHAT_MESSAGE_LIMIT);
+  chat.lastText = text;
+  chat.lastAt = entry.at;
+  if (!entry.fromMe) chat.unread = (chat.unread ?? 0) + 1;
+  const ranked = Object.entries(data.chats).sort(
+    (left, right) => Date.parse(right[1].lastAt ?? 0) - Date.parse(left[1].lastAt ?? 0),
+  );
+  data.chats = Object.fromEntries(ranked.slice(0, CHAT_LIMIT));
+}
+
+export function listChats(data, limit = 10) {
+  const take = Math.min(Math.max(Number(limit) || 10, 1), CHAT_LIMIT);
+  return Object.entries(data.chats ?? {})
+    .map(([phone, chat]) => ({
+      phone,
+      name: chat.name || phone,
+      preview: (chat.lastText ?? "").slice(0, 160),
+      at: chat.lastAt ?? null,
+      unread: chat.unread ?? 0,
+    }))
+    .sort((left, right) => Date.parse(right.at ?? 0) - Date.parse(left.at ?? 0))
+    .slice(0, take);
+}
+
+export function readChat(data, chat, limit = 20) {
+  const take = Math.min(Math.max(Number(limit) || 20, 1), CHAT_MESSAGE_LIMIT);
+  const needle = String(chat ?? "").trim();
+  const entries = Object.entries(data.chats ?? {});
+  const byPhone = entries.find(([phone]) => phone === needle);
+  const byName = entries.filter(
+    ([, row]) => row.name && row.name.toLowerCase() === needle.toLowerCase(),
+  );
+  const match = byPhone ?? (byName.length === 1 ? byName[0] : null);
+  if (!match) return null;
+  const [phone, row] = match;
+  row.unread = 0;
+  return {
+    phone,
+    name: row.name || phone,
+    messages: (row.messages ?? []).slice(-take),
+  };
+}
