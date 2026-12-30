@@ -24,6 +24,7 @@ import {
 } from "../../meetings/meeting-chat.tool-definition.js";
 import { teamChatTools } from "../../messaging/team-chat/team-chat-tools.js";
 import { BROADCAST_TEAM_CHAT_REPLY } from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
+import { whatsappTools } from "../../messaging/whatsapp-tools.js";
 import {
   ALMA_MODEL_MANAGED_MESSAGE,
   almaManagedModel,
@@ -123,6 +124,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
   ...Object.entries(feedbackTools),
   ...Object.entries(approvalRuleTools),
   ...Object.entries(emailTools),
+  ...Object.entries(whatsappTools),
   ...personalCalendarTools.map(({ name }) => [name, calendarTool] as const),
   [PHONE_APP_USAGE_TOOL, phoneAppUsage],
   [

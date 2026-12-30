@@ -649,6 +649,12 @@ export function truncate(value: string, maxLength: number): string {
   return value.length > maxLength ? `${sliceWellFormed(value, maxLength)}…` : value;
 }
 
+const SEND_WHATSAPP_OUTGOING_DRAFT: OutgoingDraftDescriptor = {
+  kind: "message",
+  source: "WhatsApp",
+  keys: { to: "to", body: "text" },
+};
+
 const SEND_EMAIL_OUTGOING_DRAFT: OutgoingDraftDescriptor = {
   kind: "email",
   source: "Email",
@@ -670,6 +676,8 @@ export function outgoingDraftForApproval(
   if (options.outgoingDraft) return previewOutgoingDraft(options.outgoingDraft, args, secrets);
   if (toolName === "send_email")
     return previewOutgoingDraft(SEND_EMAIL_OUTGOING_DRAFT, args, secrets);
+  if (toolName === "send_whatsapp")
+    return previewOutgoingDraft(SEND_WHATSAPP_OUTGOING_DRAFT, args, secrets);
   const batch = options.batch;
   if (!batch?.outgoingDrafts) return undefined;
   const { items, action, arguments: argumentKey } = batch;

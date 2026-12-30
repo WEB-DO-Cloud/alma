@@ -85,6 +85,9 @@ describe("toolRequiresApproval", () => {
     expect(toolRequiresApproval("delete_bot", true, true)).toBe(true);
     expect(toolRequiresApproval("delete_bot", true, false)).toBe(true);
     expect(toolRequiresApproval("archive_bot", false)).toBe(true);
+    expect(toolRequiresApproval("send_whatsapp", false)).toBe(true);
+    expect(toolRequiresApproval("list_whatsapp_chats", true)).toBe(false);
+    expect(toolRequiresApproval("read_whatsapp_chat", true)).toBe(false);
     expect(toolRequiresApproval("cloud_agent_launch", false)).toBe(true);
     expect(toolRequiresApproval("create_space", false)).toBe(true);
     expect(toolRequiresExplicitApproval("create_space")).toBe(false);

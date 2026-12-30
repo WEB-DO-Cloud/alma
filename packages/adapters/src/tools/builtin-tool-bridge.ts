@@ -67,6 +67,9 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   READ_MEETING_TRANSCRIPT,
   "read_email",
   "send_email",
+  "send_whatsapp",
+  "list_whatsapp_chats",
+  "read_whatsapp_chat",
   "end_call",
 ]);
 

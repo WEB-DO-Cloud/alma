@@ -47,6 +47,10 @@ prevents cross-account reply fan-out.
 To change bots, revoke the installation and pair a new one. Mobile lists the
 connections and directs setup/management to web or desktop. Exact also provides
 QR pairing, status, reconnect and revoke under Settings → Messaging.
+Draft-only keeps automatic replies in ALMA. The bot proposes a WhatsApp
+reply on an approval card; nothing is sent until the owner presses Send.
+An approved send still goes out when draft-only is on. WhatsApp Cloud API
+accounts can use the same approval card to reply in the current chat.
 
 Pairing is enabled by `ALMA_WHATSAPP_LINKED_ENABLED=true` plus the broker URL,
 tokens, authorization reference and approved pairs. It does **not** require
@@ -98,7 +102,12 @@ auto-provisioned. Reply delivery uses the normal ALMA chat path, with a
 24-hour reply window. When the privacy gateway is configured, inference still
 uses it. Perform sensitive approvals in ALMA,
 not via linked-device owner commands. No unsolicited campaigns, broadcasts
-or arbitrary customer access. QR codes are transient; Signal credentials
+or arbitrary customer access. The linked-device broker keeps no WhatsApp
+history sync. It stores a bounded recent-chat log in the encrypted session:
+at most 50 chats and 40 messages per chat, recorded from inbound text and
+approved sends after linking. `list_whatsapp_chats` and `read_whatsapp_chat`
+read that log and need no approval. Pairing stores the linked account number
+as `ownerAddress`. QR codes are transient; Signal credentials
 are encrypted separately for each installation. If remote logout cannot be
 confirmed, ALMA still removes its local connection; unlink that device in
 WhatsApp Business manually.

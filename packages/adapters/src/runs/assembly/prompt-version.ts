@@ -5,6 +5,7 @@ import {
   messagingChannelPrivacyBlock,
   messagingDmSurfaceNote,
   messagingDraftOnlyNote,
+  messagingLinkedWhatsAppNote,
   nonOwnerChatPrivacyBlock,
 } from "@rakazo/core";
 import { promptSourceVersion } from "@rakazo/core/node/prompt-source-version";
@@ -83,6 +84,7 @@ export function promptVersionParts() {
     messaging: [
       messagingDmSurfaceNote(),
       messagingDraftOnlyNote(),
+      messagingLinkedWhatsAppNote(false),
       messagingChannelPrivacyBlock(),
       nonOwnerChatPrivacyBlock(),
     ],

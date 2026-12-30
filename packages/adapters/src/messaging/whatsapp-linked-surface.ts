@@ -206,10 +206,85 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
     context: AdapterContext,
   ): Promise<MessagingSendResult> {
     if (!request.threadId.startsWith(prefix)) return this.fallback.sendToThread(request, context);
+    return this.sendLinked(request, context, false);
+  }
+
+  async listWhatsAppChats(
+    request: { installationId: string; limit: number },
+    context: AdapterContext,
+  ) {
+    const row = await this.store.load(request.installationId);
+    if (
+      !row ||
+      row.userId !== context.userId ||
+      row.spaceId !== context.spaceId ||
+      row.botId !== context.botId
+    )
+      throw new Error("WhatsApp is not connected for this bot.");
+    return this.store.gateway.chats(row.id, row.generation, request.limit, context.signal);
+  }
+
+  async readWhatsAppChat(
+    request: { installationId: string; chat: string; limit: number },
+    context: AdapterContext,
+  ) {
+    const row = await this.store.load(request.installationId);
+    if (
+      !row ||
+      row.userId !== context.userId ||
+      row.spaceId !== context.spaceId ||
+      row.botId !== context.botId
+    )
+      throw new Error("WhatsApp is not connected for this bot.");
+    return this.store.gateway.messages(
+      row.id,
+      row.generation,
+      request.chat,
+      request.limit,
+      context.signal,
+    );
+  }
+
+  async sendApprovedWhatsApp(
+    request: {
+      provider: string;
+      address: string;
+      body: string;
+      idempotencyKey: string;
+      threadId?: string;
+    },
+    context: AdapterContext,
+  ): Promise<MessagingSendResult> {
+    if (request.provider !== LINKED_PROVIDER) {
+      if (this.fallback.sendApprovedWhatsApp)
+        return this.fallback.sendApprovedWhatsApp(request, context);
+      const threadId =
+        request.threadId ??
+        (await this.fallback.openDirectThread(request.provider, request.address, context));
+      return this.fallback.sendToThread(
+        { threadId, body: request.body, idempotencyKey: request.idempotencyKey },
+        context,
+      );
+    }
+    const installationId = request.address.slice(0, 32);
+    const recipient = request.address.slice(installationId.length + 1);
+    const threadId = linkedThread(installationId, recipient);
+    return this.sendLinked(
+      { threadId, body: request.body, idempotencyKey: request.idempotencyKey },
+      context,
+      true,
+    );
+  }
+
+  private async sendLinked(
+    request: MessagingSendRequest,
+    context: AdapterContext,
+    approved: boolean,
+  ): Promise<MessagingSendResult> {
     const row = await this.resolve(request.threadId.slice(prefix.length), context);
     if (
       !row ||
-      row.draftOnly ||
+      (!approved && row.draftOnly) ||
       !isRecent(await this.store.lastInbound(row)) ||
       !request.idempotencyKey ||
       request.attachment ||

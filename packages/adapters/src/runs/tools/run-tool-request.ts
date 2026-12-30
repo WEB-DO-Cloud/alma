@@ -26,6 +26,8 @@ import { externalLoginUseRefusal } from "../../credential-providers/external-log
 import { preparePhoneUsage } from "../../devices/tools/phone-app-usage.js";
 import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-definition.js";
 import { sanitizeConnectorError } from "../../integrations/connector-safety.js";
+import { SEND_WHATSAPP } from "../../messaging/whatsapp-send.tool-definition.js";
+import { prepareWhatsAppSend } from "../../messaging/whatsapp-tools.js";
 import { paidRequestEffect, restorePaidRequest } from "../../payments/paid-request.js";
 import type { PurchaseApproval, UncheckedPress } from "../../payments/purchase-gate.js";
 import {
@@ -763,6 +765,12 @@ export async function prepareToolRequest(
       givenLogin !== undefined
     )
       request.effectRequest = args;
+  }
+  if (name === SEND_WHATSAPP) {
+    const prepared = await prepareWhatsAppSend(ctx, args);
+    if ("error" in prepared) return refusal("whatsapp_send_refused", prepared.error);
+    args = prepared;
+    request.effectRequest = args;
   }
   request.args = args;
   if (

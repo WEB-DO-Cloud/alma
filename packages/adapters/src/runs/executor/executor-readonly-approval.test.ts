@@ -150,6 +150,7 @@ function fixture({
   memoryProvider,
   deploymentLabs,
   inbox = false,
+  whatsapp = false,
   textBeforeCalls,
   replyMode = "chat",
   reportCompletions = false,
@@ -166,6 +167,8 @@ function fixture({
   reportCompletions?: boolean | "after_all";
   /** The bot has an email address on this server. */
   inbox?: boolean | "claimable";
+  /** The bot has a linked WhatsApp identity that can send after approval. */
+  whatsapp?: boolean;
   /** Text the model writes before its tool calls. */
   textBeforeCalls?: string;
   replyMode?: ReplyMode;
@@ -533,6 +536,7 @@ function fixture({
       count: vi.fn(async () => 1),
       update: vi.fn(),
       updateMany: vi.fn(async () => ({ count: 1 })),
+      findMany: vi.fn(async () => []),
     },
     thread: {
       findUniqueOrThrow: vi.fn(async () => ({ id: run.threadId, groupId: null })),
@@ -612,6 +616,32 @@ function fixture({
     chatGroup: { findMany: vi.fn(async () => []) },
     botEmailAddress: {
       findUnique: vi.fn(async () => (inbox === true ? { name: "assistant" } : null)),
+    },
+    messagingIdentity: {
+      findUnique: vi.fn(async () =>
+        whatsapp
+          ? {
+              provider: "whatsapp-linked",
+              address: `${"a".repeat(32)}:+15551234567`,
+              displayName: "Alex",
+              dmThreadId: `whatsapp-linked~${"a".repeat(32)}:+15551234567`,
+              installationId: "a".repeat(32),
+              lastInboundAt: new Date(),
+            }
+          : null,
+      ),
+    },
+    messagingInstallation: {
+      findUnique: vi.fn(async () =>
+        whatsapp
+          ? {
+              provider: "whatsapp-linked",
+              botId: "bot-1",
+              userId: botUserId,
+              spaceId: "space-1",
+            }
+          : null,
+      ),
     },
     botSection: { findMany: vi.fn(async () => []) },
     vaultCredential: { findMany: vi.fn(async () => []) },
@@ -807,6 +837,7 @@ function fixture({
     yield { type: "done" as const, text: "Done" };
   });
   const enqueue = vi.fn(async (_job: unknown) => undefined);
+  const sendApprovedWhatsApp = vi.fn(async () => ({ handle: "wa-1" }));
   const capture = vi.fn();
   const executor = createRunExecutor(
     executorDeps({
@@ -898,6 +929,18 @@ function fixture({
       deploymentLabs,
       email: inbox ? { send: vi.fn() } : undefined,
       inboundEmailDomain: inbox ? "mail.example.test" : undefined,
+      messaging: whatsapp
+        ? {
+            hasIdentity: async () => true,
+            identityContext: async () => ({
+              hasIdentity: true,
+              whatsappLinked: true,
+              whatsappLinkedDraftOnly: true,
+              whatsappSend: true,
+            }),
+            surface: { sendApprovedWhatsApp },
+          }
+        : undefined,
     }),
   );
   return {
@@ -951,6 +994,7 @@ function fixture({
     },
     results,
     execute,
+    sendApprovedWhatsApp,
     commit,
     sharedMemoryState,
     pauseRunForInput,
@@ -6654,5 +6698,65 @@ describe("When you're away approval mode", () => {
     handed.setCalls([{ name: "shell", args: { command: "rm tmp.txt" }, executionId: "call-1" }]);
     await handed.run();
     expect(handed.pauseRunForInput).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("send_whatsapp approval", () => {
+  const args = { text: "Hi there" };
+
+  it("asks with an editable card even under Never ask, and sends nothing until approved", async () => {
+    const f = fixture({
+      name: "send_whatsapp",
+      builtin: true,
+      whatsapp: true,
+      skipApprovals: true,
+    });
+    f.setCalls([{ args, executionId: "reply" }]);
+    await f.run();
+    expect(f.sendApprovedWhatsApp).not.toHaveBeenCalled();
+    expect(f.pauseRunForInput).toHaveBeenCalledWith(
+      expect.objectContaining({
+        blocks: [
+          expect.objectContaining({
+            outgoingDraft: expect.objectContaining({
+              values: expect.objectContaining({
+                kind: "message",
+                to: "+15551234567",
+                body: "Hi there",
+              }),
+            }),
+            actions: [
+              { id: "allow", label: "Send" },
+              { id: "deny", label: "Discard" },
+            ],
+          }),
+        ],
+      }),
+    );
+  });
+
+  it("sends the edited text once the owner approves", async () => {
+    const f = fixture({ name: "send_whatsapp", builtin: true, whatsapp: true });
+    f.setCalls([{ args, executionId: "reply" }]);
+    await f.run();
+    f.effects[0]!.status = "approved";
+    f.effects[0]!.request = { to: "+15551234567", text: "Edited reply" };
+    await f.run();
+    expect(f.sendApprovedWhatsApp).toHaveBeenCalledTimes(1);
+    expect(f.sendApprovedWhatsApp).toHaveBeenCalledWith(
+      expect.objectContaining({ body: "Edited reply" }),
+      expect.anything(),
+    );
+    await f.run();
+    expect(f.sendApprovedWhatsApp).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing when the owner discards the draft", async () => {
+    const f = fixture({ name: "send_whatsapp", builtin: true, whatsapp: true });
+    f.setCalls([{ args, executionId: "reply" }]);
+    await f.run();
+    f.effects[0]!.status = "denied";
+    await f.run();
+    expect(f.sendApprovedWhatsApp).not.toHaveBeenCalled();
   });
 });

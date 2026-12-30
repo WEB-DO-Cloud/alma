@@ -170,6 +170,14 @@ export class WhatsAppLinkedInstallations {
     )
       return null;
     const data = credentials.parse(JSON.parse(await this.secrets.load(row.ciphertext, id)));
+    if (!row.ownerAddress) {
+      await runAsSystem("record linked WhatsApp owner address", () =>
+        this.prisma.messagingInstallation.updateMany({
+          where: { id, ownerAddress: null },
+          data: { ownerAddress: data.business },
+        }),
+      );
+    }
     const loaded = {
       ...data,
       id,
@@ -236,6 +244,7 @@ export class WhatsAppLinkedInstallations {
               spaceId: actor.spaceId,
               botId: bot.id,
               ciphertext: sealed.ciphertext,
+              ownerAddress: pair.business,
             },
           });
           // Reserve the owner/bot slot, never create a synthetic user or silently replace another link.

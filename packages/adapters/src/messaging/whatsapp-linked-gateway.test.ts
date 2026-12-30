@@ -292,6 +292,48 @@ describe("linked-device routing", () => {
       }),
     ).toBe(false);
   });
+  it("sends an approved reply even when draft-only is on", async () => {
+    const { surface, gateway, row } = setup();
+    row.draftOnly = true;
+    const context = {
+      operationId: "op",
+      traceId: "trace",
+      spaceId: pair.spaceId,
+      userId: pair.userId,
+      botId: row.botId,
+      signal: new AbortController().signal,
+    };
+    expect(
+      await surface.sendApprovedWhatsApp(
+        {
+          provider: "whatsapp-linked",
+          address: `${id}:${pair.recipient}`,
+          body: "Approved reply",
+          idempotencyKey: "effect-1",
+        },
+        context,
+      ),
+    ).toEqual({ handle: `${id}:reply` });
+    expect(gateway.send).toHaveBeenCalledTimes(1);
+    const sent = new Set<string>();
+    gateway.send.mockImplementation(async (...args: unknown[]) => {
+      const key = String(args[4]);
+      if (sent.has(key)) return { handle: "reply" };
+      sent.add(key);
+      return { handle: "reply" };
+    });
+    sent.add("effect-1");
+    await surface.sendApprovedWhatsApp(
+      {
+        provider: "whatsapp-linked",
+        address: `${id}:${pair.recipient}`,
+        body: "Approved reply",
+        idempotencyKey: "effect-1",
+      },
+      context,
+    );
+    expect(sent.size).toBe(1);
+  });
   it("still sends outbound replies when draft-only is off", async () => {
     const { surface, gateway, row } = setup();
     const context = {

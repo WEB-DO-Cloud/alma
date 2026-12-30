@@ -837,6 +837,37 @@ export interface MessagingSurface {
     request: MessagingSendRequest,
     context: AdapterContext,
   ): Promise<MessagingSendResult>;
+  listWhatsAppChats?(
+    request: { installationId: string; limit: number },
+    context: AdapterContext,
+  ): Promise<{
+    chats: Array<{
+      phone: string;
+      name: string;
+      preview: string;
+      at: string | null;
+      unread: number;
+    }>;
+  }>;
+  readWhatsAppChat?(
+    request: { installationId: string; chat: string; limit: number },
+    context: AdapterContext,
+  ): Promise<{
+    phone: string;
+    name: string;
+    messages: Array<{ id: string; text: string; at: string; fromMe: boolean }>;
+  }>;
+  /** Approved WhatsApp send. Draft-only still blocks automatic replies. */
+  sendApprovedWhatsApp?(
+    request: {
+      provider: string;
+      address: string;
+      body: string;
+      idempotencyKey: string;
+      threadId?: string;
+    },
+    context: AdapterContext,
+  ): Promise<MessagingSendResult>;
   /** Resolve (or create) the 1:1 thread for a provider address. */
   openDirectThread(provider: string, address: string, context: AdapterContext): Promise<string>;
   /**
