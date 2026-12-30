@@ -38,7 +38,7 @@ export async function requestAsSession<T>(
         credentials: "omit",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           authorization: `Bearer ${record.token}`,
           ...clientBuild.headers(),
           ...record.headers,

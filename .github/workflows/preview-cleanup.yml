@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   cleanup:
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
     name: Delete previews
     runs-on: ubuntu-latest
     timeout-minutes: 15

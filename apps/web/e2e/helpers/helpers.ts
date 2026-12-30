@@ -256,6 +256,7 @@ export async function openUserSettings(
     | "vault"
     | "wallet"
     | "usage"
+    | "confirmations"
     | "computer"
     | "billing"
     | "organization"
@@ -273,6 +274,18 @@ export async function openUserSettings(
   }
   const settings = page.getByTestId("user-settings");
   await expect(settings).toBeVisible();
+  if (
+    section &&
+    ["models", "memory", "voice", "labs", "usage", "confirmations"].includes(section)
+  ) {
+    await expect(settings.getByTestId(`settings-nav-${section}`)).toHaveCount(0);
+    const url = new URL(page.url());
+    url.searchParams.set("settings", section);
+    await page.goto(url.href);
+    await expect(settings).toHaveAttribute("data-settings-section", "general");
+    await waitForTransitions(settings);
+    return settings;
+  }
   if (section && section !== "general") {
     await settings.getByTestId(`settings-nav-${section}`).click();
   }
@@ -280,7 +293,7 @@ export async function openUserSettings(
 }
 
 /** The connection page for a provider, titled "Connect X" until it is connected and "X" after. */
-export function modelConnectionDialog(page: Page, provider: string) {
+function modelConnectionDialog(page: Page, provider: string) {
   const name = provider.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return page
     .getByTestId("model-connection")
@@ -288,7 +301,7 @@ export function modelConnectionDialog(page: Page, provider: string) {
 }
 
 /** A picker option that connects a provider, listed after the connected models with a "Connect" shortcut. */
-export function modelConnectOption(page: Page, provider: string) {
+function modelConnectOption(page: Page, provider: string) {
   return page
     .locator('[role="option"][data-value^="connect:"]')
     .filter({ has: page.getByText(provider, { exact: true }) });
@@ -324,7 +337,7 @@ export async function openModelConnection(
  * After a connection the slot's picker reopens on that provider's models. Picks `model`
  * there, or closes the picker when the test keeps whatever the connection placed.
  */
-export async function pickReopenedModel(page: Page, model?: string) {
+async function pickReopenedModel(page: Page, model?: string) {
   const search = page.getByRole("combobox", { name: "Search models" });
   await expect(search).toBeVisible();
   if (model === undefined) await search.press("Escape");
@@ -338,7 +351,7 @@ export async function pickReopenedModel(page: Page, model?: string) {
 }
 
 /** Opens the page of the connection that runs a role's row, through the row's menu. */
-export async function manageModelConnection(
+async function manageModelConnection(
   page: Page,
   provider: string,
   { role = "main", row = 1 }: { role?: "main" | "approval"; row?: number } = {},

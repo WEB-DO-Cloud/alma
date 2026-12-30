@@ -5,7 +5,7 @@ import {
   MOBILE_BILLING_CALLBACK_URL,
 } from "@rakazo/contracts";
 import { subscriptionLive } from "@rakazo/core";
-import { Linking } from "react-native";
+import { Linking, Platform } from "react-native";
 import { openInAppAuthSession } from "../platform/browser-auth";
 import type { SaveSend } from "../query/query";
 
@@ -81,9 +81,11 @@ export async function openBillingPage(
   storeManaged = false,
 ): Promise<BillingStatus> {
   const storePage =
-    url === APP_STORE_SUBSCRIPTIONS_URL || url.startsWith(`${GOOGLE_PLAY_SUBSCRIPTIONS_URL}?`);
+    url === APP_STORE_SUBSCRIPTIONS_URL ||
+    url === GOOGLE_PLAY_SUBSCRIPTIONS_URL ||
+    url.startsWith(`${GOOGLE_PLAY_SUBSCRIPTIONS_URL}?`);
   // If a store plan expired while opening its manager, refresh instead of opening a web portal.
-  if (storePage || storeManaged) {
+  if (storePage || storeManaged || Platform.OS === "android") {
     if (storePage) await Linking.openURL(url);
     return send("billing/refresh", undefined);
   }

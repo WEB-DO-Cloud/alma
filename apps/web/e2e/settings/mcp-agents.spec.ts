@@ -64,7 +64,7 @@ test("a server the user adds reaches every bot until they pick some", async ({
   await captureScreenshot(page, testInfo, "mcp-agents");
 
   await access.getByRole("button").click();
-  const firstBot = page.getByRole("menuitemcheckbox", { name: "Rakazo", exact: true });
+  const firstBot = page.getByRole("menuitemcheckbox", { name: "Chief", exact: true });
   await expect(firstBot).toBeVisible();
   await captureScreenshot(page, testInfo, "mcp-agents-menu");
   await firstBot.click();

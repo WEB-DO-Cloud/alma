@@ -81,7 +81,7 @@ model User {
   /// The app language last chosen, such as "es" or "pt-BR". Null until an app reports it;
   /// emails then follow the language of the browser that asked for them.
   locale                      String?
-  labs                        String[]                     @default([])
+  labs                        String[]                     @default(["mail", "calendar", "board", "collections", "brief_updates"])
   hiddenBuiltinSkills         String[]                     @default([])
   dismissedChangelogIds       String[]                     @default([])
   marketingEmailOptOutAt      DateTime?
@@ -775,6 +775,7 @@ model Organization {
   referredBy   Referral?           @relation("ReferredOrganization")
   referrals    Referral[]          @relation("ReferrerOrganization")
   organizationLogins OrganizationLogin[]
+  organizationVaultCredentials OrganizationVaultCredential[]
   mcpServers   McpServer[]
   connections  Connection[]
   secrets      Secret[]
@@ -1382,6 +1383,7 @@ model SpaceVoicePreference {
 
 model Bot {
   organizationLoginGrants OrganizationLoginGrant[]
+  organizationVaultCredentialGrants OrganizationVaultCredentialGrant[]
   meetingSessions MeetingSession[]
   screenGeneration Int @default(0)
   id                String            @id @default(cuid())
@@ -2549,7 +2551,7 @@ model Computer {
   homeBackupPendingAt     DateTime?
   /// Last oversized portable export. Only opportunistic run saves respect the retry deadline.
   homeSaveLimit           Json?
-  /// When a damaged system last made Rakazo stop and start the computer by itself. Tried once
+  /// When a damaged system last made ALMA stop and start the computer by itself. Tried once
   /// until a later save shows the computer works again.
   autoRecoveredAt         DateTime?
   /// The machine at `providerRef` came from a start whose restore never finished, so it holds no
@@ -3530,6 +3532,40 @@ model OrganizationLoginGrant {
   @@map("organization_login_grants")
 }
 
+/// An organization's shared API keys and command variables. Members' own vault items of the same
+/// name win at runtime; these rows fill in for every Space in the organization otherwise.
+model OrganizationVaultCredential {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  title          String   @default("")
+  note           String   @default("")
+  origin         String
+  auth           Json
+  ciphertext     String
+  policy         String   @default("allow")
+  grants         OrganizationVaultCredentialGrant[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("organization_vault_credentials")
+}
+
+/// Bots that may use a shared organization credential. No rows means every bot in the organization.
+model OrganizationVaultCredentialGrant {
+  credentialId String
+  credential   OrganizationVaultCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  botId        String
+  bot          Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@id([credentialId, botId])
+  @@index([botId])
+  @@map("organization_vault_credential_grants")
+}
+
 /// A member's vault items: logins, cards, contacts, API credentials and command variables. A null
 /// spaceId is the account vault every Space uses; a Space with a "credentials" override uses its
 /// own rows instead, which no other Space can read. `name` is the handle bots use, `auth` says what
@@ -3921,6 +3957,8 @@ model MessagingInstallation {
   bot Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
   ciphertext String
   ownerAddress String?
+  /// WhatsApp linked devices: keep bot replies in ALMA instead of sending them out.
+  draftOnly Boolean @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@unique([provider, workspaceId])

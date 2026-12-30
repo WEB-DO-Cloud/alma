@@ -24,7 +24,7 @@ async function currentOwner() {
   if (!context.headers.authorization) return null;
   const { response, body, invalidJson } = await fetchMobileJson<{ user?: { id?: string } }>(
     `${context.apiBase}/api/auth/get-session`,
-    { headers: { ...context.headers, origin: "rakazo://" } },
+    { headers: { ...context.headers, origin: "alma://" } },
     {},
   );
   if (

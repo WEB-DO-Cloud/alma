@@ -1,5 +1,5 @@
 import { Image, StyleSheet } from "react-native";
-import appMark from "../../assets/app-mark.png";
+import appMark from "../../assets/icon.png";
 import { native, useThemedStyles } from "../../lib/native/native";
 
 const MARK = 60;

@@ -4,7 +4,7 @@ import type { ModelOAuthBegin, ThinkingLevel } from "@rakazo/contracts";
 import { clampCatalogThinkingLevel } from "@rakazo/core";
 import * as Clipboard from "expo-clipboard";
 import type { RefObject } from "react";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { rpc as apiRpc } from "../api/api";
 import type { MobileModel, MobileModelCredential } from "../api/mobile-types";
 import { errorText } from "../api/user-error";
@@ -50,6 +50,13 @@ export function useSubscriptionSignIn({
 }: SubscriptionSignInOptions) {
   const { t } = useLingui();
   const openingLoginIdRef = useRef<string | null>(null);
+  // The sign-in whose page is open in a sheet below ALMA; copying its code must not reopen it.
+  const [sheetLoginId, setSheetLoginId] = useState<string | null>(null);
+  const sheetLoginIdRef = useRef<string | null>(null);
+  const showSheet = (loginId: string | null) => {
+    sheetLoginIdRef.current = loginId;
+    setSheetLoginId(loginId);
+  };
 
   const {
     start,
@@ -96,7 +103,7 @@ export function useSubscriptionSignIn({
     clearFeedback();
     let error = t`Could not copy the code. Try again.`;
     try {
-      // Finish copying while Rakazo is still in the foreground, before switching apps.
+      // Finish copying while ALMA is still in the foreground, before switching apps.
       if (login.mode === "device-code") {
         const copied = await Clipboard.setStringAsync(login.userCode);
         if (!isCurrent(loginId)) return;

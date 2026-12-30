@@ -4,7 +4,11 @@ import type {
   ModelRoleChoice,
   ThinkingLevel,
 } from "@rakazo/contracts";
-import { modelRoleConnectionId, OPENAI_COMPATIBLE_PROVIDER_ID } from "@rakazo/contracts";
+import {
+  almaModelDisplayLabel,
+  modelRoleConnectionId,
+  OPENAI_COMPATIBLE_PROVIDER_ID,
+} from "@rakazo/contracts";
 import { modelMark } from "../models/model-marks.js";
 import type { ChatModelChoice, ConnectedModelChoice } from "../models/model-providers.js";
 import {
@@ -166,7 +170,19 @@ export function botModelState({
   const shownKey = selectedRowKey || defaultModelKey;
   // The Space default's model is always listed, so a pinned bot can go back to following it.
   const choices = chatModelChoices(connected, defaultModelKey, {
-    label: shortModelName(defaultEntry?.label),
+    label: shortModelName(
+      defaultEntry
+        ? almaModelDisplayLabel(
+            {
+              modelId: defaultEntry.id,
+              modelLabel: defaultEntry.label,
+              creditOfferingId: defaultEntry.creditOfferingId,
+              offeringLabel: defaultEntry.offeringLabel,
+            },
+            defaultEntry.offeringLabel ?? defaultEntry.label,
+          )
+        : undefined,
+    ),
     images: defaultEntry?.images,
   });
   if (!choices.some((choice) => choice.key === shownKey)) {
@@ -178,17 +194,35 @@ export function botModelState({
     shown ?? {
       provider: me?.defaultProvider,
       modelId: me?.defaultModel,
-      modelLabel: defaultEntry?.label,
+      modelLabel: defaultEntry?.offeringLabel ?? defaultEntry?.label,
+      creditOfferingId: defaultEntry?.creditOfferingId,
+      offeringLabel: defaultEntry?.offeringLabel,
     },
   );
+  const shownLabel = shown
+    ? almaModelDisplayLabel(shown, shown.modelLabel ?? shown.label)
+    : undefined;
+  const defaultLabel = defaultEntry
+    ? almaModelDisplayLabel(
+        {
+          modelId: defaultEntry.id,
+          modelLabel: defaultEntry.label,
+          creditOfferingId: defaultEntry.creditOfferingId,
+          offeringLabel: defaultEntry.offeringLabel,
+        },
+        defaultEntry.offeringLabel ?? defaultEntry.label,
+      )
+    : me?.defaultModel
+      ? almaModelDisplayLabel({ modelId: me.defaultModel }, me.defaultModel)
+      : undefined;
   const fullName =
-    shortModelName(shown?.modelLabel ?? shown?.label) ??
-    (selectedModelKey ? undefined : (shortModelName(defaultEntry?.label) ?? me?.defaultModel)) ??
+    shortModelName(shownLabel) ??
+    (selectedModelKey ? undefined : (shortModelName(defaultLabel) ?? defaultLabel)) ??
     undefined;
   const family = selectedMark?.family ? `${selectedMark.family} ` : undefined;
   const selectedName =
-    shown?.provider === OPENAI_COMPATIBLE_PROVIDER_ID && shown.modelLabel
-      ? shown.modelLabel
+    shown?.provider === OPENAI_COMPATIBLE_PROVIDER_ID && shownLabel
+      ? shownLabel
       : family && fullName?.startsWith(family) && fullName.length > family.length
         ? fullName.slice(family.length)
         : fullName;

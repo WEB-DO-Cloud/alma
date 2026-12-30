@@ -1,38 +1,39 @@
 # CLI
 
-The Rakazo CLI lets you chat with bots and delegate tasks from your terminal.
+The ALMA CLI lets you chat with bots and delegate tasks from your terminal.
 
 ## Install
 
-Install
-[`@rakazo/cli` from npm](https://www.npmjs.com/package/@rakazo/cli) with Node.js 24.24.0 or newer in the 24.x line, or Node.js 26.15.1 or newer.
+From the root of a trusted local checkout, run these commands with Node 24.24 and pnpm 12.18.
 
 ```sh
-npm install --global @rakazo/cli
+pnpm install --frozen-lockfile
+pnpm --filter @rakazo/cli build
+alias alma="node $PWD/apps/cli/dist/alma.js"
 ```
 
 ## Sign in
 
 [Create an API key](./bot-api.md#api-keys), then enter it when prompted. The CLI saves
-your URL and key. If you self-host, replace `https://app.rakazo.com` with your Rakazo base URL.
+your URL and key. If you self-host, replace `https://app.alma.invalid` with your ALMA base URL.
 
 ```sh
-rakazo login --url https://app.rakazo.com
-rakazo bots
+alma login --url https://app.alma.invalid
+alma bots
 ```
 
 ## Chat and run tasks
 
-Replace `Research` with a bot name or ID from `rakazo bots`.
+Replace `Research` with a bot name or ID from `alma bots`.
 
 ```sh
-rakazo chat Research "What changed on our pricing page this week?"
-rakazo task create Research "Watch for new model releases and report daily" --wait
-rakazo task wait TASK_ID
-rakazo task send TASK_ID "Yes, post it"
+alma chat Research "What changed on our pricing page this week?"
+alma task create Research "Watch for new model releases and report daily" --wait
+alma task wait TASK_ID
+alma task send TASK_ID "Yes, post it"
 ```
 
-Replace `TASK_ID` with the ID returned by `rakazo task create`.
+Replace `TASK_ID` with the ID returned by `alma task create`.
 
 `RAKAZO_URL` and `RAKAZO_API_KEY` override the saved login. Add `--json` for machine-readable
 output.
@@ -44,5 +45,5 @@ From a checkout of the repository, run:
 ```sh
 pnpm install
 pnpm --filter @rakazo/cli build
-alias rakazo="node $PWD/apps/cli/dist/rakazo.js"
+alias alma="node $PWD/apps/cli/dist/alma.js"
 ```

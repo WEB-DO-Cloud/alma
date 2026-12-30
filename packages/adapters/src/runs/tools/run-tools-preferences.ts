@@ -5,6 +5,11 @@ import {
 } from "@rakazo/contracts";
 import { accountPreferencesChangesScope, chatPreferencesSelect } from "@rakazo/db";
 import { z } from "zod";
+import {
+  ALMA_MODEL_MANAGED_MESSAGE,
+  almaManagedModel,
+  almaModelChangeRequested,
+} from "../../models/deployment-model.js";
 import { changeUserTimezone } from "../../tools/schedule-tools.js";
 import type { RunContext } from "../assembly/run-context.js";
 import { isSubagentToolExecution } from "../lifecycle/run-effects.js";
@@ -17,6 +22,11 @@ const PreferencesPatchSchema = ChatPreferencesPatchSchema.extend({
 
 async function updatePreferences(ctx: RunContext, call: ToolCall) {
   const { deps, run, source } = ctx;
+  if (
+    (ctx.managedAlmaModel || almaManagedModel(run.modelId)) &&
+    almaModelChangeRequested(call.name, call.args)
+  )
+    return call.finish({ error: ALMA_MODEL_MANAGED_MESSAGE });
   if (!source.ownerStartedRun)
     return call.finish({ error: "Account preferences change only in a chat the user started." });
   const parsed = PreferencesPatchSchema.safeParse(call.args);

@@ -69,6 +69,9 @@ export const CORE_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   READ_MEETING_TRANSCRIPT,
   "read_email",
   "send_email",
+  "send_whatsapp",
+  "list_whatsapp_chats",
+  "read_whatsapp_chat",
   "end_call",
 ]);
 
@@ -109,6 +112,7 @@ const AREAS: Array<[area: string, matches: (name: string) => boolean]> = [
   ["purchases", (name) => name.includes("purchase") || name === "paid_request"],
   ["email", (name) => name.includes("email")],
   ["phone calls", (name) => name === "place_call" || name === "read_phone_call"],
+  ["dominican republic", (name) => name.startsWith("dr_")],
 ];
 
 export function isDeferredTool(name: string): boolean {

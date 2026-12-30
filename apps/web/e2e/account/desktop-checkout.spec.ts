@@ -43,9 +43,9 @@ test("desktop can reopen checkout and return from a signed-out browser", async (
   const tab = await browser.newPage();
   try {
     await tab.goto(new URL("/integrations/callback?checkout=success", page.url()).href);
-    await expect(tab.getByRole("link", { name: "Open Rakazo" })).toHaveAttribute(
+    await expect(tab.getByRole("link", { name: "Open ALMA" })).toHaveAttribute(
       "href",
-      "rakazo://billing",
+      "alma://billing",
     );
     await captureScreenshot(tab, testInfo, "desktop-checkout-return");
   } finally {

@@ -73,7 +73,7 @@ const signIn = () =>
 it("opens the system browser and finishes once the callback deep link arrives", async () => {
   openURL.mockImplementationOnce(async () => {
     // Unrelated deep links should be ignored while waiting for the OAuth callback.
-    emitUrl("rakazo://thread/123");
+    emitUrl("alma://thread/123");
     emitUrl(`${MOBILE_MCP_OAUTH_CALLBACK_URL}?code=code-1&state=${SESSION}`);
   });
 

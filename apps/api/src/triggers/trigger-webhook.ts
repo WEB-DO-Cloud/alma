@@ -209,7 +209,7 @@ export function mountAppTriggerWebhookRoutes(app: Hono, deps: AppTriggerWebhookD
     c.header("Referrer-Policy", "no-referrer");
     const actor = await authenticate(c.req.raw);
     if (!actor) {
-      return c.text("Sign in to Rakazo in this browser, then connect the account again.", 401);
+      return c.text("Sign in to ALMA in this browser, then connect the account again.", 401);
     }
     const provider = c.req.param("provider")?.trim();
     const { state, code, installation_id: installationId, error } = c.req.query();

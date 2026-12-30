@@ -17,6 +17,7 @@ import {
 } from "@rakazo/db";
 import { bestEffort, getLogger } from "@rakazo/logging";
 import { includedDecisionModel, passConfidenceFloor } from "../../approvals/decision-models.js";
+import { dominicanSystemInstruction } from "../../dominican/dominican.prompt.js";
 import { buildAgentMemoryPrompt } from "../../memory/memory-context.prompt.js";
 import { nativeLiveMemory } from "../../memory/native-live-memory.js";
 import { prepareRoutineScript } from "../../routines/routine-script.js";
@@ -348,6 +349,7 @@ function modelTurnRequest(
       ? { visibleTurnCache: thread.visibleTurnCacheJson }
       : {}),
     ...turnInstructions({
+      managedAlmaModel: ctx.managedAlmaModel,
       botInstructions: [
         runIdentityInstruction(bot, run.trigger),
         botEmail
@@ -408,6 +410,11 @@ function modelTurnRequest(
       }),
       memoryRecallOffered: tools.some((tool) => tool.name === "recall_memory"),
       userComputer,
+      dominicanInstruction: dominicanSystemInstruction(
+        ["dr_official_sources", "dr_validate", "dr_payroll", "dr_local_context"].some((name) =>
+          tools.some((tool) => tool.name === name),
+        ),
+      ),
     }),
     history: runtimeHistory,
     currentTurnImages,

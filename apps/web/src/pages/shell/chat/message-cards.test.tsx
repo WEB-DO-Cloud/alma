@@ -890,7 +890,7 @@ it("links OAuth failures in chat to the shared recovery guide without approving 
       Array.from(host.querySelectorAll("button")).find((el) => el.textContent === label);
     await act(async () => button("Connect")!.click());
     expect(host.querySelector('[role="alert"] a')?.getAttribute("href")).toBe(
-      "https://rakazo.com/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
+      "https://alma.invalid/docs/troubleshooting/#mcp-oauth-redirect-mismatch",
     );
     expect(calls.approve.mock.calls).toHaveLength(approvalsBefore);
     expect(button("Connect")?.disabled).toBe(false);

@@ -168,8 +168,8 @@ jobs:
       - name: Fuses and native smoke test
         working-directory: apps/desktop
         run: |
-          node scripts/verify-fuses.cjs out/win-unpacked/Rakazo.exe
-          out/win-unpacked/Rakazo.exe --native-smoke-test
+          node scripts/verify-fuses.cjs out/win-unpacked/ALMA.exe
+          out/win-unpacked/ALMA.exe --native-smoke-test
       - name: Postgres
         run: |
           pgbin="$(cygpath "$PGBIN")"
@@ -227,9 +227,11 @@ jobs:
 
   production-image:
     name: Build production app (amd64)
-    if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: >-
+    #   github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+    #   vars.PRODUCTION_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -327,8 +329,13 @@ jobs:
           push-to-registry: true
 
   publish-mobile-update:
+    env:
+      RAKAZO_EXPO_PROJECT_ID: ${{ vars.ALMA_EXPO_PROJECT_ID }}
+      RAKAZO_EXPO_OWNER: ${{ vars.ALMA_EXPO_OWNER }}
     name: Publish compatible mobile update
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: vars.ALMA_OTA_ENABLED == 'true' && vars.ALMA_EXPO_PROJECT_ID != '' && vars.ALMA_EXPO_OWNER != '' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -354,7 +361,7 @@ jobs:
           # a published update for the current runtime, the commit that introduced the runtime
           # version anchors the diff, so a native change from an earlier push cannot escape it.
           runtime="$(jq -r .expo.version apps/mobile/app.json)"
-          project="$(jq -r .expo.extra.eas.projectId apps/mobile/app.json)"
+          project="$RAKAZO_EXPO_PROJECT_ID"
           # The GraphQL API reports failures inside an HTTP 200 body, and transport failures
           # leave no body; ota-base.sh must not read either as "no published update".
           # Filter before limiting: updates for other runtimes must not hide this runtime's base.
@@ -416,7 +423,7 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           if [[ -z "$EXPO_TOKEN" ]]; then
-            echo "Add an EXPO_TOKEN repository secret with access to the inbox-zero/rakazo Expo project." >&2
+            echo "Add an EXPO_TOKEN repository secret with access to the configured ALMA Expo project." >&2
             exit 1
           fi
 
@@ -485,10 +492,12 @@ jobs:
           pnpm exec eas update --platform all --channel production --environment production --skip-bundler --input-dir dist --upload-source-maps "${signing_args[@]}" --message "$GITHUB_SHA" --non-interactive
 
   deploy-production:
-    if: >-
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/main' &&
-      vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: >-
+    #   github.event_name == 'push' &&
+    #   github.ref == 'refs/heads/main' &&
+    #   vars.PRODUCTION_DEPLOY_ENABLED == 'true'
     # The host pulls the image published for this commit; it builds only if that pull fails.
     # Only checks that catch a broken server gate the deploy; lint, E2E, and Docker drills report on their own.
     needs: [tests, production-image]
@@ -502,7 +511,7 @@ jobs:
       queue: max
     environment:
       name: production
-      url: https://app.rakazo.com
+      url: https://app.alma.com.do
     permissions:
       contents: read
       id-token: write
@@ -554,9 +563,11 @@ jobs:
   deployment-blocked:
     name: Production deployment blocked
     needs: [tests, production-image, deploy-production]
-    if: >-
-      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      vars.PRODUCTION_DEPLOY_ENABLED == 'true' && needs.deploy-production.result == 'skipped'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: >-
+    #   !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+    #   vars.PRODUCTION_DEPLOY_ENABLED == 'true' && needs.deploy-production.result == 'skipped'
     runs-on: ubuntu-latest
     permissions: {}
     steps:

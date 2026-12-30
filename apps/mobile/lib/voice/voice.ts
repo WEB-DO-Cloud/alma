@@ -749,7 +749,7 @@ async function renderUtterance(
           method: "POST",
           headers: {
             "content-type": "application/json",
-            origin: "rakazo://",
+            origin: "alma://",
             ...requestContext.headers,
           },
           body: JSON.stringify({

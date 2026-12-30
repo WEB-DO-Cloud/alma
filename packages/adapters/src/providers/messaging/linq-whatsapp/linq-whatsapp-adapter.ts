@@ -115,7 +115,7 @@ interface LinqWhatsAppAdapterConfig {
  */
 export class LinqWhatsAppAdapter implements Adapter<LinqWhatsAppThreadId, unknown> {
   readonly name = "linq-whatsapp";
-  readonly userName = "rakazo";
+  readonly userName = "alma";
 
   private chat: ChatInstance | null = null;
   private readonly baseUrl: string;

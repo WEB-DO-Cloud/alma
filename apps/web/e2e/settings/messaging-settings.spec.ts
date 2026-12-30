@@ -52,7 +52,7 @@ test("messaging settings show linked chat apps, channels, connections, and team 
             },
             {
               id: "mi-2",
-              provider: "telegram-work",
+              provider: "teams",
               address: "424242",
               botId: "bot-archived",
               botName: "Lead",
@@ -200,10 +200,11 @@ test("messaging settings show linked chat apps, channels, connections, and team 
     messagingSettings.getByText("Dana's Assistant wants to connect to Chief"),
   ).toBeVisible();
   await expect(messagingSettings.getByRole("button", { name: "Allow" })).toHaveCount(2);
-  await expect(messagingSettings.getByRole("button", { name: "Connect Feishu" })).toBeEnabled();
-  // The linked server app offers no Connect; the one left brings your own Linq account.
+  await expect(messagingSettings.getByRole("button", { name: "Connect Feishu" })).toHaveCount(0);
+  await expect(messagingSettings.getByText("Telegram")).toHaveCount(0);
+  await expect(messagingSettings.getByText("Linq")).toHaveCount(0);
   await expect(messagingSettings.getByRole("button", { name: "Connect WhatsApp" })).toHaveCount(1);
-  await expect(messagingSettings.getByText("Bring your own Linq account")).toHaveCount(2);
+  await expect(messagingSettings.getByText("Bring your own Linq account")).toHaveCount(0);
   await captureScreenshot(page, testInfo, "messaging-slack-workspace");
   // A connected row keeps its actions in one menu.
   await messagingSettings.getByRole("button", { name: "Options for WhatsApp" }).click();
@@ -240,7 +241,7 @@ test("messaging settings show linked chat apps, channels, connections, and team 
   await page.getByRole("option", { name: "Bot knowledge", exact: true }).click();
   await expect(
     conversationSettings.getByText(
-      "People in this room can read Rakazo’s memory, skills, and pages.",
+      "People in this room can read Chief’s memory, skills, and pages.",
     ),
   ).toBeVisible();
   await captureScreenshot(page, testInfo, "messaging-team-conversation-settings-knowledge");
@@ -283,7 +284,7 @@ test("Slack setup asks which bot answers, then opens workspace authorization", a
       fixture({
         enabled: true,
         providers: ["slack"],
-        setupApps: ["Microsoft Teams", "Telegram"],
+        setupApps: ["Microsoft Teams", "Telegram", "Feishu"],
         identities: [],
         openSignup: false,
       }),
@@ -344,12 +345,15 @@ test("Slack setup asks which bot answers, then opens workspace authorization", a
   await expect(settings.getByText("Slack workspace", { exact: true })).toHaveCount(0);
   await expect(settings.getByRole("button", { name: "Link DMs", exact: true })).toHaveCount(0);
   await expect(settings.getByRole("link", { name: "Self-hosted setup" })).toBeVisible();
+  await expect(settings.getByText("Microsoft Teams")).toBeVisible();
+  await expect(settings.getByText("Telegram")).toHaveCount(0);
+  await expect(settings.getByText("Feishu")).toHaveCount(0);
   await captureScreenshot(page, testInfo, "messaging-connect-slack");
   await connect.click();
   const scoutOption = page.getByRole("menuitem", { name: /^Scout/ });
   await expect(scoutOption.getByText("Work", { exact: true })).toBeVisible();
   await expect(
-    page.getByRole("menuitem", { name: /^Rakazo/ }).getByText("Personal", { exact: true }),
+    page.getByRole("menuitem", { name: /^Chief/ }).getByText("Personal", { exact: true }),
   ).toBeVisible();
   await captureScreenshot(page, testInfo, "messaging-connect-slack-bot");
   const popupPromise = page.waitForEvent("popup");

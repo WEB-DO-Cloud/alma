@@ -8,7 +8,6 @@ import {
   DEFAULT_MONTHLY_CREDIT_AMOUNT,
   HeldCreditAmountSchema,
   isCancelledTrial,
-  MODEL_CREDIT_AMOUNTS,
   ModelCreditAmountSchema,
   offeredCreditAmounts,
   usdToCredits,
@@ -20,30 +19,17 @@ import {
   formatBillingDate,
   formatBillingPrice,
   formatCredits,
-  usedUpKindNotices,
 } from "@rakazo/i18n/billing";
 import { tierComputerDescription } from "@rakazo/i18n/computer-usage";
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  SectionHeading,
-  toast,
-} from "@rakazo/ui-web";
-import { RefreshCw } from "lucide-react";
+import { Button, SectionHeading, toast } from "@rakazo/ui-web";
 import { useState } from "react";
 import { analyticsSurface } from "../../lib/platform/desktop";
 import { useSave } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { SettingsCard } from "../settings/SettingsRows";
-import { ComputerUsage } from "./ComputerUsage";
 import type { CreditAmount } from "./PlanControls";
 import { ByokIntervalToggle, ByokTierSelect, CreditAmountSelect } from "./PlanControls";
-import { IncludedUsageMeter } from "./PlanUsage";
 
 type TierOffer = NonNullable<BillingStatus["byokTiers"]>[number];
 
@@ -116,12 +102,9 @@ function RenewTrial({
 
 export function ModelCreditsSettings({
   status,
-  hasOwnModel,
   refresh,
 }: {
   status: BillingStatus;
-  /** False when no own-key model credential is connected yet (e.g. running on starter credits). */
-  hasOwnModel?: boolean;
   refresh: () => Promise<void>;
 }) {
   const { t, i18n } = useLingui();
@@ -134,8 +117,6 @@ export function ModelCreditsSettings({
     (recurring ? HeldCreditAmountSchema : ModelCreditAmountSchema)
       .catch(DEFAULT_MONTHLY_CREDIT_AMOUNT)
       .parse(status.monthlyAmountCents);
-  const [topupAmount, setTopupAmount] = useState<CreditAmount>(MODEL_CREDIT_AMOUNTS[0]);
-  const [purchaseOpen, setPurchaseOpen] = useState(false);
   const [interval, setByokInterval] = useState<ByokInterval>("month");
   const [endTrialOpen, setEndTrialOpen] = useState(false);
   const [yearlyOpen, setYearlyOpen] = useState(false);
@@ -153,9 +134,6 @@ export function ModelCreditsSettings({
   });
   const action = change.run;
   const pending = change.pending;
-  const balance = formatCredits(usdToCredits(status.balanceUsd ?? 0), i18n.locale);
-  const usingStarterCredits =
-    status.funding === "byok" && hasOwnModel === false && (status.balanceUsd ?? 0) > 0;
   const freeUntil = status.byokFreeUntil
     ? formatBillingDate(status.byokFreeUntil, i18n.locale || "en")
     : null;
@@ -251,63 +229,10 @@ export function ModelCreditsSettings({
           ) : null}
         </SettingsCard>
       ) : null}
-      <SettingsCard>
-        <div className="flex items-center justify-between">
-          <SectionHeading variant="label">
-            {status.planUsage ? <Trans>AI usage</Trans> : <Trans>Available credits</Trans>}
-          </SectionHeading>
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={t`Refresh credits`}
-            disabled={pending}
-            onClick={() => action(refresh)}
-          >
-            <RefreshCw />
-          </Button>
-        </div>
-        {status.planUsage ? (
-          <div className="mt-3 space-y-2">
-            <IncludedUsageMeter usage={status.planUsage} ending={status.cancelAtPeriodEnd} />
-            {status.unifiedPlan && status.planUsage.usedPercent >= 90 ? (
-              <p className="text-body-sm text-muted-foreground">
-                <Trans>
-                  Upgrade your plan, add extra credits, or connect your own AI for unlimited usage.
-                </Trans>
-              </p>
-            ) : null}
-          </div>
-        ) : (
-          <p className="mt-2 text-display font-medium tabular-nums">{balance}</p>
-        )}
-        {usedUpKindNotices(
-          status.usedUpKinds ?? [],
-          i18n.locale || "en",
-          status.creditPurchasesEnabled === true,
-        ).map((notice) => (
-          <div key={notice.kind} data-testid="used-up-kind" className="mt-3 text-body">
-            <p className="font-medium text-foreground">{notice.label}</p>
-            <p className="text-muted-foreground">{notice.text}</p>
-          </div>
-        ))}
-        {status.planUsage ? null : (
-          <p className="mt-2 text-body text-muted-foreground">
-            {usingStarterCredits && freeUntil ? (
-              <Trans>Using Rakazo credits. Free plan ends {freeUntil}.</Trans>
-            ) : usingStarterCredits ? (
-              <Trans>Using Rakazo credits</Trans>
-            ) : status.funding === "byok" && freeUntil ? (
-              <Trans>Using your API key. Free plan ends {freeUntil}.</Trans>
-            ) : status.funding === "byok" ? (
-              <Trans>Using your API key</Trans>
-            ) : (
-              <Trans>Monthly credits expire at renewal. Top-ups do not expire.</Trans>
-            )}
-          </p>
-        )}
-        {status.canManage ? (
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            {freeUntil && tiers.length > 1 ? (
+      {status.canManage && freeUntil ? (
+        <SettingsCard>
+          <div className="flex flex-wrap items-center gap-3">
+            {tiers.length > 1 ? (
               <ByokTierSelect
                 tiers={tiers}
                 interval={interval}
@@ -316,7 +241,7 @@ export function ModelCreditsSettings({
                 onChange={(offer) => setCheckoutTier(offer.tier)}
               />
             ) : null}
-            {freeUntil && checkoutMonthlyCents && checkoutAnnualCents ? (
+            {checkoutMonthlyCents && checkoutAnnualCents ? (
               <ByokIntervalToggle
                 monthlyCents={checkoutMonthlyCents}
                 annualCents={checkoutAnnualCents}
@@ -324,7 +249,7 @@ export function ModelCreditsSettings({
                 onChange={setByokInterval}
               />
             ) : null}
-            {freeUntil && checkoutPrice ? (
+            {checkoutPrice ? (
               <Button
                 disabled={pending}
                 onClick={() =>
@@ -343,84 +268,43 @@ export function ModelCreditsSettings({
                 />
               </Button>
             ) : null}
-            <Button
-              variant={freeUntil ? "secondary" : "default"}
-              disabled={!status.creditPurchasesEnabled}
-              onClick={() => setPurchaseOpen(true)}
-            >
-              {status.planUsage ? <Trans>Add extra credits</Trans> : <Trans>Add credits</Trans>}
-            </Button>
           </div>
-        ) : null}
-      </SettingsCard>
-      {status.computerHoursLeft != null && (status.canManage || isCancelledTrial(status)) ? (
+        </SettingsCard>
+      ) : null}
+      {status.canManage &&
+      ((status.state === "trialing" && !status.cancelAtPeriodEnd && !status.storeManaged) ||
+        isCancelledTrial(status)) ? (
         <SettingsCard>
-          <SectionHeading variant="label">
-            <Trans>Computers</Trans>
-          </SectionHeading>
-          {status.canManage ? (
-            <ComputerUsage standardHours={status.standardComputerHours === true} />
-          ) : null}
-          {status.canManage &&
-          !status.storeManaged &&
-          status.state === "trialing" &&
-          !status.cancelAtPeriodEnd ? (
-            <>
-              <p className="mt-2 text-body text-muted-foreground">
-                <Trans>Trials get fewer hours to prevent abuse.</Trans>
-              </p>
+          {status.state === "trialing" && !status.cancelAtPeriodEnd && !status.storeManaged ? (
+            <Button variant="secondary" disabled={pending} onClick={() => setEndTrialOpen(true)}>
+              <Trans>Start plan now</Trans>
+            </Button>
+          ) : isCancelledTrial(status) ? (
+            byokTrialRenewalOffered(status) ? (
+              <RenewTrial
+                status={status}
+                disabled={pending}
+                onRenew={(plan) =>
+                  action(async (client) => {
+                    await client.billing.renewTrial(plan);
+                    await refresh();
+                  })
+                }
+              />
+            ) : status.hasCustomer ? (
               <Button
-                className="mt-5"
                 variant="secondary"
                 disabled={pending}
-                onClick={() => setEndTrialOpen(true)}
+                onClick={() =>
+                  action(async (client) => {
+                    const { url } = await client.billing.portal();
+                    window.location.assign(url);
+                  })
+                }
               >
-                <Trans>Start plan now</Trans>
+                <Trans>Renew plan</Trans>
               </Button>
-            </>
-          ) : isCancelledTrial(status) ? (
-            <>
-              <p className="mt-2 text-body text-muted-foreground">
-                <Trans>Cancelled trials have no computer hours.</Trans>
-              </p>
-              {byokTrialRenewalOffered(status) ? (
-                <RenewTrial
-                  status={status}
-                  disabled={pending}
-                  onRenew={(plan) =>
-                    action(async (client) => {
-                      await client.billing.renewTrial(plan);
-                      await refresh();
-                    })
-                  }
-                />
-              ) : status.canManage && status.hasCustomer ? (
-                <Button
-                  className="mt-5"
-                  variant="secondary"
-                  disabled={pending}
-                  onClick={() =>
-                    action(async (client) => {
-                      const { url } = await client.billing.portal();
-                      window.location.assign(url);
-                    })
-                  }
-                >
-                  <Trans>Renew plan</Trans>
-                </Button>
-              ) : null}
-            </>
-          ) : status.canManage &&
-            status.creditPurchasesEnabled &&
-            status.computerHoursLeft === 0 ? (
-            <Button
-              className="mt-5"
-              variant="secondary"
-              disabled={pending}
-              onClick={() => setPurchaseOpen(true)}
-            >
-              <Trans>Add extra credits</Trans>
-            </Button>
+            ) : null
           ) : null}
         </SettingsCard>
       ) : null}
@@ -583,10 +467,7 @@ export function ModelCreditsSettings({
           <Trans>Manage billing</Trans>
         </Button>
       ) : null}
-      {status.canManage &&
-      status.funding === "byok" &&
-      !usingStarterCredits &&
-      (status.balanceUsd ?? 0) > 0 ? (
+      {status.canManage && status.funding === "byok" && (status.balanceUsd ?? 0) > 0 ? (
         <Button
           variant="ghost"
           disabled={pending || !status.creditPurchasesEnabled}
@@ -600,7 +481,7 @@ export function ModelCreditsSettings({
             })
           }
         >
-          <Trans>Use Rakazo credits</Trans>
+          <Trans>Use ALMA credits</Trans>
         </Button>
       ) : null}
       {status.canManage && status.funding !== "byok" && (!recurring || status.cancelAtPeriodEnd) ? (
@@ -617,43 +498,6 @@ export function ModelCreditsSettings({
           <Trans>Use my subscription or API key</Trans>
         </Button>
       ) : null}
-      <Dialog open={purchaseOpen} onOpenChange={setPurchaseOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>
-              {status.planUsage ? <Trans>Add extra credits</Trans> : <Trans>Add credits</Trans>}
-            </DialogTitle>
-            <DialogDescription>
-              {status.planUsage ? (
-                <Trans>
-                  One-time purchase. Used after your monthly allowance and never expires.
-                </Trans>
-              ) : (
-                <Trans>One-time purchase. Credits do not expire.</Trans>
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          <CreditAmountSelect
-            offered={offeredCreditAmounts(status)}
-            value={topupAmount}
-            onChange={(next) => setTopupAmount(ModelCreditAmountSchema.parse(next))}
-          />
-          <Button
-            disabled={pending}
-            onClick={() =>
-              action(async (client) => {
-                const { url } = await client.billing.purchaseCredits({
-                  amountCents: topupAmount,
-                  monthly: false,
-                });
-                window.location.assign(url);
-              })
-            }
-          >
-            <Trans>Continue to checkout</Trans>
-          </Button>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

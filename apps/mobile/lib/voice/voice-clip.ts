@@ -178,7 +178,7 @@ export async function transcribeClip(
     `${apiBase}/api/voice/transcribe`,
     {
       method: "POST",
-      headers: { "content-type": "application/json", origin: "rakazo://", ...headers },
+      headers: { "content-type": "application/json", origin: "alma://", ...headers },
       body: JSON.stringify({
         audioBase64: clip.base64,
         mimeType: clip.mimeType,

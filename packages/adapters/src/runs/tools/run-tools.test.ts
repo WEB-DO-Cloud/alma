@@ -109,6 +109,22 @@ describe("dispatchTool audit outcomes", () => {
     expect(gateToolCall).not.toHaveBeenCalled();
     expect(audited).toEqual([]);
   });
+
+  it.each([
+    ["update_bot", { model: "other-model" }],
+    ["update_bot", { thinkingLevel: "high" }],
+    ["set_child_bot_model", { bot_id: "peer", clear: true }],
+    ["update_preferences", { composerModelPicker: true }],
+  ] as const)(
+    "refuses managed ALMA model changes through %s before approval",
+    async (name, args) => {
+      const ctx = { ...dispatchContext(false), managedAlmaModel: true };
+      vi.mocked(gateToolCall).mockClear();
+      const result = await applyTool(ctx as never, name, args, "call-1");
+      expect(result).toHaveProperty("error");
+      expect(gateToolCall).not.toHaveBeenCalled();
+    },
+  );
   it.each(["message_group", "set_child_instructions"])(
     "refuses %s in a private chat before approval or execution, whatever the runtime emits",
     async (name) => {

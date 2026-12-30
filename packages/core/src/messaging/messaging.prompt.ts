@@ -11,6 +11,23 @@ export function messagingDmSurfaceNote(): string {
   ].join(" ");
 }
 
+/** WhatsApp is linked on this bot. The linked-device service keeps a short recent-chat log. */
+export function messagingLinkedWhatsAppNote(draftOnly: boolean): string {
+  return [
+    "WhatsApp is connected on this bot through a linked device.",
+    "Use list_whatsapp_chats and read_whatsapp_chat to read recent chats stored since linking.",
+    draftOnly
+      ? "Propose each WhatsApp reply with send_whatsapp. Nothing is sent until your owner presses Send."
+      : "Use send_whatsapp to propose a WhatsApp message; nothing is sent until your owner presses Send.",
+    "Keep replies concise.",
+  ].join(" ");
+}
+
+/** WhatsApp linked draft-only: inbound still arrives; the reply stays in ALMA. */
+export function messagingDraftOnlyNote(): string {
+  return messagingLinkedWhatsAppNote(true);
+}
+
 /** Keeps "connect <chat app>" from always meaning that app's tools. */
 export function chatAppConnectNote(
   chatApps: readonly string[],

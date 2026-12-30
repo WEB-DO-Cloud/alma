@@ -15,7 +15,6 @@ import {
   botModelState,
   DEFAULT_BOT_AVATAR_COLOR,
   isServerUnreachable,
-  MODEL_SEARCH_THRESHOLD,
 } from "@rakazo/core";
 import { localizeModelEntry } from "@rakazo/i18n/model-provider";
 import { thinkingLevelLabel } from "@rakazo/i18n/thinking-level";
@@ -235,8 +234,6 @@ function BotSettings() {
   });
   const {
     selectedModel,
-    shownKey,
-    choices: modelChoices,
     connectableCliProviders,
     thinkingLevels: thinkingOptions,
     defaultThinkingLevel,
@@ -246,13 +243,6 @@ function BotSettings() {
   const connectChoices = connectableCliChoices(connectableCliProviders);
 
   const lockedModel = memberLimits(useScreenQuery(rpcQuery("spacePolicy/get")).data).model;
-  const lockedModelLabel = lockedModel
-    ? (catalog
-        .map(localizeModelEntry)
-        .find(
-          (entry) => entry.provider === lockedModel.provider && entry.id === lockedModel.modelId,
-        )?.label ?? lockedModel.modelId)
-    : undefined;
 
   const thinkingChoices: MenuPickerChoice[] = thinkingOptions.map((level) => ({
     key: level,
@@ -555,8 +545,6 @@ function BotSettings() {
     voiceRowContent
   );
 
-  const visibleModelChoices =
-    canEdit && connectChoices.length ? [...modelChoices, ...connectChoices] : modelChoices;
   return (
     <>
       <Stack.Screen options={glassHeaderOptions(t`Chat settings`)} />
@@ -677,36 +665,15 @@ function BotSettings() {
               />
             ) : null}
             <SettingsGroup label={t`Model`} footer={modelMetaError ?? undefined}>
-              {lockedModelLabel ? (
-                // The Space runs every bot on this model.
-                <MenuPicker
-                  choices={[{ key: "locked", label: lockedModelLabel }]}
-                  label={t`Model`}
-                  showLabel={false}
-                  onChange={() => undefined}
-                  value="locked"
-                  disabled
-                />
-              ) : (
-                <MenuPicker
-                  choices={visibleModelChoices}
-                  label={t`Model`}
-                  showLabel={false}
-                  onChange={selectModel}
-                  disabled={!canEdit}
-                  onPress={
-                    canEdit && visibleModelChoices.length > MODEL_SEARCH_THRESHOLD
-                      ? () =>
-                          router.push({
-                            pathname: "/bot-model",
-                            params: { botId, value: shownKey },
-                          })
-                      : undefined
-                  }
-                  value={shownKey}
-                />
-              )}
-              {thinkingOptions.length && !lockedModelLabel ? (
+              <MenuPicker
+                choices={[{ key: "locked", label: "ALMAv1.0" }]}
+                label={t`Model`}
+                showLabel={false}
+                onChange={() => undefined}
+                value="locked"
+                disabled
+              />
+              {thinkingOptions.length ? (
                 <MenuPicker
                   choices={thinkingChoices}
                   label={t`Thinking`}

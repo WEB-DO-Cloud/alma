@@ -16,11 +16,11 @@ test("pinned bots and sidebar sections persist", async ({ page }, testInfo) => {
   await page.waitForURL(/\/app\/[^/]+$/);
 
   const sidebar = page.locator("aside").first();
-  const bot = sidebar.getByRole("button", { name: /^Rakazo/ });
+  const bot = sidebar.getByRole("button", { name: /^Chief/ });
 
   await bot.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Pin", exact: true }).click();
-  await expect(sidebar.locator('[data-sidebar-group="pinned"]')).toContainText("Rakazo");
+  await expect(sidebar.locator('[data-sidebar-group="pinned"]')).toContainText("Chief");
   await captureScreenshot(page, testInfo, "pinned-bots");
 
   await bot.click({ button: "right" });
@@ -39,12 +39,12 @@ test("pinned bots and sidebar sections persist", async ({ page }, testInfo) => {
 
   const projects = sidebar.locator('[data-sidebar-group^="section:"]');
   await expect(projects).toContainText("Projects");
-  await expect(projects).toContainText("Rakazo");
+  await expect(projects).toContainText("Chief");
   await captureScreenshot(page, testInfo, "bot-sections");
 
   await page.reload();
   await expect(projects).toContainText("Projects");
-  await expect(projects).toContainText("Rakazo");
+  await expect(projects).toContainText("Chief");
 
   await bot.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to", exact: true }).hover();
@@ -65,7 +65,7 @@ test("pinned bots and sidebar sections persist", async ({ page }, testInfo) => {
     .getByRole("menu", { name: "Move to", exact: true })
     .getByRole("menuitem", { name: "Unassigned", exact: true })
     .click();
-  await expect(sidebar.locator('[data-sidebar-group="unassigned"]')).toContainText("Rakazo");
+  await expect(sidebar.locator('[data-sidebar-group="unassigned"]')).toContainText("Chief");
 });
 
 test("deleting a section keeps its bots and groups", async ({ page }, testInfo) => {
@@ -312,12 +312,12 @@ test("chat composer controls are vertically centered", async ({ page }, testInfo
   await completeOnboarding(page);
 
   const bar = page.getByTestId("composer-bar");
-  const composer = page.getByRole("combobox", { name: "Message Rakazo" });
+  const composer = page.getByRole("combobox", { name: "Message Chief" });
   await expect(bar.getByTestId("call-button")).toBeVisible();
   await captureScreenshot(page, testInfo, "composer-voice-chat");
   await composer.fill("Short note");
   const centers = await bar.evaluate((composerBar) =>
-    ["Attach file", "Message Rakazo", "Hold to talk", "Send"].map((label) => {
+    ["Attach file", "Message Chief", "Hold to talk", "Send"].map((label) => {
       const element = composerBar.querySelector<HTMLElement>(`[aria-label="${label}"]`);
       if (!element) throw new Error(`Missing composer control: ${label}`);
       const box = element.getBoundingClientRect();
@@ -486,7 +486,7 @@ test("a snoozed bot leaves the list until it is unsnoozed", async ({ page }, tes
   await page.waitForURL(/\/app\/[^/]+$/);
 
   const sidebar = page.locator("aside").first();
-  const bot = sidebar.getByRole("button", { name: /^Rakazo/ });
+  const bot = sidebar.getByRole("button", { name: /^Chief/ });
 
   await bot.click({ button: "right" });
   await page.getByRole("menuitem", { name: "Snooze", exact: true }).hover();
@@ -505,7 +505,7 @@ test("a snoozed bot leaves the list until it is unsnoozed", async ({ page }, tes
   await shelf.click();
   await captureScreenshot(page, testInfo, "snoozed-shelf");
   // Shown on hover or keyboard focus.
-  await sidebar.getByRole("button", { name: "Unsnooze Rakazo" }).focus();
+  await sidebar.getByRole("button", { name: "Unsnooze Chief" }).focus();
   await page.keyboard.press("Enter");
   await expect(bot).toBeVisible();
   await expect(shelf).toHaveCount(0);

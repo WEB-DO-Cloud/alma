@@ -19,11 +19,11 @@ ${props.detail}
 
 ${props.caution}
 
-[Build ${props.name} from source](${github}) · [Try Rakazo](${app})
+[Build ${props.name} from source](${github}) · [Try ALMA](${app})
 
 ## Mac benchmarks
 
-| Measurement | BloodBot | ExactBot | Electron |
+| Measurement | BloodBot | Exact | Electron |
 | --- | ---: | ---: | ---: |
 ${benchmarks.map((row) => `| ${row.join(" | ")} |`).join("\n")}
 

@@ -25,6 +25,10 @@ import {
   canonicalSecretValue,
   normalizeSecretDestination,
 } from "../bot-secret-destination.js";
+import {
+  findOrganizationVaultCredential,
+  usableOrganizationVaultCredentials,
+} from "./organization-vault-credentials.js";
 import type { BotSecretScope, VaultItemBots } from "./vault-access.js";
 import {
   alsoOnField,
@@ -50,9 +54,18 @@ export async function findBotSecret(prisma: PrismaClient, scope: BotSecretScope,
     where: { ...(await vaultFields(prisma, scope)), name },
     select: { ...metadata, id: true, alsoOn: true },
   });
-  if (!row) return null;
-  if (await hiddenFromBot(prisma, scope, name)) return { hidden: true as const };
-  return { id: row.id, destination: normalizeSecretDestination(row), alsoOn: row.alsoOn ?? [] };
+  if (row) {
+    if (await hiddenFromBot(prisma, scope, name)) return { hidden: true as const };
+    return { id: row.id, destination: normalizeSecretDestination(row), alsoOn: row.alsoOn ?? [] };
+  }
+  const shared = await findOrganizationVaultCredential(prisma, scope, name);
+  if (!shared) return null;
+  if ("hidden" in shared) return { hidden: true as const };
+  return {
+    id: shared.id,
+    destination: normalizeSecretDestination(shared),
+    alsoOn: [] as string[],
+  };
 }
 
 export async function findSiteLogins(prisma: PrismaClient, scope: BotSecretScope, origin: string) {
@@ -98,26 +111,48 @@ export async function listBotSecrets(
   secretStore: Pick<SecretStore, "load">,
   scope: BotSecretScope,
 ) {
-  const rows = await prisma.vaultCredential.findMany({
+  const memberRows = await prisma.vaultCredential.findMany({
     where: await usableVaultFields(prisma, scope),
     select: { ...metadata, ...labels, ...vaultRow, alsoOn: true },
     orderBy: { name: "asc" },
   });
+  const memberNames = new Set(
+    (
+      await prisma.vaultCredential.findMany({
+        where: await vaultFields(prisma, scope),
+        select: { name: true },
+      })
+    ).map((row) => row.name),
+  );
+  const sharedRows = (await usableOrganizationVaultCredentials(prisma, scope)).filter(
+    (row) => !memberNames.has(row.name),
+  );
+  const rows = [
+    ...memberRows.map((row) => ({ ...row, organizationId: undefined as string | undefined })),
+    ...sharedRows.map((row) => ({
+      name: row.name,
+      origin: row.origin,
+      auth: row.auth,
+      title: row.title,
+      note: row.note,
+      id: row.id,
+      userId: scope.userId,
+      spaceId: null as string | null,
+      organizationId: row.organizationId,
+      ciphertext: row.ciphertext,
+      alsoOn: [] as string[],
+    })),
+  ].sort((left, right) => left.name.localeCompare(right.name));
   // Each preview may be a remote store read: a full Vault reads a few at a time.
   return mapConcurrent(
     rows,
     VAULT_UNLOCK_CONCURRENCY,
-    async ({ id, userId, spaceId, ciphertext, title, note, alsoOn, ...row }) => {
+    async ({ id, userId, spaceId, organizationId, ciphertext, title, note, alsoOn, ...row }) => {
       // Opened once for the preview and the provider listing.
       let opened: Promise<string> | undefined;
-      const read = () =>
-        (opened ??= openVaultValue(prisma, secretStore, { id, userId, spaceId, ciphertext }));
-      const preview = await itemPreview(
-        prisma,
-        secretStore,
-        { id, userId, spaceId, ciphertext, auth: row.auth },
-        read,
-      );
+      const sealed = { id, userId, spaceId, organizationId, ciphertext };
+      const read = () => (opened ??= openVaultValue(prisma, secretStore, sealed));
+      const preview = await itemPreview(prisma, secretStore, { ...sealed, auth: row.auth }, read);
       const view = botSecretToolView({ name: row.name, origin: row.origin, auth: row.auth });
       return {
         ...view,

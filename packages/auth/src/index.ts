@@ -6,7 +6,6 @@ import type {
 } from "@rakazo/adapter-kit";
 import {
   AnalyticsVisitorId,
-  EXACT_SIGN_IN_CALLBACK_URL,
   LAST_SIGN_IN_COOKIE,
   PartnerClickId,
   SignupAttribution,
@@ -85,6 +84,12 @@ import {
 import { socialCallbackProtection } from "./social-callback-protection.js";
 import type { TokenKey } from "./token-storage.js";
 import { encryptStoredOAuthTokens, openIdToken, sealIdToken } from "./token-storage.js";
+import {
+  APP_SCHEME_ORIGIN,
+  buildTrustedOrigins,
+  EXACT_SCHEME_ORIGIN,
+  validDesktopReturn,
+} from "./trusted-origins.js";
 import { CODE_SIGN_IN_PATH, SEND_SIGN_IN_CODE_PATH, unprovenAddress } from "./unproven-address.js";
 
 export { hashPassword, verifyPassword } from "better-auth/crypto";
@@ -116,6 +121,8 @@ export { authRateLimitOptions } from "./rate-limit.js";
 export { referralEmail } from "./referral-email.js";
 export type { SocialAuthConfig } from "./social.js";
 export { publicSignInProviders, socialAuthFromFields } from "./social.js";
+export type { TrustedOriginsInput } from "./trusted-origins.js";
+export { buildTrustedOrigins } from "./trusted-origins.js";
 export { unprovenAddressRecord } from "./unproven-address.js";
 export { welcomeEmail } from "./welcome-email.js";
 export { emailLocale, passwordResetEmail, signInCodeEmail, verificationEmail };
@@ -170,7 +177,7 @@ export const SIGN_IN_CODE_EXPIRES_IN_SECONDS = 10 * 60;
 
 /**
  * The email OTP plugin also exposes OTP email verification, password reset and
- * email change. Rakazo uses links for those, so only sign-in codes stay open.
+ * email change. ALMA uses links for those, so only sign-in codes stay open.
  */
 function isUnusedEmailCodePath(path: string, body: { type?: unknown } | undefined): boolean {
   if (path === SEND_SIGN_IN_CODE_PATH) return body?.type !== "sign-in";
@@ -251,7 +258,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     returned: false,
   } as const;
   const auth = betterAuth({
-    appName: "Rakazo",
+    appName: "ALMA",
     logger: env.logger,
     secret: env.secret,
     baseURL: env.baseURL,
@@ -519,6 +526,30 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
     ],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // A bare custom scheme in Better Auth also matches arbitrary authorities.
+        // Require the exact app origin and registered return targets.
+        const origin = ctx.headers?.get("origin");
+        if (origin && /^(alma|rakazo):/i.test(origin) && origin !== APP_SCHEME_ORIGIN) {
+          throw new APIError("FORBIDDEN", { code: "INVALID_ORIGIN", message: "Invalid origin" });
+        }
+        for (const field of [
+          "callbackURL",
+          "errorCallbackURL",
+          "newUserCallbackURL",
+          "redirectTo",
+        ]) {
+          for (const value of [ctx.body?.[field], ctx.query?.[field]]) {
+            if (
+              typeof value === "string" &&
+              /^(alma|rakazo):/i.test(value.trim()) &&
+              value !== "alma://sign-in" &&
+              value !== "alma://account" &&
+              !(field === "callbackURL" && validDesktopReturn(value, env.webOrigin))
+            ) {
+              throw new APIError("FORBIDDEN", { message: "Invalid native callback" });
+            }
+          }
+        }
         const providerId = requestProviderId(ctx);
         if (
           (ctx.path === "/sign-in/social" || ctx.path === "/link-social") &&
@@ -680,7 +711,7 @@ export function createAuth(prisma: PrismaClient, env: AuthEnv) {
               internalAdapter: {
                 ...ctx.context.internalAdapter,
                 // Better Auth drops an unverified account's logins and sessions when a
-                // code proves the mailbox; credentials Rakazo stores elsewhere go too.
+                // code proves the mailbox; credentials ALMA stores elsewhere go too.
                 ...(ctx.path === CODE_SIGN_IN_PATH
                   ? {
                       updateUser: async (...args: Parameters<typeof updateUser>) => {
@@ -1088,74 +1119,6 @@ function withoutToken(session: unknown): unknown {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
-}
-
-export interface TrustedOriginsInput {
-  /** Trusted along with their localhost↔127.0.0.1 twins. */
-  origins: string[];
-  /** Trusted exactly as given. */
-  extraOrigins?: string[];
-  /**
-   * For matching a request's Origin header: also trust each origin's normalized form and its
-   * [::1] twin, and leave out empty values and the app scheme, which that check accepts first.
-   */
-  requestOrigins?: boolean;
-}
-
-/** The one trusted-origin list, for Better Auth and the API's request origin check. */
-export function buildTrustedOrigins({
-  origins,
-  extraOrigins = [],
-  requestOrigins = false,
-}: TrustedOriginsInput): string[] {
-  const listed = requestOrigins
-    ? origins.filter((origin) => origin && origin !== APP_SCHEME_ORIGIN)
-    : origins;
-  const variants = listed.flatMap(requestOrigins ? requestOriginVariants : loopbackTwinOrigins);
-  return [...new Set([...listed, ...extraOrigins, ...variants])];
-}
-
-const APP_SCHEME_ORIGIN = "rakazo://";
-const EXACT_SCHEME_ORIGIN = `${new URL(EXACT_SIGN_IN_CALLBACK_URL).protocol}//`;
-
-function requestOriginVariants(origin: string): string[] {
-  const variants = loopbackTwinOrigins(origin);
-  try {
-    const url = new URL(origin);
-    if (url.protocol === "http:" || url.protocol === "https:") {
-      variants.push(url.origin);
-    }
-    if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
-      const v6 = new URL(origin);
-      v6.hostname = "[::1]";
-      variants.push(v6.origin);
-    }
-  } catch {
-    return variants;
-  }
-  return variants;
-}
-
-function isLoopbackHost(host: string): boolean {
-  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
-}
-
-/** Same-scheme/port localhost and 127.0.0.1 variants when `origin` is loopback. */
-function loopbackTwinOrigins(origin: string): string[] {
-  try {
-    const url = new URL(origin);
-    if (!isLoopbackHost(url.hostname)) return [];
-    const twins: string[] = [];
-    for (const host of ["localhost", "127.0.0.1"] as const) {
-      if (host === url.hostname) continue;
-      const twin = new URL(origin);
-      twin.hostname = host;
-      twins.push(twin.origin);
-    }
-    return twins;
-  } catch {
-    return [];
-  }
 }
 
 /**

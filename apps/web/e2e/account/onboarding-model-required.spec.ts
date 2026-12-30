@@ -33,7 +33,7 @@ test("onboarding cannot continue with an empty or failed model catalog", async (
     await expect(page.getByRole("heading", { name: "Connect a model" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeDisabled();
     await expect(page.getByRole("heading", { name: "Create your first bot" })).toHaveCount(0);
-    await expect(page.getByRole("combobox", { name: "Message Rakazo" })).toHaveCount(0);
+    await expect(page.getByRole("combobox", { name: "Message Chief" })).toHaveCount(0);
   }
 });
 
@@ -129,7 +129,7 @@ test("a rejected key can be skipped with starter credits", async ({ page }, test
   await page.getByRole("button", { name: "OpenAI API", exact: true }).click();
   await page.getByLabel("API key", { exact: true }).fill("fixture-key");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
-  const fallback = page.getByRole("button", { name: "Try with Rakazo credits" });
+  const fallback = page.getByRole("button", { name: "Try with ALMA credits" });
   await expect(fallback).toBeVisible();
   await captureScreenshot(page, testInfo, "starter-credit-recovery");
   await fallback.click();

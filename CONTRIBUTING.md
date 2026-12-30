@@ -1,6 +1,6 @@
-# Contributing to Rakazo
+# Contributing to ALMA
 
-Thanks for helping improve Rakazo. Keep changes focused and testable.
+Thanks for helping improve ALMA. Keep changes focused and testable.
 
 ## Run locally
 
@@ -131,8 +131,8 @@ capability config, fixtures, logs, or snapshots; use the encrypted secret store 
 
 ## Contact
 
-| Address                                           | Use for                                               |
-| ------------------------------------------------- | ----------------------------------------------------- |
-| [security@rakazo.com](mailto:security@rakazo.com) | Vulnerabilities only — see [SECURITY.md](SECURITY.md) |
-| [support@rakazo.com](mailto:support@rakazo.com)   | User and support questions                            |
-| [elie@rakazo.com](mailto:elie@rakazo.com)         | Maintainer                                            |
+| Address                                               | Use for                                               |
+| ----------------------------------------------------- | ----------------------------------------------------- |
+| [security@alma.invalid](mailto:security@alma.invalid) | Vulnerabilities only — see [SECURITY.md](SECURITY.md) |
+| [support@alma.invalid](mailto:support@alma.invalid)   | User and support questions                            |
+| [elie@alma.invalid](mailto:elie@alma.invalid)         | Maintainer                                            |

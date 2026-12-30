@@ -1,5 +1,5 @@
-appId: com.rakazo.app
-name: Rakazo organizations
+appId: do.alma.app
+name: ALMA organizations
 tags:
   - screenshots
 ---
@@ -8,7 +8,7 @@ tags:
     permissions:
       notifications: deny
 - extendedWaitUntil:
-    visible: "Create your account|Pixel Launcher isn't responding"
+    visible: "Sign up for ALMA|Pixel Launcher isn't responding"
     timeout: 30000
 - runFlow:
     when:
@@ -16,7 +16,7 @@ tags:
     commands:
       - tapOn: "Close app"
 - extendedWaitUntil:
-    visible: "Create your account"
+    visible: "Sign up for ALMA"
     timeout: 30000
 - tapOn: "Sign in"
 - runFlow: helpers/server.yaml
@@ -33,7 +33,7 @@ tags:
     visible: "Researcher"
     timeout: 30000
 
-- openLink: "rakazo:///account"
+- openLink: "alma:///account"
 - scrollUntilVisible:
     element: "Organization"
     direction: DOWN
@@ -94,7 +94,7 @@ tags:
     timeout: 15000
 
 # Deleting Work leaves the fixture with its one organization again.
-- openLink: "rakazo:///account"
+- openLink: "alma:///account"
 - extendedWaitUntil:
     visible: "Organization"
     timeout: 10000

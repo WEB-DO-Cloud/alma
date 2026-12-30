@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { MobileSnapshot } from "../../lib/api/mobile-types";
 import { errorText } from "../../lib/api/user-error";
-import { useWebCheckout } from "../../lib/billing/store-billing";
 import { computerHoursOutCopy, runErrorActionLabel } from "../../lib/cards/run-error-presentation";
 import { openModelSettings } from "../../lib/models/model-settings";
 import { useModelSignIn } from "../../lib/models/model-sign-in";
@@ -26,7 +25,6 @@ export function useThreadRunError(
 ) {
   const { botId } = thread;
   const router = useRouter();
-  const webCheckout = useWebCheckout();
   const [detailsOpen, setDetailsOpen] = useState(false);
   // Hide the old failure while the live retry signal refreshes the thread.
   const [retriedRunId, setRetriedRunId] = useState<string | null>(null);
@@ -56,7 +54,7 @@ export function useThreadRunError(
   const summary = signIn.summary ?? hoursOut?.summary;
   const normalizedRunError = classified && summary ? { ...classified, summary } : classified;
   const label = needsPlan
-    ? billing?.canManage && webCheckout
+    ? billing?.canManage
       ? (hoursOut?.action ?? null)
       : null
     : normalizedRunError && !signIn.renewed

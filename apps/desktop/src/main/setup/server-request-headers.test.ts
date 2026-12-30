@@ -38,7 +38,8 @@ describe("server header hook", () => {
           webContentsId: frame ? 7 : -1,
           frame: frame ? { url: frame } : undefined,
           requestHeaders: {
-            "Sec-Rakazo-Native-Device": "1",
+            "Sec-ALMA-Native-Device": "1",
+            "Sec-Rakazo-Native-Device": "forged",
             ...(origin ? { Origin: origin } : {}),
           },
         },

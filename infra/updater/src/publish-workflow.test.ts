@@ -31,7 +31,33 @@ interface WorkflowJob {
   concurrency?: { group: string; queue?: string; "cancel-in-progress": boolean };
 }
 
-const workflow = parse(workflowText) as {
+// Assert remaining live holds independently, then exercise any preserved guards
+// as a fixture. A commented condition must never be mistaken for a live hold.
+const ciText = readFileSync(path.join(workflowsDir, "ci.yml"), "utf8");
+function stagedConditions(text: string) {
+  return text.replace(
+    /^ {4}if: \$\{\{ false \}\}\n {4}# if: ([^\n]+(?:\n {4}# {3}[^\n]+)*)/gm,
+    (_, guard: string) => `    if: ${guard.replace(/^ {4}# /gm, "    ")}`,
+  );
+}
+it("keeps production and OTA on hold", () => {
+  const live = parse(ciText);
+  for (const job of [
+    "production-image",
+    "publish-mobile-update",
+    "deploy-production",
+    "deployment-blocked",
+  ]) {
+    expect(live.jobs[job].if).toBe("$" + "{{ false }}");
+  }
+});
+it("publishes server images from the live workflow", () => {
+  const live = parse(workflowText);
+  for (const job of ["check", "build", "build-depot", "publish"]) {
+    expect(live.jobs[job].if).not.toBe("$" + "{{ false }}");
+  }
+});
+const workflow = parse(stagedConditions(workflowText)) as {
   concurrency: { group: string; "cancel-in-progress": string };
   on: Record<string, { branches?: string[]; tags?: string[] } | null>;
   jobs: {
@@ -42,7 +68,7 @@ const workflow = parse(workflowText) as {
     publish: WorkflowJob;
   };
 };
-const ci = parse(readFileSync(path.join(workflowsDir, "ci.yml"), "utf8")) as {
+const ci = parse(stagedConditions(ciText)) as {
   concurrency: { group: string; "cancel-in-progress": string };
   jobs: Record<string, WorkflowJob>;
 };
@@ -163,7 +189,7 @@ describe("server image publish workflow", () => {
   });
 
   it("gates production on tests and the scanned AMD64 app independently of multi-arch publication", () => {
-    expect(workflow.on.push).toEqual({ tags: ["v*"] });
+    expect(workflow.on.push).toEqual({ branches: ["main"], tags: ["v*"] });
     expect(workflow.on).toHaveProperty("workflow_dispatch");
     expect(workflow.on.schedule).toEqual([{ cron: "37 */2 * * *" }]);
     expect(workflow.jobs.check.if).toBe("github.event_name != 'pull_request'");
@@ -202,12 +228,9 @@ describe("server image publish workflow", () => {
       expect(job?.concurrency?.queue).toBe("max");
       expect(job?.concurrency?.["cancel-in-progress"]).toBe(false);
     }
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal GitHub Actions expression
-    expect(workflow.jobs["build-depot"].concurrency?.group).toBe(
-      "publish-image-${{ matrix.name }}",
-    );
-    // biome-ignore lint/suspicious/noTemplateCurlyInString: literal GitHub Actions expression
-    expect(workflow.jobs.publish.concurrency?.group).toBe("publish-image-${{ matrix.name }}");
+    const imageGroup = `publish-image-\${{ matrix.name }}`;
+    expect(workflow.jobs["build-depot"].concurrency?.group).toBe(imageGroup);
+    expect(workflow.jobs.publish.concurrency?.group).toBe(imageGroup);
   });
 
   it("sends the tested commit to the production launcher even when main moves", () => {

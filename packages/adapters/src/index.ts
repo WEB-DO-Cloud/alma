@@ -192,6 +192,8 @@ export {
 export * from "./messaging/team-chat/team-chat-judge.js";
 export { renderTeamChatEngagementPrompt } from "./messaging/team-chat/team-chat-judge.prompt.js";
 export * from "./messaging/team-chat/team-chat-messaging.js";
+export * from "./messaging/whatsapp-business-installations.js";
+export * from "./messaging/whatsapp-linked-installations.js";
 export { approvedModelCreditOffering, modelCreditOfferings } from "./model-credits/offerings.js";
 export {
   approvedModelCreditCatalogEntry,
@@ -241,6 +243,7 @@ export {
   PhoneCallService,
 } from "./phone-calls/phone-call-service.js";
 export { configuredPhoneCalls } from "./phone-calls/telephony-provider.js";
+export * from "./privacy/privacy-gateway.js";
 export { AppStoreBillingProvider } from "./providers/billing/app-store/app-store-billing.js";
 export { AppStoreEmulator } from "./providers/billing/app-store/app-store-emulator.js";
 export { configuredBillingProviders } from "./providers/billing/configured.js";
@@ -381,17 +384,20 @@ export {
   LoginAlreadySavedError,
   listBotSecretMetadata,
   listBotSecrets,
+  listOrganizationVaultCredentials,
   listVaultItems,
   loginCodeClaim,
   newVaultItemName,
   normalizeSecretDestination,
   pageUrlOrigin,
   relabelVaultItem,
+  removeOrganizationVaultCredential,
   resolveLoginFill,
   revealBotSecret,
   SAVED_LOGIN_UNREADABLE,
   SPACE_VAULT_NOT_IN_USE,
   SpaceVaultNotInUseError,
+  saveOrganizationVaultCredential,
   storeBotSecret,
   UNKNOWN_BOTS,
   UNSUPPORTED_ACCESS,

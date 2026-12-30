@@ -76,7 +76,7 @@ internal object IncomingCalls {
       .setContentIntent(open).setOngoing(Build.VERSION.SDK_INT >= 26).setOnlyAlertOnce(true)
     if (Build.VERSION.SDK_INT >= 26) builder.setTimeoutAfter(maxOf(1, expiry(call) - System.currentTimeMillis()))
     if (Build.VERSION.SDK_INT >= 31) builder.setStyle(Notification.CallStyle.forIncomingCall(
-      Person.Builder().setName(call.optString("botName", "Rakazo")).setImportant(true).build(), decline, answer))
+      Person.Builder().setName(call.optString("botName", "ALMA")).setImportant(true).build(), decline, answer))
     else {
       builder.addAction(Notification.Action.Builder(null, copy.getString(R.string.rakazo_call_decline), decline).build())
       builder.addAction(Notification.Action.Builder(null, copy.getString(R.string.rakazo_call_answer), answer).build())
@@ -146,7 +146,7 @@ internal object IncomingCalls {
         val custom = runCatching { JSONObject(headers) }.getOrDefault(JSONObject())
         for (key in custom.keys()) connection.setRequestProperty(key, custom.getString(key))
         connection.setRequestProperty("Authorization", "Bearer $token")
-        connection.setRequestProperty("Origin", "rakazo://")
+        connection.setRequestProperty("Origin", "alma://")
         connection.setRequestProperty("Content-Type", "application/json")
         try {
           connection.outputStream.use { it.write(JSONObject().put("json", JSONObject().put("callId", call.getString("callId"))).toString().toByteArray()) }

@@ -64,14 +64,14 @@ describe("mobile live voice client", () => {
   it("builds a wss URL with space and language params", () => {
     expect(
       liveVoiceWsUrl({
-        apiBase: "https://app.rakazo.com/",
+        apiBase: "https://app.alma.invalid/",
         botId: "bot-1",
         callId: "call-1",
         spaceId: "space-1",
         language: "en-US",
       }),
     ).toBe(
-      "wss://app.rakazo.com/api/voice/live?botId=bot-1&callId=call-1&spaceId=space-1&language=en-US",
+      "wss://app.alma.invalid/api/voice/live?botId=bot-1&callId=call-1&spaceId=space-1&language=en-US",
     );
   });
 
@@ -150,7 +150,7 @@ describe("mobile live voice client", () => {
         botId: "bot-1",
         callId: "call-1",
         requestContext: {
-          apiBase: "https://app.rakazo.com",
+          apiBase: "https://app.alma.invalid",
           headers: {
             authorization: "Bearer tok-123",
             "x-rakazo-space-id": "space-1",
@@ -181,7 +181,7 @@ describe("mobile live voice client", () => {
 
     await vi.waitFor(() => expect(capturedHeaders).toBeDefined());
     expect(capturedHeaders).toMatchObject({
-      origin: "rakazo://",
+      origin: "alma://",
       authorization: "Bearer tok-123",
       "x-rakazo-space-id": "space-1",
     });
@@ -306,7 +306,7 @@ describe("mobile live voice client", () => {
         }),
       ).toEqual({
         ...proxyHeaders,
-        origin: "rakazo://",
+        origin: "alma://",
         authorization: "Bearer tok-123",
         "x-rakazo-space-id": "space-1",
       });
@@ -316,7 +316,7 @@ describe("mobile live voice client", () => {
           authorization: "Bearer tok-other",
         }),
       ).toEqual({
-        origin: "rakazo://",
+        origin: "alma://",
         authorization: "Bearer tok-other",
       });
     } finally {
@@ -334,7 +334,7 @@ describe("mobile live voice client", () => {
       {
         botId: "bot-1",
         callId: "call-1",
-        requestContext: { apiBase: "https://app.rakazo.com", headers: {} },
+        requestContext: { apiBase: "https://app.alma.invalid", headers: {} },
         isActive: () => true,
         isMuted: () => false,
         onUpdate: vi.fn(),
@@ -613,7 +613,7 @@ describe("mobile live voice client", () => {
       {
         botId: "bot-1",
         callId: "call-1",
-        requestContext: { apiBase: "https://app.rakazo.com", headers: {} },
+        requestContext: { apiBase: "https://app.alma.invalid", headers: {} },
         isActive: () => true,
         isMuted: () => false,
         onUpdate: vi.fn(),
@@ -642,7 +642,7 @@ describe("mobile live voice client", () => {
       {
         botId: "bot-1",
         callId: "call-2",
-        requestContext: { apiBase: "https://app.rakazo.com", headers: {} },
+        requestContext: { apiBase: "https://app.alma.invalid", headers: {} },
         isActive: () => true,
         isMuted: () => false,
         onUpdate: vi.fn(),
@@ -686,7 +686,7 @@ describe("mobile live voice client", () => {
         {
           botId: "bot-1",
           callId: "call-1",
-          requestContext: { apiBase: "https://app.rakazo.com", headers: {} },
+          requestContext: { apiBase: "https://app.alma.invalid", headers: {} },
           isActive: () => true,
           isMuted: () => false,
           onUpdate: (patch) => updates.push(patch),

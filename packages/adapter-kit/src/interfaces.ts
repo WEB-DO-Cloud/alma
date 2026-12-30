@@ -581,7 +581,7 @@ export interface RemoteDiskProvider {
     context: AdapterContext,
     options?: HomeExportOptions,
   ): AsyncIterable<PortableFile>;
-  /** Lists disks created by Rakazo so the worker reconciler can sweep orphaned disks. */
+  /** Lists disks created by ALMA so the worker reconciler can sweep orphaned disks. */
   listOwnedDiskIds?(context: AdapterContext): AsyncIterable<{ diskId: string; createdAt?: Date }>;
 }
 
@@ -835,6 +835,37 @@ export interface MessagingSurface {
   onInbound(sink: (event: MessagingInboundEvent) => Promise<void>): void;
   sendToThread(
     request: MessagingSendRequest,
+    context: AdapterContext,
+  ): Promise<MessagingSendResult>;
+  listWhatsAppChats?(
+    request: { installationId: string; limit: number },
+    context: AdapterContext,
+  ): Promise<{
+    chats: Array<{
+      phone: string;
+      name: string;
+      preview: string;
+      at: string | null;
+      unread: number;
+    }>;
+  }>;
+  readWhatsAppChat?(
+    request: { installationId: string; chat: string; limit: number },
+    context: AdapterContext,
+  ): Promise<{
+    phone: string;
+    name: string;
+    messages: Array<{ id: string; text: string; at: string; fromMe: boolean }>;
+  }>;
+  /** Approved WhatsApp send. Draft-only still blocks automatic replies. */
+  sendApprovedWhatsApp?(
+    request: {
+      provider: string;
+      address: string;
+      body: string;
+      idempotencyKey: string;
+      threadId?: string;
+    },
     context: AdapterContext,
   ): Promise<MessagingSendResult>;
   /** Resolve (or create) the 1:1 thread for a provider address. */

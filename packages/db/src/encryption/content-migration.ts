@@ -34,6 +34,7 @@ interface TableSpec {
     | "meetingSession"
     | "phoneCall"
     | "nativeCalendarRequest"
+    | "boardSuggestion"
     | "routineItem"
     | "pageReaderState"
     | "collectionRecord"

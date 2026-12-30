@@ -82,7 +82,7 @@ export async function probeApiBase(
       fetchImpl(`${parsed.url}/rpc/health`, {
         method: "POST",
         ...(Object.keys(headers).length ? { redirect: "error" as const } : {}),
-        headers: { ...headers, "content-type": "application/json", origin: "rakazo://" },
+        headers: { ...headers, "content-type": "application/json", origin: "alma://" },
         body: JSON.stringify({ json: {} }),
         signal: controller.signal,
       }),
@@ -91,10 +91,7 @@ export async function probeApiBase(
     );
     if (!res.ok) {
       cancelResponseBody(res);
-      if (res.status === 502 || res.status === 503 || res.status === 504) {
-        return { ok: false, error: t`The proxy at this address could not reach your computer` };
-      }
-      return { ok: false, error: t`That URL did not look like a Rakazo server` };
+      return { ok: false, error: t`That URL did not look like an ALMA server` };
     }
     let body: HealthResponse;
     try {
@@ -108,7 +105,7 @@ export async function probeApiBase(
       body = {};
     }
     if (body.error || body.json?.ok !== true) {
-      return { ok: false, error: t`That URL did not look like a Rakazo server` };
+      return { ok: false, error: t`That URL did not look like an ALMA server` };
     }
     return parsed;
   } catch {

@@ -162,7 +162,7 @@ export const PRICING_COMPARISON = {
       },
     })),
   ],
-  /** Most important first: what sets Rakazo apart, then the limits. */
+  /** Most important first: what sets ALMA apart, then the limits. */
   rows: [
     {
       feature: "Included credits",
@@ -228,10 +228,10 @@ ${plan.price}${plan.note ? ` (${plan.note})` : ""}
 
 ${plan.features.map((feature) => `- ${feature}`).join("\n")}
 
-[${plan.action.label}](${new URL(plan.action.href, "https://rakazo.com").href})`;
+[${plan.action.label}](${new URL(plan.action.href, "https://alma.invalid").href})`;
 }
 
-export const PRICING_MARKDOWN = `# Rakazo pricing
+export const PRICING_MARKDOWN = `# ALMA pricing
 
 ${[...PRICING_PLANS, CREDITS_PLAN].map(planMarkdown).join("\n\n")}
 

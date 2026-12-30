@@ -315,7 +315,7 @@ export interface RakazoDesktop {
   };
   /** Absent on older desktop releases. */
   server?: {
-    /** Opens the desktop setup window to pick another Rakazo server. */
+    /** Opens the desktop setup window to pick another ALMA server. */
     change: () => Promise<void>;
     /** Origins of the other servers this app has used, most recent first. Absent on older releases. */
     saved?: () => Promise<string[]>;
@@ -351,8 +351,8 @@ export interface RakazoDesktop {
     /** Empties that jar, cache included, so the next sign-in looks like a first visit. */
     clear: (serverId: string) => Promise<void>;
     /**
-     * Opens the MCP sign-in in the user's default browser, returning via `rakazo://mcp-oauth`
-     * or a temporary loopback listener. Absent where `rakazo://` links do not return to this
+     * Opens the MCP sign-in in the user's default browser, returning via `alma://mcp-oauth`
+     * or a temporary loopback listener. Absent where `alma://` links do not return to this
      * app or on older desktop releases, which sign in through an in-app popup.
      */
     open?: (serverId: string, authorizationUrl: string, sessionId: string) => Promise<void>;
@@ -394,8 +394,8 @@ export interface RakazoDesktop {
   };
   /**
    * Single sign-on through the user's browser, where an identity provider's passkey prompt can
-   * complete: the in-app popup cannot serve a passkey for a domain other than Rakazo's own.
-   * Absent when the app is not the default handler for rakazo:// links.
+   * complete: the in-app popup cannot serve a passkey for a domain other than ALMA's own.
+   * Absent when the app is not the default handler for alma:// links.
    */
   sso?: {
     /**
@@ -415,7 +415,7 @@ export interface RakazoDesktop {
 }
 
 /**
- * How the desktop app was pointed at a Rakazo server during first-run setup.
+ * How the desktop app was pointed at a ALMA server during first-run setup.
  * `new` is the Docker Compose stack this app installs and runs on the same computer.
  */
 export type DesktopInstanceMode = "new" | "existing";
@@ -429,7 +429,7 @@ export interface DesktopSetup {
 
 export interface DesktopSetupState {
   defaultLocalUrl: string;
-  /** Hosted Rakazo origin, saved as an `existing` server when chosen. */
+  /** Hosted ALMA origin, saved as an `existing` server when chosen. */
   cloudUrl: string;
   saved: DesktopSetup | null;
   /** Present when a saved or newly selected server could not be reopened. */

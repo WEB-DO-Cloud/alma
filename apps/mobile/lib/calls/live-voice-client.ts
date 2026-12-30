@@ -403,7 +403,7 @@ export function startMobileLiveVoiceSession(
     const spaceId = host.requestContext.headers["x-rakazo-space-id"];
     const headers: Record<string, string> = {
       ...serverHeaders(host.requestContext.apiBase),
-      origin: "rakazo://",
+      origin: "alma://",
       ...host.requestContext.headers,
     };
 

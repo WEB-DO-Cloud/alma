@@ -30,15 +30,10 @@ export function useSettingsSearch(
         if (showServerAdmin) add(t`Server admin`, t`Set up admin`);
         add(t`Appearance`, t`Theme`, t`Dark mode`);
         add(t`Sidebar density`, t`Compact`, t`Comfortable`);
-        if (desktop?.appIcon) add(t`App icon`);
-        add(t`Bot style`, t`Avatar`);
         add(t`Language`);
         add(t`Timezone`);
         add(t`Chat`);
         add(t`Send with Enter`);
-        add(t`Model picker in chat`);
-        add(t`Short replies in new chats`, t`Short texts`);
-        add(t`Stream replies`);
         add(t`Show tool activity and thinking`);
         add(t`Load web images automatically`);
         if (desktop) add(t`Notifications`, t`Notification sounds`);

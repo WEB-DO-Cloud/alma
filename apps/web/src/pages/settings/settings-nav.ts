@@ -31,6 +31,26 @@ export type SettingsNavItem = {
   keywords?: string[];
 };
 
+/** Standard ALMA clients hide these sections; deep links fall back to General. */
+const HIDDEN_SETTINGS_NAV = [
+  "models",
+  "memory",
+  "voice",
+  "labs",
+  "confirmations",
+  "usage",
+] as const;
+
+const HIDDEN_SETTINGS_LINKS = ["models", "memory", "voice", "confirmations", "usage"] as const;
+
+export function isHiddenSettingsNav(id: string): boolean {
+  return (HIDDEN_SETTINGS_NAV as readonly string[]).includes(id);
+}
+
+export function isHiddenSettingsSection(id: string): boolean {
+  return (HIDDEN_SETTINGS_LINKS as readonly string[]).includes(id);
+}
+
 /** The settings sections this deployment offers, in nav order; a Space's own page opens from Spaces. */
 export function useSettingsNavItems(available: {
   messaging: boolean;

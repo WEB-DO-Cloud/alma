@@ -75,7 +75,7 @@ function withCaller(
       };
     }
     return c.json(answer.body, answer.status as 400, {
-      ...(answer.status === 401 ? { "www-authenticate": 'Bearer realm="rakazo"' } : {}),
+      ...(answer.status === 401 ? { "www-authenticate": 'Bearer realm="ALMA"' } : {}),
       ...(answer.retryAfterSeconds ? { "retry-after": String(answer.retryAfterSeconds) } : {}),
     });
   };

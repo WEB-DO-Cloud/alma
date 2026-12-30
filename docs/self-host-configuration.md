@@ -1,6 +1,6 @@
 # Configuration
 
-Rakazo reads its settings from environment variables, normally kept in the `.env` file next to
+ALMA reads its settings from environment variables, normally kept in the `.env` file next to
 the Compose file.
 
 ## Where settings live
@@ -47,7 +47,6 @@ WAKEUP_DRIVER=graphile
 SANDBOX_IDLE_MS=600000    # pause or stop after 10 minutes idle; 0 disables idle sleep
 # Set 0 when self-hosting with Docker, where an idle computer costs nothing, to keep long-running apps and sessions up.
 # E2B, CreateOS and Boat still apply their own timeouts.
-# ROUTINE_SANDBOX_IDLE_MS=60000 # shorter wait after a routine that woke the computer; minimum 30000, never longer than SANDBOX_IDLE_MS
 COMPUTER_MAX_ACTIVE_MS=7200000 # Passive uptime cap for billed computers. Minimum 60000. Set 0 to disable.
 # COMPUTER_BACKGROUND_WORK_MAX_ACTIVE_MS=7200000 # Background work window from the latest foreground activity. See the sandbox provider guide.
 COMPUTER_MAX_ACTIVE_UNBILLED_MS=0 # uptime cap for providers that do not bill while running (Docker, Kubernetes, Incus); minimum 60000; 0 (default) disables; needs SANDBOX_IDLE_MS on
@@ -80,7 +79,7 @@ retries let long turns survive brief provider failures.
 Model timeouts are configurable in milliseconds. Invalid or out-of-range values retain their
 defaults. Longer timeouts can help when several bots share a local inference server that queues
 requests. For `RAKAZO_LOCAL_MODELS` servers and compatible model connections added in the app,
-these settings are the only limits Rakazo applies, and a stream that is cut off names why in the
+these settings are the only limits ALMA applies, and a stream that is cut off names why in the
 run's error details, such as `terminated (other side closed)`. Built-in providers still drop a
 response after 5 minutes without data, and a proxy or load balancer in between may cut off a
 silent stream sooner.
@@ -92,14 +91,14 @@ silent stream sooner.
   Once headers arrive, this deadline no longer limits the response body.
   Bedrock and some routed models use their own client timeouts.
 - `MODEL_STREAM_IDLE_TIMEOUT_MS` (default `180000`, range `0`–`2147483647`) bounds how long
-  a started response may remain silent. Set it to `0` to disable Rakazo's inactivity watchdog.
+  a started response may remain silent. Set it to `0` to disable ALMA's inactivity watchdog.
   Explicit request cancellation remains available. Disabling this protection can leave stalled
   requests waiting indefinitely if neither the provider nor the caller terminates them.
 - `MODEL_CONNECT_TIMEOUT_MS` (default `30000`, range `1000`–`300000`) bounds connecting to an
   OpenAI-compatible model or speech connection added in the app. `RAKAZO_LOCAL_MODELS` servers
   and built-in providers retain Node's own connection timeout.
 
-### Reaching Rakazo from a second address
+### Reaching ALMA from a second address
 
 Sign-in and API calls are accepted only from `WEB_ORIGIN`, `API_URL`, `BETTER_AUTH_URL` and the
 mobile app. If you also open the same install from another address, such as a Tailscale name or a
@@ -118,19 +117,21 @@ callbacks.
 
 ## Feature switches
 
-| Variable                      | Default          | Effect                                                                                                                                                                               |
-| ----------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `USER_DEVICES_ENABLED`        | on               | `false` stops signed-in desktop apps from letting bots run commands on the user's own computer. Set it on the API and worker.                                                        |
-| `PI_SESSION_RECORDING`        | off              | `true` records agent sessions as JSONL under `DATA_DIR/pi-sessions`. The files are not encrypted, so do not use it on a shared or multi-tenant install.                              |
-| `PUSH_PREVIEWS_ENABLED`       | on               | `false` keeps message text, names and pictures out of phone and Mac pushes. Set it on the API and worker. See [what a push contains](./self-host-clients.md#what-a-push-contains).   |
-| `PRIVACY_POLICY_URL`          | Rakazo's policy  | The privacy policy linked from the AI data-sharing notice. Set it on the API.                                                                                                        |
-| `AUTH_RATE_LIMIT_ENABLED`     | on in production | Rate-limits sign-in and other credential routes. `true` turns it on for an install that runs without `NODE_ENV=production`. Set it on the API.                                       |
-| `MAX_API_KEYS_PER_ACCOUNT`    | `50`             | Maximum number of API keys one account may hold (positive integer). Set it on the API.                                                                                               |
-| `API_KEY_REQUESTS_PER_MINUTE` | `60`             | Requests each API key or MCP OAuth client may make per minute (positive integer). Reported in `/api/v1/openapi.json` and applied to existing keys on API restart. Set it on the API. |
+| Variable                       | Default          | Effect                                                                                                                                                                                                                                |
+| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TICKET_BOARD_ENABLED`         | `false`          | Turns Tasks on for every account. Otherwise each person turns it on in **Settings → Labs**. Set it on the API and worker.                                                                                                             |
+| `BOARD_SUGGESTIONS_ENABLED`    | `false`          | Enables opt-in private Board suggestion scans. Enable on API and worker only after upgrading every process; see [Tasks](./board.md#suggestions).                                                                                      |
+| `USER_DEVICES_ENABLED`         | on               | `false` stops signed-in desktop apps from letting bots run commands on the user's own computer. Set it on the API and worker.                                                                                                         |
+| `PI_SESSION_RECORDING`         | off              | `true` records agent sessions as JSONL under `DATA_DIR/pi-sessions`. The files are not encrypted, so do not use it on a shared or multi-tenant install.                                                                               |
+| `PRIVACY_POLICY_URL`           | ALMA's policy    | The privacy policy linked from the AI data-sharing notice. Set it on the API.                                                                                                                                                         |
+| `AUTH_RATE_LIMIT_ENABLED`      | on in production | Rate-limits sign-in and other credential routes. `true` turns it on for an install that runs without `NODE_ENV=production`. Set it on the API.                                                                                        |
+| `MAX_API_KEYS_PER_ACCOUNT`     | `50`             | Maximum number of API keys one account may hold (positive integer). Set it on the API.                                                                                                                                                |
+| `API_KEY_REQUESTS_PER_MINUTE`  | `60`             | Requests each API key or MCP OAuth client may make per minute (positive integer). Reported in `/api/v1/openapi.json` and applied to existing keys on API restart. Set it on the API.                                                  |
+| `ALMA_WHATSAPP_LINKED_ENABLED` | off              | `true` enables WhatsApp linked-device Private QR pairing when the broker URL, tokens, authorization reference and approved pairs are set. Independent of `PRIVACY_GATEWAY_REQUIRED`. See [WhatsApp Business](./whatsapp-business.md). |
 
 ## Chat history retention
 
-Rakazo keeps chat history until someone clears the chat or deletes the bot. To delete it
+ALMA keeps chat history until someone clears the chat or deletes the bot. To delete it
 automatically, set `CHAT_HISTORY_RETENTION_DAYS` on the API and worker to a whole number of days:
 
 ```env
@@ -140,9 +141,8 @@ CHAT_HISTORY_RETENTION_DAYS=180
 About once an hour, one instance deletes the messages and the chat events older than that, oldest
 first, so each chat keeps an unbroken recent history. A chat with a bot run in progress, or a
 question or takeover waiting for an answer, is left alone until that finishes, and so is a message
-still queued behind a run. A message that a side chat started from stays, with everything after it,
-until the side chat's own messages have been deleted this way. A saved summary of older messages is
-dropped with them. Unset or empty keeps everything. Any other value that is not a whole number from 1 to 36500 (`0` included) stops the worker,
+still queued behind a run. A saved summary of older messages is dropped with them. Unset or empty keeps
+everything. Any other value that is not a whole number from 1 to 36500 (`0` included) stops the worker,
 and an API running its own jobs (`WAKEUP_DRIVER=memory`), from starting, so a typo never leaves
 history kept unnoticed. Chats already open in an app keep showing deleted messages until they
 reload.
@@ -155,7 +155,7 @@ keep it for their own retention.
 
 ## Database roles
 
-Rakazo uses two Postgres logins:
+ALMA uses two Postgres logins:
 
 - The owner (`POSTGRES_USER`, or `DATABASE_MIGRATION_URL` outside Compose) runs migrations and
   owns the tables.
@@ -302,9 +302,9 @@ RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS=api.example.com,*.downloads.example.com
 ```
 
 Proxies such as mihomo and sing-box can answer DNS with placeholder addresses from
-`198.18.0.0/15` (Fake-IP). Rakazo refuses those like any private address, so web fetches and
+`198.18.0.0/15` (Fake-IP). ALMA refuses those like any private address, so web fetches and
 connectors fail with "resolves to a private address". Make the proxy return real addresses to
-Rakazo: in mihomo, set `enhanced-mode: redir-host`.
+ALMA: in mihomo, set `enhanced-mode: redir-host`.
 
 For mirrors of the installer and images, see [restricted networks](./self-host-restricted-network.md).
 
@@ -322,7 +322,7 @@ image from `infra/sandboxes/protected-browser/Dockerfile`, then set
 `PROTECTED_BROWSER_SECCOMP_PROFILE` to the absolute host path of the Chromium
 sandbox profile used by the protected browser workflow. The API starts each
 sign-in in a fresh container and encrypts the saved session with the deployment
-encryption key. Removing a saved session in Rakazo removes its local copy.
+encryption key. Removing a saved session in ALMA removes its local copy.
 
 Each organization can run one sign-in at a time. The local container engine can
 run two protected browsers at once, shared by all API replicas using its socket.

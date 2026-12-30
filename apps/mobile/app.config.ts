@@ -43,11 +43,18 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
   if (ownTeamId && !APPLE_TEAM_ID.test(ownTeamId)) {
     throw new Error("RAKAZO_APPLE_TEAM_ID must be a 10-character Apple Developer Team ID.");
   }
-  const ownProjectId = env("RAKAZO_EXPO_PROJECT_ID");
+  const previousProjectId = env("EXPO_PUBLIC_EAS_PROJECT_ID");
+  const configuredProjectId = env("RAKAZO_EXPO_PROJECT_ID");
+  if (configuredProjectId && previousProjectId && configuredProjectId !== previousProjectId) {
+    throw new Error("Existing ALMA Expo project IDs disagree");
+  }
+  const ownProjectId = configuredProjectId ?? previousProjectId;
   if (ownProjectId && !EXPO_PROJECT_ID.test(ownProjectId)) {
     throw new Error("RAKAZO_EXPO_PROJECT_ID must be an Expo project ID.");
   }
-  const ownOwner = env("RAKAZO_EXPO_OWNER");
+  const ownOwner =
+    env("RAKAZO_EXPO_OWNER") ??
+    (ownProjectId && config.owner === "damiencals-team" ? config.owner : undefined);
 
   const prevBundleId = result.ios?.bundleIdentifier;
   const movedOffUpstreamBundle = Boolean(ownBundleId && ownBundleId !== prevBundleId);
@@ -62,6 +69,14 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       ios: {
         ...result.ios,
         ...(ownBundleId ? { bundleIdentifier: ownBundleId } : {}),
+        ...(appGroup && result.ios?.entitlements?.["com.apple.security.application-groups"]
+          ? {
+              entitlements: {
+                ...result.ios.entitlements,
+                "com.apple.security.application-groups": [appGroup],
+              },
+            }
+          : {}),
         ...(ownTeamId ? { appleTeamId: ownTeamId } : {}),
       },
       ...(appGroup && result.plugins

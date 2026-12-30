@@ -16,7 +16,7 @@ To pair with the desktop app's **This computer** server, enable **Phone access**
 If a domain login gate redirects the server probe to a browser sign-in page, use the
 app's **Server → Headers** with a dedicated access-proxy credential. See
 [connecting through a login gate](./self-host-kubernetes.md#connect-the-mobile-app-through-the-same-gate)
-for the configuration and checks; an entry key does not replace the Rakazo account login.
+for the configuration and checks; an entry key does not replace the ALMA account login.
 
 Native apps need a setting on the server before they can use its [passkeys](./self-host-accounts.md#passkeys).
 An Android app you build under your own package also needs `PASSKEY_ANDROID_PACKAGE`.
@@ -90,7 +90,7 @@ On an always-on computer, you can explicitly turn on **Phone access** in desktop
   you already route to that loopback port (for example `tailscale serve --bg <port>` or your own
   HTTPS reverse proxy).
 
-Once enabled, choose **Pair phone** to generate a single-use QR code and `rakazo://pair` link
+Once enabled, choose **Pair phone** to generate a single-use QR code and `alma://pair` link
 (valid for 5 minutes, hashed at rest, and scoped to your signed-in account). Scan the QR code on
 iOS or Android, or paste the link in **Pair with computer** on the sign-in screen. If a custom
 server is already selected, tap its address on sign-in to find **Pair with computer** on the
@@ -146,14 +146,14 @@ Keys**, create a key with **Apple Push Notifications service (APNs)** enabled fo
 and download its `.p8` file. Configure these server secrets through your deployment's
 normal environment/secret manager:
 
-| Setting                           | Value                                                                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `APNS_VOIP_KEY_ID`                | `<APNS_KEY_ID>`                                                                                                                            |
-| `APNS_VOIP_TEAM_ID`               | `<APPLE_TEAM_ID>`                                                                                                                          |
-| `APNS_VOIP_PRIVATE_KEY`           | Contents of the `.p8` file; literal `\n` escapes are accepted                                                                              |
-| `APNS_VOIP_ENVIRONMENT`           | `sandbox` for development signing, `production` for TestFlight/App Store (default)                                                         |
-| `APNS_VOIP_BUNDLE_ID`             | Your iOS bundle identifier; defaults to `com.rakazo.app`                                                                                   |
-| `APNS_VOIP_ADDITIONAL_BUNDLE_IDS` | Comma-separated additional bundle identifiers for call pushes. Defaults to `com.rakazo.exact`. An empty value disables additional bundles. |
+| Setting                           | Value                                                                                                                                         |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APNS_VOIP_KEY_ID`                | `<APNS_KEY_ID>`                                                                                                                               |
+| `APNS_VOIP_TEAM_ID`               | `<APPLE_TEAM_ID>`                                                                                                                             |
+| `APNS_VOIP_PRIVATE_KEY`           | Contents of the `.p8` file; literal `\n` escapes are accepted                                                                                 |
+| `APNS_VOIP_ENVIRONMENT`           | `sandbox` for development signing, `production` for TestFlight/App Store (default)                                                            |
+| `APNS_VOIP_BUNDLE_ID`             | Your iOS bundle identifier; defaults to `do.alma.app`                                                                                         |
+| `APNS_VOIP_ADDITIONAL_BUNDLE_IDS` | Comma-separated additional bundle identifiers for call pushes. Defaults to `do.alma.exact.alpha`. An empty value disables additional bundles. |
 
 The APNs key must allow call pushes to each bundle you use. Sign the Exact iPhone build with
 an APNs-enabled provisioning profile. Its call push grant enables the VoIP background mode.
@@ -195,7 +195,7 @@ The desktop app shows alerts while its chat page is loaded. Closing the last Mac
 On macOS it can also get them after you quit it, through APNs. It signs with the same team key
 as [iOS VoIP ringing](#mobile-incoming-calls) (`APNS_VOIP_KEY_ID`, `APNS_VOIP_TEAM_ID`,
 `APNS_VOIP_PRIVATE_KEY`), so the desktop app must belong to that team, with Push Notifications
-enabled on the `dev.rakazo.desktop` App ID and in its provisioning profile.
+enabled on the `do.alma.desktop` App ID and in its provisioning profile.
 
 Use `RAKAZO_DESKTOP_PUSH=production` for both the desktop build and entitlement generation.
 For a development-signed build, use `development` and set the shared `APNS_VOIP_ENVIRONMENT`
@@ -292,7 +292,7 @@ base file, or the web service won't find the theme and serves the default look.
 ## Menu links
 
 `RAKAZO_NAV_LINKS` adds items to the account menu that open a page from the same domain inside the
-web app, such as an internal tool your reverse proxy serves next to Rakazo. Set it on the API:
+web app, such as an internal tool your reverse proxy serves next to ALMA. Set it on the API:
 
 ```bash
 RAKAZO_NAV_LINKS='[{"id":"clients","label":"Clients","path":"/ext/clients/"}]'
@@ -303,7 +303,7 @@ single `/` and must not be under `/app`, `/api`, `/rpc`, `/novnc` or `/health`. 
 catch-all in your proxy, for example `handle /ext/* { reverse_proxy office:8080 }` in
 `Caddyfile.prod`. A malformed value stops the API from starting.
 
-Pages open sandboxed with an opaque origin, so they cannot read Rakazo's pages or act with the
+Pages open sandboxed with an opaque origin, so they cannot read ALMA's pages or act with the
 signed-in user's session; that also blocks their own cookies and storage. Add `"trusted": true` to a
 link only for a service you control: a trusted page runs with the signed-in user's access, like a
 script allowed by `RAKAZO_CSP_SCRIPT_SRC`. The page must allow framing by the app

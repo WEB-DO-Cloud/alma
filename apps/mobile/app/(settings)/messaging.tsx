@@ -16,6 +16,9 @@ import {
   messagingProviderName,
   messagingRequests,
   messagingSettingsApps,
+  visibleAlmaMessagingApps,
+  visibleAlmaMessagingProviders,
+  visibleAlmaSetupApps,
 } from "@rakazo/core";
 import { useFocusEffect, useRouter } from "expo-router";
 import type { ReactElement } from "react";
@@ -56,7 +59,8 @@ export default function MessagingSettings() {
     formRead(rpcQuery("messaging/channels/list")),
     formRead(rpcQuery("messaging/connections/list")),
     formRead(rpcQuery("spaces/list")),
-    formRead(rpcQuery("messaging/personal/list")),
+    formRead(rpcQuery("messaging/whatsappBusiness/list")),
+    formRead(rpcQuery("messaging/whatsappLinked/list")),
   ] as const;
   const reads = [
     useScreenQuery(definitions[0]),
@@ -66,6 +70,7 @@ export default function MessagingSettings() {
     useScreenQuery(definitions[4]),
     useScreenQuery(definitions[5]),
     useScreenQuery(definitions[6]),
+    useScreenQuery(definitions[7]),
   ] as const;
   const [
     botsRead,
@@ -74,22 +79,33 @@ export default function MessagingSettings() {
     channelsRead,
     connectionsRead,
     spacesRead,
-    personalRead,
+    whatsappRead,
+    linkedRead,
   ] = reads;
   // Shown together once every read this visit has answered, as one load.
   const loaded = reads.every((read) => read.isFetchedAfterMount && read.data);
   const bots = (loaded && botsRead.data) || [];
-  const status = (loaded && statusRead.data) || null;
+  const status =
+    loaded && statusRead.data
+      ? {
+          ...statusRead.data,
+          providers: visibleAlmaMessagingProviders(statusRead.data.providers),
+          identities: visibleAlmaMessagingApps(statusRead.data.identities),
+          setupApps: visibleAlmaSetupApps(statusRead.data.setupApps),
+        }
+      : null;
   const installations = (loaded && installationsRead.data) || {
     available: false,
     installations: [],
     bots: [],
   };
-  const personalConnections = (loaded && personalRead.data?.connections) || [];
-  const personalAvailable = Boolean(loaded && personalRead.data?.available);
-  const channels = (loaded && channelsRead.data) || [];
+  const whatsappConnections = (loaded && whatsappRead.data?.connections) || [];
+  const linkedConnections = (loaded && linkedRead.data?.connections) || [];
+  const channels = visibleAlmaMessagingApps((loaded && channelsRead.data) || []);
   const connections = (loaded && connectionsRead.data) || [];
-  const rooms = (loaded && spacesRead.data?.current.externalConversations) || [];
+  const rooms = visibleAlmaMessagingApps(
+    (loaded && spacesRead.data?.current.externalConversations) || [],
+  );
   const readFailure = reads.find((read) => read.error)?.error;
   const loadError = readFailure ? errorText(readFailure) : null;
   const reload = () => {
@@ -623,37 +639,30 @@ export default function MessagingSettings() {
             linkCode(`app:${provider}`),
           ];
         })}
-        {personalConnections.map((connection) => [
+        {whatsappConnections.map((connection) => (
           <SettingsRow
             key={connection.id}
-            title={messagingProviderName(connection.provider)}
-            detail={[connection.phoneNumber, connection.botName ?? botName(connection.botId)]
+            title={t`WhatsApp Business`}
+            detail={[connection.displayPhone, connection.botName ?? botName(connection.botId)]
               .filter(Boolean)
               .join(", ")}
-            trailing={rowMenu(
-              connection.provider,
-              [{ id: "link-phone", title: t`Link phone`, image: "link" }],
-              (id) => {
-                if (id === "link-phone") {
-                  startLink(`personal:${connection.id}`, connection.provider, connection.botId);
-                }
-              },
-              {
-                title: t`Disconnect`,
-                run: (send) => send("messaging/personal/remove", { id: connection.id }),
-              },
-            )}
-          />,
-          linkCode(`personal:${connection.id}`, connection.phoneNumber),
-        ])}
-        {personalAvailable &&
-        personalConnections.length === 0 &&
-        linkProviders.length === 0 &&
-        !showSlack ? (
+            trailing={rowMenu("whatsapp-business", [], () => undefined, {
+              title: t`Revoke`,
+              run: (send) => send("messaging/whatsappBusiness/remove", { id: connection.id }),
+            })}
+          />
+        ))}
+        {linkedConnections.map((connection) => (
           <SettingsRow
-            key="personal-linq-web"
-            title={t`WhatsApp & iMessage`}
-            detail={t`Connect your own free Linq account in the web or desktop app.`}
+            key={connection.id}
+            title={t`WhatsApp linked device`}
+            detail={`${connection.business}, ${connection.botName}`}
+          />
+        ))}
+        {loaded && linkedRead.data?.available ? (
+          <SettingsRow
+            title={t`WhatsApp linked devices`}
+            detail={t`Pair, reconnect or revoke in Settings → Messaging on the web or desktop app.`}
           />
         ) : null}
         {status?.setupApps?.length ? (

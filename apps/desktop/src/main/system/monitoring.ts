@@ -38,7 +38,7 @@ export function desktopReportsErrors(
   packaged: boolean,
   release = process.env.RAKAZO_DESKTOP_RELEASE,
 ): boolean {
-  return packaged && release === "1";
+  return process.env.ALMA_ENABLE_MONITORING === "1" && packaged && release === "1";
 }
 
 export function reportDesktopError(

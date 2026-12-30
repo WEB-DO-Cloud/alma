@@ -17,7 +17,7 @@ function rakazoId(actor: Actor) {
 function rakazoInput(actor: Actor) {
   return {
     id: rakazoId(actor),
-    name: "Rakazo",
+    name: "Chief",
     description: "",
     instructions: "",
     notifyOnFinish: true,
@@ -57,7 +57,7 @@ export type FirstBotDeps = {
   promptFocus: (actor: Actor, botId: string) => Promise<void>;
 };
 
-/** Welcome a new account once. Existing accounts get Rakazo through space navigation. */
+/** Welcome a new account once. Existing accounts get Chief through space navigation. */
 export async function ensureFirstBot(
   deps: FirstBotDeps,
   actor: Actor,
@@ -65,7 +65,7 @@ export async function ensureFirstBot(
   const botId =
     (await existingFirstBot(deps.prisma, actor)) ??
     (await createFirstBot(deps, actor)) ??
-    // Another tab or device may have made Rakazo between the two reads, so its history is Rakazo.
+    // Another tab or device may have made Chief between the two reads, so its history is Chief.
     (await existingFirstBot(deps.prisma, actor));
   return { botId };
 }
@@ -106,13 +106,13 @@ async function createFirstBot(deps: FirstBotDeps, actor: Actor): Promise<string 
   // that is already committed, so a concurrent call cannot leave both openers. A bot that is
   // only found is left as it is, since whoever created it greets it.
   await bestEffort("first bot intro run", deps.introduce(actor, bot));
-  // A failed card leaves Rakazo usable; the person can type to it.
+  // A failed card leaves Chief usable; the person can type to it.
   await bestEffort("first bot focus prompt", deps.promptFocus(actor, bot.id));
   return bot.id;
 }
 
 /**
- * Whether the person has chatted before. Rakazo welcomes a new account, not a new Space: a chat in
+ * Whether the person has chatted before. Chief welcomes a new account, not a new Space: a chat in
  * any Space the person made means they have been here before, so a Space or organization they add
  * later starts empty.
  * A request sees only its own Space, so this one read looks past it, and only at

@@ -443,7 +443,7 @@ export async function preparePiTurn(
     // then popping trailing historical replies leaves an already
     // answered older user message as the final turn; the model then
     // re-answers that stale message instead of the card choice
-    // (elie222/rakazo#8232). Put that pre-checkpoint history before
+    // (WEB-DO-Cloud/alma-clean#8232). Put that pre-checkpoint history before
     // the restored pause turn. Checkpoints that already represented
     // the thread history keep the append path for intervening turns.
     const historyPredatesCheckpoint =

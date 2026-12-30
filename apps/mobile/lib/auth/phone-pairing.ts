@@ -71,7 +71,7 @@ export async function pairWithDesktopServer(input: {
       headers: {
         ...exchangeHeaders,
         "content-type": "application/json",
-        origin: "rakazo://",
+        origin: "alma://",
       },
       body: JSON.stringify({
         code,

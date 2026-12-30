@@ -1,0 +1,48 @@
+# Optional WhatsApp linked-device broker. Merge with a stack file:
+#   docker compose -f infra/compose/docker-compose.yml -f infra/compose/docker-compose.whatsapp-linked.yml
+# Pairing stays off until ALMA_WHATSAPP_LINKED_ENABLED=true and the approved pairs are set.
+# Privacy Gateway remains independent: keep PRIVACY_GATEWAY_REQUIRED as the deployment already uses it.
+services:
+  api:
+    environment:
+      ALMA_WHATSAPP_LINKED_GATEWAY_URL: ${ALMA_WHATSAPP_LINKED_GATEWAY_URL:-http://whatsapp-linked:4318}
+  worker:
+    environment:
+      ALMA_WHATSAPP_LINKED_GATEWAY_URL: ${ALMA_WHATSAPP_LINKED_GATEWAY_URL:-http://whatsapp-linked:4318}
+  whatsapp-linked:
+    image: ${RAKAZO_WHATSAPP_LINKED_IMAGE:-ghcr.io/web-do-cloud/alma/whatsapp-linked}:${RAKAZO_WHATSAPP_LINKED_IMAGE_TAG:-${RAKAZO_IMAGE_TAG:-latest}}
+    build:
+      context: ../..
+      dockerfile: infra/whatsapp-linked/Dockerfile
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      ALMA_WHATSAPP_LINKED_ENABLED: ${ALMA_WHATSAPP_LINKED_ENABLED:-false}
+      ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF: ${ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF:-}
+      ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: ${ALMA_WHATSAPP_LINKED_APPROVED_PAIRS:-[]}
+      ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN: ${ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN:?Set ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN}
+      ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET: ${ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET:?Set ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET}
+      ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN: ${ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN:?Set ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN}
+      ALMA_WHATSAPP_LINKED_STORAGE_KEY: ${ALMA_WHATSAPP_LINKED_STORAGE_KEY:?Set ALMA_WHATSAPP_LINKED_STORAGE_KEY}
+      ALMA_WHATSAPP_LINKED_STORAGE_DIR: /data
+      ALMA_WHATSAPP_LINKED_BIND: "0.0.0.0"
+      ALMA_WHATSAPP_LINKED_PORT: "4318"
+    volumes:
+      - whatsapp-linked-data:/data
+    expose: ["4318"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4318/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+volumes:
+  whatsapp-linked-data:

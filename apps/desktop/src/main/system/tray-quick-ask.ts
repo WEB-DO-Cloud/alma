@@ -253,7 +253,7 @@ export function registerDesktopTrayQuickAsk(
               : []),
           ]
         : []),
-      { label: t("Open Rakazo"), click: () => reveal(false) },
+      { label: t("Open ALMA"), click: () => reveal(false) },
       ...(isMac
         ? [
             {
@@ -387,7 +387,7 @@ export function registerDesktopTrayQuickAsk(
           tray?.destroy();
           tray = undefined;
         });
-        tray.setToolTip("Rakazo");
+        tray.setToolTip("ALMA");
         if (isMac) updateUnreadTitle();
         refreshMenu();
       })(),

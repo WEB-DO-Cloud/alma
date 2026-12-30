@@ -96,7 +96,7 @@ export async function tryRedeemLinkCode(
             idempotencyKey: held.promptKey,
             kind: "link",
             threadId: event.threadId,
-            body: `This connects this chat to the Rakazo account ${maskEmail(user.email)} and the agent "${bot?.name ?? "your agent"}". Reply YES to connect.`,
+            body: `This connects this chat to the ALMA account ${maskEmail(user.email)} and the agent "${bot?.name ?? "your agent"}". Reply YES to connect.`,
           },
         ],
         { replace: true },
@@ -174,7 +174,7 @@ export function latestPrompt(deps: MessagingInboundDeps, identity: IdentityRow) 
 
 type LatestPrompt = Awaited<ReturnType<typeof latestPrompt>>;
 
-export const UNVERIFIED_ANSWER_REPLY = "For safety, approve this in the Rakazo app.";
+export const UNVERIFIED_ANSWER_REPLY = "For safety, approve this in the ALMA app.";
 
 /** How long a channel invite or connection request can be answered by text. */
 const TEXT_ANSWER_WINDOW_MS = 24 * 60 * 60 * 1000;

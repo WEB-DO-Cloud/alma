@@ -280,7 +280,7 @@ beforeEach(() => {
   state.appStateListeners.clear();
   state.openURL.mockReset().mockImplementation(async () => {
     for (const listener of [...state.urlListeners]) {
-      listener({ url: "rakazo://mcp-oauth?error=access_denied&state=mobile-session" });
+      listener({ url: "alma://mcp-oauth?error=access_denied&state=mobile-session" });
     }
   });
   queryClient.clear();
@@ -1319,7 +1319,7 @@ it("registers an OAuth MCP server and starts the existing browser callback flow"
 
   await act(async () => {
     for (const listener of [...state.urlListeners]) {
-      listener({ url: "rakazo://mcp-oauth?code=code-1&state=mobile-session" });
+      listener({ url: "alma://mcp-oauth?code=code-1&state=mobile-session" });
     }
   });
   await settle();
@@ -1460,6 +1460,7 @@ it("starts the browser sign-in for a new OAuth server when the following refresh
   expect(container.textContent).toContain("Could not load integrations");
   expect(state.openURL).toHaveBeenCalledWith(
     "https://identity.example.test/authorize-after-failed-refresh",
+    "alma://mcp-oauth",
   );
 });
 
@@ -1867,7 +1868,7 @@ it("shows a catalog server added while another category was open", async () => {
   await press("Security & Ops");
   await act(async () => {
     for (const listener of [...state.urlListeners]) {
-      listener({ url: "rakazo://mcp-oauth?error=access_denied&state=mobile-session" });
+      listener({ url: "alma://mcp-oauth?error=access_denied&state=mobile-session" });
     }
   });
   await settle();

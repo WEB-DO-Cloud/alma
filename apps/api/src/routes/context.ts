@@ -132,6 +132,8 @@ export function createRouterContext(deps: RouterDeps) {
     browserSessionCookie?: string;
     desktopDevice?: boolean;
     nativeSessionId?: string;
+    /** ISO country from a trusted edge header, when the request came through that edge. */
+    country?: string | null;
     signal?: AbortSignal;
     /** Re-runs the request's auth so a long-lived stream notices sign-out and revocation. */
     stillAuthorized?: () => Promise<boolean>;
@@ -373,7 +375,7 @@ export function createRouterContext(deps: RouterDeps) {
           ? {
               ...entry,
               managed: true,
-              billing: runsOnHostedCredits(auth, entry) ? "Uses Rakazo credits" : entry.billing,
+              billing: runsOnHostedCredits(auth, entry) ? "Uses ALMA credits" : entry.billing,
             }
           : entry,
       );

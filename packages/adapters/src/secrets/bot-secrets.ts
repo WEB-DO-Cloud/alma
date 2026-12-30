@@ -16,6 +16,16 @@ export {
   sameSecretDestination,
 } from "./bot-secret-destination.js";
 export { linkHeaderEntries, requestWithBotSecret, responsePaging } from "./bot-secret-request.js";
+export {
+  findOrganizationVaultCredential,
+  findUsableOrganizationVaultCredential,
+  listOrganizationVaultCredentials,
+  organizationVaultCredentialsForRedaction,
+  organizationVaultItemUse,
+  removeOrganizationVaultCredential,
+  saveOrganizationVaultCredential,
+  usableOrganizationVaultCredentials,
+} from "./vault/organization-vault-credentials.js";
 export type { BotSecretScope, VaultItemBots, VaultItemUse } from "./vault/vault-access.js";
 export {
   getBotSecretMetadata,

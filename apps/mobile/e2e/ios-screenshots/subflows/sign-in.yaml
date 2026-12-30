@@ -1,17 +1,17 @@
-appId: com.rakazo.app
+appId: do.alma.app
 ---
 - runFlow: launch-app.yaml
 - runFlow:
     when:
-      visible: "Create your account"
+      visible: "Sign up for ALMA"
     commands:
       - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "Sign in to Rakazo"
+    visible: "Sign in to ALMA"
     timeout: 15000
 - tapOn: "Email"
 - inputText: ${RAKAZO_ACTIVE_EMAIL}
-- tapOn: "Sign in to Rakazo"
+- tapOn: "Sign in to ALMA"
 - tapOn: "Password"
 - inputText: ${RAKAZO_SCREENSHOT_PASSWORD}
 - pressKey: Enter

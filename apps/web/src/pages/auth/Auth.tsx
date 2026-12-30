@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { BOT_COLOR_LIST, signInProviders } from "@rakazo/contracts";
+import { signInProviders } from "@rakazo/contracts";
 import type { AuthMode } from "@rakazo/core";
 import {
   authCapabilities,
@@ -11,7 +11,7 @@ import {
   signupRequiresEmailVerification,
   suggestEmailCorrection,
 } from "@rakazo/core";
-import { Button, Field, FieldGroup, FieldLabel, Input, Label, LogoAvatar } from "@rakazo/ui-web";
+import { Button, Field, FieldGroup, FieldLabel, Input, Label } from "@rakazo/ui-web";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -39,7 +39,6 @@ import { PasswordResetUnavailable } from "./PasswordResetUnavailable";
 
 const fieldClass = "mt-2";
 export const submitClass = "mt-3 w-full";
-
 export function AuthPage({
   mode,
   at,
@@ -147,7 +146,7 @@ export function AuthPage({
     ) : presented && mode === "in" ? (
       <Trans>Welcome back</Trans>
     ) : mode === "in" ? (
-      <Trans>Sign in to Rakazo</Trans>
+      <Trans>Sign in to ALMA</Trans>
     ) : mode === "up" ? (
       <Trans>Create your account</Trans>
     ) : (
@@ -455,7 +454,7 @@ export function AuthPage({
       </p>
     ) : null;
     return (
-      <AuthFrame title={<Trans>Set up Rakazo</Trans>} onSubmit={submit}>
+      <AuthFrame title={<Trans>Set up ALMA</Trans>} onSubmit={submit}>
         {setupToken ? (
           <>
             <FieldGroup>
@@ -504,7 +503,7 @@ export function AuthPage({
             )}
             <a
               className="text-body text-muted-foreground underline"
-              href="https://github.com/elie222/rakazo/blob/main/docs/self-host-accounts.md#first-account-setup-link"
+              href="https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host-accounts.md#first-account-setup-link"
             >
               <Trans>Get a setup link</Trans>
             </a>
@@ -894,7 +893,6 @@ export function PasswordResetPage() {
     </AuthFrame>
   );
 }
-
 export function AuthFrame({
   title,
   surface = false,
@@ -932,10 +930,14 @@ export function AuthFrame({
         >
           {leading ? <div className="mb-4 self-start">{leading}</div> : null}
           <div className={surface ? "flex w-full flex-col items-center" : "contents"}>
-            <LogoAvatar
-              size={74}
-              avatarValue={BOT_COLOR_LIST.find((color) => color.id === "orange")?.hex}
-              motion={false}
+            <img
+              src="/icon-192.png"
+              alt=""
+              width={74}
+              height={74}
+              aria-hidden="true"
+              data-alma-mark=""
+              className="size-[74px] rounded-[22%]"
             />
             <h1
               aria-live="polite"

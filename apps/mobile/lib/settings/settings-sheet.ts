@@ -81,7 +81,7 @@ export function openFromSettingsSheet(router: { push(href: Href): void }, href: 
   router.push(href);
 }
 
-/** The screen a link (`rakazo:///models`, `rakazo://models` or `/models`) opens. */
+/** The screen a link (`alma:///models`, `alma://models` or `/models`) opens. */
 export function linkScreen(link: string): string {
   return (
     link
@@ -91,7 +91,30 @@ export function linkScreen(link: string): string {
   );
 }
 
+const hiddenSettingsScreens = new Set([
+  "app-icon",
+  "approval-rule-add",
+  "approvals",
+  "bot-template",
+  "bot-templates",
+  "feedback",
+  "labs",
+  "memory",
+  "memory-note",
+  "models",
+  "skill",
+  "skills",
+  "voice",
+]);
+
 /** Whether a link opens a settings page. */
 export function isSettingsLink(link: string): boolean {
-  return settingsScreens.has(linkScreen(link));
+  const screen = linkScreen(link);
+  return settingsScreens.has(screen) && !hiddenSettingsScreens.has(screen);
+}
+
+/** A hidden settings screen, or the server picker, stays off standard clients. */
+export function isHiddenSettingsLink(link: string): boolean {
+  const screen = linkScreen(link);
+  return hiddenSettingsScreens.has(screen) || screen === "server";
 }

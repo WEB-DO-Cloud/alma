@@ -112,7 +112,7 @@ export async function createDirectory(
     };
   };
   return betterAuth({
-    appName: "Rakazo",
+    appName: "ALMA",
     logger: options.logger,
     secret: options.secret,
     baseURL: options.baseURL,

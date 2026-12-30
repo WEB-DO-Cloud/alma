@@ -8,8 +8,6 @@ import type {
   MessagingInstallationSummary,
   MessagingInstallationsStatus,
   MessagingStatus,
-  PersonalLinqConnection,
-  PersonalLinqProvider,
 } from "@rakazo/contracts";
 import {
   abortableDelay,
@@ -19,6 +17,9 @@ import {
   messagingLinkUrl,
   messagingRequests,
   messagingSettingsApps,
+  visibleAlmaMessagingApps,
+  visibleAlmaMessagingProviders,
+  visibleAlmaSetupApps,
 } from "@rakazo/core";
 import { fetchFresh, writeSaved } from "@rakazo/core/query";
 import {
@@ -52,10 +53,11 @@ import { useEventListener } from "../../lib/use-event-listener";
 import { ExternalConversationSettings } from "./ExternalConversationSettings";
 import { DeploymentMessagingSection } from "./messaging/DeploymentMessagingSection";
 import { PersonalLinqDialog } from "./messaging/PersonalLinqDialog";
+import { WhatsAppBusinessSection } from "./messaging/WhatsAppBusinessSection";
+import { WhatsAppLinkedSection } from "./messaging/WhatsAppLinkedSection";
 
 const LINK_POLL_MS = 3_000;
 const NO_INSTALLATIONS: MessagingInstallationsStatus = { available: false, installations: [] };
-const PERSONAL_LINQ_PROVIDERS: readonly PersonalLinqProvider[] = ["linq-whatsapp", "linq"];
 
 function Row({ children, actions }: { children: ReactNode; actions: ReactNode }) {
   return (
@@ -157,10 +159,6 @@ export function MessagingSettingsPanel({
   const { t } = useLingui();
   const rpc = useSpaceRpc();
   const [settingsConversationId, setSettingsConversationId] = useState<string | null>(null);
-  const [linqDialog, setLinqDialog] = useState<{
-    provider: PersonalLinqProvider;
-    existing?: PersonalLinqConnection | null;
-  } | null>(null);
   const queryClient = useQueryClient();
   const userId = useQueryUserId();
   const {
@@ -175,18 +173,21 @@ export function MessagingSettingsPanel({
   const connectionsOptions = queries.messaging.connections.list.queryOptions();
   const spacesOptions = queries.spaces.list.queryOptions();
   const installationsOptions = queries.messaging.installations.list.queryOptions();
-  const personalOptions = queries.messaging.personal.list.queryOptions();
   const statusQuery = useQuery(statusOptions);
   const channelsQuery = useQuery(channelsOptions);
   const connectionsQuery = useQuery(connectionsOptions);
   const spacesQuery = useQuery(spacesOptions);
   const installationsQuery = useQuery(installationsOptions);
-  const personalQuery = useQuery(personalOptions);
-  const status = statusQuery.data ?? null;
-  const channels = channelsQuery.data ?? [];
+  const status = statusQuery.data
+    ? {
+        ...statusQuery.data,
+        providers: visibleAlmaMessagingProviders(statusQuery.data.providers),
+        identities: visibleAlmaMessagingApps(statusQuery.data.identities),
+        setupApps: visibleAlmaSetupApps(statusQuery.data.setupApps),
+      }
+    : null;
+  const channels = visibleAlmaMessagingApps(channelsQuery.data ?? []);
   const connections = connectionsQuery.data ?? [];
-  const personalLinqAvailable = Boolean(personalQuery.data?.available);
-  const personalLinqConnections = personalQuery.data?.connections ?? [];
   // A chat app links to any of the member's bots, in any of their Spaces.
   const spaces = spacesQuery.data?.spaces ?? [];
   const accountBots = spaces.flatMap((space) =>
@@ -207,7 +208,6 @@ export function MessagingSettingsPanel({
     connectionsQuery,
     spacesQuery,
     installationsQuery,
-    personalQuery,
   ].some((query) => query.isError);
 
   /** Reads everything again with requests sent after a change. */
@@ -218,7 +218,6 @@ export function MessagingSettingsPanel({
       fetchFresh(queryClient, connectionsOptions),
       fetchFresh(queryClient, spacesOptions),
       fetchFresh(queryClient, installationsOptions),
-      fetchFresh(queryClient, personalOptions),
     ]);
   }
 
@@ -291,22 +290,15 @@ export function MessagingSettingsPanel({
   } = messagingSettingsApps(
     status,
     installationsQuery.isSuccess ? installationStatus : { ...installationStatus, available: false },
-    (status?.providers ?? []).filter(
+    visibleAlmaMessagingProviders(status?.providers ?? []).filter(
       (provider) => provider !== "slack" || installationsQuery.isSuccess,
     ),
   );
   const hasRequests = invites.length > 0 || connectionRequests.length > 0;
+  const visibleConversations = visibleAlmaMessagingApps(externalConversations);
   const hasConversations =
-    joinedChannels.length > 0 || otherConnections.length > 0 || externalConversations.length > 0;
-  const personalLinqProviders = personalLinqAvailable
-    ? PERSONAL_LINQ_PROVIDERS.filter((provider) => !linkProviders.includes(provider))
-    : [];
-  const hasChatApps =
-    showSlack ||
-    linkProviders.length > 0 ||
-    otherIdentities.length > 0 ||
-    personalLinqProviders.length > 0 ||
-    personalLinqConnections.length > 0;
+    joinedChannels.length > 0 || otherConnections.length > 0 || visibleConversations.length > 0;
+  const hasChatApps = showSlack || linkProviders.length > 0 || otherIdentities.length > 0;
 
   async function startLink(row: string, provider: string, botId: string) {
     const request = linkGuard.begin();
@@ -771,72 +763,19 @@ export function MessagingSettingsPanel({
               </SettingsRow>
             );
           })}
-          {personalLinqConnections.map((connection) => (
-            <SettingsRow
-              key={connection.id}
-              label={
-                <AppLabel
-                  provider={connection.provider}
-                  detail={[connection.phoneNumber, connection.botName ?? botName(connection.botId)]
-                    .filter(Boolean)
-                    .join(", ")}
-                />
-              }
-              control={rowMenu(
-                connection.provider,
-                <>
-                  <DropdownMenuItem
-                    disabled={issuingLink}
-                    onClick={() =>
-                      void startLink(
-                        `personal:${connection.id}`,
-                        connection.provider,
-                        connection.botId,
-                      )
-                    }
-                  >
-                    <Trans>Link phone</Trans>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() =>
-                      setLinqDialog({ provider: connection.provider, existing: connection })
-                    }
-                  >
-                    <Trans>Edit</Trans>
-                  </DropdownMenuItem>
-                </>,
-                {
-                  label: <Trans>Disconnect</Trans>,
-                  run: () => rpc.messaging.personal.remove({ id: connection.id }),
-                },
-              )}
-            >
-              {linkCodeFor(`personal:${connection.id}`, connection.phoneNumber)}
-            </SettingsRow>
-          ))}
-          {personalLinqProviders
-            .filter(
-              (provider) => !personalLinqConnections.some((item) => item.provider === provider),
-            )
-            .map((provider) => (
-              <SettingsRow
-                key={`personal:${provider}`}
-                label={<AppLabel provider={provider} detail={t`Bring your own Linq account`} />}
-                control={
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    aria-label={connectLabel(provider)}
-                    disabled={accountBots.length === 0}
-                    onClick={() => setLinqDialog({ provider })}
-                  >
-                    <Trans>Connect</Trans>
-                  </Button>
-                }
-              />
-            ))}
           {otherIdentities.map((identity) => identityRow(identity))}
         </SettingsGroup>
+      ) : null}
+
+      <WhatsAppBusinessSection bots={accountBots} />
+      {spacesQuery.data?.current ? (
+        <WhatsAppLinkedSection
+          key={`${userId}:${spacesQuery.data.current.id}`}
+          spaceId={spacesQuery.data.current.id}
+          bots={spacesQuery.data.current.bots.filter(
+            (bot) => bot.conversationMode === "private" && bot.ownerId === userId,
+          )}
+        />
       ) : null}
 
       {status ? (
@@ -848,14 +787,11 @@ export function MessagingSettingsPanel({
       ) : null}
 
       <PersonalLinqDialog
-        provider={linqDialog?.provider ?? null}
-        existing={linqDialog?.existing}
+        provider={null}
+        existing={null}
         bots={accountBots}
-        onClose={() => setLinqDialog(null)}
-        onSaved={async (saved) => {
-          await refresh();
-          void startLink(`personal:${saved.id}`, saved.provider, saved.botId);
-        }}
+        onClose={() => undefined}
+        onSaved={async () => undefined}
       />
 
       {hasConversations ? (
@@ -909,7 +845,8 @@ export function MessagingSettingsPanel({
                 {t`${ph({ owner: connection.peerOwnerLabel })}'s ${ph({ peer: connection.peerBotName })}`}
               </Row>
             ))}
-            {externalConversations.map((conversation) => {
+            {visibleConversations.map((conversation) => {
+              const open = settingsConversationId === conversation.id;
               const name = conversation.displayName || t`External conversation`;
               const sharedAccess = accessSummary(conversation.teamChatAccess);
               return (

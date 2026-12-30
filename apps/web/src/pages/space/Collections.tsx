@@ -338,7 +338,7 @@ export function CollectionsPage() {
             </SectionHeading>
           ) : (
             <SectionHeading as="h2" variant="title" className="truncate">
-              <Trans>Lists</Trans>
+              <Trans>CRM</Trans>
             </SectionHeading>
           )}
         </div>

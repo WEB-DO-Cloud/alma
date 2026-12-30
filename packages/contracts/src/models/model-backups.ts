@@ -1,3 +1,4 @@
+import { almaProductModelLabel } from "./alma-model.js";
 import type { ModelBackupChoice, ModelCatalogEntry, ModelCredential } from "./model-connections.js";
 import { OPENAI_COMPATIBLE_PROVIDER_ID } from "./model-connections.js";
 import { canonicalPiProviderId } from "./model-provider.js";
@@ -112,9 +113,8 @@ export function roleModelLabel(
   credential: ModelCredential | undefined,
   deploymentManaged: boolean,
 ) {
-  if (deploymentManaged || choice.creditOfferingId)
-    return entry?.offeringLabel ?? connectedModelLabel(undefined, choice.modelId, entry);
-  return connectedModelLabel(credential, choice.modelId, entry);
+  if (deploymentManaged || choice.creditOfferingId) return almaProductModelLabel();
+  return almaProductModelLabel(connectedModelLabel(credential, choice.modelId, entry));
 }
 
 export type ConnectedBackupOption = ModelBackupChoice & {
@@ -314,7 +314,7 @@ export function connectedBackupOptions(
         ...option(entry),
         label: entry.offeringLabel ?? entry.label,
         creditOfferingId: entry.creditOfferingId,
-        connectionName: "Rakazo credits",
+        connectionName: "ALMA credits",
       });
     }
     if (owners.length === 0) {

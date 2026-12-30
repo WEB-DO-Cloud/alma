@@ -11,6 +11,7 @@ import {
   isOwnerStartedRun,
   messagingChannelPrivacyBlock,
   messagingDmSurfaceNote,
+  messagingLinkedWhatsAppNote,
   nonOwnerChatPrivacyBlock,
 } from "@rakazo/core";
 import {
@@ -36,7 +37,7 @@ import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-ca
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { teamChatRunCapabilities } from "../../messaging/team-chat/team-chat-tools.js";
 import { approvedModelCreditOffering } from "../../model-credits/offerings.js";
-import { resolveDeploymentModel } from "../../models/deployment-model.js";
+import { almaManagedModel, resolveDeploymentModel } from "../../models/deployment-model.js";
 import {
   memberHoldsUnspentCreditGrant,
   ORGANIZATION_MODEL_CONNECTION_PREFIX,
@@ -525,7 +526,7 @@ export async function resolveRunCapabilities(
   const { credential, resolved, runModelId, runModelProvider, scripted, thinkingLevel } =
     parts.model;
   const { computerAvailable, graphical, modelSeesImages } = parts.computer;
-  const [groupContext, hasMessagingIdentity, paymentWalletEnabled, emailName] = await Promise.all([
+  const [groupContext, identityContext, paymentWalletEnabled, emailName] = await Promise.all([
     conversationThread.groupId
       ? loadGroupContext(
           deps.prisma,
@@ -535,8 +536,23 @@ export async function resolveRunCapabilities(
         )
       : undefined,
     parts.preloaded
-      ? parts.preloaded.hasMessagingIdentity
-      : (deps.messaging?.hasIdentity(bot, parts.records.privateMemberUserId) ?? false),
+      ? {
+          hasIdentity: parts.preloaded.hasMessagingIdentity,
+          whatsappLinked: parts.preloaded.whatsappLinked,
+          whatsappLinkedDraftOnly: parts.preloaded.whatsappLinkedDraftOnly,
+          whatsappSend: parts.preloaded.whatsappSend,
+        }
+      : deps.messaging?.identityContext
+        ? deps.messaging.identityContext(bot, parts.records.privateMemberUserId)
+        : (
+            deps.messaging?.hasIdentity(bot, parts.records.privateMemberUserId) ??
+            Promise.resolve(false)
+          ).then((hasIdentity) => ({
+            hasIdentity,
+            whatsappLinked: false,
+            whatsappLinkedDraftOnly: false,
+            whatsappSend: false,
+          })),
     deps.paymentWallet
       ? paymentWalletConnected(
           {
@@ -557,6 +573,7 @@ export async function resolveRunCapabilities(
           })
         : null,
   ]);
+  const hasMessagingIdentity = identityContext.hasIdentity;
   // Only a turn in the app can carry a request to connect one.
   const chatApps =
     ["user", "follow_up"].includes(conversationRun.trigger) &&
@@ -566,7 +583,11 @@ export async function resolveRunCapabilities(
       : [];
   const messagingContext =
     [
-      hasMessagingIdentity ? messagingDmSurfaceNote() : null,
+      identityContext.whatsappLinked
+        ? messagingLinkedWhatsAppNote(identityContext.whatsappLinkedDraftOnly)
+        : hasMessagingIdentity
+          ? messagingDmSurfaceNote()
+          : null,
       chatApps.length > 0
         ? chatAppConnectNote(chatApps, !bot.disabledBuiltinTools?.includes("connect_app"))
         : null,
@@ -667,6 +688,8 @@ export async function resolveRunCapabilities(
   return {
     groupContext,
     hasMessagingIdentity,
+    whatsappSend: identityContext.whatsappSend,
+    whatsappLinked: identityContext.whatsappLinked,
     paymentWalletEnabled,
     messagingContext,
     mainRunModel,
@@ -735,6 +758,8 @@ export async function selectRunTools(
     emailName,
     graphicalToolsAllowed,
     hasMessagingIdentity,
+    whatsappSend,
+    whatsappLinked,
     ownerStartedRun,
     directOwnerChatRun,
     pageBrowserAllowed,
@@ -853,6 +878,8 @@ export async function selectRunTools(
       emailInbox,
       emailClaimable: Boolean(deps.inboundEmailDomain) && !emailName && run.userId === bot.userId,
       emailSend: Boolean(deps.email),
+      whatsappSend,
+      whatsappLinked,
     }).filter((tool) => helperToolAllowed(tool.name, run.trigger)),
     // Cross-owner agent connections only exist for chat-linked bots. The chat link is its
     // creator's, and a connected agent's messages run as them, so only their runs may
@@ -949,5 +976,4 @@ export async function selectRunTools(
     approvedEffectReplays,
   };
 }
-
 export type SelectedRunTools = Awaited<ReturnType<typeof selectRunTools>>;

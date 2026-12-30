@@ -61,7 +61,7 @@ struct AskBotIntent: AppIntent {
     }
     let sent = try await send(message, file: file, to: bot)
     guard let reply = try await reply(to: sent), !reply.isEmpty else {
-      return .result(value: "", dialog: "Sent. The reply will be in Rakazo.")
+      return .result(value: "", dialog: "Sent. The reply will be in ALMA.")
     }
     return .result(value: reply, dialog: "\(reply)")
   }
@@ -89,7 +89,7 @@ struct RunRoutineIntent: AppIntent {
 /// Opens a bot's chat through the app's own link, the same route a notification opens.
 struct OpenBotIntent: AppIntent {
   static let title: LocalizedStringResource = "Open Bot"
-  static let description = IntentDescription("Open a bot's chat in Rakazo.")
+  static let description = IntentDescription("Open a bot's chat in ALMA.")
   static let openAppWhenRun = true
 
   @Parameter(title: "Bot")
@@ -106,7 +106,7 @@ struct OpenBotIntent: AppIntent {
 /// modules/rakazo-voice-chat, since the chat link alone must never open the microphone.
 struct StartVoiceChatIntent: AppIntent {
   static let title: LocalizedStringResource = "Start Voice Chat"
-  static let description = IntentDescription("Open Rakazo and start a voice call with a bot.")
+  static let description = IntentDescription("Open ALMA and start a voice call with a bot.")
   static let openAppWhenRun = true
 
   @Parameter(title: "Bot", description: "Leave empty to use the chat you opened last.")
@@ -157,7 +157,7 @@ private func target(
 
 @MainActor
 private func openChat(botId: String, spaceId: String?) async {
-  var link = URLComponents(string: "rakazo://thread")
+  var link = URLComponents(string: "alma://thread")
   link?.queryItems = [URLQueryItem(name: "botId", value: botId)]
   if let spaceId { link?.queryItems?.append(URLQueryItem(name: "spaceId", value: spaceId)) }
   if let url = link?.url { await UIApplication.shared.open(url) }
@@ -423,7 +423,7 @@ struct RakazoSession {
     guard let url = URL(string: "\(apiBase)\(path)") else { throw MessageBotError.signedOut }
     var request = URLRequest(url: url, timeoutInterval: timeout)
     for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
-    request.setValue("rakazo://", forHTTPHeaderField: "origin")
+    request.setValue("alma://", forHTTPHeaderField: "origin")
     request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
     let (data, response) = try await Self.transport.data(for: request)
     let status = (response as? HTTPURLResponse)?.statusCode ?? 0
@@ -536,7 +536,7 @@ struct RakazoSession {
       request.setValue("application/json", forHTTPHeaderField: "content-type")
       request.httpBody = try JSONSerialization.data(withJSONObject: body)
     }
-    request.setValue("rakazo://", forHTTPHeaderField: "origin")
+    request.setValue("alma://", forHTTPHeaderField: "origin")
     request.setValue("Bearer \(token)", forHTTPHeaderField: "authorization")
     if let spaceId { request.setValue(spaceId, forHTTPHeaderField: "x-rakazo-space-id") }
     return request
@@ -622,9 +622,9 @@ enum MessageBotError: Error, CustomLocalizedStringResourceConvertible {
 
   var localizedStringResource: LocalizedStringResource {
     switch self {
-    case .signedOut: "Sign in to Rakazo first."
-    case .noBot: "Open a chat in Rakazo first."
-    case .needsYou: "It needs you in Rakazo."
+    case .signedOut: "Sign in to ALMA first."
+    case .noBot: "Open a chat in ALMA first."
+    case .needsYou: "It needs you in ALMA."
     case .consentRequired: "Review AI data sharing in Account settings before continuing."
     case .server(let message?), .rejected(_, let message?): "\(message)"
     case .server(nil), .rejected(_, nil): "Something went wrong. Try again."

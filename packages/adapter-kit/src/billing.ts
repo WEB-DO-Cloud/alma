@@ -135,8 +135,12 @@ export interface StorePurchase {
   linkedPurchaseToken: string | null;
   /** The store refunds a purchase left unacknowledged for a few days. */
   acknowledged: boolean;
-  /** Its own-key plan, with a non-secret subscription id; null for any other product. */
+  /** Play product id of the subscription, used to acknowledge or cancel it. */
+  productId: string | null;
+  /** Its plan, with a non-secret subscription id; null for any other product. */
   snapshot: BillingSubscriptionSnapshot | null;
+  /** Monthly credits this paid Play period grants; null for the own-key plan. */
+  creditPurchase: BillingCreditPurchase | null;
 }
 
 /**

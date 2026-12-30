@@ -255,7 +255,7 @@ export function CreditChoice({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
           <h1 className="text-heading1 font-medium">
-            <Trans>Choose a plan</Trans>
+            <Trans>Choose how to use ALMA</Trans>
           </h1>
           <p className="text-body text-muted-foreground">
             <Trans>
@@ -265,7 +265,7 @@ export function CreditChoice({
           {status.freePeriodEnded ? (
             <p className="text-body text-muted-foreground">
               <Trans>
-                Thanks for being an early user. Running Rakazo in the cloud has real costs, so it's
+                Thanks for being an early user. Running ALMA in the cloud has real costs, so it's
                 now paid. It's still free if you{" "}
                 <a
                   className="whitespace-nowrap underline underline-offset-4 hover:text-foreground"
@@ -331,7 +331,7 @@ export function CreditChoice({
         </div>
       ) : (
         <PlanCard
-          title={<Trans>Rakazo Cloud</Trans>}
+          title={<Trans>ALMA Cloud</Trans>}
           titleAction={
             monthlyCents && annualCents ? (
               <ByokIntervalToggle

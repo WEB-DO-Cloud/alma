@@ -113,8 +113,8 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   await expect(guests).not.toBeChecked();
   await captureScreenshot(page, testInfo, "organization-policies");
   await settings.getByRole("button", { name: "Back", exact: true }).click();
-  await single.getByRole("button", { name: "Shared logins" }).click();
-  await expect(settings.getByRole("heading", { name: "Shared logins" })).toBeVisible();
+  await single.getByRole("button", { name: "Shared vault" }).click();
+  await expect(settings.getByRole("heading", { name: "Shared vault" })).toBeVisible();
   await expect(settings.getByText("Protected sign-in is unavailable.")).toBeVisible();
   await captureScreenshot(page, testInfo, "organization-shared-logins");
   await settings.getByRole("button", { name: "Back", exact: true }).click();
@@ -190,7 +190,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   await captureScreenshot(page, testInfo, "org-menu-two-orgs");
   await closeAvatarMenu(page);
 
-  // Work starts empty: the account already has chats, so no Rakazo is made there.
+  // Work starts empty: the account already has chats, so no Chief is made there.
   menu = await openOrganizationMenu(page);
   await menu.getByRole("button", { name: "Work", exact: true }).click();
   await expect.poll(() => selectedSpace(page)).toBe(work.defaultSpaceId);

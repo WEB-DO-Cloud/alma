@@ -662,6 +662,12 @@ function fitDetail(text: string, maxLength: number): string {
   return `${shown}${notice(text.length - shown.length)}`;
 }
 
+const SEND_WHATSAPP_OUTGOING_DRAFT: OutgoingDraftDescriptor = {
+  kind: "message",
+  source: "WhatsApp",
+  keys: { to: "to", body: "text" },
+};
+
 const SEND_EMAIL_OUTGOING_DRAFT: OutgoingDraftDescriptor = {
   kind: "email",
   source: "Email",
@@ -692,6 +698,8 @@ export function outgoingDraftForApproval(
     return previewOutgoingDraft(SEND_EMAIL_OUTGOING_DRAFT, args, secrets);
   if (toolName === REPLY_BUSINESS_CHAT)
     return previewOutgoingDraft(REPLY_BUSINESS_CHAT_OUTGOING_DRAFT, args, secrets);
+  if (toolName === "send_whatsapp")
+    return previewOutgoingDraft(SEND_WHATSAPP_OUTGOING_DRAFT, args, secrets);
   const batch = options.batch;
   if (!batch?.outgoingDrafts) return undefined;
   const { items, action, arguments: argumentKey } = batch;

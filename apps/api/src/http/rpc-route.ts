@@ -1,6 +1,6 @@
 import { getRouter, isProcedure, ORPCError, onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { NATIVE_DEVICE_HEADER } from "@rakazo/contracts";
+import { NATIVE_DEVICE_HEADER, trustedCountryCode } from "@rakazo/contracts";
 import { databaseOutage } from "@rakazo/db";
 import { enrichLogContext } from "@rakazo/logging";
 import type { Hono } from "hono";
@@ -41,7 +41,7 @@ export function mountRpcRoute(
   app: Hono,
   router: ReturnType<typeof createRouter>,
   requestSession: ReturnType<typeof requestSessions>["requestSession"],
-  env: Pick<AppEnv, "minimumClientBuilds" | "maxUploadSizeBytes"> &
+  env: Pick<AppEnv, "minimumClientBuilds" | "maxUploadSizeBytes" | "countryHeader"> &
     Parameters<typeof isTrustedOrigin>[1],
 ) {
   const rpc = new RPCHandler(router, {
@@ -91,6 +91,7 @@ export function mountRpcRoute(
         browserSessionCookie: c.req.header("authorization") ? undefined : c.req.header("cookie"),
         desktopDevice: desktopDeviceRequest(c.req.raw),
         nativeSessionId: nativeDeviceRequest(c.req.raw) ? session?.sessionId : undefined,
+        country: trustedCountryCode(c.req.header(env.countryHeader ?? "cf-ipcountry")),
         signal: c.req.raw.signal,
         // Same user in the same space, so leaving the space also ends a stream.
         // A database failure rejects this check; only a missing membership is unauthorized.
@@ -144,7 +145,7 @@ export function cookieAuthenticated(request: Request): boolean {
  */
 export function nativeDeviceRequest(request: Request): boolean {
   const bearer = request.headers.get("authorization")?.startsWith("Bearer ") === true;
-  return bearer ? request.headers.get("origin") === "rakazo://" : desktopDeviceRequest(request);
+  return bearer ? request.headers.get("origin") === "alma://" : desktopDeviceRequest(request);
 }
 
 function desktopDeviceRequest(request: Request) {
@@ -159,8 +160,10 @@ export function crossSiteCookieRequest(
   request: Request,
   env: Parameters<typeof isTrustedOrigin>[1],
 ): boolean {
-  if (!cookieAuthenticated(request)) return false;
   const origin = request.headers.get("origin");
+  // Bearer clients skip the browser cookie check, but a native identity must still be exact.
+  if (origin && /^(alma|rakazo):/i.test(origin) && origin !== "alma://") return true;
+  if (!cookieAuthenticated(request)) return false;
   return origin !== null && !isTrustedOrigin(origin, env);
 }
 

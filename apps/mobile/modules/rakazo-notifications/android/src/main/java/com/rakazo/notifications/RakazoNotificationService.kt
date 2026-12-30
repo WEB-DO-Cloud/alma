@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -95,6 +94,7 @@ class RakazoNotificationService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onDestroy() {
+    if (::manager.isInitialized) clearLive()
     tokenCache.reset()
     scope.cancel()
     super.onDestroy()
@@ -306,16 +306,7 @@ class RakazoNotificationService : Service() {
       liveBuilder.extras.putBoolean(PROMOTED_ONGOING_EXTRA, true)
       liveBuilder.setShortCriticalText(context.getString(R.string.rakazo_live_working))
     }
-    val notification = liveBuilder.build()
-    if (Build.VERSION.SDK_INT >= 34) {
-      startForeground(
-        LIVE_NOTIFICATION_ID,
-        notification,
-        ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING,
-      )
-    } else {
-      startForeground(LIVE_NOTIFICATION_ID, notification)
-    }
+    manager.notify(LIVE_NOTIFICATION_ID, liveBuilder.build())
   }
 
   private fun liveStatusIcon(run: RunRecord, avatarStyle: String): Icon {
@@ -346,7 +337,6 @@ class RakazoNotificationService : Service() {
   }
 
   private fun clearLive() {
-    stopForeground(STOP_FOREGROUND_REMOVE)
     manager.cancel(LIVE_NOTIFICATION_ID)
   }
 
@@ -358,12 +348,12 @@ class RakazoNotificationService : Service() {
 
   private fun openApp(run: RunRecord? = null): PendingIntent {
     val intent = if (run == null) {
-      packageManager.getLaunchIntentForPackage(packageName) ?: Intent(Intent.ACTION_VIEW, Uri.parse("rakazo://"))
+      packageManager.getLaunchIntentForPackage(packageName) ?: Intent(Intent.ACTION_VIEW, Uri.parse("alma://"))
     } else {
       val destination = if (run.groupId != null) {
-        "rakazo://group-thread?groupId=${Uri.encode(run.groupId)}&name=${Uri.encode(run.groupName.orEmpty())}&spaceId=${Uri.encode(run.spaceId)}&threadId=${Uri.encode(run.threadId)}"
+        "alma://group-thread?groupId=${Uri.encode(run.groupId)}&name=${Uri.encode(run.groupName.orEmpty())}&spaceId=${Uri.encode(run.spaceId)}&threadId=${Uri.encode(run.threadId)}"
       } else {
-        "rakazo://thread?botId=${Uri.encode(run.botId)}&name=${Uri.encode(run.botName)}&spaceId=${Uri.encode(run.spaceId)}&threadId=${Uri.encode(run.threadId)}"
+        "alma://thread?botId=${Uri.encode(run.botId)}&name=${Uri.encode(run.botName)}&spaceId=${Uri.encode(run.spaceId)}&threadId=${Uri.encode(run.threadId)}"
       }
       Intent(
         Intent.ACTION_VIEW,
@@ -379,7 +369,7 @@ class RakazoNotificationService : Service() {
   }
 
   private fun stop() {
-    stopForeground(STOP_FOREGROUND_REMOVE)
+    clearLive()
     stopSelf()
   }
 
@@ -1019,7 +1009,7 @@ internal fun rpc(
     connection.instanceFollowRedirects = false
     serverHeaders(headers).forEach { (name, value) -> connection.setRequestProperty(name, value) }
     connection.setRequestProperty("Content-Type", "application/json")
-    connection.setRequestProperty("Origin", "rakazo://")
+    connection.setRequestProperty("Origin", "alma://")
     connection.setRequestProperty("Authorization", "Bearer $token")
     if (spaceId.isNotBlank()) {
       connection.setRequestProperty("x-rakazo-space-id", spaceId)

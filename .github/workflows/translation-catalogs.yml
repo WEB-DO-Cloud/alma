@@ -34,7 +34,9 @@ jobs:
   extract:
     name: Extract catalogs
     # A manual run from another branch would base the sync PR on unmerged work.
-    if: github.ref == 'refs/heads/main'
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
+    # if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -68,6 +70,8 @@ jobs:
   # Claude Code installs before it, and its model can read a copy of main and return JSON but
   # not write files.
   translate:
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
     name: Translate new strings
     needs: extract
     runs-on: ubuntu-latest
@@ -121,6 +125,8 @@ jobs:
           if-no-files-found: error
 
   publish:
+    # Cutover hold. Review this job separately before restoring its original condition.
+    if: ${{ false }}
     name: Update catalog PR
     needs: translate
     runs-on: ubuntu-latest

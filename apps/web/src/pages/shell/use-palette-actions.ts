@@ -4,13 +4,11 @@ import {
   FolderPlus,
   Import,
   Keyboard,
-  LayoutTemplate,
   Lock,
   Monitor,
   Moon,
   Plug,
   Plus,
-  ScrollText,
   Sun,
   Users,
 } from "lucide-react";
@@ -19,7 +17,7 @@ import { desktopBridge } from "../../lib/platform/desktop";
 import type { AppearancePreference } from "../../lib/preferences/ui-appearance";
 import { uiAppearancePreference } from "../../lib/preferences/ui-appearance";
 import { useMemberLimits } from "../../lib/spaces/space-policy";
-import { useSettingsNavItems } from "../settings/settings-nav";
+import { isHiddenSettingsNav, useSettingsNavItems } from "../settings/settings-nav";
 import type { CommandPaletteAction } from "./command-palette";
 import type { SettingsSection, ShellOverlay } from "./shell-overlay-url";
 
@@ -92,12 +90,6 @@ export function usePaletteActions({
       onSelect: () => setOverlay({ kind: "integrations" }),
     },
     {
-      id: "bot-templates",
-      label: t`Bot templates`,
-      icon: LayoutTemplate,
-      onSelect: () => setOverlay({ kind: "templates" }),
-    },
-    {
       id: "import-agent",
       label: t`Import an agent`,
       icon: Import,
@@ -109,19 +101,15 @@ export function usePaletteActions({
       icon: Keyboard,
       onSelect: onShortcuts,
     },
-    {
-      id: "skills",
-      label: t`Skills`,
-      icon: ScrollText,
-      onSelect: () => setOverlay({ kind: "skills" }),
-    },
-    ...navItems.map(({ id, label, icon, keywords }) => ({
-      id: `settings-${id}`,
-      label: t`Settings: ${label}`,
-      keywords,
-      icon,
-      onSelect: () => openSettings(id),
-    })),
+    ...navItems
+      .filter(({ id }) => !isHiddenSettingsNav(id))
+      .map(({ id, label, icon, keywords }) => ({
+        id: `settings-${id}`,
+        label: t`Settings: ${label}`,
+        keywords,
+        icon,
+        onSelect: () => openSettings(id),
+      })),
     ...(
       [
         { value: "system", label: t`System`, icon: Monitor },

@@ -19,7 +19,7 @@ export function meetingLinkNotice() {
 }
 
 export function meetingSetup(reason: "provider" | "space" | "calendar" | undefined) {
-  const guide = "https://rakazo.com/docs/self-host-meetings/";
+  const guide = "https://alma.invalid/docs/self-host-meetings/";
   if (reason === "calendar") {
     return {
       title: i18n._({ id: "Auto-join calendar meetings" }),

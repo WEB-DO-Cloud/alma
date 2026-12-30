@@ -67,13 +67,13 @@ export function normalizeHttpsOrigin(input: string): string | null {
   return url.origin;
 }
 
-/** Builds a `rakazo://pair` deep link for QR scanning or manual copy between desktop and mobile. */
+/** Builds a `alma://pair` deep link for QR scanning or manual copy between desktop and mobile. */
 export function buildPhonePairingUrl(serverOrigin: string, code: string): string | null {
   const normalized = normalizeServerUrl(serverOrigin);
   if (!normalized) return null;
   if (!PHONE_PAIRING_CODE_PATTERN.test(code)) return null;
   const params = new URLSearchParams({ server: normalized, code });
-  return `rakazo://pair?${params.toString()}`;
+  return `alma://pair?${params.toString()}`;
 }
 
 /** Validates raw `server` and `code` pairing parameters from a deep link or URL. */
@@ -113,7 +113,7 @@ export function parsePhonePairingParams(
   return { ok: true, server: serverUrl.origin, code };
 }
 
-/** Parses and validates a `rakazo://pair?server=...&code=...` deep link or pasted pairing link. */
+/** Parses and validates a `alma://pair?server=...&code=...` deep link or pasted pairing link. */
 export function parsePhonePairingUrl(input: string): ParsedPhonePairingUrl {
   const trimmed = input.trim();
   if (!trimmed) return { ok: false, reason: "invalid-url" };
@@ -123,7 +123,7 @@ export function parsePhonePairingUrl(input: string): ParsedPhonePairingUrl {
   } catch {
     return { ok: false, reason: "invalid-url" };
   }
-  if (parsed.protocol !== "rakazo:" || parsed.hostname.toLowerCase() !== "pair") {
+  if (parsed.protocol !== "alma:" || parsed.hostname.toLowerCase() !== "pair") {
     return { ok: false, reason: "invalid-url" };
   }
   return parsePhonePairingParams(

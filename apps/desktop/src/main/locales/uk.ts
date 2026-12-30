@@ -3,7 +3,7 @@ export const UK_MESSAGES: Record<string, string> = {
   "Check for Updates…": "Перевірити оновлення…",
   "Computer Access…": "Доступ до комп'ютера…",
   "Revoke Local Computer Access": "Відкликати доступ до локального комп'ютера",
-  "Change Rakazo Server…": "Змінити сервер Rakazo…",
+  "Change ALMA Server…": "Змінити сервер ALMA…",
   "Switch Server": "Перемкнути сервер",
   "Open Server in New Window": "Відкрити сервер у новому вікні",
   "Add Server…": "Додати сервер…",
@@ -22,7 +22,7 @@ export const UK_MESSAGES: Record<string, string> = {
   "Could not send the message": "Не вдалося надіслати повідомлення",
   "Couldn't load conversation": "Не вдалося завантажити листування",
   "Quick Ask": "Швидке запитання",
-  "Open Rakazo": "Відкрити Rakazo",
+  "Open ALMA": "Відкрити ALMA",
   "Recent Bots": "Недавні боти",
   "{name}, unread": "{name}, є непрочитані",
   "1 unread chat": "1 непрочитаний чат",
@@ -60,13 +60,13 @@ export const UK_MESSAGES: Record<string, string> = {
   "Downloading Update…": "Завантажуємо оновлення…",
   "Restart to Update…": "Перезапустити для оновлення…",
   "Installing Update…": "Встановлення оновлення…",
-  "Downloading Rakazo {version}…": "Завантажуємо Rakazo {version}…",
-  "Rakazo {version} is ready to install.": "Rakazo {version} готовий до встановлення.",
+  "Downloading ALMA {version}…": "Завантажуємо ALMA {version}…",
+  "ALMA {version} is ready to install.": "ALMA {version} готовий до встановлення.",
   Restart: "Перезапустити",
   Later: "Пізніше",
   "Could not install the update.": "Не вдалося встановити оновлення.",
   "Could not check for updates.": "Не вдалося перевірити оновлення.",
-  "Rakazo is up to date.": "Rakazo оновлено до останньої версії.",
+  "ALMA is up to date.": "ALMA оновлено до останньої версії.",
   "Version {version}": "Версія {version}",
   "Automatic updates are turned off for this install.":
     "Для цього встановлення автоматичні оновлення вимкнено.",
@@ -74,11 +74,11 @@ export const UK_MESSAGES: Record<string, string> = {
     "Автоматичні оновлення працюють лише у встановленій збірці.",
   "No desktop releases are published for this build yet.":
     "Для цієї збірки ще не опубліковано релізів для комп'ютера.",
-  "Move Rakazo to Applications to install updates.":
-    "Перемістіть Rakazo до теки Applications, щоб встановлювати оновлення.",
+  "Move ALMA to Applications to install updates.":
+    "Перемістіть ALMA до теки Applications, щоб встановлювати оновлення.",
   "Free up disk space to install updates.": "Звільніть місце на диску, щоб встановити оновлення.",
-  "This update could not be verified. Reinstall Rakazo from a trusted download.":
-    "Не вдалося перевірити це оновлення. Перевстановіть Rakazo з перевіреного джерела.",
+  "This update could not be verified. Reinstall ALMA from a trusted download.":
+    "Не вдалося перевірити це оновлення. Перевстановіть ALMA з перевіреного джерела.",
   "The update could not be completed. Try again later.":
     "Не вдалося завершити оновлення. Спробуйте пізніше.",
   "Could not reach the update server.": "Не вдалося зв'язатися із сервером оновлень.",
@@ -123,14 +123,13 @@ export const UK_MESSAGES: Record<string, string> = {
     "Уже триває спроба входу. Скасуйте її та повторіть.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Не вдалося відкрити вхід через браузер. Закрийте інші спроби входу та повторіть.",
-  "Sign-in callback rejected. Return to Rakazo to retry.":
-    "Відповідь на вхід відхилено. Поверніться в Rakazo, щоб повторити.",
-  "You can close this tab and return to Rakazo.":
-    "Можете закрити цю вкладку й повернутися в Rakazo.",
-  "Set up Rakazo": "Налаштувати Rakazo",
-  "Quit Rakazo": "Вийти з Rakazo",
-  "Welcome to Rakazo": "Вітаємо в Rakazo",
-  "Choose where Rakazo runs.": "Виберіть, де працюватиме Rakazo.",
+  "Sign-in callback rejected. Return to ALMA to retry.":
+    "Відповідь на вхід відхилено. Поверніться в ALMA, щоб повторити.",
+  "You can close this tab and return to ALMA.": "Можете закрити цю вкладку й повернутися в ALMA.",
+  "Set up ALMA": "Налаштувати ALMA",
+  "Quit ALMA": "Вийти з ALMA",
+  "Welcome to ALMA": "Вітаємо в ALMA",
+  "Choose where ALMA runs.": "Виберіть, де працюватиме ALMA.",
   Instance: "Сервер",
   "This computer": "Цей комп'ютер",
   "Existing instance": "Наявний сервер",
@@ -143,15 +142,15 @@ export const UK_MESSAGES: Record<string, string> = {
   Continue: "Продовжити",
   Retry: "Повторити",
   "Getting ready…": "Готуємо…",
-  "Downloading Rakazo…": "Завантажуємо Rakazo…",
-  "Starting Rakazo…": "Запускаємо Rakazo…",
+  "Downloading ALMA…": "Завантажуємо ALMA…",
+  "Starting ALMA…": "Запускаємо ALMA…",
   "Almost ready…": "Майже готово…",
-  "Rakazo is ready.": "Rakazo готовий.",
+  "ALMA is ready.": "ALMA готовий.",
   "{size} downloaded": "Завантажено {size}",
   "{done} of {total}": "{done} з {total}",
   "Connecting…": "З'єднуємося…",
   "Checking…": "Перевіряємо…",
-  "Rakazo answered at {url}.": "Rakazo відповів за адресою {url}.",
+  "ALMA answered at {url}.": "ALMA відповів за адресою {url}.",
   "Enter a server address first.": "Спершу введіть адресу сервера.",
   "Could not save that address.": "Не вдалося зберегти цю адресу.",
   "Could not save that address. Try again.": "Не вдалося зберегти цю адресу. Спробуйте ще раз.",
@@ -162,16 +161,16 @@ export const UK_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "Не вдалося виконати перевірку з'єднання. Спробуйте ще раз.",
   "Setup bridge unavailable.": "Міст налаштування недоступний.",
-  "Setup could not start. Quit Rakazo and try again.":
-    "Не вдалося почати налаштування. Вийдіть з Rakazo і спробуйте ще раз.",
+  "Setup could not start. Quit ALMA and try again.":
+    "Не вдалося почати налаштування. Вийдіть з ALMA і спробуйте ще раз.",
   "Enter a server address.": "Введіть адресу сервера.",
   "Enter a valid http:// or https:// address.": "Введіть коректну адресу http:// або https://.",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Введіть коректну адресу сервера. Публічні сервери потребують HTTPS; новий локальний сервер має використовувати localhost.",
   "Invalid custom headers": "Неправильні власні заголовки",
-  "That address redirects elsewhere. Enter the final Rakazo server address.":
-    "Ця адреса перенаправляє в інше місце. Введіть остаточну адресу сервера Rakazo.",
-  "That address did not respond like a Rakazo server.": "Ця адреса не відповіла як сервер Rakazo.",
+  "That address redirects elsewhere. Enter the final ALMA server address.":
+    "Ця адреса перенаправляє в інше місце. Введіть остаточну адресу сервера ALMA.",
+  "That address did not respond like a ALMA server.": "Ця адреса не відповіла як сервер ALMA.",
   "The server answered with HTTP {status}.": "Сервер відповів HTTP {status}.",
   "Timed out reaching that address.": "Час очікування відповіді від цієї адреси вичерпано.",
   "Nothing is listening at that address yet.": "За цією адресою ще нічого не слухає.",
@@ -194,8 +193,8 @@ export const UK_MESSAGES: Record<string, string> = {
     "Не вдалося зберегти налаштування. Попередній сервер відновлено.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "З'єднання є, але не вдалося зберегти налаштування для наступного запуску. Натисніть «Продовжити» ще раз.",
-  "The app-managed Rakazo services are not ready. Retry setup.":
-    "Служби Rakazo, якими керує застосунок, не готові. Повторіть налаштування.",
+  "The app-managed ALMA services are not ready. Retry setup.":
+    "Служби ALMA, якими керує застосунок, не готові. Повторіть налаштування.",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Docker встановлено, але Docker Compose відсутній. Встановіть Docker Desktop або docker-compose-plugin.",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -215,10 +214,10 @@ export const UK_MESSAGES: Record<string, string> = {
     "Docker перестав відповідати. Запустіть Docker і повторіть.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose відсутній. Встановіть Docker Desktop або docker-compose-plugin і повторіть.",
-  "Downloading Rakazo images failed. Check the output below, then retry.":
-    "Не вдалося завантажити образи Rakazo. Перегляньте вивід нижче й повторіть.",
-  "Rakazo services did not start. Check the output below, then retry.":
-    "Служби Rakazo не запустилися. Перегляньте вивід нижче й повторіть.",
+  "Downloading ALMA images failed. Check the output below, then retry.":
+    "Не вдалося завантажити образи ALMA. Перегляньте вивід нижче й повторіть.",
+  "ALMA services did not start. Check the output below, then retry.":
+    "Служби ALMA не запустилися. Перегляньте вивід нижче й повторіть.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "Стек запустився, але вебзастосунок не відповів. Повторіть і перегляньте вивід нижче.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -243,15 +242,15 @@ export const UK_MESSAGES: Record<string, string> = {
   "Chat Details": "Подробиці чату",
   Help: "Довідка",
   "Keyboard Shortcuts": "Клавіатурні скорочення",
-  "Downloading Rakazo failed. Check the internet connection, then retry.":
-    "Не вдалося завантажити Rakazo. Перевірте з'єднання з інтернетом і повторіть.",
+  "Downloading ALMA failed. Check the internet connection, then retry.":
+    "Не вдалося завантажити ALMA. Перевірте з'єднання з інтернетом і повторіть.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Не вдалося перенести ваші дані з Docker. Перегляньте вивід нижче й повторіть.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "Середовище виконання комп'ютера, що вже працює, застаріле. Оновіть або закрийте його й повторіть.",
-  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
-    "Ваші дані Rakazo в іншому середовищі виконання. Закрийте те, що працює, і повторіть.",
-  "Run Rakazo without Docker?": "Запустити Rakazo без Docker?",
+  "Your ALMA data is in a different computer runtime. Quit the one running, then retry.":
+    "Ваші дані ALMA в іншому середовищі виконання. Закрийте те, що працює, і повторіть.",
+  "Run ALMA without Docker?": "Запустити ALMA без Docker?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "Ваші боти й дані буде перенесено. Docker буде зупинено, але не видалено.",
   Move: "Перенести",
@@ -260,12 +259,12 @@ export const UK_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "Ваші дані залишаються на цьому комп'ютері.",
   "Connect to a server you or your team already run.":
     "Під'єднайтеся до сервера, який ви або ваша команда вже запускаєте.",
-  "Rakazo needs Docker Desktop to run on this computer.":
-    "Rakazo потребує Docker Desktop, щоб працювати на цьому комп'ютері.",
-  "Rakazo needs Docker to run on this computer.":
-    "Rakazo потребує Docker, щоб працювати на цьому комп'ютері.",
-  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
-    "Docker Desktop це безплатний застосунок, який запускає Rakazo у фоні. Встановіть його й відкрийте один раз.",
+  "ALMA needs Docker Desktop to run on this computer.":
+    "ALMA потребує Docker Desktop, щоб працювати на цьому комп'ютері.",
+  "ALMA needs Docker to run on this computer.":
+    "ALMA потребує Docker, щоб працювати на цьому комп'ютері.",
+  "Docker Desktop is a free app that runs ALMA in the background. Install it and open it once.":
+    "Docker Desktop це безплатний застосунок, який запускає ALMA у фоні. Встановіть його й відкрийте один раз.",
   "Install Docker Engine and start it.": "Встановіть Docker Engine і запустіть його.",
   "Download Docker Desktop": "Завантажити Docker Desktop",
   "Install Docker": "Встановити Docker",
@@ -274,18 +273,18 @@ export const UK_MESSAGES: Record<string, string> = {
   "Starting {app}…": "Запускаємо {app}…",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker встановлено, але він не працює. Запустіть службу Docker, щоб продовжити.",
-  "Rakazo stopped unexpectedly.": "Rakazo несподівано зупинився.",
+  "ALMA stopped unexpectedly.": "ALMA несподівано зупинився.",
   Reload: "Перезавантажити",
   "Mac app control": "Керування застосунками Mac",
   "Set up Mac app control": "Налаштувати керування застосунками Mac",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
-    "Команди вже працюють. Щоб керувати застосунками, дозвольте Rakazo доступ до Універсального доступу й Запису екрана в Системних налаштуваннях, потім перезапустіть Rakazo.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for ALMA in System Settings, then restart ALMA.":
+    "Команди вже працюють. Щоб керувати застосунками, дозвольте ALMA доступ до Універсального доступу й Запису екрана в Системних налаштуваннях, потім перезапустіть ALMA.",
   "Open System Settings": "Відкрити Системні налаштування",
-  "Restart Rakazo": "Перезапустити Rakazo",
+  "Restart ALMA": "Перезапустити ALMA",
   "Not Now": "Не зараз",
-  "Restart Rakazo to finish setup": "Перезапустіть Rakazo, щоб завершити налаштування",
+  "Restart ALMA to finish setup": "Перезапустіть ALMA, щоб завершити налаштування",
   "Keep on Top": "Поверх інших вікон",
-  "Open in Rakazo": "Відкрити в Rakazo",
+  "Open in ALMA": "Відкрити в ALMA",
   "Uninstall…": "Видалити…",
   "Uninstall {name}?": "Видалити {name}?",
   Uninstall: "Видалити",
@@ -297,9 +296,9 @@ export const UK_MESSAGES: Record<string, string> = {
   "Click something to ask about it, or drag to select an area.":
     "Натисніть на об’єкт, щоб запитати про нього, або перетягніть вказівник, щоб виділити область.",
   "Drag the app into the list and turn it on.": "Перетягніть програму до списку й увімкніть її.",
-  "Return to Rakazo": "Повернутися до Rakazo",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "Функція «Вказати й запитати» працює в інших програмах. Посуньте вікно Rakazo вбік.",
+  "Return to ALMA": "Повернутися до ALMA",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "Функція «Вказати й запитати» працює в інших програмах. Посуньте вікно ALMA вбік.",
   "Can't tell which window is on top here.": "Не вдається визначити, яке вікно тут зверху.",
   "Password fields can't be picked.": "Поля паролів вибрати не можна.",
   "Picking isn't available on this desktop. Press Enter to ask without picking.":
@@ -312,12 +311,12 @@ export const UK_MESSAGES: Record<string, string> = {
     "Схоже на пароль або ключ, тому це не можна вибрати.",
   "This window is private, so it can't be picked.":
     "Це вікно приватне, тому його не можна вибрати.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Щоб вибрати область, дозвольте Rakazo в Системні параметри > Приватність і безпека > Запис екрана.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Щоб вибирати, дозвольте Rakazo в Системні параметри > Приватність і безпека > Доступність.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Щоб вибрати область, дозвольте ALMA в Системні параметри > Приватність і безпека > Запис екрана.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Щоб вибирати, дозвольте ALMA в Системні параметри > Приватність і безпека > Доступність.",
   "Turn on accessibility support to pick.": "Увімкніть підтримку доступності, щоб вибирати.",
-  "Can’t reach Rakazo Cloud": "Не вдається підключитися до Rakazo Cloud",
+  "Can’t reach ALMA Cloud": "Не вдається підключитися до ALMA Cloud",
   "Can’t reach {host}": "Не вдається підключитися до {host}",
   "Reconnecting…": "Повторне підключення…",
   "Switch server": "Змінити сервер",

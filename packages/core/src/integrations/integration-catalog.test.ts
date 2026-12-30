@@ -92,7 +92,7 @@ describe("mcpSourcePresetsFor", () => {
   const ids = (webOrigin: string) => mcpSourcePresetsFor(webOrigin).map(({ id }) => id);
 
   it("offers Postiz MCP OAuth where approved and Postiz Public API on ordinary self-hosts", () => {
-    const hosted = mcpSourcePresetsFor("https://app.rakazo.com");
+    const hosted = mcpSourcePresetsFor("https://app.alma.invalid");
     expect(hosted.find(({ id }) => id === "postiz")).toMatchObject({
       name: "Postiz",
       url: "https://api.postiz.com/mcp-oauth-dynamic",
@@ -179,7 +179,7 @@ describe("mcpSourcePresetsFor", () => {
 
     // Hosted and loopback deployments keep the approved OAuth MCP discovery surfaces.
     expect(
-      catalogMcpServers(filterCatalogResultsForOrigin(catalog, "https://app.rakazo.com")).map(
+      catalogMcpServers(filterCatalogResultsForOrigin(catalog, "https://app.alma.invalid")).map(
         ({ source }) => source,
       ),
     ).toContain("https://api.postiz.com/mcp-oauth-dynamic");

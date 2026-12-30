@@ -28,4 +28,36 @@ describe("modelMark", () => {
   it("has no mark for a maker it does not know", () => {
     expect(modelMark({ provider: "my-server", modelId: "local-model" })).toBeUndefined();
   });
+
+  it("marks ALMAv1.0 with the ALMA star, including the operator DeepSeek model id", () => {
+    const alma = modelMark({ modelLabel: "ALMAv1.0" });
+    expect(alma).toBeDefined();
+    expect(alma).not.toBe(modelMark({ provider: "deepseek" }));
+    expect(
+      modelMark({
+        provider: "openai-compatible",
+        modelId: "deepseek-ai/deepseek-v4.1-flash-1214",
+        modelLabel: "ALMAv1.0",
+      }),
+    ).toBe(alma);
+    expect(
+      modelMark({
+        provider: "openai-compatible",
+        modelId: "deepseek-ai/deepseek-v4.1-flash-1214@eu",
+      }),
+    ).toBe(alma);
+    expect(modelMark({ creditOfferingId: "alma-v1", modelId: "other" })).toBe(alma);
+  });
+
+  it("keeps the DeepSeek mark for a user's own DeepSeek model", () => {
+    const deepseek = modelMark({ provider: "deepseek" });
+    expect(modelMark({ provider: "deepseek", modelId: "deepseek-chat" })).toBe(deepseek);
+    expect(
+      modelMark({
+        provider: "openai-compatible",
+        modelId: "deepseek-v4-1-flash-1017",
+        modelLabel: "ALMAv1.0",
+      }),
+    ).toBe(deepseek);
+  });
 });

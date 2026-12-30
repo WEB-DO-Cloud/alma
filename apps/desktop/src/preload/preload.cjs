@@ -220,7 +220,7 @@ contextBridge.exposeInMainWorld("rakazoDesktop", {
     cancel: (url) => ipcRenderer.invoke("desktop.oauth.cancel", url),
     onCallback: subscribePayload("desktop.oauth.callback"),
   },
-  // Main starts the window with this argument where the OS hands rakazo:// links back to this app.
+  // Main starts the window with this argument where the OS hands alma:// links back to this app.
   ...(process.argv.includes("--rakazo-sso-browser")
     ? {
         sso: {

@@ -21,7 +21,7 @@ it("translates connection limits while keeping model recovery", () => {
 
 it("uses the active Lingui catalog for shared run errors", () => {
   i18n.load("de", {
-    "Your model provider": "Dein Modellanbieter",
+    "ALMAv1.0": "ALMAv1.0",
     "{provider} is rate limiting requests. Try again shortly.":
       "{provider} drosselt Anfragen. Versuche es gleich noch einmal.",
   });
@@ -32,7 +32,7 @@ it("uses the active Lingui catalog for shared run errors", () => {
       translateRunError,
       i18n.locale,
     ).summary,
-  ).toBe("Dein Modellanbieter drosselt Anfragen. Versuche es gleich noch einmal.");
+  ).toBe("ALMAv1.0 drosselt Anfragen. Versuche es gleich noch einmal.");
 });
 
 it("translates the summary of a reply cut off at the output limit", () => {

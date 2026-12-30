@@ -135,6 +135,45 @@ export class InstalledMessagingSurface implements MessagingSurface {
     );
   }
 
+  async listWhatsAppChats(
+    request: { installationId: string; limit: number },
+    context: AdapterContext,
+  ) {
+    if (!this.fallback?.listWhatsAppChats) throw new Error("WhatsApp is not available");
+    return this.fallback.listWhatsAppChats(request, context);
+  }
+
+  async readWhatsAppChat(
+    request: { installationId: string; chat: string; limit: number },
+    context: AdapterContext,
+  ) {
+    if (!this.fallback?.readWhatsAppChat) throw new Error("WhatsApp is not available");
+    return this.fallback.readWhatsAppChat(request, context);
+  }
+
+  async sendApprovedWhatsApp(
+    request: {
+      provider: string;
+      address: string;
+      body: string;
+      idempotencyKey: string;
+      threadId?: string;
+    },
+    context: AdapterContext,
+  ) {
+    if (!this.fallback?.sendApprovedWhatsApp) {
+      const threadId =
+        request.threadId ??
+        (await this.fallback?.openDirectThread(request.provider, request.address, context));
+      if (!threadId || !this.fallback) throw new Error("WhatsApp is not available");
+      return this.fallback.sendToThread(
+        { threadId, body: request.body, idempotencyKey: request.idempotencyKey },
+        context,
+      );
+    }
+    return this.fallback.sendApprovedWhatsApp(request, context);
+  }
+
   async sendToThread(request: MessagingSendRequest, context: AdapterContext) {
     const scoped = await this.resolve(request.threadId, context);
     if (!scoped) {

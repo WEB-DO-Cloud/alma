@@ -407,7 +407,7 @@ describe("account preferences", () => {
       };
     };
 
-    const hosted = await runForOrigin("https://app.rakazo.com");
+    const hosted = await runForOrigin("https://app.alma.invalid");
     expect(hosted.presets.map((p) => p.id)).toContain("postiz");
     expect(hosted.presets.map((p) => p.id)).not.toContain("postiz-api");
     expect(hosted.search.results[0]?.surfaces.map((s) => s.kind)).toEqual(["mcp", "openapi"]);

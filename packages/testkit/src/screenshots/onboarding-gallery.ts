@@ -33,7 +33,7 @@ import { renderOnboardingGallery } from "./render-onboarding-gallery.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const CATALOG_DIR = path.join(ROOT, "apps", "mobile", "e2e", "ios-screenshots");
-const APP_ID = "com.rakazo.app";
+const APP_ID = "do.alma.app";
 const API_PORT = 3112;
 const WEB_PORT = 5182;
 const DEFAULT_METRO_PORT = 8081;
@@ -319,7 +319,7 @@ async function captureWebWalkthroughVariant(input: {
         await page.getByRole("button", { name: "Get started", exact: true }).click();
 
         await page
-          .getByRole("heading", { name: "How will you use Rakazo?" })
+          .getByRole("heading", { name: "How will you use ALMA?" })
           .waitFor({ timeout: 10_000 });
         await snap(page, "06-survey-use");
         await page.getByRole("button", { name: "Work", exact: true }).click();
@@ -337,14 +337,12 @@ async function captureWebWalkthroughVariant(input: {
         await page.getByRole("button", { name: "Continue", exact: true }).click();
 
         await page
-          .getByLabel("What do you most want Rakazo to help with?")
+          .getByLabel("What do you most want ALMA to help with?")
           .waitFor({ timeout: 10_000 });
         await snap(page, "09-survey-reason");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
       } else {
-        await page
-          .getByRole("heading", { name: /Welcome to Rakazo/i })
-          .waitFor({ timeout: 20_000 });
+        await page.getByRole("heading", { name: /Welcome to ALMA/i }).waitFor({ timeout: 20_000 });
         await snap(page, "03-classic-survey");
         await page.getByRole("button", { name: "Continue", exact: true }).click();
       }
@@ -747,7 +745,7 @@ async function simulatorUdid() {
   if (booted.length === 1 && booted[0]) return booted[0].udid;
   throw new Error(
     booted.length === 0
-      ? "Boot an iPhone simulator with Rakazo installed, or set SIM_UDID."
+      ? "Boot an iPhone simulator with ALMA installed, or set SIM_UDID."
       : `Several simulators are booted; set SIM_UDID to one of: ${booted.map((d) => `${d.name} ${d.udid}`).join(", ")}`,
   );
 }

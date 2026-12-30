@@ -56,7 +56,6 @@ import { keepTimezone } from "../../lib/locale/kept-timezone";
 import { timezoneOptions } from "../../lib/locale/local-timezone";
 import type { UiLocale } from "../../lib/locale/ui-locale";
 import { UI_LOCALES } from "../../lib/locale/ui-locale";
-import { desktopBridge } from "../../lib/platform/desktop";
 import type { BotsSidebarDensity } from "../../lib/preferences/bots-sidebar-density-pref";
 import { botsSidebarDensityPreference } from "../../lib/preferences/bots-sidebar-density-pref";
 import {
@@ -71,10 +70,7 @@ import { useQueryUserId, useSave, useSpaceQueries } from "../../lib/query/query"
 import type { RpcClient } from "../../lib/query/rpc";
 import { authErrorText } from "../../lib/query/user-error";
 import { useOrganizations } from "../../lib/spaces/organizations";
-import { AvatarPackPicker } from "../shell/bots/avatar-pack-picker";
-import { CustomAvatarsOption } from "../shell/bots/custom-avatars-option";
 import { AppearancePicker } from "./AppearancePicker";
-import { AppIconPicker } from "./AppIconPicker";
 import { ServerAdminRow } from "./ServerAdminRow";
 
 export type SettingsGeneralProps = {
@@ -99,11 +95,8 @@ export function GeneralSettingsPanels({
   onNameSaved,
   timezone = null,
   onTimezoneChange,
-  botAvatarSet,
-  onBotAvatarSetChange,
   onAccountImported,
   onImportAgent,
-  onOpenBot,
 }: SettingsGeneralProps) {
   const { t } = useLingui();
   const account = accountDisplay({ name, email }, t`You`);
@@ -185,7 +178,6 @@ export function GeneralSettingsPanels({
   const { organizations } = useOrganizations();
   const meRead = chatPreferencesQuery(queries, queryUserId);
   const { data: me, isLoading: loadingAccount } = useQuery(meRead);
-  const chat = useChatPreferences(me?.chatPreferences);
   const chatSave = useSave({
     save: async (chatPreferences: AccountChatPreferencesPatch, client) => {
       const saved = await client.preferences.update({ chatPreferences });
@@ -199,16 +191,7 @@ export function GeneralSettingsPanels({
   });
   const chatSaveDisabled = chatSave.pending || loadingAccount;
 
-  function changeChatPreference(key: keyof typeof deviceChatPreferences, value: boolean) {
-    if (me?.chatPreferences) chatSave.run({ [key]: value });
-    else deviceChatPreferences[key].set(value);
-  }
-
   const deviceTimezone = localTimezone();
-  const botStyle = useSave({
-    save: async (next: BotAvatarSet) => onBotAvatarSetChange?.(next),
-    failed: t`Couldn't update bot style`,
-  });
   const timezoneSave = useSave({
     save: async (next: string, client) => {
       await onTimezoneChange?.(next, client);
@@ -324,22 +307,6 @@ export function GeneralSettingsPanels({
 
       <SettingsGroup title={<Trans>Preferences</Trans>}>
         <SettingsRow label={<Trans>Appearance</Trans>} control={<AppearancePicker />} />
-        {onBotAvatarSetChange ? (
-          <SettingsRow
-            label={<Trans>Bot style</Trans>}
-            control={
-              <AvatarPackPicker
-                label={t`Bot style`}
-                value={botStyle.pending ? botStyle.input : botAvatarSet}
-                disabled={botStyle.pending}
-                onChange={(next) => botStyle.run(next)}
-              >
-                {onOpenBot ? <CustomAvatarsOption onOpenBot={onOpenBot} /> : null}
-              </AvatarPackPicker>
-            }
-          />
-        ) : null}
-        <AppIconPicker />
         <SettingsRow
           label={
             <span id={sidebarDensityLabelId}>
@@ -463,34 +430,6 @@ export function GeneralSettingsPanels({
           onCheckedChange={(checked) => composerEnterToSendPreference.set(checked)}
         />
         <SettingsSwitchRow
-          label={<Trans>Model picker in chat</Trans>}
-          data-testid="composer-model-picker-toggle"
-          checked={chat.composerModelPicker}
-          disabled={chatSaveDisabled}
-          onCheckedChange={(checked) => changeChatPreference("composerModelPicker", checked)}
-        />
-        {me?.chatPreferences?.shortReplies !== undefined && (
-          <SettingsSwitchRow
-            label={<Trans>Short replies in new chats</Trans>}
-            description={
-              <Trans>
-                New bots reply in short texts. You can change this in each bot’s settings.
-              </Trans>
-            }
-            data-testid="short-replies-toggle"
-            checked={me.chatPreferences.shortReplies}
-            disabled={chatSaveDisabled}
-            onCheckedChange={(shortReplies) => chatSave.run({ shortReplies })}
-          />
-        )}
-        <SettingsSwitchRow
-          label={<Trans>Stream replies</Trans>}
-          data-testid="response-streaming-toggle"
-          checked={chat.streamReplies}
-          disabled={chatSaveDisabled}
-          onCheckedChange={(checked) => changeChatPreference("streamReplies", checked)}
-        />
-        <SettingsSwitchRow
           label={<Trans>Show tool activity and thinking</Trans>}
           data-testid="tool-activity-toggle"
           checked={showToolActivity}
@@ -513,17 +452,6 @@ export function GeneralSettingsPanels({
           />
         ) : null}
       </SettingsGroup>
-
-      {desktopBridge() && me?.chatPreferences?.notificationSounds !== undefined ? (
-        <SettingsGroup title={<Trans>Notifications</Trans>}>
-          <SettingsSwitchRow
-            label={<Trans>Notification sounds</Trans>}
-            checked={me.chatPreferences.notificationSounds}
-            disabled={chatSaveDisabled}
-            onCheckedChange={(notificationSounds) => chatSave.run({ notificationSounds })}
-          />
-        </SettingsGroup>
-      ) : null}
 
       <TrustedLinkSitesSettings />
 

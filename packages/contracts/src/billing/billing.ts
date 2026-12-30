@@ -86,8 +86,8 @@ export const BillingClientSchema = z.enum(["mobile", "exact", "desktop"]).option
 export type BillingClient = z.infer<typeof BillingClientSchema>;
 
 /** The deep links the API uses to return checkout to each native app. */
-export const MOBILE_BILLING_CALLBACK_URL = "rakazo://billing";
-export const EXACT_BILLING_CALLBACK_URL = "rakazo-exact://billing-checkout";
+export const MOBILE_BILLING_CALLBACK_URL = "alma://billing";
+export const EXACT_BILLING_CALLBACK_URL = "alma-exact-alpha://billing-checkout";
 
 export const BILLING_CANCELLATION_REASONS = [
   "too_expensive",
@@ -101,7 +101,7 @@ export const BILLING_CANCELLATION_REASONS = [
 ] as const;
 export type BillingCancellationReason = (typeof BILLING_CANCELLATION_REASONS)[number];
 
-export const SELF_HOST_URL = "https://rakazo.com/docs/self-host";
+export const SELF_HOST_URL = "https://alma.invalid/docs/self-host";
 
 export const BillingStatusSchema = z.object({
   funding: z.enum(["byok", "credits"]).nullable().optional(),
@@ -139,7 +139,7 @@ export const BillingStatusSchema = z.object({
   canEndTrial: z.literal(true).optional(),
   /** The server checks the chosen renewal terms before keeping a trial. */
   canRenewByokTrial: z.literal(true).optional(),
-  /** The app store whose purchases of the own-key plan this server takes. */
+  /** The app store whose subscription purchases this server takes. */
   storeBilling: z.enum(["google-play"]).optional(),
   /** The own-key plan can be bought through the App Store now. */
   appStoreBilling: z.literal(true).optional(),
@@ -232,7 +232,7 @@ export function modelCreditsUsd(status: BillingStatus | null | undefined): numbe
 }
 
 /**
- * Whether regular Rakazo credits or the monthly included AI allowance have run out.
+ * Whether regular ALMA credits or the monthly included AI allowance have run out.
  * Returns null for BYOK accounts with no credit balance, or while balance/allowance remains.
  */
 export function creditsExhausted(

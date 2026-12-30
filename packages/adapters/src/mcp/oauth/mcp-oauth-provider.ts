@@ -274,7 +274,7 @@ export class StoredMcpOAuthProvider implements OAuthClientProvider {
     const grants = discovery?.authorizationServerMetadata?.grant_types_supported;
     return {
       redirect_uris: [redirectUri],
-      client_name: "Rakazo",
+      client_name: "ALMA",
       grant_types:
         grants?.length && !grants.includes("refresh_token")
           ? ["authorization_code"]

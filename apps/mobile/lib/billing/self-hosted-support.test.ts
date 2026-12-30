@@ -22,7 +22,10 @@ vi.mock("expo-secure-store", () => ({
     store.set(key, value);
   }),
 }));
-vi.mock("react-native", () => ({ Alert: { alert: native.alert } }));
+vi.mock("react-native", () => ({
+  Alert: { alert: native.alert },
+  Platform: { OS: "ios" },
+}));
 vi.mock("../api/api", () => ({ currentApiBase: () => native.apiBase }));
 vi.mock("../api/endpoint", () => ({
   usesCustomApiBase: (url: string) => url !== "https://app.example.test",
@@ -49,7 +52,7 @@ describe("self-hosted support offer", () => {
     expect(native.alert).toHaveBeenCalledTimes(1);
 
     buttons()[1]?.onPress?.();
-    expect(native.openUrl).toHaveBeenCalledWith("https://rakazo.com/priority-support");
+    expect(native.openUrl).toHaveBeenCalledWith("https://alma.invalid/priority-support");
 
     resetSelfHostedSupportForTests();
     await offerSelfHostedSupportOnce(() => true);

@@ -682,10 +682,7 @@ function LayoutContent() {
                         contentStyle: { backgroundColor: String(native.page) },
                       }}
                     >
-                      <Stack.Screen
-                        name="index"
-                        options={{ headerShown: false, title: "Rakazo" }}
-                      />
+                      <Stack.Screen name="index" options={{ headerShown: false, title: "ALMA" }} />
                       <Stack.Screen
                         name="search"
                         options={{
@@ -895,10 +892,7 @@ function LayoutContent() {
                         options={glassHeaderOptions(t`Calendar`)}
                       />
                       <Stack.Screen name="board" options={glassHeaderOptions(t`Tasks`)} />
-                      <Stack.Screen
-                        name="collections/index"
-                        options={glassHeaderOptions(t`Lists`)}
-                      />
+                      <Stack.Screen name="collections/index" options={glassHeaderOptions(t`CRM`)} />
                       <Stack.Screen name="computer" options={{ title: t`Computer` }} />
                       <Stack.Screen
                         name="image"

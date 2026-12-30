@@ -41,6 +41,7 @@ import {
   shellDescription,
 } from "../../tools/builtin-computer.tool-definition.js";
 import { messageUserFromDelegatedTurn } from "../../tools/builtin-conversation.tool-definition.js";
+import { almaManagedToolDefinition } from "../../tools/builtin-fleet.tool-definition.js";
 import {
   EMAIL_ADDRESS_SETUP,
   searchHistoryThisChat,
@@ -68,6 +69,8 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   GET_TEAM_CHAT_MESSAGE_LINK,
   READ_USAGE,
   "read_email",
+  "list_whatsapp_chats",
+  "read_whatsapp_chat",
   "list_calendars",
   "list_calendar_events",
   "list_reminders",
@@ -92,6 +95,10 @@ export const READ_ONLY_AGENT_TOOLS = new Set([
   "skill_read",
   "web_search",
   "web_fetch",
+  "dr_official_sources",
+  "dr_validate",
+  "dr_payroll",
+  "dr_local_context",
   "browser_snapshot",
   "list_secrets",
   "cloud_agent_status",
@@ -242,6 +249,7 @@ export const NON_OWNER_CHAT_KNOWLEDGE_TOOLS: ReadonlySet<string> = new Set([
 ]);
 
 export function selectBuiltinToolsForRun(options: {
+  managedAlmaModel?: boolean;
   calendarEnabled?: boolean;
   phoneCallsEnabled?: boolean;
   /** place_call: the owner's own chat, with telephony and a realtime voice connection. */
@@ -318,6 +326,10 @@ export function selectBuiltinToolsForRun(options: {
   emailClaimable?: boolean;
   /** The inbox may be read and this server can send email. */
   emailSend?: boolean;
+  /** The bot has a WhatsApp identity that can send after the owner approves. */
+  whatsappSend?: boolean;
+  /** Linked-device WhatsApp can list and read recent chats. */
+  whatsappLinked?: boolean;
 }) {
   const disabled = disabledBuiltinToolSet(options.disabledBuiltinTools);
   const ownerStartedRun = isOwnerStartedRun(
@@ -340,27 +352,30 @@ export function selectBuiltinToolsForRun(options: {
     !disabled.has("computer_observe") &&
     options.trigger !== BACKGROUND_HELPER_TRIGGER &&
     !isBackgroundRunTrigger(options.trigger);
-  const builtins = builtinAgentTools.map((tool) => {
-    if (options.trigger === "bot_message") {
-      // Keep delegated tool surfaces identical across peer intents (request/question/result/status)
-      // so switching intents on the same thread does not invalidate prompt caches.
-      if (tool.name === "message_bot" && options.onlyRequester) return { ...tool, deferred: true };
-      if (tool.name === "message_user") return messageUserFromDelegatedTurn;
-    }
-    // In a group chat, message_group is the only way to hand off to a teammate; outside a group it is deferred.
-    if (tool.name === "message_group" && options.groupId) return { ...tool, deferred: false };
-    // The creation intro only offers ask_user and update_bot, so list update_bot directly.
-    if (tool.name === "update_bot" && options.trigger === "created")
-      return { ...tool, deferred: false };
-    if (tool.name === "send_email" && emailClaimOffered)
-      return { ...tool, description: `${EMAIL_ADDRESS_SETUP} ${tool.description}` };
-    if (tool.name === "search_history" && !options.historyMyChats) return searchHistoryThisChat;
-    if (tool.name === "attach_file" && screenshotAllowed) return attachFileWithScreenshot;
-    if (tool.name === CONNECT_CREDENTIAL_PROXY && options.credentialProxy) {
-      return connectCredentialProxyTool(options.credentialProxy);
-    }
-    return tool;
-  });
+  const builtins = builtinAgentTools
+    .flatMap((tool) => (options.managedAlmaModel ? almaManagedToolDefinition(tool) : [tool]))
+    .map((tool) => {
+      if (options.trigger === "bot_message") {
+        // Keep delegated tool surfaces identical across peer intents (request/question/result/status)
+        // so switching intents on the same thread does not invalidate prompt caches.
+        if (tool.name === "message_bot" && options.onlyRequester)
+          return { ...tool, deferred: true };
+        if (tool.name === "message_user") return messageUserFromDelegatedTurn;
+      }
+      // In a group chat, message_group is the only way to hand off to a teammate; outside a group it is deferred.
+      if (tool.name === "message_group" && options.groupId) return { ...tool, deferred: false };
+      // The creation intro only offers ask_user and update_bot, so list update_bot directly.
+      if (tool.name === "update_bot" && options.trigger === "created")
+        return { ...tool, deferred: false };
+      if (tool.name === "send_email" && emailClaimOffered)
+        return { ...tool, description: `${EMAIL_ADDRESS_SETUP} ${tool.description}` };
+      if (tool.name === "search_history" && !options.historyMyChats) return searchHistoryThisChat;
+      if (tool.name === "attach_file" && screenshotAllowed) return attachFileWithScreenshot;
+      if (tool.name === CONNECT_CREDENTIAL_PROXY && options.credentialProxy) {
+        return connectCredentialProxyTool(options.credentialProxy);
+      }
+      return tool;
+    });
   const offered = selectCloudAgentTools(
     selectMemoryTools(
       filterBuiltinToolsForThread(
@@ -417,6 +432,9 @@ export function selectBuiltinToolsForRun(options: {
       (options.voiceCall || tool.name !== "end_call") &&
       (emailMailbox || !EMAIL_INBOX_TOOL_NAMES.has(tool.name)) &&
       ((emailMailbox && options.emailSend) || tool.name !== "send_email") &&
+      (options.whatsappSend || tool.name !== "send_whatsapp") &&
+      (options.whatsappLinked ||
+        (tool.name !== "list_whatsapp_chats" && tool.name !== "read_whatsapp_chat")) &&
       (emailClaimOffered || tool.name !== "claim_email_address") &&
       (options.userComputer || tool.name !== "user_computer_shell") &&
       (options.userComputer || options.userComputerScreen || tool.name !== "user_computer_list") &&

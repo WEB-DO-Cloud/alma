@@ -27,6 +27,7 @@ import type { ProvisionedMessagingIdentity } from "@rakazo/db";
 import {
   accountDeactivated,
   advanceLastInboundAt,
+  bindWhatsAppBusinessIdentity,
   SpaceDeletionInProgressError,
   spacePaused,
 } from "@rakazo/db";
@@ -235,10 +236,45 @@ async function prepareDirectEvent(
   const text = [event.content, event.mediaUrl].filter(Boolean).join("\n");
 
   const where = { provider_address: { provider: event.provider, address: event.from } } as const;
-  const existing = await deps.prisma.messagingIdentity.findUnique({ where });
+  let existing = await deps.prisma.messagingIdentity.findUnique({ where });
+  if (
+    !existing &&
+    event.provider === "whatsapp-business" &&
+    event.installationId &&
+    event.installationBotId &&
+    event.installationSpaceId &&
+    event.installationUserId
+  ) {
+    await bindWhatsAppBusinessIdentity(deps.prisma, {
+      address: event.from,
+      displayName: senderName(event),
+      dmThreadId: event.threadId,
+      inboundAt: event.sentAt,
+      installationId: event.installationId,
+      spaceId: event.installationSpaceId,
+      botId: event.installationBotId,
+      userId: event.installationUserId,
+    });
+    existing = await deps.prisma.messagingIdentity.findUnique({ where });
+  }
+  if (
+    event.provider === "whatsapp-linked" &&
+    (!existing ||
+      !existing.verifiedAt ||
+      existing.installationId !== event.installationId ||
+      existing.botId !== event.installationBotId ||
+      existing.userId !== event.installationUserId ||
+      existing.spaceId !== event.installationSpaceId)
+  )
+    return null;
   if (existing && event.installationSpaceId && existing.spaceId !== event.installationSpaceId)
     return null;
-  if (existing && event.installationUserId && existing.userId !== event.installationUserId)
+  if (
+    existing &&
+    event.installationUserId &&
+    existing.userId !== event.installationUserId &&
+    event.provider !== "whatsapp-business"
+  )
     return null;
   // A deactivated person's chat apps act for nobody: no commands, messages or links. A paused
   // Space drops what reaches it, so nothing waits to replay when it resumes.
@@ -248,7 +284,8 @@ async function prepareDirectEvent(
     ? new Date(Math.min(event.sentAt.getTime(), Date.now()))
     : new Date();
   if (existing) {
-    const command = parseMessagingCommand(event.content);
+    const command =
+      event.provider === "whatsapp-linked" ? null : parseMessagingCommand(event.content);
     const releasesHeld = existing.outboundSinceInbound >= MESSAGING_DM_OUTBOUND_CAP;
     // Read what a YES or NO answers before the held replies below go out: one
     // of them may be a request the person had not seen when they replied. A
@@ -263,11 +300,15 @@ async function prepareDirectEvent(
     // Provider timestamps advance monotonically via a conditional write so concurrent
     // callbacks or delayed replays never regress a reply window.
     const isNotOlder = !existing.lastInboundAt || observedInboundAt >= existing.lastInboundAt;
+    // All-contacts linked devices keep one identity; per-contact reply threads are recovered
+    // from the inbound handle so a later sender cannot steal an earlier reply.
+    const linkedAllContacts =
+      event.provider === "whatsapp-linked" && existing.address.endsWith(":*");
     await deps.prisma.messagingIdentity.update({
       where: { id: existing.id },
       data: {
         outboundSinceInbound: 0,
-        ...(isNotOlder ? { dmThreadId: event.threadId } : {}),
+        ...(isNotOlder && !linkedAllContacts ? { dmThreadId: event.threadId } : {}),
         displayName: senderName(event) ?? undefined,
         ...(releasesHeld ? { capReleaseHandle: event.handle } : {}),
       },
@@ -294,12 +335,12 @@ async function prepareDirectEvent(
       return null;
     // A linked sender pasting a fresh code re-points this address at another
     // of their bots (only their own codes apply).
-    if (await tryRedeemLinkCode(deps, event)) return null;
+    if (event.provider !== "whatsapp-linked" && (await tryRedeemLinkCode(deps, event))) return null;
   } else {
     // Unlinked senders: a valid link code, confirmed with YES, binds this address to its
     // issuer's account and bot; otherwise the line is silent unless the deployment
     // explicitly runs as an open Poke-style signup line.
-    if (await tryRedeemLinkCode(deps, event, true)) return null;
+    if (event.provider !== "whatsapp-linked" && (await tryRedeemLinkCode(deps, event))) return null;
     if (!allowsDirectSignup(deps, event)) return null;
     // Media-only delivery is for linked identities; retain text-based signup.
     if (!text) return null;
@@ -673,6 +714,7 @@ async function deliverDirectMessage(
   // start a normal messaging continue for the same inbound handle.
   if (
     !quiet &&
+    event.provider !== "whatsapp-linked" &&
     (await wakeMessageRoutines(deps, ids, event, {
       artifacts: stored.artifacts,
       unavailable: stored.unavailable,
@@ -702,6 +744,23 @@ async function deliverDirectMessage(
       ),
       ...(quiet ? { createRun: false } : {}),
       claim: async (tx) => {
+        if (
+          event.provider === "whatsapp-linked" &&
+          !(await tx.messagingIdentity.findFirst({
+            where: {
+              provider: event.provider,
+              address: event.from,
+              installationId: event.installationId,
+              userId: ids.userId,
+              spaceId: ids.spaceId,
+              botId: ids.botId,
+              verifiedAt: { not: null },
+              installation: { bot: { archivedAt: null, conversationMode: "private" } },
+            },
+            select: { id: true },
+          }))
+        )
+          return false;
         if (!(await isLinkedChat(tx, { ...owner, threadId }))) throw new OwnerChatMovedError();
         return true;
       },

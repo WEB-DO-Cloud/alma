@@ -1,0 +1,90 @@
+name: ALMA Android review artifacts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android-test:
+    if: github.repository == 'WEB-DO-Cloud/alma' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CI: "1"
+      EXPO_PUBLIC_API_URL: https://app.alma.com.do
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947
+      - name: Generate native ALMA Android project
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node -e 'const a=require("./apps/mobile/app.json").expo;if(a.name!=="ALMA"||a.android.package!=="do.alma.app")process.exit(1)'
+          pnpm install --frozen-lockfile
+          pnpm --filter @rakazo/mobile exec expo prebuild --platform android --no-install
+          grep -F "namespace 'app.alma'" apps/mobile/android/app/build.gradle
+          node -e 'const s=require("fs").readFileSync("apps/mobile/android/app/build.gradle","utf8");if(!/applicationId\s+["\x27]do\.alma\.app["\x27]/.test(s))process.exit(1)'
+          sed -i 's/MaxMetaspaceSize=512m/MaxMetaspaceSize=1g/' apps/mobile/android/gradle.properties
+      - name: Build test-signed APK and AAB
+        working-directory: apps/mobile/android
+        run: ./gradlew app:assembleRelease app:bundleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --no-daemon
+      - name: Verify Android identity, architecture and test signing
+        run: |
+          set -euo pipefail
+          root=apps/mobile/android/app/build/outputs
+          apk="$root/apk/release/app-release.apk"
+          aab="$root/bundle/release/app-release.aab"
+          test -s "$apk"; test -s "$aab"
+          tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep -F "package: name='do.alma.app'" "$RUNNER_TEMP/badging.txt"
+          grep -F "application-label:'ALMA'" "$RUNNER_TEMP/badging.txt"
+          grep -F "launchable-activity: name='app.alma.MainActivity'" "$RUNNER_TEMP/badging.txt"
+          grep -E "^native-code:.*'arm64-v8a'.*'x86_64'|^native-code:.*'x86_64'.*'arm64-v8a'" "$RUNNER_TEMP/badging.txt"
+          "$tools/apksigner" verify --verbose --print-certs "$apk" > "$RUNNER_TEMP/apk-signature.txt"
+          grep -F "CN=Android Debug" "$RUNNER_TEMP/apk-signature.txt"
+          jarsigner -verify "$aab"
+          keytool -printcert -jarfile "$aab" > "$RUNNER_TEMP/aab-signature.txt"
+          grep -F "CN=Android Debug" "$RUNNER_TEMP/aab-signature.txt"
+          unzip -t "$apk" >/dev/null
+          unzip -t "$aab" >/dev/null
+          python3 - "$apk" "$aab" "$EXPO_PUBLIC_API_URL" <<'PY'
+          import sys, zipfile
+          apk, aab, api = sys.argv[1:]
+          for filename, prefix, lib in [(apk, "assets/", "lib/"), (aab, "base/assets/", "base/lib/")]:
+              with zipfile.ZipFile(filename) as z:
+                  paths = z.namelist()
+                  for abi in ("arm64-v8a", "x86_64"):
+                      assert any(p.startswith(lib + abi + "/") and p.endswith(".so") for p in paths), (filename, abi)
+                  bundle = prefix + "index.android.bundle"
+                  assert api.encode() in z.read(bundle), f"ALMA server missing in {filename}"
+          with zipfile.ZipFile(aab) as z:
+              manifest = z.read("base/manifest/AndroidManifest.xml")
+              assert b"do.alma.app" in manifest, "AAB ALMA application ID not present"
+          PY
+          mkdir -p artifacts
+          version="$(node -p 'require("./apps/mobile/app.json").expo.version')"
+          cp "$apk" "artifacts/ALMA-$version-test-signed.apk"
+          cp "$aab" "artifacts/ALMA-$version-test-signed.aab"
+          {
+            echo "$GITHUB_SHA Android arm64-v8a/x86_64 TEST ONLY"
+            echo "Not signed with the existing Play upload key; not suitable for production or a Play upload."
+            cat "$RUNNER_TEMP/badging.txt" "$RUNNER_TEMP/apk-signature.txt" "$RUNNER_TEMP/aab-signature.txt"
+          } > artifacts/verification.txt
+          (cd artifacts && sha256sum ALMA-* > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ALMA-android-test-only-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7

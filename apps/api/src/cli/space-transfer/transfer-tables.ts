@@ -110,6 +110,13 @@ export const TABLE_PLANS: Readonly<Record<string, TablePlan>> = {
   organization_login_grants: {
     space: `"botId" IN (${SPACE_BOTS})`,
   },
+  organization_vault_credentials: {
+    organization: `"organizationId" = ANY($3)`,
+    secrets: [{ column: "ciphertext", recordId: rowId }],
+  },
+  organization_vault_credential_grants: {
+    space: `"botId" IN (${SPACE_BOTS})`,
+  },
   secrets: {
     ...SHARED_ITEM,
     user: `(${SHARED_ITEM.user}) OR id = ANY($4)`,

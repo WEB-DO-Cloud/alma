@@ -15,8 +15,8 @@ setting() {
 # `latest` (the default) the newest stable release.
 image_tag=$(setting RAKAZO_IMAGE_TAG)
 image=$(setting RAKAZO_IMAGE)
-readonly REPO_URL="https://github.com/elie222/rakazo"
-readonly OFFICIAL_IMAGE="ghcr.io/elie222/rakazo/app"
+readonly REPO_URL="https://github.com/WEB-DO-Cloud/alma"
+readonly OFFICIAL_IMAGE="ghcr.io/web-do-cloud/alma/app"
 # Set on first download, since `latest` needs a network lookup that --local and --offline skip.
 download_base="${RAKAZO_DOWNLOAD_BASE:-}"
 while [[ "$download_base" == */ ]]; do
@@ -26,7 +26,7 @@ case "$download_base" in
   https://*) ;;
   *)
     if [[ -n "${RAKAZO_DOWNLOAD_BASE:-}" ]]; then
-      echo "Rakazo setup failed: RAKAZO_DOWNLOAD_BASE must use https." >&2
+      echo "ALMA setup failed: RAKAZO_DOWNLOAD_BASE must use https." >&2
       exit 1
     fi
     ;;
@@ -91,7 +91,7 @@ cleanup() {
 trap cleanup EXIT
 
 fail() {
-  echo "Rakazo setup failed: $*" >&2
+  echo "ALMA setup failed: $*" >&2
   exit 1
 }
 
@@ -265,7 +265,7 @@ resolve_download_base() {
       fail "could not find the latest release at ${REPO_URL}. Set HTTP_PROXY/HTTPS_PROXY in the shell or .env, set RAKAZO_IMAGE_TAG to a release such as v0.8.0, or pre-place the files and use --local / --offline."
     echo "Using the Compose files from release ${ref}."
   fi
-  download_base="https://raw.githubusercontent.com/elie222/rakazo/${ref}/infra/compose"
+  download_base="https://raw.githubusercontent.com/WEB-DO-Cloud/alma/${ref}/infra/compose"
 }
 
 download() {
@@ -508,7 +508,7 @@ validate_required_secrets
 warn_unpassed_settings
 
 if [[ "$prepare_only" == true ]]; then
-  echo "Rakazo files are ready. Edit .env, then run: bash install-images.sh"
+  echo "ALMA files are ready. Edit .env, then run: bash install-images.sh"
   exit 0
 fi
 
@@ -542,4 +542,4 @@ else
 fi
 remove_replaced_images
 
-echo "Rakazo is starting at http://127.0.0.1:5173"
+echo "ALMA is starting at http://127.0.0.1:5173"

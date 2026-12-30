@@ -1,4 +1,4 @@
-appId: com.rakazo.app
+appId: do.alma.app
 name: Organizations
 ---
 # Last in the catalog: it leaves a second organization in the populated account.
@@ -6,7 +6,7 @@ name: Organizations
     file: ../subflows/sign-in.yaml
     env:
       RAKAZO_ACTIVE_EMAIL: ${RAKAZO_SCREENSHOT_EMAIL}
-- openLink: "rakazo:///account"
+- openLink: "alma:///account"
 - scrollUntilVisible:
     element: "Organization.*"
     direction: DOWN
@@ -50,7 +50,7 @@ name: Organizations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 05-organization-inbox
-- openLink: "rakazo:///account"
+- openLink: "alma:///account"
 - extendedWaitUntil:
     visible: "Organization.*"
     timeout: 15000
@@ -76,7 +76,7 @@ name: Organizations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 07-organization-delete-confirm
-- openLink: "rakazo:///account"
+- openLink: "alma:///account"
 - extendedWaitUntil:
     visible: "Organization.*"
     timeout: 15000
@@ -95,7 +95,7 @@ name: Organizations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 09-organization-members
-- openLink: "rakazo:///organization/activity"
+- openLink: "alma:///organization/activity"
 - extendedWaitUntil:
     visible: "Filters"
     timeout: 15000
@@ -106,14 +106,14 @@ name: Organizations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 09-organization-activity
-- openLink: "rakazo:///organization/models"
+- openLink: "alma:///organization/models"
 - extendedWaitUntil:
     visible: "Add model"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 10-organization-models
-- openLink: "rakazo:///organization/integrations"
+- openLink: "alma:///organization/integrations"
 - extendedWaitUntil:
     visible: "No integrations recorded|.*member.*|.*shared connection.*"
     timeout: 15000

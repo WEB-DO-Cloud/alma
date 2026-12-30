@@ -208,7 +208,7 @@ describe("mobile API sign-in and account", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           "accept-language": "en",
           "x-rakazo-signup-surface": "ios",
         },
@@ -250,7 +250,7 @@ describe("mobile API sign-in and account", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           "accept-language": "en",
           "x-rakazo-signup-surface": "ios",
         },
@@ -502,7 +502,7 @@ describe("mobile API sign-in and account", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           "accept-language": "en",
           "x-rakazo-signup-surface": "ios",
         },
@@ -516,7 +516,7 @@ describe("mobile API sign-in and account", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          origin: "rakazo://",
+          origin: "alma://",
           "accept-language": "en",
           "x-rakazo-signup-surface": "ios",
         },
@@ -608,7 +608,7 @@ describe("mobile API sign-in and account", () => {
     expect(fetchMock.mock.calls[0]?.[0]).toContain("/api/auth/update-user");
     expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
       method: "POST",
-      headers: expect.objectContaining({ origin: "rakazo://" }),
+      headers: expect.objectContaining({ origin: "alma://" }),
       body: JSON.stringify({ name: "Alex Rivera" }),
     });
   });

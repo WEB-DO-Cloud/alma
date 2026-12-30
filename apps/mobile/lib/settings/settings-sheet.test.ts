@@ -10,6 +10,7 @@ import { redirectSystemPath } from "../../app/+native-intent";
 import { receiveIncomingShare } from "../composer/incoming-share";
 import {
   closeSettingsSheet,
+  isHiddenSettingsLink,
   isSettingsLink,
   registerSettingsSheet,
   settingsSheetCloser,
@@ -66,7 +67,7 @@ describe("settings sheet", () => {
 
 describe("settings links", () => {
   it.each([true, false])("opens the share target for cold/warm arrivals (%s)", (initial) => {
-    expect(redirectSystemPath({ path: "rakazo://expo-sharing", initial })).toBe("/share");
+    expect(redirectSystemPath({ path: "alma://expo-sharing", initial })).toBe("/share");
   });
   it.each([MOBILE_MCP_OAUTH_CALLBACK_URL, MOBILE_MEETING_CALENDAR_CALLBACK_URL])(
     "keeps the current screen when a browser sign-in returns to %s",
@@ -82,7 +83,7 @@ describe("settings links", () => {
     },
   );
   it("still clears old shares when an MCP sign-in link starts the app", () => {
-    redirectSystemPath({ path: "rakazo://mcp-oauth?code=c&state=mobile-1", initial: true });
+    redirectSystemPath({ path: "alma://mcp-oauth?code=c&state=mobile-1", initial: true });
 
     expect(receiveIncomingShare).toHaveBeenCalledWith(false, true);
   });
@@ -91,47 +92,69 @@ describe("settings links", () => {
       .filter((file) => !["_layout.tsx", "model-picker.tsx", "model-connection.tsx"].includes(file))
       .map((file) => file.replace(/\.tsx$/, ""));
 
-    for (const page of pages) expect(isSettingsLink(`/${page}`), page).toBe(true);
+    const hidden = new Set([
+      "app-icon",
+      "approval-rule-add",
+      "approvals",
+      "bot-template",
+      "bot-templates",
+      "feedback",
+      "labs",
+      "memory",
+      "memory-note",
+      "models",
+      "skill",
+      "skills",
+      "voice",
+    ]);
+    for (const page of pages) expect(isSettingsLink(`/${page}`), page).toBe(!hidden.has(page));
   });
 
   it("reads the page from any link form", () => {
-    expect(isSettingsLink("rakazo:///models")).toBe(true);
+    expect(isSettingsLink("alma:///models")).toBe(false);
     // Picker sessions only exist after an in-sheet push, never from a link.
-    expect(isSettingsLink("rakazo:///model-picker")).toBe(false);
-    expect(isSettingsLink("rakazo:///model-connection")).toBe(false);
-    expect(isSettingsLink("rakazo://voice")).toBe(true);
-    expect(isSettingsLink("rakazo:///account?focus=usage")).toBe(true);
-    expect(isSettingsLink("rakazo://integrations/")).toBe(true);
+    expect(isSettingsLink("alma:///model-picker")).toBe(false);
+    expect(isSettingsLink("alma:///model-connection")).toBe(false);
+    expect(isSettingsLink("alma://voice")).toBe(false);
+    expect(isSettingsLink("alma:///approvals")).toBe(false);
+    expect(isSettingsLink("alma:///feedback")).toBe(false);
+    expect(isHiddenSettingsLink("alma:///server")).toBe(true);
+    expect(isHiddenSettingsLink("/approvals")).toBe(true);
+    expect(isSettingsLink("alma:///account?focus=usage")).toBe(true);
+    expect(isSettingsLink("alma://integrations/")).toBe(true);
     expect(isSettingsLink("/change-password")).toBe(true);
-    expect(isSettingsLink("rakazo:///thread?botId=bot-1")).toBe(false);
-    expect(isSettingsLink("rakazo://group-thread?groupId=group-1")).toBe(false);
+    expect(isSettingsLink("alma:///thread?botId=bot-1")).toBe(false);
+    expect(isSettingsLink("alma://group-thread?groupId=group-1")).toBe(false);
     expect(isSettingsLink("/new")).toBe(false);
     expect(isSettingsLink("/artifacts")).toBe(false);
-    expect(isSettingsLink("rakazo:///artifacts")).toBe(false);
-    expect(isSettingsLink("rakazo://")).toBe(false);
-    expect(isSettingsLink("rakazo:///accounts")).toBe(false);
+    expect(isSettingsLink("alma:///artifacts")).toBe(false);
+    expect(isSettingsLink("alma://")).toBe(false);
+    expect(isSettingsLink("alma:///accounts")).toBe(false);
   });
 
   it("closes the sheet before a link to another screen, and keeps settings links in it", () => {
     const close = vi.fn();
     const unregister = registerSettingsSheet(close);
 
-    expect(redirectSystemPath({ path: "rakazo:///voice", initial: false })).toBe("rakazo:///voice");
-    expect(redirectSystemPath({ path: "rakazo:///account?focus=usage", initial: false })).toBe(
-      "rakazo:///account?focus=usage",
+    expect(redirectSystemPath({ path: "alma:///general", initial: false })).toBe("alma:///general");
+    expect(redirectSystemPath({ path: "alma:///account?focus=usage", initial: false })).toBe(
+      "alma:///account?focus=usage",
     );
     expect(close).not.toHaveBeenCalled();
+    expect(redirectSystemPath({ path: "alma:///approvals", initial: false })).toBe("/account");
+    expect(redirectSystemPath({ path: "alma:///feedback", initial: false })).toBe("/account");
+    expect(redirectSystemPath({ path: "alma:///server", initial: false })).toBe("/account");
 
-    expect(redirectSystemPath({ path: "rakazo:///thread?botId=bot-1", initial: false })).toBe(
-      "rakazo:///thread?botId=bot-1",
+    expect(redirectSystemPath({ path: "alma:///thread?botId=bot-1", initial: false })).toBe(
+      "alma:///thread?botId=bot-1",
     );
-    expect(close).toHaveBeenCalledTimes(1);
-    expect(redirectSystemPath({ path: "rakazo://expo-sharing", initial: true })).toBe("/share");
-    expect(close).toHaveBeenCalledTimes(2);
-    expect(redirectSystemPath({ path: "rakazo:///artifacts", initial: false })).toBe(
-      "rakazo:///artifacts",
+    expect(close).toHaveBeenCalledTimes(4);
+    expect(redirectSystemPath({ path: "alma://expo-sharing", initial: true })).toBe("/share");
+    expect(close).toHaveBeenCalledTimes(5);
+    expect(redirectSystemPath({ path: "alma:///artifacts", initial: false })).toBe(
+      "alma:///artifacts",
     );
-    expect(close).toHaveBeenCalledTimes(3);
+    expect(close).toHaveBeenCalledTimes(6);
     unregister();
   });
 });
@@ -139,8 +162,8 @@ describe("settings links", () => {
 it("keeps Settings return markers out of incoming links", () => {
   expect(
     redirectSystemPath({
-      path: "rakazo:///space-members?spaceId=space-1&fromSettings=%2Fspaces#members",
+      path: "alma:///space-members?spaceId=space-1&fromSettings=%2Fspaces#members",
       initial: false,
     }),
-  ).toBe("rakazo:///space-members?spaceId=space-1#members");
+  ).toBe("alma:///space-members?spaceId=space-1#members");
 });

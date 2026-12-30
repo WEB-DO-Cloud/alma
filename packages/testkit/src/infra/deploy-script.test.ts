@@ -701,7 +701,7 @@ describe.concurrent("production deploy script", () => {
     it("uses the GHCR image of the GitHub repository the checkout tracks by default", async () => {
       const deploy = fixture();
       const next = commit(deploy.upstream, "next");
-      const github = "https://github.com/Example/Rakazo.git";
+      const github = "https://github.com/Example/ALMA.git";
       git(deploy.checkout, "remote", "set-url", "origin", github);
       // The deploy runs with HOME set to the fixture root, so fetches still reach the local upstream.
       write(
@@ -710,7 +710,7 @@ describe.concurrent("production deploy script", () => {
       );
       expect((await deploy.run()).status).toBe(0);
       expect(commandsOf(deploy)).toContain(
-        `docker pull --quiet ghcr.io/example/rakazo/app:sha-${next}`,
+        `docker pull --quiet ghcr.io/example/alma/app:sha-${next}`,
       );
     });
 

@@ -49,6 +49,8 @@ import type {
   UserCloudAgents,
   UserDeviceGateway,
   verifyModelServesAgents,
+  WhatsAppBusinessInstallations,
+  WhatsAppLinkedInstallations,
   WorkActivities,
 } from "@rakazo/adapters";
 import { computerProviderRegistry, computerSignInClient } from "@rakazo/adapters";
@@ -178,6 +180,8 @@ export interface RouterDeps {
   messagingInstallations?: MessagingInstallations;
   deploymentMessagingSettings?: DeploymentMessagingSettings;
   personalLinq?: PersonalLinqInstallations;
+  whatsappBusiness?: WhatsAppBusinessInstallations;
+  whatsappLinked?: WhatsAppLinkedInstallations;
   messagingWebhookOrigin?: string;
   /** Sends replies to the chat apps people message from; absent without one. */
   messagingDelivery?: MessagingDelivery;
@@ -209,6 +213,7 @@ export interface RouterDeps {
     creditCodes?: Map<string, CreditCode>;
     /** Labs features this deployment turns on for every account. */
     deploymentLabs?: LabFeature[];
+    usdToDopRate?: number;
     phoneCallsEnabled?: boolean;
     /** Desktop apps can get notifications while closed. */
     desktopPushEnabled?: boolean;
@@ -299,6 +304,7 @@ export function routerEnv(env: AppEnv): RouterDeps["env"] {
     inboundEmailDomain: env.inboundEmail?.domain,
     publishedInboundOrigin: env.publishedInboundOrigin,
     deploymentLabs: env.deploymentLabs,
+    usdToDopRate: env.usdToDopRate,
     deploymentVoice: env.deploymentVoice,
     phoneCallsEnabled: env.phoneCallsEnabled,
     desktopPushEnabled: Boolean(env.apnsVoip),

@@ -1736,6 +1736,8 @@ describe("userTurnInstructions", () => {
       "Bot directory",
       "Connected plugins: none",
       "Agent skills",
+      expect.stringContaining("read the ALMA skill"),
+      expect.stringContaining("seo-aeo-geo-audit"),
       "Taught skills",
       "Group context",
       "Messaging context",

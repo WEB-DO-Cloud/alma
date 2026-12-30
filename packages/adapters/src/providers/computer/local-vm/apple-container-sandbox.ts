@@ -30,7 +30,7 @@ import {
 } from "../../../computers/sandbox/sandbox-errors.js";
 import { vmMemoryBytes } from "./local-vm-memory.js";
 
-const DEFAULT_COMPUTER_IMAGE = "ghcr.io/elie222/rakazo/computer:edge";
+const DEFAULT_COMPUTER_IMAGE = "ghcr.io/web-do-cloud/alma/computer:edge";
 const DEFAULT_CPUS = "2";
 const DEFAULT_MEMORY = "2g";
 const DEFAULT_READY_TIMEOUT_MS = 120_000;
