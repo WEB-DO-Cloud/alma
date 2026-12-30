@@ -11,6 +11,15 @@ export function messagingDmSurfaceNote(): string {
   ].join(" ");
 }
 
+/** WhatsApp linked draft-only: inbound still arrives; the reply stays in ALMA. */
+export function messagingDraftOnlyNote(): string {
+  return [
+    "Chat surface: WhatsApp messages reach you here.",
+    "Write the reply as a draft in ALMA. It is not sent on WhatsApp.",
+    "Keep replies concise.",
+  ].join(" ");
+}
+
 /** Keeps "connect <chat app>" from always meaning that app's tools. */
 export function chatAppConnectNote(
   chatApps: readonly string[],

@@ -3958,6 +3958,8 @@ model MessagingInstallation {
   bot Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
   ciphertext String
   ownerAddress String?
+  /// WhatsApp linked devices: keep bot replies in ALMA instead of sending them out.
+  draftOnly Boolean @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@unique([provider, workspaceId])

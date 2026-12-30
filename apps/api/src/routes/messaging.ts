@@ -586,6 +586,13 @@ export function messagingRoutes(ctx: RouterContext) {
           if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
           return deps.whatsappLinked.reconnect(context.actor, input.id);
         }),
+        setDraftOnly: authed.messaging.whatsappLinked.setDraftOnly.handler(
+          async ({ context, input }) => {
+            await requireMessagingAccess(deps, context.actor.userId);
+            if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
+            return deps.whatsappLinked.setDraftOnly(context.actor, input.id, input.draftOnly);
+          },
+        ),
         remove: authed.messaging.whatsappLinked.remove.handler(async ({ context, input }) => {
           await requireMessagingAccess(deps, context.actor.userId);
           if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");

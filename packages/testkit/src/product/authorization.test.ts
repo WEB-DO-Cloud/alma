@@ -1059,6 +1059,7 @@ describeWithDatabase("API authorization and resource isolation", () => {
       ],
       ["messaging/whatsappLinked/status", { id: "missing-link" }],
       ["messaging/whatsappLinked/reconnect", { id: "missing-link" }],
+      ["messaging/whatsappLinked/setDraftOnly", { id: "missing-link", draftOnly: true }],
       ["messaging/whatsappLinked/remove", { id: "missing-link" }],
       ["messaging/deployment/list"],
       ["messaging/deployment/save"],

@@ -4,6 +4,7 @@ import { FLEET_WRITE_TOOL_NAMES, RUN_TRIGGERS } from "@rakazo/contracts";
 import {
   messagingChannelPrivacyBlock,
   messagingDmSurfaceNote,
+  messagingDraftOnlyNote,
   nonOwnerChatPrivacyBlock,
 } from "@rakazo/core";
 import { promptSourceVersion } from "@rakazo/core/node/prompt-source-version";
@@ -81,6 +82,7 @@ export function promptVersionParts() {
     taskCatalog: TASK_CATALOG_GUIDANCE,
     messaging: [
       messagingDmSurfaceNote(),
+      messagingDraftOnlyNote(),
       messagingChannelPrivacyBlock(),
       nonOwnerChatPrivacyBlock(),
     ],

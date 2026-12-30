@@ -193,7 +193,12 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
     if (provider !== LINKED_PROVIDER)
       return (await this.fallback.canSendDirect?.(provider, target)) ?? true;
     const row = await this.resolve(target.address);
-    return !!row && isRecent(target.lastInboundAt) && isRecent(await this.store.lastInbound(row));
+    return (
+      !!row &&
+      !row.draftOnly &&
+      isRecent(target.lastInboundAt) &&
+      isRecent(await this.store.lastInbound(row))
+    );
   }
 
   async sendToThread(
@@ -204,6 +209,7 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
     const row = await this.resolve(request.threadId.slice(prefix.length), context);
     if (
       !row ||
+      row.draftOnly ||
       !isRecent(await this.store.lastInbound(row)) ||
       !request.idempotencyKey ||
       request.attachment ||
@@ -236,7 +242,7 @@ export class WhatsAppLinkedMessagingSurface implements MessagingSurface {
     if (provider !== LINKED_PROVIDER)
       return this.fallback.openDirectThread(provider, address, context);
     const row = await this.resolve(address, context);
-    if (!row || !isRecent(await this.store.lastInbound(row)))
+    if (!row || row.draftOnly || !isRecent(await this.store.lastInbound(row)))
       throw new Error("WhatsApp linked reply refused");
     const recipient = parseLinkedContactThread(`${prefix}${address}`, row.id);
     return linkedThread(row.id, recipient ?? row.recipient);

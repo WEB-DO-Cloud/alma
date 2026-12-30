@@ -490,6 +490,9 @@ export const integrationsRpc = {
         .output(z.object({ id: Id, status: WhatsAppLinkedStatusSchema })),
       status: oc.input(z.object({ id: Id })).output(WhatsAppLinkedStatusSchema),
       reconnect: oc.input(z.object({ id: Id })).output(WhatsAppLinkedStatusSchema),
+      setDraftOnly: oc
+        .input(z.object({ id: Id, draftOnly: z.boolean() }))
+        .output(z.object({ draftOnly: z.boolean() })),
       remove: oc.input(z.object({ id: Id })).output(z.object({ remoteRevoked: z.boolean() })),
     },
     /** Server admins and messaging managers: live DB-backed deployment messaging configuration (no .env edits or restarts). */

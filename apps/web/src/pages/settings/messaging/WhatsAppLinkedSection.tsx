@@ -12,9 +12,13 @@ import {
   toast,
 } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { QrCode } from "../../../components/QrCode";
-import { SettingsGroup, SettingsRow } from "../../../components/settings/SettingsRows";
+import {
+  SettingsGroup,
+  SettingsRow,
+  SettingsSwitchRow,
+} from "../../../components/settings/SettingsRows";
 import { useSave, useSpaceQueries } from "../../../lib/query/query";
 import type { RpcClient } from "../../../lib/query/rpc";
 
@@ -73,64 +77,86 @@ export function WhatsAppLinkedSection({
       ) : (
         <>
           {list.data.connections.map((connection) => (
-            <SettingsRow
-              key={connection.id}
-              label={connection.business}
-              description={connection.botName}
-              control={
-                <span className="flex gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() =>
-                      act(async (rpc) =>
-                        setPairing({
-                          id: connection.id,
-                          status: await rpc.messaging.whatsappLinked.status({ id: connection.id }),
-                        }),
-                      )
-                    }
-                  >
-                    <Trans>Status</Trans>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() =>
-                      act(async (rpc) =>
-                        setPairing({
-                          id: connection.id,
-                          status: await rpc.messaging.whatsappLinked.reconnect({
+            <Fragment key={connection.id}>
+              <SettingsRow
+                label={connection.business}
+                description={connection.botName}
+                control={
+                  <span className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        act(async (rpc) =>
+                          setPairing({
                             id: connection.id,
+                            status: await rpc.messaging.whatsappLinked.status({
+                              id: connection.id,
+                            }),
                           }),
-                        }),
-                      )
-                    }
-                  >
-                    <Trans>Reconnect</Trans>
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={busy}
-                    onClick={() =>
-                      act(async (rpc) => {
-                        const result = await rpc.messaging.whatsappLinked.remove({
-                          id: connection.id,
-                        });
-                        setPairing(null);
-                        if (!result.remoteRevoked)
-                          toast.error(t`ALMA disconnected. Unlink the device from WhatsApp too.`);
-                      })
-                    }
-                  >
-                    <Trans>Revoke</Trans>
-                  </Button>
-                </span>
-              }
-            />
+                        )
+                      }
+                    >
+                      <Trans>Status</Trans>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        act(async (rpc) =>
+                          setPairing({
+                            id: connection.id,
+                            status: await rpc.messaging.whatsappLinked.reconnect({
+                              id: connection.id,
+                            }),
+                          }),
+                        )
+                      }
+                    >
+                      <Trans>Reconnect</Trans>
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        act(async (rpc) => {
+                          const result = await rpc.messaging.whatsappLinked.remove({
+                            id: connection.id,
+                          });
+                          setPairing(null);
+                          if (!result.remoteRevoked)
+                            toast.error(t`ALMA disconnected. Unlink the device from WhatsApp too.`);
+                        })
+                      }
+                    >
+                      <Trans>Revoke</Trans>
+                    </Button>
+                  </span>
+                }
+              />
+              <SettingsSwitchRow
+                label={<Trans>Draft-only (no auto-reply)</Trans>}
+                description={
+                  <Trans>
+                    Incoming WhatsApp messages will create drafts in ALMA without replying on
+                    WhatsApp.
+                  </Trans>
+                }
+                checked={connection.draftOnly}
+                disabled={busy}
+                onCheckedChange={(draftOnly) =>
+                  act(async (rpc) => {
+                    await rpc.messaging.whatsappLinked.setDraftOnly({
+                      id: connection.id,
+                      draftOnly,
+                    });
+                  })
+                }
+              />
+            </Fragment>
           ))}
           <SettingsRow
             label={<Trans>Add a WhatsApp linked device</Trans>}

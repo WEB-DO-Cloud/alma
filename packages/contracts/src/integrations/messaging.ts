@@ -151,6 +151,7 @@ export const WhatsAppLinkedConnectionSchema = z.object({
   business: z.string(),
   botId: Id,
   botName: z.string(),
+  draftOnly: z.boolean(),
 });
 export const WhatsAppLinkedStatusSchema = z.object({
   state: z.enum(["pairing", "connected", "disconnected", "expired"]),

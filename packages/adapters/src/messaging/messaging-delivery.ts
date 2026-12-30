@@ -49,6 +49,7 @@ import type { TeamChatReply } from "./team-chat/team-chat-delivery.js";
 import { loadTeamChatReply } from "./team-chat/team-chat-delivery.js";
 import { resolveMessagingThreadId } from "./team-chat/team-chat-messaging.js";
 import { teamChatBroadcastKeyPrefix } from "./team-chat/team-chat-tools.js";
+import { linkedInstallationDraftOnly } from "./whatsapp-linked-installations.js";
 
 const SteeringDeliveryProof = z.object({ externalSafe: z.boolean().optional() });
 
@@ -279,6 +280,7 @@ export class MessagingDelivery extends MessagingOutboundQueue {
     });
     if (!identity || identity.userId !== run.userId) return undefined;
     if (run.routineReplyIdentityId && identity.id !== run.routineReplyIdentityId) return undefined;
+    if (await linkedInstallationDraftOnly(this.deps.prisma, identity)) return undefined;
     const platform = await this.resolvePlatform(identity.provider);
     if (unsolicited && platform?.capabilities.replyOnly) return undefined;
     const messages = await this.deps.prisma.message.findMany({

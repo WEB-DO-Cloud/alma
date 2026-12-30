@@ -153,7 +153,7 @@ describe("authorized linked-device broker boundary", () => {
 });
 
 function setup() {
-  const row = { ...pair, id, generation, botId: "bot-a" };
+  const row = { ...pair, id, generation, botId: "bot-a", draftOnly: false };
   const gateway = {
     settings: linkedGatewayFromEnv(env)!,
     status: vi.fn(async () => ({ state: "connected" })),
@@ -261,12 +261,71 @@ describe("linked-device routing", () => {
     await expect(surface.sendToThread(request, context)).rejects.toThrow();
     expect(gateway.send).toHaveBeenCalledTimes(1);
   });
+  it("keeps inbound delivery and blocks outbound replies in draft-only mode", async () => {
+    const { webhook, sink, surface, gateway, row } = setup();
+    row.draftOnly = true;
+    expect((await webhook())?.status).toBe(204);
+    expect(sink).toHaveBeenCalledWith(expect.objectContaining({ content: "Hello" }));
+    const context = {
+      operationId: "op",
+      traceId: "trace",
+      spaceId: pair.spaceId,
+      userId: pair.userId,
+      botId: row.botId,
+      signal: new AbortController().signal,
+    };
+    await expect(
+      surface.sendToThread(
+        {
+          threadId: linkedThread(id, pair.recipient),
+          body: "Reply",
+          idempotencyKey: "msg:1",
+        },
+        context,
+      ),
+    ).rejects.toThrow();
+    expect(gateway.send).not.toHaveBeenCalled();
+    expect(
+      await surface.canSendDirect("whatsapp-linked", {
+        address: `${id}:${pair.recipient}`,
+        lastInboundAt: new Date(),
+      }),
+    ).toBe(false);
+  });
+  it("still sends outbound replies when draft-only is off", async () => {
+    const { surface, gateway, row } = setup();
+    const context = {
+      operationId: "op",
+      traceId: "trace",
+      spaceId: pair.spaceId,
+      userId: pair.userId,
+      botId: row.botId,
+      signal: new AbortController().signal,
+    };
+    expect(
+      await surface.sendToThread(
+        {
+          threadId: linkedThread(id, pair.recipient),
+          body: "Reply",
+          idempotencyKey: "msg:1",
+        },
+        context,
+      ),
+    ).toEqual({ handle: `${id}:reply` });
+    expect(gateway.send).toHaveBeenCalledTimes(1);
+    expect(
+      await surface.canSendDirect("whatsapp-linked", {
+        address: `${id}:${pair.recipient}`,
+        lastInboundAt: new Date(),
+      }),
+    ).toBe(true);
+  });
 });
 
 describe("all-contacts linked-device routing", () => {
   const allPair = { ...pair, recipient: "*" };
   function setupAll() {
-    const row = { ...allPair, id, generation, botId: "bot-a" };
+    const row = { ...allPair, id, generation, botId: "bot-a", draftOnly: false };
     const gateway = {
       settings: linkedGatewayFromEnv({
         ...env,

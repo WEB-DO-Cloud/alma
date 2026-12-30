@@ -25,6 +25,7 @@ export type LinkedInstallation = z.infer<typeof credentials> & {
   userId: string;
   spaceId: string;
   botId: string;
+  draftOnly: boolean;
 };
 export const linkedAddress = (id: string, recipient: string) => `${id}:${recipient}`;
 export const linkedThread = (id: string, recipient: string) =>
@@ -107,6 +108,19 @@ export async function linkedOutboundThread(
   return linkedThread(installationId, contact);
 }
 
+/** True when this WhatsApp linked installation keeps automatic replies in ALMA. */
+export async function linkedInstallationDraftOnly(
+  prisma: PrismaClient,
+  identity: { provider: string; installationId: string | null },
+): Promise<boolean> {
+  if (identity.provider !== LINKED_PROVIDER || !identity.installationId) return false;
+  const installation = await prisma.messagingInstallation.findUnique({
+    where: { id: identity.installationId },
+    select: { draftOnly: true },
+  });
+  return installation?.draftOnly === true;
+}
+
 export class WhatsAppLinkedInstallations {
   constructor(
     private readonly prisma: PrismaClient,
@@ -127,6 +141,7 @@ export class WhatsAppLinkedInstallations {
       business: row.workspaceName,
       botId: row.botId,
       botName: row.bot.name,
+      draftOnly: row.draftOnly,
     }));
   }
 
@@ -155,7 +170,14 @@ export class WhatsAppLinkedInstallations {
     )
       return null;
     const data = credentials.parse(JSON.parse(await this.secrets.load(row.ciphertext, id)));
-    const loaded = { ...data, id, userId: row.userId, spaceId: row.spaceId, botId: row.botId };
+    const loaded = {
+      ...data,
+      id,
+      userId: row.userId,
+      spaceId: row.spaceId,
+      botId: row.botId,
+      draftOnly: row.draftOnly,
+    };
     return this.gateway.allowed(loaded) ? loaded : null;
   }
 
@@ -250,6 +272,17 @@ export class WhatsAppLinkedInstallations {
   async reconnect(actor: Actor, id: string) {
     const row = await this.owned(actor, id);
     return this.gateway.start(id, row, row.generation);
+  }
+
+  async setDraftOnly(actor: Actor, id: string, draftOnly: boolean) {
+    await this.owned(actor, id);
+    await runAsSystem("set linked WhatsApp draft-only", () =>
+      this.prisma.messagingInstallation.update({
+        where: { id },
+        data: { draftOnly },
+      }),
+    );
+    return { draftOnly };
   }
 
   async remove(actor: Actor, id: string) {
