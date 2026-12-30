@@ -68,30 +68,7 @@ test "A separate transcription connection can save a vocabulary and clear it"
   clock data
   expect text "voice-stt-vocabulary" == ""
 
-test "Editing the transcription endpoint clears its unsaved key and vocabulary"
-  answer fetch "https://rakazo.test/rpc/voice/catalog" with 200 {"json":[{"id":"speech-fixture","name":"Studio Speech","description":"","transcribe":true,"serverEndpoint":true,"transcriptionVocabulary":true}]}
-  answer fetch "https://rakazo.test/rpc/voice/credentials" with 200 {"json":[{"id":"v1","provider":"speech-fixture","hasKey":false,"isDefault":true,"voiceId":"","speechModel":"","transcribe":true,"endpoint":"https://speech.rakazo.test/v1","sttEndpoint":"https://transcription.rakazo.test/v1","transcriptionVocabulary":"Perihelion"}]}
-  answer fetch "https://rakazo.test/rpc/voice/status" with 200 {"json":{"configured":true,"ready":true,"transcribe":true,"provider":"speech-fixture","voiceId":""}}
-  answer fetch "https://rakazo.test/rpc/voice/voices" with 200 {"json":[]}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/voice"
-  clock data
-  tap "voice-edit-connection"
-  clock data
-  expect text "voice-stt-vocabulary" == "Perihelion"
-  type "voice-stt-key" "fixture-transcription-key"
-  type "voice-stt-vocabulary" "Aphelion"
-  type "voice-stt-server" "https://another.rakazo.test/v1"
-  clock data
-  expect text "voice-stt-key" == ""
-  expect text "voice-stt-vocabulary" == ""
-
-test "The device voice picker keeps a selected voice when it hides other languages"
-  answer source speechSynthesisVoices with {"voices":[{"voiceURI":"fixture-english","name":"English voice","lang":"en-GB","localService":true,"default":true,"apple":null,"android":null},{"voiceURI":"fixture-spanish","name":"Spanish voice","lang":"es-MX","localService":true,"default":false,"apple":null,"android":null}]}
+test "Account Voice settings stay hidden on standard clients"
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
@@ -100,43 +77,8 @@ test "The device voice picker keeps a selected voice when it hides other languag
   type "home" "/settings/voice"
   clock data
   clock settle
-  tap "device-voice"
-  tap "device-voice-all-languages"
-  type "device-voice-choice" "fixture-spanish"
-  tap "device-voice-all-languages"
-  expect text "device-voice-choice" == "fixture-spanish"
-
-test "A call-only connection lists call models and refreshes voices after a model change"
-  answer fetch "https://rakazo.test/rpc/voice/catalog" with 200 {"json":[{"id":"call-fixture","name":"Studio Calls","description":"","transcribe":false,"realtime":true,"realtimeOnly":true,"modelConnectionOnly":true,"realtimeModels":[{"id":"fast","label":"Fast"},{"id":"natural","label":"Natural"}]},{"id":"speech-fixture","name":"Studio Speech","description":"","transcribe":false}]}
-  answer fetch "https://rakazo.test/rpc/voice/credentials" with 200 {"json":[{"id":"v1","provider":"call-fixture","hasKey":false,"isDefault":true,"voiceId":"warm","speechModel":"","transcribe":false}]}
-  answer fetch "https://rakazo.test/rpc/voice/status" with 200 {"json":{"configured":true,"ready":true,"transcribe":false,"provider":"call-fixture","voiceId":"warm","realtime":true,"realtimeOnly":true}}
-  answer fetch "https://rakazo.test/rpc/voice/voices" with 200 {"json":[{"id":"warm","label":"Warm"}]}
-  type "server" "rakazo.test"
-  type "email" "ada@rakazo.test"
-  type "password" "correct-password"
-  tap "sign-in-submit"
-  clock data
-  type "home" "/settings/voice"
-  clock data
-  clock settle
-  expect text "voice-call-model" == "fast"
-  expect tree missing "voice-sample"
-  expect tree missing "voice-edit-connection"
-  expect tree has "voice-disconnect"
-  answer fetch "https://rakazo.test/rpc/voice/setRealtimeModel" with 200 {"json":{"id":"v1","provider":"call-fixture","hasKey":false,"isDefault":true,"voiceId":"clear","speechModel":"","transcribe":false,"realtimeModel":"natural"}}
-  answer fetch "https://rakazo.test/rpc/voice/credentials" with 200 {"json":[{"id":"v1","provider":"call-fixture","hasKey":false,"isDefault":true,"voiceId":"clear","speechModel":"","transcribe":false,"realtimeModel":"natural"}]}
-  answer fetch "https://rakazo.test/rpc/voice/voices" with 200 {"json":[{"id":"clear","label":"Clear"}]}
-  type "voice-call-model" "natural"
-  clock data
-  expect fetch "https://rakazo.test/rpc/voice/setRealtimeModel" body.json.scope == "account"
-  expect fetch "https://rakazo.test/rpc/voice/setRealtimeModel" body.json.provider == "call-fixture"
-  expect fetch "https://rakazo.test/rpc/voice/setRealtimeModel" body.json.realtimeModel == "natural"
-  expect text "voice-call-model" == "natural"
-  expect text "voice-choice" == "clear"
-  type "voice-provider" "speech-fixture"
-  clock data
-  expect tree missing "voice-call-model"
-  expect tree missing "voice-call-model-input"
+  expect text "settings-title" == "Account"
+  expect tree missing "voice-pane"
 
 test "A custom Space call model can be retried after a refusal"
   answer fetch "https://rakazo.test/rpc/spaceSettings/overrides" with 200 {"json":["voice"]}
