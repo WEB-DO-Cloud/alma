@@ -36,6 +36,8 @@ component WhatsAppLinkedPane
   props
     spaceId: string
     revision: number
+  inject
+    dialogScope: string
   resource time = exactTime() as shape Time
   resource linked = whatsappLinkedOverview(spaceId) with revision as shape WhatsAppLinkedOverview else empty()
   mutation changed as shape WhatsAppLinkedChange refreshes linked then afterChange
@@ -127,14 +129,14 @@ component WhatsAppLinkedPane
     if current and not busy
       scope = spaceId
       revokeId = id
-      showModal("wa-linked-revoke")
+      showModal(`wa-linked-revoke-${dialogScope}`)
   action confirmRevoke
-    close("wa-linked-revoke")
+    close(`wa-linked-revoke-${dialogScope}`)
     if scope == spaceId
       operate("remove", revokeId)
     revokeId = ""
   action cancelRevoke
-    close("wa-linked-revoke")
+    close(`wa-linked-revoke-${dialogScope}`)
     revokeId = ""
   action reloadLinked
     refresh linked
@@ -210,7 +212,7 @@ component WhatsAppLinkedPane
               if result.id != "" and result.kind != "remove" and linked.available
                 SettingsButton(label="Refresh status", kind="secondary", enabled=(not busy), press=refreshStatus, testId="wa-linked-refresh")
               SettingsButton(label="Close", kind="secondary", enabled=(not busy), press=closePanel, testId="wa-linked-close")
-    dialog id="wa-linked-revoke" aria-label="Revoke WhatsApp connection?" padding=16 border-radius="radius.sheet"
+    dialog id=`wa-linked-revoke-${dialogScope}` aria-label="Revoke WhatsApp connection?" padding=16 border-radius="radius.sheet"
       column gap=16
         text "Revoke WhatsApp connection?" role="heading"
         text "This disconnects ALMA from the selected WhatsApp number."
