@@ -4235,7 +4235,7 @@ describe("WhatsApp linked draft-only delivery", () => {
     expect(bodies(t)).toEqual(["WhatsApp reply"]);
   });
 
-  it("fails a queued WhatsApp reply after draft-only is turned on", async () => {
+  it("does not queue a WhatsApp reply after draft-only is turned on", async () => {
     const t = linkedWorld(false);
     addRun(t.world, {
       replies: [{ id: "m-queued", blocks: [{ kind: "text", text: "Queued reply" }] }],
@@ -4244,17 +4244,12 @@ describe("WhatsApp linked draft-only delivery", () => {
     expect(t.sendToThread).toHaveBeenCalledTimes(1);
     t.sendToThread.mockClear();
     t.world.installations[0]!.draftOnly = true;
-    await t.delivery.record({ identityId: "mi-1" }, [
-      {
-        idempotencyKey: "msg:queued-later",
-        kind: "dm",
-        identityId: "mi-1",
-        body: "Should stay in ALMA",
-        sourceMessageId: "m-queued",
-      },
-    ]);
-    await t.delivery.send([{ identityId: "mi-1" }]);
+    addRun(t.world, {
+      id: "run-2",
+      replies: [{ id: "m-later", blocks: [{ kind: "text", text: "Later draft" }] }],
+    });
+    await t.delivery.deliverRun("run-2");
     expect(t.sendToThread).not.toHaveBeenCalled();
-    expect(t.world.outbound.at(-1)?.status).toBe("failed");
+    expect(t.world.outbound.filter((row) => row.status !== "sent")).toEqual([]);
   });
 });
