@@ -747,6 +747,15 @@ export const threadSources: Pick<
     }),
 };
 
+function sendMessageWrite(args: unknown): { text: string; names: string[] } | undefined {
+  if (!Array.isArray(args)) return undefined;
+  const text = args[2];
+  const names = args[4];
+  if (typeof text !== "string") return undefined;
+  if (!Array.isArray(names) || names.some((name) => typeof name !== "string")) return undefined;
+  return { text, names };
+}
+
 /**
  * What the person just did shows from the tap until the server's copy arrives: a sent message in
  * its chat, and the option picked on a question.
@@ -770,7 +779,9 @@ export const threadOverlay: Overlay = (source, args, answer, writes) => {
   const sending = writes
     .filter((write) => here(write, "sendMessage"))
     .flatMap((write) => {
-      const [, , text, , names] = write.args as [string, string, string, string[], string[]];
+      const sent = sendMessageWrite(write.args);
+      if (!sent) return [];
+      const { text, names } = sent;
       if (kind === "bot" && sideChatQuestion(text) !== null) return [];
       const at = shown.rows.at(-1)?.at ?? 0;
       return [
