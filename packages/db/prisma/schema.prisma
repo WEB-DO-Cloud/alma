@@ -766,6 +766,10 @@ model Organization {
   allowWhatsappLinked Boolean @default(false)
   whatsappLinkedApprovedAt DateTime?
   whatsappLinkedApprovedByUserId String?
+  /// Organization-scoped opt-in allowing a shared WhatsApp Business number to route senders here.
+  allowSharedWhatsappBusiness Boolean @default(false)
+  sharedWhatsappBusinessApprovedAt DateTime?
+  sharedWhatsappBusinessApprovedByUserId String?
   /// Email domains new members must be on; empty lets anyone in.
   allowedDomains String[]          @default([])
   members      Member[]
@@ -774,6 +778,7 @@ model Organization {
   billing      BillingAccount?
   modelCredits ModelCreditAccount?
   modelConnections OrganizationModelConnection[]
+  whatsappBusinessRoutes WhatsAppBusinessRoute[]
   mediaCharges MediaCharge[]
   referralCode ReferralCode?
   referredBy   Referral?           @relation("ReferredOrganization")
@@ -1094,6 +1099,7 @@ model Space {
   @@map("spaces")
   messagingInstallations MessagingInstallation[]
   messagingInstallSessions MessagingInstallSession[]
+  whatsappBusinessRoutes WhatsAppBusinessRoute[]
 }
 
 /// Limits a Space's owners set for everyone in it. No row means none apply.
@@ -1488,6 +1494,7 @@ model Bot {
   @@map("bots")
   messagingInstallations MessagingInstallation[]
   messagingInstallSessions MessagingInstallSession[]
+  whatsappBusinessRoutes WhatsAppBusinessRoute[]
 }
 
 model BotMember {
@@ -3963,6 +3970,9 @@ model MessagingInstallation {
   ownerAddress String?
   /// WhatsApp linked devices: keep bot replies in ALMA instead of sending them out.
   draftOnly Boolean @default(false)
+  /// WhatsApp Business: batch consecutive inbound messages from one sender for this many ms.
+  debounceMs Int @default(5000)
+  whatsappBusinessRoutes WhatsAppBusinessRoute[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@unique([provider, workspaceId])
@@ -4363,4 +4373,28 @@ model ExternalTrigger {
   @@index([status, expiresAt])
   @@index([provider, app, event, externalId])
   @@map("external_triggers")
+}
+
+model WhatsAppBusinessRoute {
+  id              String                @id @default(cuid())
+  installationId  String
+  installation    MessagingInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  /// Normalized E.164 sender phone number (for example "+18099198808").
+  senderPhone     String
+  label           String?
+  targetOrgId     String
+  targetOrg       Organization          @relation(fields: [targetOrgId], references: [id], onDelete: Cascade)
+  targetSpaceId   String
+  targetSpace     Space                 @relation(fields: [targetSpaceId], references: [id], onDelete: Cascade)
+  targetBotId     String
+  targetBot       Bot                   @relation(fields: [targetBotId], references: [id], onDelete: Cascade)
+  enabled         Boolean               @default(true)
+  createdByUserId String
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@unique([installationId, senderPhone])
+  @@index([installationId, targetSpaceId])
+  @@index([targetOrgId])
+  @@map("whatsapp_business_routes")
 }

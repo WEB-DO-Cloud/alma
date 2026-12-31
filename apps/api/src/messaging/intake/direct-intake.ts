@@ -8,6 +8,7 @@ import {
   filesNotReceivedReply,
   inboundArrivalTime,
   isLinkedChat,
+  isTrivialWhatsAppMessage,
   linkedChatThread,
   MESSAGING_DM_OUTBOUND_CAP,
   messagingAttachmentClientNonce,
@@ -710,10 +711,15 @@ async function deliverDirectMessage(
   /** An owner's "stop" came after it: it joins the chat but starts nothing. */
   quiet: boolean,
 ): Promise<string[]> {
+  const nonWaking =
+    quiet ||
+    event.nonWaking === true ||
+    (event.provider === "whatsapp-business" &&
+      isTrivialWhatsAppMessage({ text, attachments: event.attachments }));
   // Message-trigger routines own the delivery when configured. Do not also
   // start a normal messaging continue for the same inbound handle.
   if (
-    !quiet &&
+    !nonWaking &&
     event.provider !== "whatsapp-linked" &&
     (await wakeMessageRoutines(deps, ids, event, {
       artifacts: stored.artifacts,
@@ -742,7 +748,7 @@ async function deliverDirectMessage(
         event.handle,
         event.senderUnverified,
       ),
-      ...(quiet ? { createRun: false } : {}),
+      ...(nonWaking ? { createRun: false } : {}),
       claim: async (tx) => {
         if (
           event.provider === "whatsapp-linked" &&

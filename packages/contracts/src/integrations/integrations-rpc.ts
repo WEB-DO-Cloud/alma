@@ -43,7 +43,10 @@ import {
   MessagingStatusSchema,
   PersonalLinqConnectionSchema,
   PersonalLinqProviderSchema,
+  SharedWhatsAppBusinessStatusSchema,
+  WhatsAppBusinessAssignableTargetSchema,
   WhatsAppBusinessConnectionSchema,
+  WhatsAppBusinessRouteSchema,
   WhatsAppLinkedConnectionSchema,
   WhatsAppLinkedStatusSchema,
 } from "./messaging.js";
@@ -458,6 +461,7 @@ export const integrationsRpc = {
         z.object({
           available: z.boolean(),
           connections: z.array(WhatsAppBusinessConnectionSchema),
+          sharedRouting: SharedWhatsAppBusinessStatusSchema.optional(),
         }),
       ),
       save: oc
@@ -470,10 +474,55 @@ export const integrationsRpc = {
             appSecret: z.string().trim().max(16_384).optional(),
             verifyToken: z.string().trim().max(256).optional(),
             displayPhone: z.string().trim().min(1).max(64),
+            debounceMs: z.number().int().min(0).max(30_000).optional(),
           }),
         )
         .output(WhatsAppBusinessConnectionSchema),
       remove: oc.input(z.object({ id: Id })).output(z.object({ ok: z.literal(true) })),
+      setSharedRoutingEnabled: oc
+        .input(z.object({ enabled: z.boolean() }))
+        .output(z.object({ enabled: z.boolean() })),
+      listRoutes: oc.input(z.object({ installationId: Id })).output(
+        z.object({
+          routes: z.array(WhatsAppBusinessRouteSchema),
+          targets: z.array(WhatsAppBusinessAssignableTargetSchema),
+        }),
+      ),
+      upsertRoute: oc
+        .input(
+          z.object({
+            installationId: Id,
+            senderPhone: z.string().trim().min(1).max(64),
+            label: z.string().trim().max(120).nullable().optional(),
+            targetOrgId: Id,
+            targetSpaceId: Id,
+            targetBotId: Id,
+            enabled: z.boolean().optional(),
+          }),
+        )
+        .output(WhatsAppBusinessRouteSchema),
+      seedRoutes: oc
+        .input(
+          z.object({
+            installationId: Id,
+            routes: z
+              .array(
+                z.object({
+                  senderPhone: z.string().trim().min(1).max(64),
+                  label: z.string().trim().max(120).nullable().optional(),
+                  targetOrgId: Id,
+                  targetSpaceId: Id,
+                  targetBotId: Id,
+                  enabled: z.boolean().optional(),
+                }),
+              )
+              .max(500),
+          }),
+        )
+        .output(z.object({ routes: z.array(WhatsAppBusinessRouteSchema) })),
+      removeRoute: oc
+        .input(z.object({ installationId: Id, routeId: Id }))
+        .output(z.object({ ok: z.literal(true) })),
     },
     whatsappLinked: {
       list: oc.output(
