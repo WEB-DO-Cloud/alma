@@ -22,6 +22,20 @@ export function eligible(phone) {
     )
   );
 }
+export function validPair(pair) {
+  if (
+    !pair ||
+    typeof pair.business !== "string" ||
+    typeof pair.userId !== "string" ||
+    !pair.userId ||
+    typeof pair.spaceId !== "string" ||
+    !pair.spaceId ||
+    !eligible(pair.business)
+  )
+    return false;
+  if (isAllContacts(pair.recipient)) return true;
+  return eligible(pair.recipient) && pair.business !== pair.recipient;
+}
 
 export class EncryptedSessions {
   constructor(dir, key, codec) {

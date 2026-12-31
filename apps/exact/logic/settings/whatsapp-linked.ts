@@ -73,10 +73,7 @@ export const whatsappLinkedSources: Pick<
         ...status.identities.map((identity) => identity.botId),
       ]);
       result.bots = roster.current.bots
-        .filter(
-          (bot) =>
-            bot.ownerId === me.userId && bot.conversationMode === "private" && !claimed.has(bot.id),
-        )
+        .filter((bot) => bot.ownerId === me.userId && !claimed.has(bot.id))
         .map((bot) => ({ id: bot.id, name: bot.name }));
     });
     return { ...result, error };
@@ -111,7 +108,7 @@ export const whatsappLinkedSources: Pick<
             (recipientValue !== "*" && !number.test(recipientValue))
           )
             throw new Refusal(
-              "Choose a private bot and enter the WhatsApp number, plus a contact number unless every contact is allowed.",
+              "Choose a bot and enter the WhatsApp number, plus a contact number unless every contact is allowed.",
             );
           const started = await rpc(
             store,

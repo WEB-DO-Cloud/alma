@@ -762,6 +762,10 @@ model Organization {
   allowPersonalModels Boolean @default(true)
   allowNeverAsk Boolean @default(true)
   allowPermanentApprovals Boolean @default(true)
+  /// Organization-scoped enablement and approval for WhatsApp linked-device QR pairing.
+  allowWhatsappLinked Boolean @default(false)
+  whatsappLinkedApprovedAt DateTime?
+  whatsappLinkedApprovedByUserId String?
   /// Email domains new members must be on; empty lets anyone in.
   allowedDomains String[]          @default([])
   members      Member[]

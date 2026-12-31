@@ -54,7 +54,7 @@ describe("Exact WhatsApp linked-device data sources", () => {
       scope,
     );
   });
-  it("lists only unlinked private bots owned by the current user in the requested space", async () => {
+  it("lists only unlinked bots owned by the current user in the requested space", async () => {
     rpc
       .mockResolvedValueOnce({
         available: true,
@@ -66,7 +66,10 @@ describe("Exact WhatsApp linked-device data sources", () => {
       .mockResolvedValueOnce({ current: { id: "space-a", bots: bots() } })
       .mockResolvedValueOnce({ identities: [{ botId: "generic" }] });
     const result = await whatsappLinkedSources.whatsappLinkedOverview(["space-a"], store, storage);
-    expect(result.bots).toEqual([{ id: "private", name: "Private" }]);
+    expect(result.bots).toEqual([
+      { id: "private", name: "Private" },
+      { id: "shared", name: "Shared" },
+    ]);
     expect(result.connections).toHaveLength(1);
     expect(rpc.mock.calls.every((call) => call[3].space === "space-a")).toBe(true);
   });

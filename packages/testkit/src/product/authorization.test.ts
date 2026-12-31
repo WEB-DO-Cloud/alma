@@ -1015,6 +1015,7 @@ describeAuthorization("API authorization and resource isolation", () => {
       ],
       ["messaging/whatsappBusiness/remove", { id: "missing-connection" }],
       ["messaging/whatsappLinked/list"],
+      ["messaging/whatsappLinked/setEnabled", { enabled: true }],
       [
         "messaging/whatsappLinked/start",
         { botId: "missing-bot", business: "+18095550100", recipient: "*" },

@@ -35,15 +35,20 @@ and [Baileys upstream](https://github.com/WhiskeySockets/Baileys).
 ### Configuration
 
 The web/desktop settings show **WhatsApp linked devices** under Messaging.
-An authorized messaging administrator chooses an owned private bot and
-enters the pre-approved WhatsApp number. Pairing can keep the original
-one-to-one rule (one approved contact number) or use all-contacts mode
-(`recipient: "*"`) so every contact who messages that linked account reaches
-the bot. The broker generates a short-lived QR code to scan in WhatsApp →
-Linked devices. Refresh status after scanning; reconnect on a transient
-outage. Multiple linked numbers each use an independent installation and a
-distinct private bot: the existing single-identity-per-bot/user constraint
-prevents cross-account reply fan-out.
+An organization owner, admin or Space owner enables Private QR pairing for
+their organization, then chooses a bot they own and enters the WhatsApp number.
+Supporting organizations approve and store that enablement in the database;
+no `.env` edit or container restart is needed. Plain members cannot enable or
+pair it. A shared bot owned by the organization can also be paired: every
+installation, broker session, chat, message and WhatsApp tool stays scoped to
+that organization, Space and bot. Existing shared chats remain visible to the
+bot's owner. Pairing can keep the original one-to-one rule (one approved contact
+number) or use all-contacts mode (`recipient: "*"`) so every contact who
+messages that linked account reaches the bot. The broker generates a short-lived
+QR code to scan in WhatsApp → Linked devices. Refresh status after scanning;
+reconnect on a transient outage. Multiple linked numbers each use an independent
+installation and a distinct bot owned by the installing manager: the existing
+single-identity-per-bot/user constraint prevents cross-account reply fan-out.
 To change bots, revoke the installation and pair a new one. Mobile lists the
 connections and directs setup/management to web or desktop. Exact also provides
 QR pairing, status, reconnect and revoke under Settings → Messaging.
@@ -52,27 +57,30 @@ reply on an approval card; nothing is sent until the owner presses Send.
 An approved send still goes out when draft-only is on. WhatsApp Cloud API
 accounts can use the same approval card to reply in the current chat.
 
-Pairing is enabled by `ALMA_WHATSAPP_LINKED_ENABLED=true` plus the broker URL,
-tokens, authorization reference and approved pairs. It does **not** require
-`PRIVACY_GATEWAY_REQUIRED=true`. When a deployment already requires the privacy
-gateway for inference, keep that setting; pairing continues to work beside it.
+The deployment operator enables the broker with
+`ALMA_WHATSAPP_LINKED_ENABLED=true` plus the broker URL, tokens and authorization
+reference. It does **not** require `PRIVACY_GATEWAY_REQUIRED=true`. When a
+deployment already requires the privacy gateway for inference, keep that
+setting; pairing continues to work beside it. `ALMA_WHATSAPP_LINKED_APPROVED_PAIRS`
+remains an optional operator override for an exact user/Space/phone pair, such
+as an existing Personal Space installation.
 
 Configure the following **only in the API, worker and separately operated
 broker's protected environment**, never in a client or checked-in .env:
 
-| Variable                                 | Purpose                                                                                                                                                                                                                                                                                                                                                    |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ALMA_WHATSAPP_LINKED_ENABLED`           | Must be `true`; default off                                                                                                                                                                                                                                                                                                                                |
-| `ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF` | Documented provider/account and market approval reference                                                                                                                                                                                                                                                                                                  |
-| `ALMA_WHATSAPP_LINKED_APPROVED_PAIRS`    | JSON array of exact linked numbers, ALMA user and Space IDs. One-to-one example: `[{"business":"+33123456789","recipient":"+33612345678","userId":"EXAMPLE_USER","spaceId":"EXAMPLE_SPACE"}]`. All-contacts example: `[{"business":"+33627993951","recipient":"*","userId":"EXAMPLE_USER","spaceId":"EXAMPLE_SPACE"}]` (fictional, not authorized numbers) |
-| `ALMA_WHATSAPP_LINKED_GATEWAY_URL`       | Broker origin for API and worker. HTTPS, or HTTP on a Compose service name such as `http://whatsapp-linked:4318`                                                                                                                                                                                                                                           |
-| `ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN`     | Independently generated >=32-character bearer token                                                                                                                                                                                                                                                                                                        |
-| `ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET`    | Separate >=32-character callback HMAC secret                                                                                                                                                                                                                                                                                                               |
-| `ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN`   | Fixed ALMA API origin for broker callbacks. HTTPS in production, or HTTP on a Compose service name such as `http://api:3100`                                                                                                                                                                                                                               |
-| `ALMA_WHATSAPP_LINKED_STORAGE_DIR`       | Dedicated encrypted persistent directory (broker only)                                                                                                                                                                                                                                                                                                     |
-| `ALMA_WHATSAPP_LINKED_STORAGE_KEY`       | Random 32-byte base64 AES key (broker only, back up separately)                                                                                                                                                                                                                                                                                            |
-| `ALMA_WHATSAPP_LINKED_PORT`              | Listen port, default 4318                                                                                                                                                                                                                                                                                                                                  |
-| `ALMA_WHATSAPP_LINKED_BIND`              | Listen address. Default `127.0.0.1`; the container image sets `0.0.0.0`                                                                                                                                                                                                                                                                                    |
+| Variable                                 | Purpose                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ALMA_WHATSAPP_LINKED_ENABLED`           | Must be `true`; default off                                                                                                                                                                                                                                                                                                                                                                           |
+| `ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF` | Documented provider/account and market approval reference                                                                                                                                                                                                                                                                                                                                             |
+| `ALMA_WHATSAPP_LINKED_APPROVED_PAIRS`    | Optional JSON array overriding the database approval for exact linked numbers, ALMA user and Space IDs. One-to-one example: `[{"business":"+33123456789","recipient":"+33612345678","userId":"EXAMPLE_USER","spaceId":"EXAMPLE_SPACE"}]`. All-contacts example: `[{"business":"+33627993951","recipient":"*","userId":"EXAMPLE_USER","spaceId":"EXAMPLE_SPACE"}]` (fictional, not authorized numbers) |
+| `ALMA_WHATSAPP_LINKED_GATEWAY_URL`       | Broker origin for API and worker. HTTPS, or HTTP on a Compose service name such as `http://whatsapp-linked:4318`                                                                                                                                                                                                                                                                                      |
+| `ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN`     | Independently generated >=32-character bearer token                                                                                                                                                                                                                                                                                                                                                   |
+| `ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET`    | Separate >=32-character callback HMAC secret                                                                                                                                                                                                                                                                                                                                                          |
+| `ALMA_WHATSAPP_LINKED_CALLBACK_ORIGIN`   | Fixed ALMA API origin for broker callbacks. HTTPS in production, or HTTP on a Compose service name such as `http://api:3100`                                                                                                                                                                                                                                                                          |
+| `ALMA_WHATSAPP_LINKED_STORAGE_DIR`       | Dedicated encrypted persistent directory (broker only)                                                                                                                                                                                                                                                                                                                                                |
+| `ALMA_WHATSAPP_LINKED_STORAGE_KEY`       | Random 32-byte base64 AES key (broker only, back up separately)                                                                                                                                                                                                                                                                                                                                       |
+| `ALMA_WHATSAPP_LINKED_PORT`              | Listen port, default 4318                                                                                                                                                                                                                                                                                                                                                                             |
+| `ALMA_WHATSAPP_LINKED_BIND`              | Listen address. Default `127.0.0.1`; the container image sets `0.0.0.0`                                                                                                                                                                                                                                                                                                                               |
 
 GitHub Actions publishes `ghcr.io/web-do-cloud/alma/whatsapp-linked` from
 `infra/whatsapp-linked/Dockerfile`. Merge
@@ -98,7 +106,9 @@ keep the sender phone and display name, and send each reply only to the
 contact whose inbound message started it.
 Ambiguous outcomes are not automatically resent. ALMA verifies the signed
 callback, generation, owner, Space, bot and sender; no external identity is
-auto-provisioned. Reply delivery uses the normal ALMA chat path, with a
+auto-provisioned. Organization enablement can be withdrawn in ALMA without a
+broker restart; existing local installations stop loading immediately and the
+owner can still revoke them. Reply delivery uses the normal ALMA chat path, with a
 24-hour reply window. When the privacy gateway is configured, inference still
 uses it. Perform sensitive approvals in ALMA,
 not via linked-device owner commands. No unsolicited campaigns, broadcasts

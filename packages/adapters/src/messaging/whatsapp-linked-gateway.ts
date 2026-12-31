@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { deadlineSignal } from "@rakazo/core";
 import { verifyHexHmac } from "@rakazo/core/node/secret-equals";
 import { z } from "zod";
@@ -83,10 +84,17 @@ export const LinkedIncoming = z
 
 type LinkedPair = { business: string; recipient: string; userId: string; spaceId: string };
 
-function approvedLinkedPair(pair: LinkedPair): boolean {
+export function approvedLinkedPair(pair: LinkedPair): boolean {
   if (!eligiblePhone(pair.business) || !pair.userId || !pair.spaceId) return false;
   if (isAllContactsRecipient(pair.recipient)) return true;
   return eligiblePhone(pair.recipient) && pair.business !== pair.recipient;
+}
+
+/** Signature the API sends with start so the broker accepts a database-approved pair. */
+export function linkedApproval(secret: string, pair: LinkedPair, generation: string): string {
+  return createHmac("sha256", secret)
+    .update(JSON.stringify([pair.business, pair.recipient, pair.userId, pair.spaceId, generation]))
+    .digest("hex");
 }
 type LinkedGatewaySettings = {
   origin: string;
@@ -151,7 +159,6 @@ export function linkedGatewayFromEnv(
   } catch {
     return null;
   }
-  if (!pairs.size) return null;
   return { origin: url.origin, token, webhookSecret, pairs };
 }
 
@@ -226,8 +233,14 @@ export class WhatsAppLinkedGateway {
   }
 
   async start(id: string, pair: LinkedPair, generation: string) {
-    if (!this.allowed(pair)) throw new Error("WhatsApp pair is not authorized");
-    return safeStatus(await this.request(id, "start", { ...pair, generation }));
+    if (!approvedLinkedPair(pair)) throw new Error("WhatsApp pair is not authorized");
+    return safeStatus(
+      await this.request(id, "start", {
+        ...pair,
+        generation,
+        approval: linkedApproval(this.settings.webhookSecret, pair, generation),
+      }),
+    );
   }
 
   async status(id: string, generation: string) {
@@ -247,7 +260,7 @@ export class WhatsAppLinkedGateway {
     signal: AbortSignal,
     to = pair.recipient,
   ) {
-    if (!this.allowed(pair)) throw new Error("WhatsApp pair is not authorized");
+    if (!approvedLinkedPair(pair)) throw new Error("WhatsApp pair is not authorized");
     if (isAllContactsRecipient(pair.recipient)) {
       if (!phonePattern.test(to) || to === pair.business)
         throw new Error("WhatsApp linked reply refused");

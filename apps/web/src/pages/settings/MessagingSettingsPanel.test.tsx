@@ -40,7 +40,13 @@ const messaging = vi.hoisted(() => ({
     remove: vi.fn(),
   },
   whatsappLinked: {
-    list: vi.fn(async () => ({ available: false, connections: [] })),
+    list: vi.fn(async () => ({
+      available: false,
+      connections: [],
+      canEnable: false,
+      enabled: false,
+    })),
+    setEnabled: vi.fn(),
     start: vi.fn(),
     status: vi.fn(),
     reconnect: vi.fn(),

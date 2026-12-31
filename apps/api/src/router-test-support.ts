@@ -28,6 +28,7 @@ function withUnpausedSpaces(prisma: RouterDeps["prisma"]) {
       allowPersonalModels: true,
       allowNeverAsk: true,
       allowPermanentApprovals: true,
+      allowWhatsappLinked: false,
       allowPersonalMcp: true,
       allowCustomApis: true,
       allowPersonalPlugins: true,

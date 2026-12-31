@@ -1,4 +1,4 @@
-import { eligible, isAllContacts, pairKey } from "./session.mjs";
+import { pairKey, validPair } from "./session.mjs";
 
 /** HTTPS anywhere, or HTTP on loopback and single-label Compose service names. */
 export function allowedLinkedOrigin(value) {
@@ -19,16 +19,7 @@ export function parseApprovedPairs(raw) {
   if (!Array.isArray(approved) || approved.length > 1000) throw new Error();
   return new Set(
     approved.map((pair) => {
-      if (
-        !eligible(pair.business) ||
-        typeof pair.userId !== "string" ||
-        !pair.userId ||
-        typeof pair.spaceId !== "string" ||
-        !pair.spaceId ||
-        (!isAllContacts(pair.recipient) &&
-          (!eligible(pair.recipient) || pair.business === pair.recipient))
-      )
-        throw new Error();
+      if (!validPair(pair)) throw new Error();
       return pairKey(pair);
     }),
   );
@@ -52,7 +43,6 @@ export function linkedBrokerConfigFromEnv(env) {
   if (
     env.ALMA_WHATSAPP_LINKED_ENABLED !== "true" ||
     !env.ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF?.trim() ||
-    !pairs.size ||
     token.length < 32 ||
     secret.length < 32 ||
     token === secret ||
@@ -64,7 +54,7 @@ export function linkedBrokerConfigFromEnv(env) {
     port > 65535
   ) {
     throw new Error(
-      "Linked-device broker disabled: documented authorization, approved pairs and secure configuration required.",
+      "Linked-device broker disabled: documented authorization and secure configuration required.",
     );
   }
   const dir = env.ALMA_WHATSAPP_LINKED_STORAGE_DIR;

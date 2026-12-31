@@ -152,7 +152,7 @@ component WhatsAppLinkedPane
       else
         if not linked.available
           column padding=16 gap=4
-            text "Private QR pairing requires an authorized WhatsApp provider and administrator configuration." color="muted-foreground" testId="wa-linked-unavailable"
+            text "Private QR pairing is not enabled for this organization." color="muted-foreground" testId="wa-linked-unavailable"
         for connection in linked.connections key=connection.id
           column padding=16 gap=8
             text connection.business font-weight=500 testId=`wa-linked-business-${connection.id}`
@@ -163,14 +163,14 @@ component WhatsAppLinkedPane
               SettingsButton(label="Revoke", kind="secondary", enabled=(not busy), press=askRevoke(connection.id), testId=`wa-linked-revoke-${connection.id}`)
         if linked.available
           column padding=16 gap=8
-            text "One private bot per approved WhatsApp number. Replies stay with the contact who wrote." color="muted-foreground" font="-exact-footnote"
+            text "One bot per approved WhatsApp number. Replies stay with the contact who wrote." color="muted-foreground" font="-exact-footnote"
             if linked.bots.length == 0
-              text "Create an unlinked private bot in this Space first." color="muted-foreground" testId="wa-linked-needs-bot"
+              text "Create an unlinked bot in this Space first." color="muted-foreground" testId="wa-linked-needs-bot"
             else if not formShown
               SettingsButton(label="Connect", kind="secondary", enabled=(not busy), press=showForm, testId="wa-linked-connect")
             if formShown
-              FieldLabel(label="Private bot")
-              select value=botId change=pickBot disabled=busy aria-label="Private bot" testId="wa-linked-bot"
+              FieldLabel(label="Bot")
+              select value=botId change=pickBot disabled=busy aria-label="Bot" testId="wa-linked-bot"
                 option "Choose a bot" value=""
                 for bot in linked.bots key=bot.id
                   option bot.name value=bot.id

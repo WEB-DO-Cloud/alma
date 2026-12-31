@@ -772,9 +772,7 @@ export function MessagingSettingsPanel({
         <WhatsAppLinkedSection
           key={`${userId}:${spacesQuery.data.current.id}`}
           spaceId={spacesQuery.data.current.id}
-          bots={spacesQuery.data.current.bots.filter(
-            (bot) => bot.conversationMode === "private" && bot.ownerId === userId,
-          )}
+          bots={spacesQuery.data.current.bots.filter((bot) => bot.ownerId === userId)}
         />
       ) : null}
 
