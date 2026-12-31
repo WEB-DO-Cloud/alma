@@ -609,9 +609,14 @@ export function messagingRoutes(ctx: RouterContext) {
       whatsappBusiness: {
         list: authed.messaging.whatsappBusiness.list.handler(async ({ context }) => {
           if (!deps.whatsappBusiness) return { available: false, connections: [] };
+          const [connections, sharedRouting] = await Promise.all([
+            deps.whatsappBusiness.list(context.actor),
+            deps.whatsappBusiness.sharedRoutingStatus?.(context.actor),
+          ]);
           return {
             available: true,
-            connections: await deps.whatsappBusiness.list(context.actor),
+            connections,
+            ...(sharedRouting ? { sharedRouting } : {}),
           };
         }),
         save: authed.messaging.whatsappBusiness.save.handler(async ({ context, input }) => {
@@ -623,6 +628,38 @@ export function messagingRoutes(ctx: RouterContext) {
           await deps.whatsappBusiness.remove(context.actor, input.id);
           return { ok: true as const };
         }),
+        setSharedRoutingEnabled: authed.messaging.whatsappBusiness.setSharedRoutingEnabled.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            return deps.whatsappBusiness.setSharedRoutingEnabled(context.actor, input.enabled);
+          },
+        ),
+        listRoutes: authed.messaging.whatsappBusiness.listRoutes.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            return deps.whatsappBusiness.listRoutes(context.actor, input.installationId);
+          },
+        ),
+        upsertRoute: authed.messaging.whatsappBusiness.upsertRoute.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            return deps.whatsappBusiness.upsertRoute(context.actor, input);
+          },
+        ),
+        seedRoutes: authed.messaging.whatsappBusiness.seedRoutes.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            const routes = await deps.whatsappBusiness.seedRoutes(context.actor, input);
+            return { routes };
+          },
+        ),
+        removeRoute: authed.messaging.whatsappBusiness.removeRoute.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            await deps.whatsappBusiness.removeRoute(context.actor, input);
+            return { ok: true as const };
+          },
+        ),
       },
       deployment: {
         list: authed.messaging.deployment.list.handler(async ({ context }) => {

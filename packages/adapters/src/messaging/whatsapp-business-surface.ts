@@ -8,7 +8,7 @@ import type {
   MessagingSurface,
 } from "@rakazo/adapter-kit";
 import { ATTACHMENT_MAX_BYTES } from "@rakazo/contracts";
-import { bestEffort } from "@rakazo/logging";
+import { bestEffort, getLogger } from "@rakazo/logging";
 import {
   whatsappMessaging,
   whatsappOutbound,
@@ -17,9 +17,15 @@ import { ChatSdkMessagingSurface } from "./chat-sdk-surface.js";
 import type { MessagingMountContext } from "./messaging-platform-descriptor.js";
 import type {
   LoadedWhatsAppBusiness,
+  ResolvedWhatsAppBusinessRoute,
   WhatsAppBusinessInstallations,
 } from "./whatsapp-business-installations.js";
 import { WHATSAPP_BUSINESS_PROVIDER } from "./whatsapp-business-installations.js";
+import {
+  extractRecipientPhoneFromWhatsAppThread,
+  isTrivialWhatsAppMessage,
+  parseWhatsAppReactions,
+} from "./whatsapp-business-routing.js";
 
 const INSTALLATION_ID_RE = /^[0-9a-f]{32}$/;
 const MAX_CACHED_SURFACES = 128;
@@ -32,8 +38,9 @@ type CachedSurface = {
 
 /**
  * Per-account WhatsApp Business Cloud API connections. Each installation mounts
- * the official adapter with its own credentials and scopes threads so two
- * numbers never share a conversation.
+ * the official adapter with its own credentials, routes inbound senders to their
+ * assigned organization/space/bot (or the installation's default bot), and
+ * authorizes outbound replies per routed space.
  */
 export class WhatsAppBusinessMessagingSurface implements MessagingSurface {
   private readonly cached = new Map<string, CachedSurface>();
@@ -132,7 +139,8 @@ export class WhatsAppBusinessMessagingSurface implements MessagingSurface {
       return this.fallback.sendToThread(request, context);
     }
     const loaded = await this.store.load(scoped.installationId);
-    if (!loaded || (context.spaceId && loaded.spaceId !== context.spaceId)) {
+    const recipient = extractRecipientPhoneFromWhatsAppThread(scoped.rawThreadId);
+    if (!loaded || !(await this.canSend(loaded, context.spaceId, recipient))) {
       throw new Error("WhatsApp Business connection is not available");
     }
     const entry = await this.mount(loaded);
@@ -152,7 +160,7 @@ export class WhatsAppBusinessMessagingSurface implements MessagingSurface {
       const scoped = parseScopedAddress(address);
       if (scoped) {
         const loaded = await this.store.load(scoped.installationId);
-        if (!loaded || (context.spaceId && loaded.spaceId !== context.spaceId)) {
+        if (!loaded || !(await this.canSend(loaded, context.spaceId, scoped.rawAddress))) {
           throw new Error("WhatsApp Business connection is not available");
         }
         const entry = await this.mount(loaded);
@@ -175,11 +183,21 @@ export class WhatsAppBusinessMessagingSurface implements MessagingSurface {
       return;
     }
     const loaded = await this.store.load(scoped.installationId);
-    if (!loaded || (context.spaceId && loaded.spaceId !== context.spaceId)) return;
+    const recipient = extractRecipientPhoneFromWhatsAppThread(scoped.rawThreadId);
+    if (!loaded || !(await this.canSend(loaded, context.spaceId, recipient))) return;
     const entry = await this.mount(loaded);
     const prefix = `${loaded.id}:`;
     const rawHandle = handle.startsWith(prefix) ? handle.slice(prefix.length) : handle;
     await entry.surface.acknowledge(scoped.rawThreadId, rawHandle, context);
+  }
+
+  private async canSend(
+    loaded: LoadedWhatsAppBusiness,
+    spaceId: string | undefined,
+    recipientPhone: string | null,
+  ): Promise<boolean> {
+    if (!spaceId || loaded.spaceId === spaceId) return true;
+    return this.store.canSpaceSendViaInstallation(loaded.id, spaceId, recipientPhone);
   }
 
   private async dispatch(installationId: string, request: Request): Promise<Response> {
@@ -192,10 +210,72 @@ export class WhatsAppBusinessMessagingSurface implements MessagingSurface {
       return new Response("Unknown provider", { status: 404 });
     }
     const entry = await this.mount(loaded);
-    return (
+    const reactionClone = request.method === "POST" ? request.clone() : null;
+    const response =
       (await entry.surface.handleWebhook("whatsapp", request)) ??
-      new Response("Unknown provider", { status: 404 })
-    );
+      new Response("Unknown provider", { status: 404 });
+
+    // Only parse reactions after the adapter verified the webhook signature and returned 2xx.
+    if (reactionClone && response.ok && this.sink) {
+      await bestEffort(
+        "record WhatsApp Business reactions",
+        this.emitReactions(loaded, reactionClone),
+      );
+    }
+    return response;
+  }
+
+  private async emitReactions(loaded: LoadedWhatsAppBusiness, request: Request): Promise<void> {
+    let payload: unknown;
+    try {
+      payload = await request.json();
+    } catch {
+      return;
+    }
+    const reactions = parseWhatsAppReactions(payload);
+    for (const reaction of reactions) {
+      const resolved = await this.resolveRoute(loaded, reaction.from);
+      if (!resolved) continue;
+      const content = reaction.emoji ? `[Reaction: ${reaction.emoji}]` : "[Reaction removed]";
+      const event: MessagingInboundMessage = {
+        type: "message",
+        provider: WHATSAPP_BUSINESS_PROVIDER,
+        workspaceId: loaded.id,
+        installationId: loaded.id,
+        installationSpaceId: resolved.spaceId,
+        installationBotId: resolved.botId,
+        installationUserId: resolved.userId,
+        debounceMs: resolved.debounceMs,
+        nonWaking: true,
+        handle: `${loaded.id}:${reaction.handle}`,
+        ...(reaction.sentAt ? { sentAt: reaction.sentAt } : {}),
+        threadId: scopeThread(loaded.id, `whatsapp:${reaction.phoneNumberId}:${reaction.from}`),
+        isDirect: true,
+        from: `${loaded.id}:${reaction.from}`,
+        fromLabel: reaction.fromLabel,
+        content,
+        channelName: null,
+        mediaUrl: null,
+        participants: [`${loaded.id}:${reaction.from}`],
+      };
+      await this.sink?.(event);
+    }
+  }
+
+  private async resolveRoute(
+    loaded: LoadedWhatsAppBusiness,
+    rawFrom: string,
+  ): Promise<Exclude<ResolvedWhatsAppBusinessRoute, { kind: "blocked" }> | null> {
+    const resolved = await this.store.resolveInboundRoute(loaded.id, rawFrom);
+    if (!resolved) return null;
+    if (resolved.kind === "blocked") {
+      getLogger().info("whatsapp business inbound blocked by route policy", {
+        installationId: loaded.id,
+        reason: resolved.reason,
+      });
+      return null;
+    }
+    return resolved;
   }
 
   private async mount(loaded: LoadedWhatsAppBusiness): Promise<CachedSurface> {
@@ -224,7 +304,9 @@ export class WhatsAppBusinessMessagingSurface implements MessagingSurface {
     const entry: CachedSurface = { loaded, surface };
     surface.onInbound(async (event) => {
       if (event.type === "message") {
-        await this.sink?.(scopeMessage(entry.loaded, event));
+        const resolved = await this.resolveRoute(entry.loaded, event.from);
+        if (!resolved) return;
+        await this.sink?.(scopeMessage(entry.loaded, resolved, event));
         return;
       }
       await this.sink?.({
@@ -283,16 +365,25 @@ function parseScopedAddress(
 
 function scopeMessage(
   loaded: LoadedWhatsAppBusiness,
+  resolved: Exclude<ResolvedWhatsAppBusinessRoute, { kind: "blocked" }>,
   event: MessagingInboundMessage,
 ): MessagingInboundMessage {
+  const nonWaking =
+    event.nonWaking === true ||
+    isTrivialWhatsAppMessage({
+      text: event.content,
+      attachments: event.attachments,
+    });
   return {
     ...event,
     provider: WHATSAPP_BUSINESS_PROVIDER,
     workspaceId: loaded.id,
     installationId: loaded.id,
-    installationSpaceId: loaded.spaceId,
-    installationBotId: loaded.botId,
-    installationUserId: loaded.userId,
+    installationSpaceId: resolved.spaceId,
+    installationBotId: resolved.botId,
+    installationUserId: resolved.userId,
+    debounceMs: resolved.debounceMs,
+    ...(nonWaking ? { nonWaking: true } : {}),
     handle: `${loaded.id}:${event.handle}`,
     from: `${loaded.id}:${event.from}`,
     participants: event.participants.map((participant) => `${loaded.id}:${participant}`),

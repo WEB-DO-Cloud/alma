@@ -192,3 +192,103 @@ export async function setOrganizationWhatsappLinked(
     return { enabled };
   });
 }
+
+/** Whether the actor manages shared WhatsApp Business routing opt-in for this Space's organization. */
+export async function sharedWhatsappBusinessManagementForSpace(
+  db: Pick<PrismaClient, "space">,
+  scope: { spaceId: string; userId: string },
+): Promise<{
+  organizationId: string;
+  organizationName: string;
+  approved: boolean;
+  canManage: boolean;
+} | null> {
+  const space = await db.space.findUnique({
+    where: { id: scope.spaceId, deletingAt: null },
+    select: {
+      organizationId: true,
+      memberships: { where: { userId: scope.userId }, select: { role: true }, take: 1 },
+      organization: {
+        select: {
+          name: true,
+          members: { where: { userId: scope.userId }, select: { role: true }, take: 1 },
+          allowSharedWhatsappBusiness: true,
+          sharedWhatsappBusinessApprovedAt: true,
+        },
+      },
+    },
+  });
+  if (!space) return null;
+  const spaceMember = space.memberships[0];
+  const member = space.organization.members[0];
+  if (!spaceMember || !member) return null;
+  const organizationManager =
+    member.role !== GUEST_ROLE && organizationRole(member.role) !== "member";
+  const canManage = organizationManager || isOwnerRole(spaceMember.role);
+  return {
+    organizationId: space.organizationId,
+    organizationName: space.organization.name,
+    approved:
+      space.organization.allowSharedWhatsappBusiness &&
+      space.organization.sharedWhatsappBusinessApprovedAt !== null,
+    canManage,
+  };
+}
+
+/** Whether the Space's organization has opted in to shared WhatsApp Business routing. */
+export async function organizationSharedWhatsappBusinessApprovedForSpace(
+  db: Pick<PrismaClient, "space">,
+  spaceId: string,
+): Promise<boolean> {
+  const space = await db.space.findUnique({
+    where: { id: spaceId },
+    select: {
+      organization: {
+        select: { allowSharedWhatsappBusiness: true, sharedWhatsappBusinessApprovedAt: true },
+      },
+    },
+  });
+  return Boolean(
+    space?.organization.allowSharedWhatsappBusiness &&
+      space.organization.sharedWhatsappBusinessApprovedAt,
+  );
+}
+
+/** Opt this Space's organization in or out of receiving routed messages from a shared WhatsApp Business number. */
+export async function setOrganizationSharedWhatsappBusiness(
+  prisma: PrismaClient,
+  input: { userId: string; spaceId: string; enabled: boolean },
+): Promise<{ enabled: boolean }> {
+  const { userId, spaceId, enabled } = input;
+  return prisma.$transaction(async (tx) => {
+    const space = await tx.space.findUnique({
+      where: { id: spaceId, deletingAt: null },
+      select: { organizationId: true },
+    });
+    if (!space) throw new IsolationError();
+    await lockOrganizationMembers(tx, space.organizationId);
+    const managed = await sharedWhatsappBusinessManagementForSpace(tx, { spaceId, userId });
+    if (!managed?.canManage) {
+      throw new ClientError(
+        "FORBIDDEN",
+        "Only an organization owner or admin, or the Space owner, can change shared WhatsApp Business routing",
+      );
+    }
+    await tx.organization.update({
+      where: { id: managed.organizationId },
+      data: {
+        allowSharedWhatsappBusiness: enabled,
+        sharedWhatsappBusinessApprovedAt: enabled ? new Date() : null,
+        sharedWhatsappBusinessApprovedByUserId: enabled ? userId : null,
+      },
+    });
+    await recordAuditEventInTransaction(tx, {
+      action: "organization.policy.changed",
+      actor: { type: "user", id: userId },
+      organizationId: managed.organizationId,
+      target: { type: "organization", id: managed.organizationId },
+      metadata: { key: "allowSharedWhatsappBusiness", allowed: enabled },
+    });
+    return { enabled };
+  });
+}
