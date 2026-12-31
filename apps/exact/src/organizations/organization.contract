@@ -22,7 +22,6 @@ component OrganizationPane
     moved: action
     // Counts the server's signals that the organization may have changed.
     revision: number
-    openModels: action
     openSharedLogins: action
     openActivity: action
   inject
@@ -148,12 +147,10 @@ component OrganizationPane
               RowMenuButton(menu="org-invitation-menu", label=`Actions for ${v.email}`, press=aimInvitation(v.id),
                 enabled=(not busy), testId=`org-invitation-menu-${v.id}`)
         SettingsSection(title="")
-          ActionRow(label="Models", destructive=false, busy=busy, first=true, press=openModels,
-            testId="organization-models")
           if organization.canManageMembers
-            ActionRow(label="Shared logins", destructive=false, busy=busy, first=false, press=openSharedLogins,
+            ActionRow(label="Shared logins", destructive=false, busy=busy, first=true, press=openSharedLogins,
               testId="organization-shared-logins")
-          ActionRow(label="Activity log", destructive=false, busy=busy, first=false, press=openActivity,
+          ActionRow(label="Activity log", destructive=false, busy=busy, first=(not organization.canManageMembers), press=openActivity,
             testId="organization-activity")
       if status != ""
         text status role="status" color="muted-foreground" font="-exact-footnote" margin="-12px 16px 0"

@@ -28,14 +28,8 @@ export function useSettingsSearch(
       case "general":
         add(t`Account`, t`Name`, t`Email`);
         if (showServerAdmin) add(t`Server admin`, t`Set up admin`);
-        add(t`Appearance`, t`Theme`, t`Dark mode`);
-        add(t`Sidebar density`, t`Compact`, t`Comfortable`);
         add(t`Language`);
         add(t`Timezone`);
-        add(t`Chat`);
-        add(t`Send with Enter`);
-        add(t`Show tool activity and thinking`);
-        add(t`Load web images automatically`);
         if (desktop) add(t`Notifications`, t`Notification sounds`);
         add(t`Security`, t`Password`, t`Passkeys`);
         add(t`Data`, t`Import`, t`Export`);

@@ -477,8 +477,16 @@ export const integrationsRpc = {
     },
     whatsappLinked: {
       list: oc.output(
-        z.object({ available: z.boolean(), connections: z.array(WhatsAppLinkedConnectionSchema) }),
+        z.object({
+          available: z.boolean(),
+          connections: z.array(WhatsAppLinkedConnectionSchema),
+          canEnable: z.boolean(),
+          enabled: z.boolean(),
+        }),
       ),
+      setEnabled: oc
+        .input(z.object({ enabled: z.boolean() }))
+        .output(z.object({ enabled: z.boolean() })),
       start: oc
         .input(
           z.object({

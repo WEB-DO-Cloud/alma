@@ -21,7 +21,7 @@ test("lists a trusted site in Settings and removes it", async ({ page }, testInf
   await expect(remove).toHaveCount(0);
 });
 
-test("opens chat links directly by default and remembers when to ask", async ({
+test("opens chat links directly, ignoring a saved ask-first choice, and hides the toggle", async ({
   page,
 }, testInfo) => {
   await page.emulateMedia({ colorScheme: "light" });
@@ -30,6 +30,7 @@ test("opens chat links directly by default and remembers when to ask", async ({
     .context()
     .route(/^https:\/\/docs\.example\.test\//, (route) => route.fulfill({ body: "Docs" }));
   await signup(page, `open-links-${Date.now()}@rakazo.test`, "password12", "Open links");
+  await rpc(page, "preferences/update", { chatPreferences: { openLinksWithoutPrompt: false } });
   await completeOnboarding(page);
   // The scripted runtime echoes the prompt back as its reply.
   const composer = page.getByRole("combobox", { name: /^Message/ });
@@ -45,26 +46,17 @@ test("opens chat links directly by default and remembers when to ask", async ({
   expect(popup.url()).toBe("https://docs.example.test/a");
   await popup.close();
   await expect(confirm).toHaveCount(0);
-  // An unsafe scheme is still never a link, setting or not.
+  // An unsafe scheme is still never a link.
   await expect(bubble.getByRole("link", { name: "Bad" })).toHaveCount(0);
   await expect(bubble.locator('a[href^="javascript:"]')).toHaveCount(0);
 
   const settings = await openUserSettings(page);
-  const toggle = settings.getByTestId("open-links-without-prompt-toggle");
-  await toggle.scrollIntoViewIfNeeded();
-  await expect(toggle).toHaveAttribute("aria-checked", "true");
+  await expect(settings.getByTestId("open-links-without-prompt-toggle")).toHaveCount(0);
+  await expect(settings.getByText("Open links without asking")).toHaveCount(0);
+  await expect(settings.getByRole("heading", { name: "Chat", exact: true })).toHaveCount(0);
   await captureScreenshot(page, testInfo, "open-links-without-prompt-light");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-checked", "false");
-
-  await page.evaluate(() => localStorage.setItem("rakazo.uiAppearance", "dark"));
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.reload();
-  await toggle.scrollIntoViewIfNeeded();
-  await expect(toggle).toHaveAttribute("aria-checked", "false");
-  await captureScreenshot(page, testInfo, "open-links-ask-first-dark");
-  await page.keyboard.press("Escape");
-  await expect(settings).toBeHidden();
-  await docs.click();
-  await expect(confirm).toBeVisible();
-  await captureScreenshot(page, testInfo, "open-links-confirmation");
+  await expect(settings.getByTestId("open-links-without-prompt-toggle")).toHaveCount(0);
+  await captureScreenshot(page, testInfo, "open-links-without-prompt-dark");
 });

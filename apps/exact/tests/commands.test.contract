@@ -115,7 +115,7 @@ test "the compact sidebar keeps chats selectable and the draft focused" on web, 
   expect text "thread-title" == "Standup"
   tap "toggle-sidebar"
   expect layout "sidebar" width == 320
-  expect text "preview-b1" == "The report is ready."
+  expect tree missing "preview-b1"
 
 test "search expands the compact sidebar" on web, macos
   type "server" "rakazo.test"
@@ -147,19 +147,17 @@ test "the shortcuts list opens from its chord and from the command menu" on web,
   expect tree missing "command-search"
   expect tree has "keyboard-shortcuts-done"
 
-test "the command menu switches the appearance and marks the one chosen" on web, macos
+test "the command menu hides appearance actions" on web, macos
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
   tap "sign-in-submit"
   clock data
   type "home" key "Meta+k"
-  type "command-search" "appearance: dark"
-  tap "command-action:appearance-dark"
-  type "home" key "Meta+k"
   type "command-search" "appearance"
-  expect tree has "command-check-action:appearance-dark"
-  expect tree missing "command-check-action:appearance-system"
+  expect tree missing "command-action:appearance-system"
+  expect tree missing "command-action:appearance-light"
+  expect tree missing "command-action:appearance-dark"
 
 test "the command menu opens a settings pane" on web, macos
   type "server" "rakazo.test"

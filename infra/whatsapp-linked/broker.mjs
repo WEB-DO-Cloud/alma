@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import {
   digest,
   idPattern,
@@ -12,6 +12,7 @@ import {
   recordChatMessage,
   Serial,
   senderPhone,
+  validPair,
 } from "./session.mjs";
 
 // Injectable transport boundary: tests never instantiate Baileys or connect to WhatsApp.
@@ -37,6 +38,15 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
   function allowed(data) {
     return pairs.has(pairKey(data));
   }
+  function validApproval(body, pair) {
+    if (typeof body.approval !== "string" || !/^[a-f0-9]{64}$/u.test(body.approval)) return false;
+    const expected = createHmac("sha256", secret)
+      .update(
+        JSON.stringify([pair.business, pair.recipient, pair.userId, pair.spaceId, body.generation]),
+      )
+      .digest("hex");
+    return timingSafeEqual(Buffer.from(body.approval), Buffer.from(expected));
+  }
   function write(id, data) {
     return stateWrites.run(id, () => storage.save(id, data));
   }
@@ -48,7 +58,7 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
   }
 
   async function deliver(id, session, message) {
-    if (live.get(id) !== session || session.state !== "connected" || !allowed(session.data.pair))
+    if (live.get(id) !== session || session.state !== "connected" || !validPair(session.data.pair))
       return;
     const payload = inboundMessage(
       message,
@@ -226,7 +236,11 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
     if (name === "start") {
       const { business, recipient, userId, spaceId } = body;
       const pair = { business, recipient, userId, spaceId };
-      if (!allowed(pair) || (data && pairKey(data.pair) !== pairKey(pair)))
+      if (
+        !validPair(pair) ||
+        (!allowed(pair) && !validApproval(body, pair)) ||
+        (data && pairKey(data.pair) !== pairKey(pair))
+      )
         throw new Error("Pair not approved");
       if (
         existing &&
@@ -250,7 +264,7 @@ export function createLinkedBroker({ storage, pairs, origin, secret, driver, fet
       await write(id, data);
       return visible(await connect(id, data));
     }
-    if (!data || !allowed(data.pair)) throw new Error("Unknown session");
+    if (!data || !validPair(data.pair)) throw new Error("Unknown session");
     if (name === "status") return visible(existing);
     if (name === "chats" || name === "messages") {
       if (!data) throw new Error("Unknown session");

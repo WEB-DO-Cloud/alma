@@ -755,7 +755,7 @@ async function deliverDirectMessage(
               spaceId: ids.spaceId,
               botId: ids.botId,
               verifiedAt: { not: null },
-              installation: { bot: { archivedAt: null, conversationMode: "private" } },
+              installation: { bot: { archivedAt: null } },
             },
             select: { id: true },
           }))

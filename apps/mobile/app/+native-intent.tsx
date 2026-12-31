@@ -6,7 +6,7 @@ import { receiveIncomingShare } from "../lib/composer/incoming-share";
 import { isPendingSystemAuthCallback } from "../lib/platform/browser-auth";
 import {
   closeSettingsSheet,
-  isHiddenSettingsLink,
+  hiddenSettingsFallback,
   isSettingsLink,
   linkScreen,
 } from "../lib/settings/settings-sheet";
@@ -25,7 +25,8 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
   // An active browser auth flow already consumes this callback; stay on the current screen.
   if (browserCallbacks.has(screen) || isPendingSystemAuthCallback(path)) return "";
   if (!isSettingsLink(path)) closeSettingsSheet();
-  if (isHiddenSettingsLink(path)) return "/account";
+  const fallback = hiddenSettingsFallback(path);
+  if (fallback) return fallback;
   return isShare ? "/share" : systemLink(path, screen);
 }
 

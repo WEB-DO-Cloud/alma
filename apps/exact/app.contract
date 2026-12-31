@@ -177,13 +177,9 @@ component App
     setHapticsEnabled
     playHaptic
     sendWithEnter
-    setSendWithEnter
     showToolActivity
     chartTheme = pageTheme
-    setShowToolActivity
     sidebarDensity
-    setSidebarDensity
-    showSidebarDensity = settingsWindow or not nativeBar
     openGroupMember
     openBotComputer
     computerUpdates = signals.computerUpdates
@@ -877,11 +873,11 @@ component App
                             routineRevision=(routineRevision + signals.runs), openRoutine=openRoutinePanel(pickedChat.id),
                             openSaved=openSavedRoutinePanel(pickedChat.id), pagesRevision=signals.pages,
                             openPage=openPage, sharePage=openPageShare)
-                  Commands(inbox=inbox, picked=picked, time=time, scheme=scheme, billing=session.billingEnabled, wallet=(session.walletProvider != ""), labs=session.labsAvailable, desktop=(page.platform != "web"), mac=(page.platform == "macos"),
+                  Commands(inbox=inbox, picked=picked, time=time, billing=session.billingEnabled, wallet=(session.walletProvider != ""), labs=session.labsAvailable, desktop=(page.platform != "web"), mac=(page.platform == "macos"),
                     canGoBack=canStepBackInChats, canGoForward=canStepForwardInChats, goBack=backInChats, goForward=forwardInChats,
                     modelPicker=session.modelPicker, dictationShortcut=(not phone and canDictateWithKeyboard), typing=((searching and not sidebarCollapsed) or focusedId == "composer"), pagesRevision=signals.pages, pick=pick, openNew=openNew, openNewGroup=openNewGroup, openNewSpace=openNewSpace, openApps=openApps,
                     openTemplates=openTemplatesOver, openImport=openAgentImport, openSearch=openSearch, openPage=openPage, openSettings=follow,
-                    chooseSpace=chooseSpace, chooseScheme=chooseScheme)
+                    chooseSpace=chooseSpace)
           if e.name == "signInReturn"
             column navigationKey=`${e.id}` navigationBar="none" position="absolute" inset=0 align-items="center"
               justify-content="center" background-color="background"
@@ -923,7 +919,7 @@ component App
             SettingsScreen(entry=e, preferencesRevision=signals.preferences, usageRevision=(routineRevision + signals.organizations), sub=(e.name == "spaceApprovals" ? "approvals" : e.name == "spaceVoice" ? "voice" : e.name == "spaceModels" ? "models" : e.name == "spaceVault" ? "vault" : e.name == "spaceMemory" ? "memory" : ""), subId="", subKey="", modelsRevision=modelsChanged, modelsChanged=modelsDidChange, go=follow,
               pane=(e.name == "settingsPane" ? e.params.pane : ["spaceSettings", "spaceApprovals", "spaceVoice", "spaceModels", "spaceVault", "spaceMemory"].includes(e.name) ? "space" : ""),
               wide=settingsWide, windowed=settingsWindow, session=session, spaceId=inbox.spaceId, spaces=inbox.spaces,
-              subject=(["spaceSettings", "spaceApprovals", "spaceVoice", "spaceModels", "spaceVault", "spaceMemory"].includes(e.name) ? e.params.id : ""), scheme=scheme, chooseScheme=chooseScheme,
+              subject=(["spaceSettings", "spaceApprovals", "spaceVoice", "spaceModels", "spaceVault", "spaceMemory"].includes(e.name) ? e.params.id : ""),
               done=goBack, signOut=signOut, moved=spaceMoved, renamed=reload,
               revision=signals.seq + signals.organizations + ((e.name == "settingsPane" and e.params.pane == "skills") ? signals.integrations + appsChanged : 0) + ((["spaceModels", "spaceVault", "spaceApprovals", "spaceSettings"].includes(e.name) or (e.name == "settingsPane" and ["approvals", "messaging"].includes(e.params.pane))) ? signals.preferences : 0) + ((e.name == "spaceMemory" or (e.name == "settingsPane" and e.params.pane == "memory")) ? signals.memory : 0),
               profileChanged=profileChanged, deleted=afterSignOut, activityExport=auditExportStatus,
@@ -935,21 +931,21 @@ component App
           if e.name == "modelConnection" and session.signedIn
             SettingsScreen(entry=e, preferencesRevision=signals.preferences, usageRevision=(routineRevision + signals.organizations), pane="models", sub="connection", subId=e.params.id, subKey="", modelsRevision=modelsChanged,
               modelsChanged=modelsDidChange, go=follow, wide=settingsWide, windowed=settingsWindow, session=session,
-              spaceId=inbox.spaceId, spaces=inbox.spaces, subject="", scheme=scheme, chooseScheme=chooseScheme,
+              spaceId=inbox.spaceId, spaces=inbox.spaces, subject="",
               done=goBack, signOut=signOut, moved=spaceMoved, renamed=reload, revision=signals.seq + signals.organizations,
               profileChanged=profileChanged, deleted=afterSignOut, activityExport=auditExportStatus,
               startActivityExport=startAuditExport, saveActivityExport=savePreparedAuditExport, discardActivityExport=discardAuditExport)
           if e.name == "modelConnect" and session.signedIn
             SettingsScreen(entry=e, preferencesRevision=signals.preferences, usageRevision=(routineRevision + signals.organizations), pane="models", sub="add", subId=e.params.key, subKey="", modelsRevision=modelsChanged,
               modelsChanged=modelsDidChange, go=follow, wide=settingsWide, windowed=settingsWindow, session=session,
-              spaceId=inbox.spaceId, spaces=inbox.spaces, subject="", scheme=scheme, chooseScheme=chooseScheme,
+              spaceId=inbox.spaceId, spaces=inbox.spaces, subject="",
               done=goBack, signOut=signOut, moved=spaceMoved, renamed=reload, revision=signals.seq + signals.organizations,
               profileChanged=profileChanged, deleted=afterSignOut, activityExport=auditExportStatus,
               startActivityExport=startAuditExport, saveActivityExport=savePreparedAuditExport, discardActivityExport=discardAuditExport)
           if e.name == "modelOptions" and session.signedIn
             SettingsScreen(entry=e, preferencesRevision=signals.preferences, usageRevision=(routineRevision + signals.organizations), pane="models", sub="model", subId=e.params.id, subKey=e.params.model, modelsRevision=modelsChanged,
               modelsChanged=modelsDidChange, go=follow, wide=settingsWide, windowed=settingsWindow, session=session,
-              spaceId=inbox.spaceId, spaces=inbox.spaces, subject="", scheme=scheme, chooseScheme=chooseScheme,
+              spaceId=inbox.spaceId, spaces=inbox.spaces, subject="",
               done=goBack, signOut=signOut, moved=spaceMoved, renamed=reload, revision=signals.seq + signals.organizations,
               profileChanged=profileChanged, deleted=afterSignOut, activityExport=auditExportStatus,
               startActivityExport=startAuditExport, saveActivityExport=savePreparedAuditExport, discardActivityExport=discardAuditExport)

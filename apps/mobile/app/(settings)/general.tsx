@@ -6,12 +6,9 @@ import * as Clipboard from "expo-clipboard";
 import * as Notifications from "expo-notifications";
 import { useFocusEffect, useIsFocused, useRouter } from "expo-router";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Alert, AppState, Platform, View } from "react-native";
-import { supportsComposerHardwareEnter } from "../../components/composer/composer-keyboard";
-import { NativeSegmentedControl } from "../../components/native/native-segmented-control";
+import { Alert, AppState, Platform } from "react-native";
 import {
   SettingsGroup,
-  SettingsLabel,
   SettingsRow,
   SettingsSwitch,
 } from "../../components/settings/settings-group";
@@ -19,14 +16,6 @@ import { SettingsScreen } from "../../components/settings/settings-screen";
 import { currentApiBase, selectedSpaceId } from "../../lib/api/api";
 import { useLiveStream } from "../../lib/api/roster-signals";
 import { loadSessionToken } from "../../lib/api/session";
-import {
-  getCachedAppearancePreference,
-  setAppearancePreference,
-} from "../../lib/appearance/appearance";
-import {
-  setComposerEnterToSendPreference,
-  useComposerHardwareEnterPreference,
-} from "../../lib/composer/composer-enter-to-send-preference";
 import { useUiLocale } from "../../lib/i18n/i18n";
 import {
   getHapticsEnabled,
@@ -34,7 +23,6 @@ import {
   setHapticsEnabled,
   subscribeHaptics,
 } from "../../lib/native/haptics";
-import { useThemedStyles } from "../../lib/native/native";
 import {
   DEFAULT_LIVE_NOTIFICATION_SETTINGS,
   getLiveNotificationSettings,
@@ -42,15 +30,9 @@ import {
   setLiveNotificationSettings,
 } from "../../lib/notifications/live-notifications";
 import { registerPushToken } from "../../lib/notifications/push";
-import {
-  getCachedRemoteImagesEnabled,
-  setRemoteImagesPreference,
-  subscribeRemoteImages,
-} from "../../lib/preferences/remote-images-preference";
 import { accountRpcQuery, queryClient, useSave } from "../../lib/query/query";
 import { useScreenQuery } from "../../lib/query/screen-query";
 import { ACCOUNT_SETTINGS } from "../../lib/query/settings-target";
-import { createSettingsPageStyles } from "../../lib/settings/settings-page-styles";
 import { useOrganizations } from "../../lib/spaces/organizations";
 
 let hapticsSaveVersion = 0;
@@ -59,7 +41,6 @@ export default function General() {
   const { t } = useLingui();
   const locale = useUiLocale();
   const router = useRouter();
-  const styles = useThemedStyles(createSettingsPageStyles);
   // Read on every visit, so a failed read retries when the page is shown again.
   const organizations = useOrganizations().data?.organizations;
   const meRead = accountRpcQuery("me");
@@ -77,14 +58,7 @@ export default function General() {
     stale: [meRead.queryKey],
     onFailed: () => Alert.alert(t`Could not save`),
   });
-  const appearance = getCachedAppearancePreference();
-  const enterToSend = useComposerHardwareEnterPreference();
   const chatSaveDisabled = loadingAccount || chatSave.pending;
-  const loadRemoteImages = useSyncExternalStore(
-    subscribeRemoteImages,
-    getCachedRemoteImagesEnabled,
-    () => false,
-  );
   const hapticsEnabled = useSyncExternalStore(
     subscribeHaptics,
     getHapticsEnabled,
@@ -156,20 +130,6 @@ export default function General() {
 
   return (
     <SettingsScreen>
-      <View accessibilityLabel={t`Appearance`} style={styles.section}>
-        <SettingsLabel>{t`Appearance`}</SettingsLabel>
-        <NativeSegmentedControl
-          accessibilityLabel={t`Appearance`}
-          onChange={(value) => void setAppearancePreference(value)}
-          options={[
-            { value: "system", label: t`System` },
-            { value: "light", label: t`Light` },
-            { value: "dark", label: t`Dark` },
-          ]}
-          value={appearance}
-        />
-      </View>
-
       {admin ? (
         <SettingsGroup>
           <SettingsRow
@@ -234,28 +194,6 @@ export default function General() {
         </SettingsGroup>
       ) : null}
       <SettingsGroup>
-        {supportsComposerHardwareEnter ? (
-          <SettingsSwitch
-            label={t`Send with Enter`}
-            detail={t`Hardware keyboard`}
-            value={enterToSend}
-            onChange={(checked) => void setComposerEnterToSendPreference(checked)}
-          />
-        ) : null}
-        <SettingsSwitch
-          label={t`Load web images automatically`}
-          value={loadRemoteImages}
-          onChange={(checked) => void setRemoteImagesPreference(checked ? "on" : "off")}
-        />
-        {me?.chatPreferences?.openLinksWithoutPrompt === undefined ? null : (
-          <SettingsSwitch
-            label={t`Open links without asking`}
-            detail={t`A link from a bot can lead somewhere other than it shows.`}
-            value={me.chatPreferences.openLinksWithoutPrompt}
-            disabled={chatSaveDisabled}
-            onChange={(openLinksWithoutPrompt) => chatSave.run({ openLinksWithoutPrompt })}
-          />
-        )}
         <SettingsRow
           accessibilityRole="button"
           chevron="right"

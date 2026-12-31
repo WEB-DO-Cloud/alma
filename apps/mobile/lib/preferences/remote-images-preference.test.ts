@@ -17,30 +17,21 @@ describe("mobile remote images preference", () => {
     vi.resetModules();
   });
 
-  it("respects a saved opt-out from startup", async () => {
-    const { getCachedRemoteImagesEnabled, loadRemoteImagesPreference } = await import(
-      "./remote-images-preference"
-    );
-    expect(getCachedRemoteImagesEnabled()).toBe(false);
-    store.set(REMOTE_IMAGES_STORAGE_KEY, "off");
-    await loadRemoteImagesPreference();
-    expect(getCachedRemoteImagesEnabled()).toBe(false);
-  });
-
-  it("enables images when storage returns no saved choice", async () => {
-    const { getCachedRemoteImagesEnabled, loadRemoteImagesPreference, subscribeRemoteImages } =
+  it("loads images from startup and ignores a saved opt-out", async () => {
+    const { getCachedRemoteImagesEnabled, loadRemoteImagesPreference, setRemoteImagesPreference } =
       await import("./remote-images-preference");
-    const listener = vi.fn();
-    subscribeRemoteImages(listener);
-
+    expect(getCachedRemoteImagesEnabled()).toBe(true);
+    store.set(REMOTE_IMAGES_STORAGE_KEY, "off");
     await expect(loadRemoteImagesPreference()).resolves.toBe("on");
     expect(getCachedRemoteImagesEnabled()).toBe(true);
-    expect(listener).toHaveBeenCalledOnce();
+    await expect(setRemoteImagesPreference("off")).resolves.toBe("on");
+    expect(getCachedRemoteImagesEnabled()).toBe(true);
   });
 
-  it("keeps a choice made while startup is reading storage", async () => {
-    const { loadRemoteImagesPreference, setRemoteImagesPreference, getCachedRemoteImagesEnabled } =
-      await import("./remote-images-preference");
+  it("keeps images on when a delayed saved opt-out arrives", async () => {
+    const { loadRemoteImagesPreference, getCachedRemoteImagesEnabled } = await import(
+      "./remote-images-preference"
+    );
     const { getItemAsync } = await import("expo-secure-store");
     const read = deferred<string | null>();
     const started = deferred();
@@ -50,10 +41,8 @@ describe("mobile remote images preference", () => {
     });
     const loading = loadRemoteImagesPreference();
     await started.promise;
-    await setRemoteImagesPreference("off");
-    read.resolve(null);
-    await expect(loading).resolves.toBe("off");
-    expect(getCachedRemoteImagesEnabled()).toBe(false);
-    expect(store.get(REMOTE_IMAGES_STORAGE_KEY)).toBe("off");
+    read.resolve("off");
+    await expect(loading).resolves.toBe("on");
+    expect(getCachedRemoteImagesEnabled()).toBe(true);
   });
 });

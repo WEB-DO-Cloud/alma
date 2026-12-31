@@ -319,7 +319,7 @@ it("gives each pinned tile its own native Menu inside the list without row-level
   act(() => root.unmount());
 });
 
-it("updates the pinned strip background on system and manual appearance changes", async () => {
+it("updates the pinned strip background on system appearance changes and ignores explicit updates", async () => {
   const root = render([{ key: "pinned", swipe: true }], {
     renderItem: () => <PinnedTileLayout renderTiles={() => [<span key="chat" />]} />,
   });
@@ -335,7 +335,7 @@ it("updates the pinned strip background on system and manual appearance changes"
     await act(async () => {
       await setAppearancePreference("light");
     });
-    expect(background()).toBe(lightTokens.background);
+    expect(background()).toBe(darkTokens.background);
   } finally {
     act(() => root.unmount());
     swift.scheme = "light";

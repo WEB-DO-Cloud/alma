@@ -67,7 +67,7 @@ for (const theme of ["light", "dark"] as const) {
         },
       });
     });
-    await page.evaluate((theme) => localStorage.setItem("rakazo.uiAppearance", theme), theme);
+    await page.emulateMedia({ colorScheme: theme as "light" | "dark" });
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 

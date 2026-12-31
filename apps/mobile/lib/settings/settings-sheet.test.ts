@@ -120,6 +120,9 @@ describe("settings links", () => {
     expect(isSettingsLink("alma:///feedback")).toBe(false);
     expect(isHiddenSettingsLink("alma:///server")).toBe(true);
     expect(isHiddenSettingsLink("/approvals")).toBe(true);
+    expect(isHiddenSettingsLink("alma:///organization/models")).toBe(true);
+    expect(isHiddenSettingsLink("alma:///organization/integrations")).toBe(true);
+    expect(isSettingsLink("alma:///organization/models")).toBe(true);
     expect(isSettingsLink("alma:///account?focus=usage")).toBe(true);
     expect(isSettingsLink("alma://integrations/")).toBe(true);
     expect(isSettingsLink("/change-password")).toBe(true);
@@ -144,6 +147,12 @@ describe("settings links", () => {
     expect(redirectSystemPath({ path: "alma:///approvals", initial: false })).toBe("/account");
     expect(redirectSystemPath({ path: "alma:///feedback", initial: false })).toBe("/account");
     expect(redirectSystemPath({ path: "alma:///server", initial: false })).toBe("/account");
+    expect(redirectSystemPath({ path: "alma:///organization/models", initial: false })).toBe(
+      "/organization",
+    );
+    expect(
+      redirectSystemPath({ path: "alma:///organization/integrations?x=1", initial: false }),
+    ).toBe("/organization");
 
     expect(redirectSystemPath({ path: "alma:///thread?botId=bot-1", initial: false })).toBe(
       "alma:///thread?botId=bot-1",

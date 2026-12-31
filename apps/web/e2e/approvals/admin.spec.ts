@@ -36,8 +36,8 @@ test("server admins can open the admin tools from one page", async ({ page }, te
     "/admin/defaults",
   );
 
-  for (const theme of ["dark", "light"]) {
-    await page.evaluate((theme) => localStorage.setItem("rakazo.uiAppearance", theme), theme);
+  for (const theme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
     await page.reload();
     await expect(page.getByRole("heading", { name: "Admin" })).toBeVisible();
     await expect(page.getByText("This server is 21 days behind v0.18.0.")).toBeVisible();
@@ -64,8 +64,8 @@ test("admins see why the updater cannot update the server", async ({ page }, tes
   await expect(section.getByText(refusal)).toBeVisible();
   await expect(section.getByRole("button", { name: "Check for updates" })).toHaveCount(0);
 
-  for (const theme of ["dark", "light"]) {
-    await page.evaluate((theme) => localStorage.setItem("rakazo.uiAppearance", theme), theme);
+  for (const theme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
     await page.reload();
     await expect(section.getByText(refusal)).toBeVisible();
     await captureScreenshot(page, testInfo, `admin-updater-refusal-${theme}`);
@@ -201,8 +201,8 @@ test("an admin can trigger a server update when the updater sidecar is enabled",
   await refocus(page);
   await expect(updateButton).toBeEnabled();
 
-  for (const theme of ["dark", "light"]) {
-    await page.evaluate((theme) => localStorage.setItem("rakazo.uiAppearance", theme), theme);
+  for (const theme of ["dark", "light"] as const) {
+    await page.emulateMedia({ colorScheme: theme });
     await page.reload();
     await expect(section.getByRole("button", { name: "Update server" })).toBeVisible();
     await captureScreenshot(page, testInfo, `admin-server-update-${theme}`);

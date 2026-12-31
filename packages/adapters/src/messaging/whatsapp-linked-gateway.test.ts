@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import type { MessagingSurface } from "@rakazo/adapter-kit";
 import { describe, expect, it, vi } from "vitest";
 import {
+  linkedApproval,
   linkedGatewayFromEnv,
   pairKey,
   verifyLinkedSignature,
@@ -120,6 +121,26 @@ describe("authorized linked-device broker boundary", () => {
         ]),
       }),
     ).toBeNull();
+  });
+  it("allows a database-approved organization when the env allowlist is empty", async () => {
+    const settings = linkedGatewayFromEnv({
+      ...env,
+      ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: "[]",
+    });
+    expect(settings?.pairs.size).toBe(0);
+    const fetcher = vi.fn(async (_url: URL, init?: RequestInit) =>
+      Response.json({
+        state: "pairing",
+        qr: "qr",
+        expiresAt: new Date(Date.now() + 50_000).toISOString(),
+      }),
+    );
+    const gateway = new WhatsAppLinkedGateway(settings!, fetcher as typeof fetch);
+    expect(gateway.allowed(pair)).toBe(false);
+    await gateway.start(id, pair, generation);
+    const body = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+    expect(body.approval).toBe(linkedApproval(settings!.webhookSecret, pair, generation));
+    expect(body).toMatchObject({ business: pair.business, spaceId: pair.spaceId });
   });
   it("never returns a stale pairing QR", async () => {
     const fetcher = vi.fn(async () =>
@@ -260,6 +281,37 @@ describe("linked-device routing", () => {
     store.lastInbound.mockResolvedValue(new Date(0));
     await expect(surface.sendToThread(request, context)).rejects.toThrow();
     expect(gateway.send).toHaveBeenCalledTimes(1);
+  });
+  it("refuses another organization's chats, reads and approved sends", async () => {
+    const { surface, gateway, store, row } = setup();
+    const foreign = {
+      operationId: "op",
+      traceId: "trace",
+      spaceId: "space-b",
+      userId: "user-b",
+      botId: "bot-b",
+      signal: new AbortController().signal,
+    };
+    await expect(
+      surface.listWhatsAppChats({ installationId: id, limit: 10 }, foreign),
+    ).rejects.toThrow();
+    await expect(
+      surface.readWhatsAppChat({ installationId: id, chat: pair.recipient, limit: 10 }, foreign),
+    ).rejects.toThrow();
+    await expect(
+      surface.sendApprovedWhatsApp(
+        {
+          provider: "whatsapp-linked",
+          address: `${id}:${pair.recipient}`,
+          body: "Nope",
+          idempotencyKey: "foreign-1",
+        },
+        foreign,
+      ),
+    ).rejects.toThrow();
+    expect(gateway.send).not.toHaveBeenCalled();
+    expect(store.load).toHaveBeenCalled();
+    expect(row.botId).toBe("bot-a");
   });
   it("keeps inbound delivery and blocks outbound replies in draft-only mode", async () => {
     const { webhook, sink, surface, gateway, row } = setup();

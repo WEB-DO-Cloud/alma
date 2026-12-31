@@ -4,7 +4,7 @@ use Chat, Time, BotAvatar from "../shapes.contract"
 use Inbox from "../inbox/shapes.contract"
 use CommandPages, MenuItem from "./shapes.contract"
 use ChatAvatar from "../ui/avatar.contract"
-use CardIcon, KeyboardIcon, LightIcon, PlugIcon, SystemIcon, TemplateIcon, VaultIcon from "../ui/icons.contract"
+use CardIcon, KeyboardIcon, PlugIcon, SystemIcon, TemplateIcon, VaultIcon from "../ui/icons.contract"
 use visiblePanes from "../settings/settings.contract"
 
 fn noChat(): Chat = Chat(id="", kind="bot", name="", preview="", unread=false, working=false, avatar=BotAvatar(frame="", eyes=[], path="", color="", eye="page", tilt=0, offset=0, photo="", photoUrl=""), bubble="", initial="", at=0, faces=[], more="", memberIds=[], canAddMember=false, pinned=false, sectionId="", wake=0, woke=false)
@@ -14,9 +14,9 @@ fn item(kind: string, id: string, label: string, detail: string, icon: string, c
 // The chats in the order the list shows them, snoozed ones left out.
 fn chatOrder(inbox: Inbox): Chat[] = inbox.groups.filter(g => g.key != "snoozed").map(g => g.chats).flat()
 
-// What the menu offers besides chats and pages, in the web's order: create, connect, settings, appearance.
+// What the menu offers besides chats and pages, in the web's order: create, connect, settings.
 // Skills has its own row, so it is not listed again among the settings.
-fn menuActions(scheme: string, billing: bool, wallet: bool, labs: bool): MenuItem[] = [item("action", "new-bot", "New bot", "", "symbol:add", false), item("action", "new-group", "New group chat", "", "symbol:people", false), item("action", "new-space", "New private space", "", "symbol:lock", false), item("action", "integrations", "Connect apps", "", "plug", false), item("action", "import-agent", "Import an agent", "", "symbol:document", false), item("action", "keyboard-shortcuts", "Keyboard shortcuts", "", "keyboard", false)].concat(visiblePanes(billing, wallet, labs).map(p => item("action", `settings-${p.id}`, `Settings: ${p.title}`, "", p.symbol == "" ? p.id : p.symbol, false))).concat([item("action", "appearance-system", "Appearance: System", "", "system", scheme == "system"), item("action", "appearance-light", "Appearance: Light", "", "light", scheme == "light"), item("action", "appearance-dark", "Appearance: Dark", "", "symbol:moon", scheme == "dark")])
+fn menuActions(billing: bool, wallet: bool, labs: bool): MenuItem[] = [item("action", "new-bot", "New bot", "", "symbol:add", false), item("action", "new-group", "New group chat", "", "symbol:people", false), item("action", "new-space", "New private space", "", "symbol:lock", false), item("action", "integrations", "Connect apps", "", "plug", false), item("action", "import-agent", "Import an agent", "", "symbol:document", false), item("action", "keyboard-shortcuts", "Keyboard shortcuts", "", "keyboard", false)].concat(visiblePanes(billing, wallet, labs).map(p => item("action", `settings-${p.id}`, `Settings: ${p.title}`, "", p.symbol == "" ? p.id : p.symbol, false)))
 
 fn leads(title: string, needle: string): bool = needle != "" and title.toLowerCase().startsWith(needle)
 
@@ -27,7 +27,6 @@ component Commands
     inbox: Inbox
     picked: string
     time: Time
-    scheme: string
     billing: bool
     wallet: bool
     labs: bool
@@ -53,7 +52,6 @@ component Commands
     openPage: action
     openSettings: action
     chooseSpace: action
-    chooseScheme: action
   inject
     dialogScope: string
   state open = false
@@ -79,7 +77,7 @@ component Commands
   derive pageRows = shownPages.map(p => item("page", p.id, p.title, formatDay(p.at, openedAt, time.utcOffset, "list"), "symbol:document", false))
   derive pagesFirst = shownPages.filter(p => leads(p.title, needle)).length > 0
   derive spaceRows = inbox.spaces.filter(s => s.id != inbox.spaceId and (needle == "" or s.name.toLowerCase().includes(needle))).map(s => item("space", s.id, s.name, "", "symbol:layers", false))
-  derive actionRows = menuActions(scheme, billing, wallet, labs).filter(a => needle == "" or a.label.toLowerCase().includes(needle))
+  derive actionRows = menuActions(billing, wallet, labs).filter(a => needle == "" or a.label.toLowerCase().includes(needle))
   derive rows = (pagesFirst ? pageRows.concat(chatRows) : chatRows.concat(pageRows)).concat(spaceRows).concat(actionRows)
   derive chatsFrom = pagesFirst ? pageRows.length : 0
   derive firstPage = rows.map(r => r.kind).indexOf("page")
@@ -148,8 +146,6 @@ component Commands
       showShortcuts()
     else if settingsHref(id) != ""
       openSettings(settingsHref(id))
-    else if id.startsWith("appearance-")
-      chooseScheme(id.slice(11))
   action showShortcuts
     listing = true
     showModal(`keyboard-shortcuts-${dialogScope}`)
@@ -287,14 +283,6 @@ component CommandRow
         :hover
           background-color = "muted"
         RowBody(row=row, chord=chord)
-    else if row.id.startsWith("appearance-")
-      button id=`command-row-${index}` press=choose appearance="none" display="flex" align-items="center" justify-content="flex-start" gap=12
-        min-height="row.default" padding="6px 10px" box-sizing="border-box" border-radius="radius.inset"
-        background-color=(active ? "secondary" : "transparent") color="foreground"
-        role="menuitemradio" aria-checked=row.checked testId=`command-${row.key}`
-        :hover
-          background-color = "muted"
-        RowBody(row=row, chord=chord)
     else
       button id=`command-row-${index}` press=choose appearance="none" display="flex" align-items="center" justify-content="flex-start" gap=12
         min-height="row.default" padding="6px 10px" box-sizing="border-box" border-radius="radius.inset"
@@ -323,8 +311,6 @@ component RowBody
           KeyboardIcon(size=16, ink="muted-foreground")
         else if row.icon == "system" or row.icon == "computers"
           SystemIcon(size=16, ink="muted-foreground")
-        else if row.icon == "light"
-          LightIcon(size=16, ink="muted-foreground")
         else if row.icon == "billing" or row.icon == "wallet"
           CardIcon(size=16, ink="muted-foreground")
         else if row.icon == "vault"

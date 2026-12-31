@@ -1,16 +1,12 @@
 members App
-  state enterToSendChoice = "" persist
-  derive sendWithEnter = enterToSendChoice == "" ? viewport.pointer != "coarse" : enterToSendChoice == "on"
-  action setSendWithEnter(enabled: bool)
-    enterToSendChoice = enabled ? "on" : "off"
-  state showToolActivity = true persist
-  action setShowToolActivity(enabled: bool)
-    showToolActivity = enabled
-  state scheme = "system" persist
-  derive pageTheme = scheme == "system" ? (viewport.prefersColorScheme == "dark" ? "dark" : "light") : scheme
-  action chooseScheme(s: string)
-    scheme = s
-    setScheme(s)
+  derive sendWithEnter = true
+  derive showToolActivity = false
+  derive scheme = "system"
+  derive pageTheme = viewport.prefersColorScheme == "dark" ? "dark" : "light"
+  action resetNativeScheme
+    setScheme("system")
+  task resetNativeSchemeTask when true key=true
+    after(1, resetNativeScheme)
   state hapticsEnabled = true persist
   action setHapticsEnabled(enabled: bool)
     hapticsEnabled = enabled

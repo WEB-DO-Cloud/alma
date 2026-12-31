@@ -28,18 +28,18 @@ name: Settings
     timeout: 15000
 - tapOn: ".*General.*"
 - extendedWaitUntil:
-    visible: "Dark"
+    visible: "Language"
     timeout: 10000
+- assertNotVisible: "Appearance"
+- assertNotVisible: "Send with Enter"
+- assertNotVisible: "Load web images automatically"
+- assertNotVisible: "Show tool activity"
+- assertNotVisible: "Open links without asking"
 - assertNotVisible: "Stream replies"
 - assertNotVisible: "Model picker in chat"
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 02-general
-- tapOn: "Dark"
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: 03-general-dark
-- tapOn: "System"
 - openLink: "alma:///profile"
 - extendedWaitUntil:
     visible: ".*Change password.*"
