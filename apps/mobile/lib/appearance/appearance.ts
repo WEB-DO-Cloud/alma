@@ -1,18 +1,11 @@
 import type { AppearancePreference, ResolvedAppearance } from "@rakazo/ui-tokens";
-import {
-  normalizeAppearancePreference,
-  resolveAppearance,
-  tokensForAppearance,
-  UI_APPEARANCE_STORAGE_KEY,
-} from "@rakazo/ui-tokens";
-import * as SecureStore from "expo-secure-store";
+import { resolveAppearance, tokensForAppearance } from "@rakazo/ui-tokens";
 import type { ColorSchemeName } from "react-native";
 import { Appearance } from "react-native";
 
 export type { AppearancePreference, ResolvedAppearance };
 
 let memoryPreference: AppearancePreference | null = null;
-let writeGeneration = 0;
 const listeners = new Set<() => void>();
 
 function systemAppearance(scheme?: ColorSchemeName | null): ResolvedAppearance {
@@ -24,26 +17,19 @@ export function getCachedAppearancePreference(): AppearancePreference {
 }
 
 export async function loadAppearancePreference(): Promise<AppearancePreference> {
-  try {
-    const stored = await SecureStore.getItemAsync(UI_APPEARANCE_STORAGE_KEY);
-    memoryPreference = normalizeAppearancePreference(stored);
-  } catch {
-    memoryPreference = memoryPreference ?? "system";
-  }
-  applyNativeColorScheme(memoryPreference);
+  memoryPreference = "system";
+  applyNativeColorScheme("system");
   notify();
   return memoryPreference;
 }
 
 export async function setAppearancePreference(
-  preference: AppearancePreference,
+  _preference: AppearancePreference,
 ): Promise<AppearancePreference> {
-  memoryPreference = preference;
-  const generation = ++writeGeneration;
-  applyNativeColorScheme(preference);
+  memoryPreference = "system";
+  applyNativeColorScheme("system");
   notify();
-  await persistAppearancePreference(preference, generation);
-  return preference;
+  return memoryPreference;
 }
 
 export function resolveMobileAppearance(
@@ -69,22 +55,6 @@ export function subscribeAppearance(listener: () => void): () => void {
 
 function notify() {
   for (const listener of listeners) listener();
-}
-
-async function persistAppearancePreference(
-  preference: AppearancePreference,
-  generation: number,
-): Promise<void> {
-  try {
-    await SecureStore.setItemAsync(UI_APPEARANCE_STORAGE_KEY, preference);
-  } catch {
-    // Keep the in-memory preference when SecureStore is unavailable.
-    return;
-  }
-  if (generation === writeGeneration) return;
-  const latest = memoryPreference;
-  if (latest === null) return;
-  await persistAppearancePreference(latest, writeGeneration);
 }
 
 // Native surfaces (alerts, action sheets, the keyboard, iOS platform colors) follow the

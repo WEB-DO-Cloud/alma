@@ -23,8 +23,6 @@ import {
   FormActions,
   Input,
   OptionSelect,
-  ToggleGroup,
-  ToggleGroupItem,
   toast,
 } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -49,28 +47,16 @@ import { TrustedLinkSitesSettings } from "../../components/settings/TrustedLinkS
 import { authClient } from "../../lib/auth/auth";
 import { fetchAuthCapabilities } from "../../lib/auth/auth-capabilities";
 import { usePasskeysSupported } from "../../lib/auth/passkeys";
-import { toolActivityPreference } from "../../lib/chat/tool-activity-preference";
-import { composerEnterToSendPreference } from "../../lib/composer/composer-enter-to-send-pref";
 import { getActiveUiLocale, setUiLocale } from "../../lib/locale/i18n";
 import { keepTimezone } from "../../lib/locale/kept-timezone";
 import { timezoneOptions } from "../../lib/locale/local-timezone";
 import type { UiLocale } from "../../lib/locale/ui-locale";
 import { UI_LOCALES } from "../../lib/locale/ui-locale";
-import type { BotsSidebarDensity } from "../../lib/preferences/bots-sidebar-density-pref";
-import { botsSidebarDensityPreference } from "../../lib/preferences/bots-sidebar-density-pref";
-import {
-  chatPreferencesQuery,
-  deviceChatPreferences,
-  useChatPreferences,
-} from "../../lib/preferences/chat-preferences";
-import type { CollectionsRailVisibility } from "../../lib/preferences/collections-rail-pref";
-import { collectionsRailPreference } from "../../lib/preferences/collections-rail-pref";
-import { remoteImagesPreference } from "../../lib/preferences/remote-images-preference";
+import { chatPreferencesQuery } from "../../lib/preferences/chat-preferences";
 import { useQueryUserId, useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { authErrorText } from "../../lib/query/user-error";
 import { useOrganizations } from "../../lib/spaces/organizations";
-import { AppearancePicker } from "./AppearancePicker";
 import { ServerAdminRow } from "./ServerAdminRow";
 
 export type SettingsGeneralProps = {
@@ -141,13 +127,6 @@ export function GeneralSettingsPanels({
   const [pendingLocale, setPendingLocale] = useState<UiLocale | null>(null);
   const locale = pendingLocale ?? getActiveUiLocale();
   const localeRequestRef = useRef(0);
-  const sidebarDensity = botsSidebarDensityPreference.use();
-  const sidebarDensityLabelId = useId();
-  const collectionsRail = collectionsRailPreference.use();
-  const collectionsRailLabelId = useId();
-  const showToolActivity = toolActivityPreference.use();
-  const enterToSend = composerEnterToSendPreference.use();
-  const loadRemoteImages = remoteImagesPreference.use();
   const timezoneId = useId();
   const showPassword = Boolean(
     accountSecurity?.hasPassword && accountSecurity.passwordChangeEnabled !== false,
@@ -306,64 +285,6 @@ export function GeneralSettingsPanels({
       </SettingsGroup>
 
       <SettingsGroup title={<Trans>Preferences</Trans>}>
-        <SettingsRow label={<Trans>Appearance</Trans>} control={<AppearancePicker />} />
-        <SettingsRow
-          label={
-            <span id={sidebarDensityLabelId}>
-              <Trans>Sidebar density</Trans>
-            </span>
-          }
-          control={
-            <ToggleGroup
-              aria-labelledby={sidebarDensityLabelId}
-              data-testid="bots-sidebar-density-select"
-              value={[sidebarDensity]}
-              onValueChange={([next]) => {
-                if (next) botsSidebarDensityPreference.set(next as BotsSidebarDensity);
-              }}
-              spacing={1}
-              variant="segmented"
-              className="grid min-w-0 grid-cols-2"
-            >
-              <ToggleGroupItem value="comfortable" data-testid="bots-sidebar-density-comfortable">
-                <Trans>Comfortable</Trans>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="compact" data-testid="bots-sidebar-density-compact">
-                <Trans>Compact</Trans>
-              </ToggleGroupItem>
-            </ToggleGroup>
-          }
-        />
-        <SettingsRow
-          label={
-            <span id={collectionsRailLabelId}>
-              <Trans>Lists in sidebar</Trans>
-            </span>
-          }
-          control={
-            <ToggleGroup
-              aria-labelledby={collectionsRailLabelId}
-              data-testid="collections-rail-visibility-select"
-              value={[collectionsRail]}
-              onValueChange={([next]) => {
-                if (next) collectionsRailPreference.set(next as CollectionsRailVisibility);
-              }}
-              spacing={1}
-              variant="segmented"
-              className="grid min-w-0 grid-cols-3"
-            >
-              <ToggleGroupItem value="auto" data-testid="collections-rail-auto">
-                <Trans>Auto</Trans>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="show" data-testid="collections-rail-show">
-                <Trans>Show</Trans>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="hide" data-testid="collections-rail-hide">
-                <Trans>Hide</Trans>
-              </ToggleGroupItem>
-            </ToggleGroup>
-          }
-        />
         <SettingsRow
           label={<Trans>Language</Trans>}
           control={<UiLocalePicker value={locale} onChange={chooseLocale} />}
@@ -422,36 +343,6 @@ export function GeneralSettingsPanels({
           />
         </SettingsGroup>
       ) : null}
-      <SettingsGroup title={<Trans>Chat</Trans>}>
-        <SettingsSwitchRow
-          label={<Trans>Send with Enter</Trans>}
-          data-testid="composer-enter-to-send-toggle"
-          checked={enterToSend}
-          onCheckedChange={(checked) => composerEnterToSendPreference.set(checked)}
-        />
-        <SettingsSwitchRow
-          label={<Trans>Show tool activity and thinking</Trans>}
-          data-testid="tool-activity-toggle"
-          checked={showToolActivity}
-          onCheckedChange={(checked) => toolActivityPreference.set(checked)}
-        />
-        <SettingsSwitchRow
-          label={<Trans>Load web images automatically</Trans>}
-          data-testid="remote-images-toggle"
-          checked={loadRemoteImages}
-          onCheckedChange={(checked) => remoteImagesPreference.set(checked)}
-        />
-        {me?.chatPreferences?.openLinksWithoutPrompt !== undefined ? (
-          <SettingsSwitchRow
-            label={<Trans>Open links without asking</Trans>}
-            description={<Trans>A link from a bot can lead somewhere other than it shows.</Trans>}
-            data-testid="open-links-without-prompt-toggle"
-            checked={me.chatPreferences.openLinksWithoutPrompt}
-            disabled={chatSaveDisabled}
-            onCheckedChange={(openLinksWithoutPrompt) => chatSave.run({ openLinksWithoutPrompt })}
-          />
-        ) : null}
-      </SettingsGroup>
 
       <TrustedLinkSitesSettings />
 

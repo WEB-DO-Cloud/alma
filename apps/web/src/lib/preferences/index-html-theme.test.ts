@@ -42,6 +42,28 @@ describe("index.html theme bootstrap", () => {
     expect(root.dataset.os).toBe(os);
   });
 
+  it("follows the OS theme and ignores saved appearance before React", () => {
+    const root = {
+      dataset: {} as Record<string, string>,
+      style: {} as Record<string, string>,
+    };
+    let saved = "light";
+    const run = new Function("document", "navigator", "localStorage", "matchMedia", script);
+    run(
+      { documentElement: root, querySelector: () => null },
+      { platform: "Linux x86_64", maxTouchPoints: 0 },
+      {
+        getItem: () => saved,
+        setItem: (_key: string, value: string) => {
+          saved = value;
+        },
+      },
+      () => ({ matches: false }),
+    );
+    expect(root.dataset.theme).toBe("dark");
+    expect(saved).toBe("light");
+  });
+
   it("raises regular text to 420 only on macOS", () => {
     const css = read("../../../../../packages/ui-web/src/styles.css");
     expect(css).toMatch(/:root\[data-os="mac"\] \{\s*--font-weight-normal: 420;\s*\}/);

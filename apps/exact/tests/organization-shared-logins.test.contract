@@ -65,5 +65,5 @@ test "Organization members do not see shared login controls"
   type "home" "/settings/organization"
   clock data
   clock settle
-  expect tree has "organization-models"
+  expect tree missing "organization-models"
   expect tree missing "organization-shared-logins"

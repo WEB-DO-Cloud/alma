@@ -9,7 +9,10 @@ let search: ReturnType<typeof useSettingsSearch>;
 
 function Panel({ ready, language = false }: { ready: boolean; language?: boolean }) {
   search = useSettingsSearch(
-    [{ id: "general", label: "General", icon: () => null }],
+    [
+      { id: "general", label: "General", icon: () => null },
+      { id: "organization", label: "Organization", icon: () => null },
+    ],
     [],
     false,
     "general",
@@ -76,3 +79,33 @@ it.each(["wait", "refocus", "type", "sidebar", "replace"] as const)(
     }
   },
 );
+
+it("does not offer hidden preferences in settings search", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("rakazoDesktop", {});
+  const host = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(host);
+  try {
+    await act(() => root.render(<Panel ready={false} />));
+    for (const query of [
+      "Appearance",
+      "Sidebar density",
+      "Lists in sidebar",
+      "Chat",
+      "Send with Enter",
+      "Show tool activity and thinking",
+      "Load web images automatically",
+      "Open links without asking",
+      "Policies",
+      "Models",
+      "Integrations",
+    ]) {
+      await act(() => search.setQuery(query));
+      expect(search.visible).toEqual([]);
+    }
+  } finally {
+    await act(() => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  }
+});

@@ -942,30 +942,21 @@ describe("thread composer isolation", () => {
     expect(props.send).not.toHaveBeenCalled();
   });
 
-  it("honors the hardware Enter toggle", async () => {
+  it("keeps hardware Enter sending when an off preference is saved or requested", async () => {
     await act(() => setComposerEnterToSendPreference(false));
-    try {
-      type("A message");
+    type("A message");
 
-      press("Hardware Enter");
+    press("Hardware Enter");
 
-      expect(props.send).not.toHaveBeenCalled();
-    } finally {
-      await act(() => setComposerEnterToSendPreference(true));
-    }
+    expect(props.send).toHaveBeenCalledOnce();
   });
 
-  it("sends with Command+Enter when the Enter toggle is off", async () => {
-    await act(() => setComposerEnterToSendPreference(false));
-    try {
-      type("A message");
+  it("sends with Command+Enter", () => {
+    type("A message");
 
-      press("Hardware CommandEnter");
+    press("Hardware CommandEnter");
 
-      expect(props.send).toHaveBeenCalledOnce();
-    } finally {
-      await act(() => setComposerEnterToSendPreference(true));
-    }
+    expect(props.send).toHaveBeenCalledOnce();
   });
 
   it("inserts a newline on software Enter", () => {
@@ -994,24 +985,6 @@ describe("thread composer isolation", () => {
 
     press("Hardware Enter");
     expect(props.send).toHaveBeenCalledOnce();
-  });
-
-  it("selects the highlighted skill even with Enter to send disabled", async () => {
-    await act(() => setComposerEnterToSendPreference(false));
-    try {
-      const other = { ...skill, id: "skill-2", name: "Drawing" };
-      render({ agentSkills: [other, skill] });
-      type("/");
-      press("Hardware ArrowDown");
-      press("Hardware ArrowDown");
-
-      press("Hardware Enter");
-
-      expect(composer.current!.snapshot().skills).toEqual([skill]);
-      expect(props.send).not.toHaveBeenCalled();
-    } finally {
-      await act(() => setComposerEnterToSendPreference(true));
-    }
   });
 
   it("keeps the keyboard highlight when a delayed selection reports the same query", () => {

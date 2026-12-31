@@ -4,7 +4,7 @@ import type { SpaceQueries } from "../query/query";
 import { spaceQueries } from "../query/query";
 import { responseStreamingPreference } from "./response-streaming";
 
-export const deviceChatPreferences = {
+const deviceChatPreferences = {
   composerModelPicker: composerModelPickerPreference,
   streamReplies: responseStreamingPreference,
 };

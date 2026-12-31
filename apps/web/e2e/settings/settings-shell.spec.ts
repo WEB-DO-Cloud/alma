@@ -120,6 +120,15 @@ test("settings shell is two-pane and hides optional navigation including Usage",
   await expect(settings.getByRole("heading", { name: "Account", exact: true })).toBeVisible();
   const streamReplies = settings.getByTestId("response-streaming-toggle");
   await expect(streamReplies).toHaveCount(0);
+  for (const testId of [
+    "composer-enter-to-send-toggle",
+    "tool-activity-toggle",
+    "remote-images-toggle",
+    "open-links-without-prompt-toggle",
+  ]) {
+    await expect(settings.getByTestId(testId)).toHaveCount(0);
+  }
+  await expect(settings.getByText("Chat", { exact: true })).toHaveCount(0);
   await captureScreenshot(page, testInfo, "settings-shell-general");
   const scroller = settings.getByTestId("settings-scroll");
   await scroller.evaluate((node) => {

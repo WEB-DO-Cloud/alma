@@ -74,8 +74,6 @@ component SettingsScreen
     spaces: SpaceRow[]
     // The Space a "space" pane shows.
     subject: string
-    scheme: string
-    chooseScheme: action
     done: action
     signOut: action
     // A Space or organization was left or deleted, with the Space this device moved to.
@@ -96,7 +94,7 @@ component SettingsScreen
   derive labsOffered = prefs.loaded ? prefs.labs.length > 0 : session.labsAvailable
   derive listed = visiblePanes(session.billingEnabled, session.walletProvider != "", labsOffered)
   // Settings links from before General replaced Appearance still open it.
-  derive shown = pane == "" or (pane == "billing" and not session.billingEnabled) or (pane == "wallet" and session.walletProvider == "") or pane == "labs" or pane == "models" or pane == "memory" or pane == "voice" or pane == "skills" or pane == "ai-data-sharing" or pane == "app-icon" or pane == "approvals" or pane == "usage" or pane == "server" ? "account" : pane == "appearance" ? "general" : pane
+  derive shown = pane == "" or (pane == "billing" and not session.billingEnabled) or (pane == "wallet" and session.walletProvider == "") or pane == "labs" or pane == "models" or pane == "memory" or pane == "voice" or pane == "skills" or pane == "ai-data-sharing" or pane == "app-icon" or pane == "approvals" or pane == "usage" or pane == "server" ? "account" : pane == "appearance" ? "general" : pane == "organization-models" ? "organization" : pane
   derive spaceTitle = spaceNamed(spaces, subject)
   derive spaceDetail = shown == "space" and sub != ""
   derive organizationDetail = ["organization-models", "organization-activity", "organization-shared-logins"].includes(shown)
@@ -119,7 +117,7 @@ component SettingsScreen
             text title font="-exact-title3" font-weight=600 role="heading" aria-level=2
               testId="settings-title"
           PaneBody(pane=shown, inset=32, session=session, spaceId=spaceId, spaces=spaces, subject=subject,
-            scheme=scheme, chooseScheme=chooseScheme, done=done, signOut=signOut, moved=moved, renamed=renamed,
+            done=done, signOut=signOut, moved=moved, renamed=renamed,
             revision=revision, sub=sub, subId=subId, subKey=subKey, modelsRevision=modelsRevision, preferencesRevision=preferencesRevision, usageRevision=usageRevision,
             modelsChanged=modelsChanged, go=go, native=(page.platform == "ios"),
             profileChanged=profileChanged, deleted=deleted, activityExport=activityExport,
@@ -141,7 +139,7 @@ component SettingsScreen
             SectionList(panes=listed, shown=sectionOf(shown), top=12, width=200)
             column flex=1 min-width=0 min-height=0
               PaneBody(pane=shown, inset=32, session=session, spaceId=spaceId, spaces=spaces, subject=subject,
-                scheme=scheme, chooseScheme=chooseScheme, done=done, signOut=signOut, moved=moved, renamed=renamed,
+                done=done, signOut=signOut, moved=moved, renamed=renamed,
                 revision=revision, sub=sub, subId=subId, subKey=subKey, modelsRevision=modelsRevision, preferencesRevision=preferencesRevision, usageRevision=usageRevision,
                 modelsChanged=modelsChanged, go=go, native=false, profileChanged=profileChanged, deleted=deleted, activityExport=activityExport,
             startActivityExport=startActivityExport, saveActivityExport=saveActivityExport, discardActivityExport=discardActivityExport)
@@ -160,7 +158,7 @@ component SettingsScreen
           SectionList(panes=listed, shown=sectionOf(shown), top=12, width=(page.platform == "ios" ? 224 : 200))
           column flex=1 min-width=0 min-height=0
             PaneBody(pane=shown, inset=32, session=session, spaceId=spaceId, spaces=spaces, subject=subject,
-              scheme=scheme, chooseScheme=chooseScheme, done=done, signOut=signOut, moved=moved, renamed=renamed,
+              done=done, signOut=signOut, moved=moved, renamed=renamed,
               revision=revision, sub=sub, subId=subId, subKey=subKey, modelsRevision=modelsRevision, preferencesRevision=preferencesRevision, usageRevision=usageRevision,
               modelsChanged=modelsChanged, go=go, native=(page.platform == "ios"),
               profileChanged=profileChanged, deleted=deleted, activityExport=activityExport,
@@ -215,7 +213,7 @@ component SettingsScreen
         header display="flex" align-items="center" padding="8px 16px"
           text title role="heading" aria-level=2 testId="settings-title"
         PaneBody(pane=shown, inset=16, session=session, spaceId=spaceId, spaces=spaces, subject=subject,
-          scheme=scheme, chooseScheme=chooseScheme, done=done, signOut=signOut, moved=moved, renamed=renamed,
+          done=done, signOut=signOut, moved=moved, renamed=renamed,
           revision=revision, sub=sub, subId=subId, subKey=subKey, modelsRevision=modelsRevision, preferencesRevision=preferencesRevision, usageRevision=usageRevision,
           modelsChanged=modelsChanged, go=go, native=(page.platform == "ios"),
           profileChanged=profileChanged, deleted=deleted, activityExport=activityExport,
@@ -273,8 +271,6 @@ component PaneBody
     spaceId: string
     spaces: SpaceRow[]
     subject: string
-    scheme: string
-    chooseScheme: action
     done: action
     signOut: action
     moved: action
@@ -309,7 +305,7 @@ component PaneBody
     else if pane == "voice"
       VoicePane(inset=inset, revision=(preferencesRevision + modelsRevision), spaceId="", go=go)
     else if pane == "general"
-      GeneralPane(inset=inset, scheme=scheme, chooseScheme=chooseScheme, profileChanged=profileChanged, go=go)
+      GeneralPane(inset=inset, profileChanged=profileChanged, go=go)
     else if pane == "app-icon" and native
       AppIconPane(inset=inset)
     else if pane == "approvals"
@@ -336,7 +332,7 @@ component PaneBody
       SpacePane(inset=inset, spaceId=(subject == "" ? spaceId : subject), shownSpaceId=spaceId, lone=(spaces.length == 1), nameChanged=renamed,
         moved=moved, revision=revision, billing=session.billingEnabled, go=go)
     else if pane == "organization"
-      OrganizationPane(inset=inset, spaceId=spaceId, moved=moved, revision=revision, openModels=go(path("settingsPane", "organization-models")), openActivity=go(path("settingsPane", "organization-activity")), openSharedLogins=go(path("settingsPane", "organization-shared-logins")))
+      OrganizationPane(inset=inset, spaceId=spaceId, moved=moved, revision=revision, openActivity=go(path("settingsPane", "organization-activity")), openSharedLogins=go(path("settingsPane", "organization-shared-logins")))
     else if pane == "organization-models"
       OrganizationModelsPane(inset=inset, account=session, spaceId=spaceId, revision=revision, updated=modelsChanged)
     else if pane == "organization-activity"

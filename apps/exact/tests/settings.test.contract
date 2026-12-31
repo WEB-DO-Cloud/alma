@@ -166,18 +166,18 @@ test "the settings dialog grows with the window up to the web's size" on web
   clock settle
   expect tree missing "settings"
 
-test "the appearance chosen is kept across launches" on web, macos
+test "Appearance stays System and is hidden from General" on web, macos
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
   tap "sign-in-submit"
   clock data
-  type "home" "/settings/appearance"
+  type "home" "/settings/general"
   clock settle
-  tap "scheme-dark"
-  expect state scheme == "dark"
+  expect tree missing "scheme"
+  expect state scheme == "system"
   reload
-  expect state scheme == "dark"
+  expect state scheme == "system"
 
 test "the haptics choice stays off after restarting the app" on ios
   type "server" "rakazo.test"
@@ -433,6 +433,10 @@ test "ALMA General saves language and timezone while hiding managed preferences"
   expect tree missing "chat-short-replies"
   expect tree missing "chat-model-picker"
   expect tree missing "chat-stream-replies"
+  expect tree missing "send-with-enter"
+  expect tree missing "show-tool-activity"
+  expect state sendWithEnter == true
+  expect state showToolActivity == false
   expect tree missing "notification-sounds"
   expect tree missing "settings-labs"
   expect tree has "timezone-use-device"
@@ -657,28 +661,22 @@ test "Account offers native sign-in again before creating an API key" on web, ma
   clock data
   expect text "api-key-error" == "Sign-in is unavailable."
 
-test "Desktop sidebar density hides chat previews and survives reload" on web
+test "Desktop sidebar stays compact and density is hidden" on web
   type "server" "rakazo.test"
   type "email" "ada@rakazo.test"
   type "password" "correct-password"
   tap "sign-in-submit"
   clock data
-  expect text "preview-b1" == "The report is ready."
-  type "home" "/settings/general"
-  clock settle
-  tap "sidebar-density-compact"
-  tap "settings-done"
   expect tree has "chat-b1"
   expect tree missing "preview-b1"
+  type "home" "/settings/general"
+  clock settle
+  expect tree missing "sidebar-density"
+  tap "settings-done"
   reload
   clock data
   expect tree has "chat-b1"
   expect tree missing "preview-b1"
-  type "home" "/settings/general"
-  clock settle
-  tap "sidebar-density-comfortable"
-  tap "settings-done"
-  expect text "preview-b1" == "The report is ready."
 
 
 test "the app icon link falls back to Account on the web" on web
