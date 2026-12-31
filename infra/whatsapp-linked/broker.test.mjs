@@ -16,7 +16,7 @@ const pair = {
 };
 const otherPair = { ...pair, business: "+33999999999", userId: "other", spaceId: "other-space" };
 const secret = "synthetic-only";
-function fixture() {
+function fixture(options = {}) {
   const records = new Map();
   const sockets = [];
   const callbacks = [];
@@ -32,7 +32,7 @@ function fixture() {
   };
   const broker = createLinkedBroker({
     storage,
-    pairs: new Set([pairKey(pair), pairKey(otherPair)]),
+    pairs: options.pairs ?? new Set([pairKey(pair), pairKey(otherPair)]),
     origin: "https://api.example.test",
     secret,
     driver: {
@@ -108,6 +108,29 @@ test("two independently authorized QR sessions, signed inbound and deduplicated 
     await broker.close();
   }
 });
+
+test("a database-approved pair starts with the API signature and keeps working", async () => {
+  const { broker, records } = fixture({ pairs: new Set() });
+  try {
+    const body = { ...pair, generation };
+    await assert.rejects(broker.execute(id, "start", body));
+    const approval = createHmac("sha256", secret)
+      .update(
+        JSON.stringify([pair.business, pair.recipient, pair.userId, pair.spaceId, generation]),
+      )
+      .digest("hex");
+    await broker.execute(id, "start", { ...body, approval });
+    assert.equal(records.has(id), true);
+    assert.deepEqual(await broker.execute(id, "status", { generation }), {
+      state: "disconnected",
+    });
+    await broker.execute(id, "revoke", { generation });
+    assert.equal(records.has(id), false);
+  } finally {
+    await broker.close();
+  }
+});
+
 test("all-contacts sessions deliver any sender and reply only to that contact", async () => {
   const allPair = { ...pair, recipient: "*" };
   const records = new Map();

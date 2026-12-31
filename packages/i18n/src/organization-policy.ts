@@ -10,6 +10,7 @@ export function organizationPolicyRows(policy: OrganizationPolicy) {
     allowPersonalModels: t`Allow personal model connections`,
     allowNeverAsk: t`Allow Never ask mode`,
     allowPermanentApprovals: t`Allow permanent approvals`,
+    allowWhatsappLinked: t`Allow WhatsApp linked devices`,
   };
   return (Object.keys(labels) as (keyof OrganizationPolicy)[])
     .filter((key) => typeof policy[key] === "boolean")
