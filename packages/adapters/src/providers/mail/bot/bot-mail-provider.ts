@@ -17,6 +17,7 @@ import { BotEmailRecipientSchema } from "@rakazo/contracts";
 import { ClientError, matchesSearchQuery, redactSecrets } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
+  canUseBotMailbox,
   contentEncryptionOf,
   createRowId,
   isUniqueViolation,
@@ -238,8 +239,17 @@ export async function sendBotEmailCore(
   if (!deps.email || !domain) {
     return { ok: false, code: "not_configured", message: "This server can't send email." };
   }
-  if (input.bot.spaceId !== input.actor.spaceId || input.bot.userId !== input.actor.userId) {
-    return { ok: false, code: "forbidden", message: "Only the bot's owner can do that." };
+  // ALMA layer: the owner, or a member of the bot's Space or organization, may send.
+  if (
+    input.bot.spaceId !== input.actor.spaceId ||
+    (input.bot.userId !== input.actor.userId &&
+      !(await canUseBotMailbox(deps.prisma, { botId: input.bot.id, userId: input.actor.userId })))
+  ) {
+    return {
+      ok: false,
+      code: "forbidden",
+      message: "Only the bot's owner or a member of its organization can do that.",
+    };
   }
   const cc = input.cc ?? [];
   if (input.to.length === 0) {
@@ -323,8 +333,9 @@ export async function sendBotEmailCore(
   }
 
   const verifiedReplySender = botReplySender(original, domain);
+  // The policy and allowance of the person whose chat or routine sends, recorded for auditing.
   const reserved = await reserveBotEmailSend(deps.prisma, {
-    userId: input.bot.userId,
+    userId: input.actor.userId,
     botId: input.bot.id,
     recipients: [...input.to, ...cc],
     verifiedReplySender,
