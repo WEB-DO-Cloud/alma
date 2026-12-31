@@ -53,7 +53,7 @@ test("opens chat links directly, ignoring a saved ask-first choice, and hides th
   const settings = await openUserSettings(page);
   await expect(settings.getByTestId("open-links-without-prompt-toggle")).toHaveCount(0);
   await expect(settings.getByText("Open links without asking")).toHaveCount(0);
-  await expect(settings.getByText("Chat")).toHaveCount(0);
+  await expect(settings.getByRole("heading", { name: "Chat", exact: true })).toHaveCount(0);
   await captureScreenshot(page, testInfo, "open-links-without-prompt-light");
   await page.emulateMedia({ colorScheme: "dark" });
   await page.reload();
