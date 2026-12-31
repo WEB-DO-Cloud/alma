@@ -11,20 +11,20 @@ async function loadPreference() {
 }
 
 describe("bot sidebar density preference", () => {
-  it("defaults to Comfortable and accepts only Compact as the compact value", async () => {
-    expect(normalizeBotsSidebarDensity(null)).toBe("comfortable");
-    expect(normalizeBotsSidebarDensity("unknown")).toBe("comfortable");
+  it("always uses Compact, ignoring saved and accepted values", async () => {
+    expect(normalizeBotsSidebarDensity(null)).toBe("compact");
+    expect(normalizeBotsSidebarDensity("unknown")).toBe("compact");
     expect(normalizeBotsSidebarDensity(" COMPACT ")).toBe("compact");
-    expect(normalizeBotsSidebarDensity("comfortable")).toBe("comfortable");
+    expect(normalizeBotsSidebarDensity("comfortable")).toBe("compact");
     vi.stubGlobal("localStorage", undefined);
-    expect((await loadPreference()).get()).toBe("comfortable");
+    expect((await loadPreference()).get()).toBe("compact");
   });
 
-  it.each([
-    ["compact", "compact"],
-    ["unexpected", "comfortable"],
-  ] as const)("reads saved %s as %s", async (saved, expected) => {
+  it.each(["comfortable", "compact", "unexpected"])("reads saved %s as compact", async (saved) => {
     vi.stubGlobal("localStorage", { getItem: () => saved, setItem: () => undefined });
-    expect((await loadPreference()).get()).toBe(expected);
+    const preference = await loadPreference();
+    expect(preference.get()).toBe("compact");
+    expect(preference.set("comfortable")).toBe("compact");
+    expect(preference.get()).toBe("compact");
   });
 });

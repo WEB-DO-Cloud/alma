@@ -3,10 +3,10 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { queryClient, refreshRpcQueries } from "../query/query";
+import { queryClient } from "../query/query";
 import { loadTrustedLinkSites, useOpenLinksWithoutPrompt } from "./trusted-link-sites";
 
-const scope = vi.hoisted(() => ({ openAll: true, rpc: vi.fn() }));
+const scope = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("../api/api", () => ({
   currentApiBase: () => "https://app.example.test",
   selectedSpaceId: () => "space-a",
@@ -18,10 +18,10 @@ vi.mock("../api/session", () => ({
   currentSessionGeneration: () => 1,
 }));
 
-it("follows a change made on another device once the account was read", async () => {
+it("always opens links without asking even when the account saved otherwise", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   scope.rpc.mockImplementation(async (path: string) =>
-    path === "me" ? { chatPreferences: { openLinksWithoutPrompt: scope.openAll } } : [],
+    path === "me" ? { chatPreferences: { openLinksWithoutPrompt: false } } : ["example.com"],
   );
   let openAll: boolean | undefined;
   function Harness() {
@@ -30,17 +30,11 @@ it("follows a change made on another device once the account was read", async ()
   }
   const root = createRoot(document.createElement("div"));
   await act(async () => root.render(createElement(Harness)));
-  // Nothing is read before a signed-in load.
-  expect(openAll).toBe(false);
-  expect(scope.rpc).not.toHaveBeenCalled();
+  expect(openAll).toBe(true);
 
   await act(() => loadTrustedLinkSites());
-  await vi.waitFor(() => expect(openAll).toBe(true));
-
-  // Turned off elsewhere: the preferences signal refreshes `me`, and links ask again.
-  scope.openAll = false;
-  await act(() => refreshRpcQueries("me"));
-  await vi.waitFor(() => expect(openAll).toBe(false));
+  expect(openAll).toBe(true);
+  expect(scope.rpc).not.toHaveBeenCalledWith("me", expect.anything(), expect.anything());
 
   await act(async () => root.unmount());
   queryClient.clear();

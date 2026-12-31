@@ -43,6 +43,13 @@ const HIDDEN_SETTINGS_NAV = [
 
 const HIDDEN_SETTINGS_LINKS = ["models", "memory", "voice", "confirmations", "usage"] as const;
 
+/** Organization subpages hidden from standard ALMA clients; direct visits fall back to its main page. */
+const HIDDEN_ORGANIZATION_PAGES = ["policies", "models", "integrations"] as const;
+
+export function isHiddenOrganizationPage(page: string): boolean {
+  return (HIDDEN_ORGANIZATION_PAGES as readonly string[]).includes(page);
+}
+
 export function isHiddenSettingsNav(id: string): boolean {
   return (HIDDEN_SETTINGS_NAV as readonly string[]).includes(id);
 }

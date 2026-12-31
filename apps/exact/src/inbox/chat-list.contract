@@ -962,10 +962,7 @@ members App
   action dropRosterBotChosen(space: string, source: string, kind: string, target: string, side: string)
     if space == inbox.spaceId and session.signedIn and not pending(spaceChosen)
       send organized = dropRosterBot(space, source, kind, target, side)
-  state sidebarDensity = "comfortable" persist
-  action setSidebarDensity(value: string)
-    if value == "comfortable" or value == "compact"
-      sidebarDensity = value
+  derive sidebarDensity = "compact"
   state sidebarCollapsed = false persist
   action toggleSidebar
     sidebarCollapsed = not sidebarCollapsed

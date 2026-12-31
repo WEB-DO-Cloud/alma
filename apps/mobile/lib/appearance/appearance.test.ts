@@ -1,4 +1,3 @@
-import { deferred } from "@rakazo/core/test-async";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const store = new Map<string, string>();
@@ -39,39 +38,45 @@ describe("mobile appearance", () => {
     vi.resetModules();
   });
 
-  it("defaults to system and resolves light or dark from the scheme", async () => {
-    const { getCachedAppearancePreference, resolveMobileAppearance, setAppearancePreference } =
-      await import("./appearance");
+  it("defaults to system, follows the OS, and ignores explicit updates", async () => {
+    const {
+      getCachedAppearancePreference,
+      loadAppearancePreference,
+      resolveMobileAppearance,
+      setAppearancePreference,
+    } = await import("./appearance");
     expect(getCachedAppearancePreference()).toBe("system");
     expect(resolveMobileAppearance("system", "light")).toBe("light");
     expect(resolveMobileAppearance("system", "dark")).toBe("dark");
-    await setAppearancePreference("light");
-    expect(getCachedAppearancePreference()).toBe("light");
-    expect(resolveMobileAppearance("light", "dark")).toBe("light");
-    await setAppearancePreference("system");
-  });
 
-  it("overrides the native scheme for an explicit choice and hands it back for System", async () => {
-    const { UI_APPEARANCE_STORAGE_KEY } = await import("@rakazo/ui-tokens");
-    const { loadAppearancePreference, resolveMobileAppearance, setAppearancePreference } =
-      await import("./appearance");
     colorScheme = "light";
-
-    await setAppearancePreference("dark");
-    expect(colorSchemeOverride).toBe("dark");
-
-    await setAppearancePreference("system");
+    await expect(setAppearancePreference("dark")).resolves.toBe("system");
+    expect(getCachedAppearancePreference()).toBe("system");
     expect(colorSchemeOverride).toBeNull();
     expect(resolveMobileAppearance()).toBe("light");
 
-    store.set(UI_APPEARANCE_STORAGE_KEY, "light");
-    colorScheme = "dark";
+    await expect(setAppearancePreference("light")).resolves.toBe("system");
+    expect(colorSchemeOverride).toBeNull();
     await loadAppearancePreference();
-    expect(colorSchemeOverride).toBe("light");
+    colorScheme = "dark";
+    expect(colorSchemeOverride).toBeNull();
+    expect(resolveMobileAppearance()).toBe("dark");
   });
 
-  it("notifies mounted navigation when the saved preference loads", async () => {
-    const { UI_APPEARANCE_STORAGE_KEY, lightTokens } = await import("@rakazo/ui-tokens");
+  it("ignores a saved appearance and keeps following the OS", async () => {
+    const { UI_APPEARANCE_STORAGE_KEY } = await import("@rakazo/ui-tokens");
+    const { loadAppearancePreference, resolveMobileAppearance } = await import("./appearance");
+    store.set(UI_APPEARANCE_STORAGE_KEY, "light");
+    colorScheme = "dark";
+
+    await loadAppearancePreference();
+
+    expect(colorSchemeOverride).toBeNull();
+    expect(resolveMobileAppearance()).toBe("dark");
+  });
+
+  it("notifies mounted navigation when the startup preference loads", async () => {
+    const { UI_APPEARANCE_STORAGE_KEY, darkTokens } = await import("@rakazo/ui-tokens");
     const { loadAppearancePreference, mobileTokens, subscribeAppearance } = await import(
       "./appearance"
     );
@@ -82,7 +87,7 @@ describe("mobile appearance", () => {
     await loadAppearancePreference();
 
     expect(listener).toHaveBeenCalledOnce();
-    expect(mobileTokens()).toEqual(lightTokens);
+    expect(mobileTokens()).toEqual(darkTokens);
   });
 
   it("notifies subscribers when the OS scheme flips under System preference", async () => {
@@ -96,55 +101,5 @@ describe("mobile appearance", () => {
 
     expect(listener).toHaveBeenCalledTimes(1);
     expect(resolveMobileAppearance()).toBe("light");
-  });
-
-  it("flips user bubble tokens when appearance switches with an existing preference", async () => {
-    const { mobileTokens, setAppearancePreference, subscribeAppearance } = await import(
-      "./appearance"
-    );
-    const listener = vi.fn();
-    subscribeAppearance(listener);
-
-    await setAppearancePreference("dark");
-    const darkBubble = mobileTokens().secondary;
-    const darkInk = mobileTokens().secondaryForeground;
-
-    listener.mockClear();
-    await setAppearancePreference("light");
-    expect(listener).toHaveBeenCalledOnce();
-    expect(mobileTokens().secondary).not.toBe(darkBubble);
-    expect(mobileTokens().secondaryForeground).not.toBe(darkInk);
-    expect(mobileTokens().secondary).not.toBe(mobileTokens().primary);
-  });
-
-  it("keeps the latest native scheme and stored preference when writes overlap", async () => {
-    const { UI_APPEARANCE_STORAGE_KEY } = await import("@rakazo/ui-tokens");
-    const { setItemAsync } = await import("expo-secure-store");
-    const { getCachedAppearancePreference, setAppearancePreference } = await import("./appearance");
-    const firstWrite = deferred();
-    let writes = 0;
-    vi.mocked(setItemAsync).mockImplementation(async (key: string, value: string) => {
-      writes += 1;
-      if (writes === 1) await firstWrite.promise;
-      store.set(key, value);
-    });
-
-    try {
-      const first = setAppearancePreference("light");
-      const second = setAppearancePreference("dark");
-      expect(getCachedAppearancePreference()).toBe("dark");
-      expect(colorSchemeOverride).toBe("dark");
-
-      firstWrite.resolve();
-      await Promise.all([first, second]);
-
-      expect(colorSchemeOverride).toBe("dark");
-      expect(getCachedAppearancePreference()).toBe("dark");
-      expect(store.get(UI_APPEARANCE_STORAGE_KEY)).toBe("dark");
-    } finally {
-      vi.mocked(setItemAsync).mockImplementation(async (key: string, value: string) => {
-        store.set(key, value);
-      });
-    }
   });
 });

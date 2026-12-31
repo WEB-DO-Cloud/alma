@@ -140,7 +140,7 @@ export function pendingAppearanceSave(): Promise<void> | null {
  * initial window matches its server's persisted preference (or the OS when none was saved).
  */
 export function startDesktopAppearance(
-  saved: Readonly<Record<string, string>>,
+  _saved: Readonly<Record<string, string>>,
   theme: DesktopThemeTarget,
   save?: SaveAppearances,
 ): void {
@@ -148,12 +148,8 @@ export function startDesktopAppearance(
   unsubscribeUpdated = undefined;
   activeTheme = theme;
   saveAppearancesFn = save;
+  // ALMA always follows the OS appearance; ignore any saved per-server overrides.
   savedAppearances = new Map();
-  for (const [origin, value] of Object.entries(saved)) {
-    if (isDesktopAppearancePreference(value) && value !== "system") {
-      savedAppearances.set(origin, value);
-    }
-  }
   writtenAppearances = new Map(savedAppearances);
   activeWindow = null;
   pendingWindow = null;

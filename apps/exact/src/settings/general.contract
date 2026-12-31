@@ -2,37 +2,22 @@
 // AI data sharing, which services the server may send its data to.
 use Page, Time, Reply from "../shapes.contract"
 use Preferences, AiSharing, AiRecipient from "./shapes.contract"
-use LabeledChoice from "../shapes.contract"
 use SettingsPage, SettingsSection, SettingsRow, SettingsError, SwitchRow, ActionRow from "../ui/settings.contract"
 use Switch from "../ui/switch.contract"
-use Segments from "../ui/segments.contract"
 use AvatarPackPicker from "../ui/avatar.contract"
 use AppIconLink from "./app-icon.contract"
-
-fn schemes(): LabeledChoice[] = [LabeledChoice(key="system", label="System"), LabeledChoice(key="light", label="Light"), LabeledChoice(key="dark", label="Dark")]
-
-fn sidebarDensities(): LabeledChoice[] = [LabeledChoice(key="comfortable", label="Comfortable"), LabeledChoice(key="compact", label="Compact")]
 
 fn replyError(r: option<Reply>): string = match r { case some(x) => x.error, case none => "" }
 
 component GeneralPane
   props
     inset: number
-    scheme: string
-    chooseScheme: action
     // The account's model picker or alert sounds changed, which the session holds.
     profileChanged: action
     go: action
   inject
     hapticsEnabled: bool
     setHapticsEnabled: action
-    sendWithEnter: bool
-    setSendWithEnter: action
-    showToolActivity: bool
-    setShowToolActivity: action
-    sidebarDensity: string
-    setSidebarDensity: action
-    showSidebarDensity: bool
     accountSessionRevision: number
     avatarGenerationRevision: number
     avatarDesignerSpace: string
@@ -74,15 +59,8 @@ component GeneralPane
   view
     SettingsPage(inset=inset, testId="general-pane")
       SettingsSection(title="")
-        ChoiceRow(label="Appearance", first=true)
-          Segments(choices=schemes(), value=scheme, label="Appearance", enabled=true, off=[], pick=chooseScheme,
-            testId="scheme")
-        if showSidebarDensity
-          ChoiceRow(label="Sidebar density", first=false)
-            Segments(choices=sidebarDensities(), value=sidebarDensity, label="Sidebar density", enabled=true, off=[],
-              pick=setSidebarDensity, testId="sidebar-density")
         if prefs.loaded
-          SettingsRow(label="Language", first=false)
+          SettingsRow(label="Language", first=true)
             select value=prefs.locale change=pickLocale disabled=busy aria-label="Language" min-width=0
               testId="locale"
               for l in prefs.locales key=l.key
@@ -100,29 +78,8 @@ component GeneralPane
         SettingsSection(title="")
           SwitchRow(label="Haptics", first=true, checked=hapticsEnabled, enabled=true, native=true,
             toggle=setHapticsEnabled, testId="device-haptics")
-      SettingsSection(title="Chat")
-        SwitchRow(label="Send with Enter", first=true, checked=sendWithEnter, enabled=true,
-          native=(page.platform == "ios"), toggle=setSendWithEnter, testId="send-with-enter")
-        SwitchRow(label="Show tool activity", first=false, checked=showToolActivity, enabled=true,
-          native=(page.platform == "ios"), toggle=setShowToolActivity, testId="show-tool-activity")
       if problem != ""
         SettingsError(message=problem, testId="general-error")
-
-// A row whose segmented control wraps under its label when the two do not fit side by side.
-component ChoiceRow
-  props
-    label: string
-    first: bool
-  slot
-  view
-    column
-      if not first
-        box height=1 background-color="border"
-      row min-height="row.default" padding="8px 16px" gap="8px 16px" align-items="center" flex-wrap="wrap"
-        box-sizing="border-box"
-        text label flex-shrink=0
-        row flex-grow=1 justify-content="flex-end"
-          children
 
 // A switch per finished feature the account can opt into.
 component LabsPane

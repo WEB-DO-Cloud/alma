@@ -81,14 +81,19 @@ export function openFromSettingsSheet(router: { push(href: Href): void }, href: 
   router.push(href);
 }
 
-/** The screen a link (`alma:///models`, `alma://models` or `/models`) opens. */
-export function linkScreen(link: string): string {
+function linkPath(link: string): string {
   return (
     link
       .replace(/^[a-z][a-z\d+.-]*:\/\//i, "")
       .replace(/^\/+/, "")
-      .split(/[/?#]/, 1)[0] ?? ""
+      .split(/[?#]/, 1)[0]
+      ?.replace(/\/+$/, "") ?? ""
   );
+}
+
+/** The screen a link (`alma:///models`, `alma://models` or `/models`) opens. */
+export function linkScreen(link: string): string {
+  return linkPath(link).split("/", 1)[0] ?? "";
 }
 
 const hiddenSettingsScreens = new Set([
@@ -107,6 +112,19 @@ const hiddenSettingsScreens = new Set([
   "voice",
 ]);
 
+const hiddenOrganizationSettings = new Map([
+  ["organization/models", "/organization"],
+  ["organization/integrations", "/organization"],
+]);
+
+/** Where a hidden settings link goes instead; null when the link is allowed. */
+export function hiddenSettingsFallback(link: string): string | null {
+  const fallback = hiddenOrganizationSettings.get(linkPath(link));
+  if (fallback) return fallback;
+  const screen = linkScreen(link);
+  return hiddenSettingsScreens.has(screen) || screen === "server" ? "/account" : null;
+}
+
 /** Whether a link opens a settings page. */
 export function isSettingsLink(link: string): boolean {
   const screen = linkScreen(link);
@@ -115,6 +133,5 @@ export function isSettingsLink(link: string): boolean {
 
 /** A hidden settings screen, or the server picker, stays off standard clients. */
 export function isHiddenSettingsLink(link: string): boolean {
-  const screen = linkScreen(link);
-  return hiddenSettingsScreens.has(screen) || screen === "server";
+  return hiddenSettingsFallback(link) !== null;
 }

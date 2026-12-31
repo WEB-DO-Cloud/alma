@@ -175,23 +175,15 @@ async function typeConfirmation() {
   });
 }
 
-it("lets a manager change a policy directly and waits for the saved settings", async () => {
-  const save = deferred<unknown>();
-  state.rpc.mockReturnValueOnce(save.promise);
-  const toggle = container.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
-  await act(async () => toggle.click());
-  expect(sent("organizations/setPolicy")).toEqual([
-    [
-      "organizations/setPolicy",
-      { organizationId: work.id, key: "allowPersonalMcp", allowed: false },
-      expect.anything(),
-    ],
-  ]);
-  expect(toggle.disabled).toBe(true);
-  await act(async () => save.resolve({}));
-  await act(flush);
-  expect(state.refreshOrganizations).toHaveBeenCalledOnce();
-  expect(toggle.disabled).toBe(false);
+it("hides policies, models and integrations while keeping name, members and activity", async () => {
+  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  expect(container.textContent).not.toContain("Policies");
+  expect(button("Models")).toBeUndefined();
+  expect(button("Integrations")).toBeUndefined();
+  expect(button("Members")).toBeTruthy();
+  expect(button("Activity log")).toBeTruthy();
+  expect(nameInput().value).toBe("Work");
+  expect(sent("organizations/setPolicy")).toEqual([]);
 });
 
 it("holds the name while it saves, then reads the organizations again", async () => {

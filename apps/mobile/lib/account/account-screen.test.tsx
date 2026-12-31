@@ -520,19 +520,29 @@ it("copies a standalone admin command only after the operator chooses Copy", asy
   );
 });
 
-it("hides bot style when the account has no saved style", async () => {
+it("hides appearance and bot style controls in General", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
   await act(async () => root?.render(<General />));
 
-  expect(container.querySelector('[aria-label="Appearance"]')).not.toBeNull();
+  expect(container.querySelector('[aria-label="Appearance"]')).toBeNull();
+  expect(container.textContent).not.toContain("Appearance");
   expect(container.textContent).toContain("Language");
   expect(container.querySelector('[aria-label="Bot style"]')).toBeNull();
   expect(container.textContent).not.toContain("Avatars");
   expect(container.textContent).not.toContain("Robot");
   expect(container.textContent).not.toContain("Organic");
+  for (const label of [
+    "Send with Enter",
+    "Load web images automatically",
+    "Open links without asking",
+  ]) {
+    expect(container.querySelector(`[aria-label="${label}"]`)).toBeNull();
+    expect(container.textContent).not.toContain(label);
+  }
+  expect(container.textContent).toContain("Import an agent");
 });
 
 it("leaves existing chat choices intact and offers withdrawal only under Account settings", async () => {

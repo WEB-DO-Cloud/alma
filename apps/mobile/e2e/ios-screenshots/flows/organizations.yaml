@@ -106,17 +106,19 @@ name: Organizations
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 09-organization-activity
+- assertNotVisible: "Models"
+- assertNotVisible: "Integrations"
 - openLink: "alma:///organization/models"
 - extendedWaitUntil:
-    visible: "Add model"
+    visible: ".*Members.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: 10-organization-models
+- takeScreenshot: 10-organization-models-hidden
 - openLink: "alma:///organization/integrations"
 - extendedWaitUntil:
-    visible: "No integrations recorded|.*member.*|.*shared connection.*"
+    visible: ".*Members.*"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: 11-organization-integrations
+- takeScreenshot: 11-organization-integrations-hidden
