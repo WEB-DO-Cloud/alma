@@ -115,7 +115,7 @@ test "the compact sidebar keeps chats selectable and the draft focused" on web, 
   expect text "thread-title" == "Standup"
   tap "toggle-sidebar"
   expect layout "sidebar" width == 320
-  expect text "preview-b1" == "The report is ready."
+  expect tree missing "preview-b1"
 
 test "search expands the compact sidebar" on web, macos
   type "server" "rakazo.test"
