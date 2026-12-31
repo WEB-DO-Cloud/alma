@@ -3,11 +3,19 @@ import type { SecretStore } from "@rakazo/adapter-kit";
 import type { Actor } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
-import { IsolationError, isUniqueViolation, runAsSystem } from "@rakazo/db";
+import {
+  IsolationError,
+  isUniqueViolation,
+  organizationWhatsappLinkedApprovedForSpace,
+  runAsSystem,
+  setOrganizationWhatsappLinked,
+  whatsappLinkedManagementForSpace,
+} from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
 import type { WhatsAppLinkedGateway } from "./whatsapp-linked-gateway.js";
 import {
+  approvedLinkedPair,
   installationIdPattern,
   isAllContactsRecipient,
   LINKED_PROVIDER,
@@ -19,6 +27,8 @@ const credentials = z.object({
   generation: z.string().regex(installationIdPattern),
   business: z.string().regex(phonePattern),
   recipient: z.string().regex(recipientPattern),
+  userId: z.string().min(1),
+  spaceId: z.string().min(1),
 });
 export type LinkedInstallation = z.infer<typeof credentials> & {
   id: string;
@@ -128,7 +138,44 @@ export class WhatsAppLinkedInstallations {
     readonly gateway: WhatsAppLinkedGateway,
   ) {}
 
+  async access(actor: Pick<Actor, "spaceId" | "userId">) {
+    const managed = await whatsappLinkedManagementForSpace(this.prisma, actor);
+    return managed
+      ? { manager: true as const, ...managed }
+      : { manager: false as const, organizationId: null, approved: false };
+  }
+
+  private async requireManagement(actor: Pick<Actor, "spaceId" | "userId">) {
+    const managed = await whatsappLinkedManagementForSpace(this.prisma, actor);
+    if (!managed)
+      throw new ClientError(
+        "FORBIDDEN",
+        "Only an organization owner or admin, or the Space owner, can manage Private QR pairing",
+      );
+    return managed;
+  }
+
+  async setEnabled(actor: Pick<Actor, "spaceId" | "userId">, enabled: boolean) {
+    return setOrganizationWhatsappLinked(this.prisma, {
+      userId: actor.userId,
+      spaceId: actor.spaceId,
+      enabled,
+    });
+  }
+
+  private async pairAllowed(pair: {
+    business: string;
+    recipient: string;
+    userId: string;
+    spaceId: string;
+  }) {
+    if (!approvedLinkedPair(pair)) return false;
+    if (this.gateway.allowed(pair)) return true;
+    return organizationWhatsappLinkedApprovedForSpace(this.prisma, pair.spaceId);
+  }
+
   async list(actor: Actor) {
+    await this.requireManagement(actor);
     const rows = await runAsSystem("list linked WhatsApp installations", () =>
       this.prisma.messagingInstallation.findMany({
         where: { provider: LINKED_PROVIDER, spaceId: actor.spaceId, userId: actor.userId },
@@ -164,12 +211,18 @@ export class WhatsAppLinkedInstallations {
       row.space.pausedAt ||
       row.space.deletingAt ||
       row.bot.archivedAt ||
-      row.bot.conversationMode !== "private" ||
+      !["private", "shared"].includes(row.bot.conversationMode) ||
       row.bot.userId !== row.userId ||
       row.bot.spaceId !== row.spaceId
     )
       return null;
     const data = credentials.parse(JSON.parse(await this.secrets.load(row.ciphertext, id)));
+    if (
+      data.business !== row.workspaceId ||
+      data.userId !== row.userId ||
+      data.spaceId !== row.spaceId
+    )
+      return null;
     if (!row.ownerAddress) {
       await runAsSystem("record linked WhatsApp owner address", () =>
         this.prisma.messagingInstallation.updateMany({
@@ -186,7 +239,7 @@ export class WhatsAppLinkedInstallations {
       botId: row.botId,
       draftOnly: row.draftOnly,
     };
-    return this.gateway.allowed(loaded) ? loaded : null;
+    return (await this.pairAllowed(loaded)) ? loaded : null;
   }
 
   private async owned(actor: Actor, id: string) {
@@ -197,13 +250,14 @@ export class WhatsAppLinkedInstallations {
   }
 
   async start(actor: Actor, input: { business: string; recipient: string; botId: string }) {
+    await this.requireManagement(actor);
     const pair = {
       business: input.business,
       recipient: input.recipient,
       userId: actor.userId,
       spaceId: actor.spaceId,
     };
-    if (!this.gateway.allowed(pair))
+    if (!(await this.pairAllowed(pair)))
       throw new ClientError("FORBIDDEN", "WhatsApp linked-device pairing is not authorized");
     const bot = await runAsSystem("resolve linked WhatsApp bot", () =>
       this.prisma.bot.findFirst({
@@ -212,7 +266,7 @@ export class WhatsAppLinkedInstallations {
           userId: actor.userId,
           spaceId: actor.spaceId,
           archivedAt: null,
-          conversationMode: "private",
+          conversationMode: { in: ["private", "shared"] },
         },
         select: { id: true },
       }),
@@ -274,16 +328,19 @@ export class WhatsAppLinkedInstallations {
   }
 
   async status(actor: Actor, id: string) {
+    await this.requireManagement(actor);
     const row = await this.owned(actor, id);
     return this.gateway.status(id, row.generation);
   }
 
   async reconnect(actor: Actor, id: string) {
+    await this.requireManagement(actor);
     const row = await this.owned(actor, id);
     return this.gateway.start(id, row, row.generation);
   }
 
   async setDraftOnly(actor: Actor, id: string, draftOnly: boolean) {
+    await this.requireManagement(actor);
     await this.owned(actor, id);
     await runAsSystem("set linked WhatsApp draft-only", () =>
       this.prisma.messagingInstallation.update({
@@ -295,6 +352,7 @@ export class WhatsAppLinkedInstallations {
   }
 
   async remove(actor: Actor, id: string) {
+    await this.requireManagement(actor);
     // Removal works even after authorization is withdrawn, without disclosing secrets.
     const row = await runAsSystem("find owned linked WhatsApp installation", () =>
       this.prisma.messagingInstallation.findFirst({

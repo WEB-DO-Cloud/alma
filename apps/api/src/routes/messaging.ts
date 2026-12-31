@@ -564,37 +564,44 @@ export function messagingRoutes(ctx: RouterContext) {
       },
       whatsappLinked: {
         list: authed.messaging.whatsappLinked.list.handler(async ({ context }) => {
-          if (!deps.whatsappLinked || !(await canManageMessaging(deps, context.actor.userId)))
-            return { available: false, connections: [] };
+          if (!deps.whatsappLinked)
+            return { available: false, connections: [], canEnable: false, enabled: false };
+          const access = await deps.whatsappLinked.access(context.actor);
+          if (!access.manager)
+            return { available: false, connections: [], canEnable: false, enabled: false };
+          const connections = await deps.whatsappLinked.list(context.actor);
           return {
-            available: deps.whatsappLinked.gateway.hasApproval(context.actor),
-            connections: await deps.whatsappLinked.list(context.actor),
+            available: access.approved || deps.whatsappLinked.gateway.hasApproval(context.actor),
+            connections,
+            canEnable: true,
+            enabled: access.approved,
           };
         }),
+        setEnabled: authed.messaging.whatsappLinked.setEnabled.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
+            return deps.whatsappLinked.setEnabled(context.actor, input.enabled);
+          },
+        ),
         start: authed.messaging.whatsappLinked.start.handler(async ({ context, input }) => {
-          await requireMessagingAccess(deps, context.actor.userId);
           if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
           return deps.whatsappLinked.start(context.actor, input);
         }),
         status: authed.messaging.whatsappLinked.status.handler(async ({ context, input }) => {
-          await requireMessagingAccess(deps, context.actor.userId);
           if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
           return deps.whatsappLinked.status(context.actor, input.id);
         }),
         reconnect: authed.messaging.whatsappLinked.reconnect.handler(async ({ context, input }) => {
-          await requireMessagingAccess(deps, context.actor.userId);
           if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
           return deps.whatsappLinked.reconnect(context.actor, input.id);
         }),
         setDraftOnly: authed.messaging.whatsappLinked.setDraftOnly.handler(
           async ({ context, input }) => {
-            await requireMessagingAccess(deps, context.actor.userId);
             if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
             return deps.whatsappLinked.setDraftOnly(context.actor, input.id, input.draftOnly);
           },
         ),
         remove: authed.messaging.whatsappLinked.remove.handler(async ({ context, input }) => {
-          await requireMessagingAccess(deps, context.actor.userId);
           if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
           return deps.whatsappLinked.remove(context.actor, input.id);
         }),

@@ -50,6 +50,11 @@ test("broker accepts a private Compose callback origin", () => {
   assert.equal(config.bind, "0.0.0.0");
 });
 
+test("approved pairs are an optional override when the API approves pairs from the database", () => {
+  const config = linkedBrokerConfigFromEnv({ ...env, ALMA_WHATSAPP_LINKED_APPROVED_PAIRS: "[]" });
+  assert.equal(config.pairs.size, 0);
+});
+
 test("broker refuses a public HTTP callback origin", () => {
   assert.equal(allowedLinkedOrigin("http://example.test"), null);
   assert.throws(() =>

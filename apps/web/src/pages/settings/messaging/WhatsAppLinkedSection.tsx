@@ -65,18 +65,45 @@ export function WhatsAppLinkedSection({
   }
 
   if (list.isPending || list.isError) return null;
+  const available = Boolean(list.data?.available);
+  const canEnable = Boolean(list.data?.canEnable);
+  const enabled = Boolean(list.data?.enabled);
+  const connections = list.data?.connections ?? [];
   return (
     <SettingsGroup title={<Trans>WhatsApp linked devices</Trans>}>
-      {!list.data?.available && !list.data?.connections.length ? (
+      {canEnable ? (
+        <SettingsSwitchRow
+          label={<Trans>Private QR pairing</Trans>}
+          description={
+            enabled ? (
+              <Trans>Enabled for this organization.</Trans>
+            ) : (
+              <Trans>Enable Private QR pairing for this organization.</Trans>
+            )
+          }
+          checked={enabled}
+          disabled={busy}
+          onCheckedChange={(next) =>
+            act(async (rpc) => {
+              await rpc.messaging.whatsappLinked.setEnabled({ enabled: next });
+              if (!next) setPairing(null);
+            })
+          }
+        />
+      ) : !available && !connections.length ? (
         <SettingsRow
           label={<Trans>Private QR pairing</Trans>}
           description={
-            <Trans>Requires an authorized WhatsApp provider and administrator configuration.</Trans>
+            <Trans>
+              Only an organization owner or admin, or the Space owner, can enable Private QR
+              pairing.
+            </Trans>
           }
         />
-      ) : (
+      ) : null}
+      {available || connections.length ? (
         <>
-          {list.data.connections.map((connection) => (
+          {connections.map((connection) => (
             <Fragment key={connection.id}>
               <SettingsRow
                 label={connection.business}
@@ -158,93 +185,99 @@ export function WhatsAppLinkedSection({
               />
             </Fragment>
           ))}
-          <SettingsRow
-            label={<Trans>Add a WhatsApp linked device</Trans>}
-            description={
-              <Trans>
-                One private bot per authorized WhatsApp number. Replies stay with the contact who
-                wrote.
-              </Trans>
-            }
-            control={
-              <Button
-                size="sm"
-                variant="secondary"
-                disabled={busy || !bots.length || !list.data?.available}
-                onClick={() => {
-                  setOpen(!open);
-                  setBotId(bots[0]?.id ?? "");
-                  setAllContacts(false);
-                  setPairing(null);
-                }}
-              >
-                <Trans>Connect</Trans>
-              </Button>
-            }
-          />
-          {open && (
-            <div className="grid gap-3 px-1 py-2">
-              <Field>
-                <FieldLabel>{t`Private bot`}</FieldLabel>
-                <OptionSelect
-                  value={botId}
-                  onValueChange={setBotId}
-                  options={bots.map((bot) => ({ value: bot.id, label: bot.name }))}
-                />
-              </Field>
-              <Field>
-                <FieldLabel>{t`WhatsApp number (international format)`}</FieldLabel>
-                <Input value={business} onChange={(event) => setBusiness(event.target.value)} />
-              </Field>
-              <Field>
-                <FieldLabel>{t`Who can message`}</FieldLabel>
-                <ToggleGroup
-                  variant="segmented"
-                  size="sm"
-                  spacing={1}
-                  value={[allContacts ? "all" : "one"]}
-                  onValueChange={(values) => {
-                    const next = values[0];
-                    if (next === "all" || next === "one") setAllContacts(next === "all");
-                  }}
-                >
-                  <ToggleGroupItem value="one">
-                    <Trans>One contact</Trans>
-                  </ToggleGroupItem>
-                  <ToggleGroupItem value="all">
-                    <Trans>All contacts</Trans>
-                  </ToggleGroupItem>
-                </ToggleGroup>
-              </Field>
-              {allContacts ? null : (
-                <Field>
-                  <FieldLabel>{t`Contact number (international format)`}</FieldLabel>
-                  <Input value={recipient} onChange={(event) => setRecipient(event.target.value)} />
-                </Field>
-              )}
-              <Button
-                size="sm"
-                disabled={busy || !botId || !business || (!allContacts && !recipient)}
-                onClick={() =>
-                  act(async (rpc) => {
-                    setPairing(
-                      await rpc.messaging.whatsappLinked.start({
-                        botId,
-                        business: business.trim(),
-                        recipient: allContacts ? "*" : recipient.trim(),
-                      }),
-                    );
-                    setOpen(false);
-                    setRecipient("");
-                    setBusiness("");
-                    setAllContacts(false);
-                  })
+          {available ? (
+            <>
+              <SettingsRow
+                label={<Trans>Add a WhatsApp linked device</Trans>}
+                description={
+                  <Trans>
+                    One bot per authorized WhatsApp number. Replies stay with the contact who wrote.
+                  </Trans>
                 }
-              >
-                <Trans>Generate QR code</Trans>
-              </Button>
-            </div>
-          )}
+                control={
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy || !bots.length}
+                    onClick={() => {
+                      setOpen(!open);
+                      setBotId(bots[0]?.id ?? "");
+                      setAllContacts(false);
+                      setPairing(null);
+                    }}
+                  >
+                    <Trans>Connect</Trans>
+                  </Button>
+                }
+              />
+              {open && (
+                <div className="grid gap-3 px-1 py-2">
+                  <Field>
+                    <FieldLabel>{t`Bot`}</FieldLabel>
+                    <OptionSelect
+                      value={botId}
+                      onValueChange={setBotId}
+                      options={bots.map((bot) => ({ value: bot.id, label: bot.name }))}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel>{t`WhatsApp number (international format)`}</FieldLabel>
+                    <Input value={business} onChange={(event) => setBusiness(event.target.value)} />
+                  </Field>
+                  <Field>
+                    <FieldLabel>{t`Who can message`}</FieldLabel>
+                    <ToggleGroup
+                      variant="segmented"
+                      size="sm"
+                      spacing={1}
+                      value={[allContacts ? "all" : "one"]}
+                      onValueChange={(values) => {
+                        const next = values[0];
+                        if (next === "all" || next === "one") setAllContacts(next === "all");
+                      }}
+                    >
+                      <ToggleGroupItem value="one">
+                        <Trans>One contact</Trans>
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="all">
+                        <Trans>All contacts</Trans>
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  </Field>
+                  {allContacts ? null : (
+                    <Field>
+                      <FieldLabel>{t`Contact number (international format)`}</FieldLabel>
+                      <Input
+                        value={recipient}
+                        onChange={(event) => setRecipient(event.target.value)}
+                      />
+                    </Field>
+                  )}
+                  <Button
+                    size="sm"
+                    disabled={busy || !botId || !business || (!allContacts && !recipient)}
+                    onClick={() =>
+                      act(async (rpc) => {
+                        setPairing(
+                          await rpc.messaging.whatsappLinked.start({
+                            botId,
+                            business: business.trim(),
+                            recipient: allContacts ? "*" : recipient.trim(),
+                          }),
+                        );
+                        setOpen(false);
+                        setRecipient("");
+                        setBusiness("");
+                        setAllContacts(false);
+                      })
+                    }
+                  >
+                    <Trans>Generate QR code</Trans>
+                  </Button>
+                </div>
+              )}
+            </>
+          ) : null}
           {pairing && (
             <div className="grid gap-2 px-1 py-2">
               {pairing.status.state === "pairing" ? (
@@ -295,7 +328,7 @@ export function WhatsAppLinkedSection({
             </div>
           )}
         </>
-      )}
+      ) : null}
     </SettingsGroup>
   );
 }
