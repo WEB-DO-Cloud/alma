@@ -3,6 +3,7 @@ import { ClientError } from "@rakazo/core";
 import type { Prisma, PrismaClient } from "../database/client.js";
 import { runAsSystem } from "../database/row-security.js";
 import { organizationPolicyForSpace } from "../spaces/organization-policy.js";
+import { canUseBotMailbox } from "./bot-email-members.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REASON = "an owner's email sends across their Spaces";
@@ -40,7 +41,14 @@ async function recipientPolicy(tx: Prisma.TransactionClient, send: EmailSend) {
       select: { allowedRecipients: true, bot: { select: { spaceId: true, userId: true } } },
     });
     if (mailbox) {
-      if (!mailbox.bot || mailbox.bot.userId !== send.userId) return "disabled" as const;
+      if (!mailbox.bot) return "disabled" as const;
+      // ALMA layer: members of the bot's Space or organization may use its mailbox too. The
+      // mailbox's saved recipients still apply, under the running user's own approval setting.
+      if (
+        mailbox.bot.userId !== send.userId &&
+        !(await canUseBotMailbox(tx, { botId: send.botId, userId: send.userId }))
+      )
+        return "disabled" as const;
       if (
         mailbox.allowedRecipients.length &&
         (await organizationPolicyForSpace(tx, mailbox.bot.spaceId)).allowPermanentApprovals

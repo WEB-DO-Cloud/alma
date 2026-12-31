@@ -15,6 +15,7 @@ import {
   nonOwnerChatPrivacyBlock,
 } from "@rakazo/core";
 import {
+  canUseBotMailbox,
   mayBeChannelMessage,
   mayCreateBots,
   PrivateChatComputerOffError,
@@ -679,9 +680,15 @@ export async function resolveRunCapabilities(
   const botEmail = emailName ? `${emailName.name}@${deps.inboundEmailDomain}` : null;
   // The inbox is the owner's mail: read only in their own runs, never in a group or channel, and
   // never for another bot, which may be answering someone else.
+  // ALMA layer: members of the bot's Space or organization get the mailbox tools too, in their
+  // own chats and in routines they own. Guests and outsiders do not.
+  const mailboxUser =
+    run.userId === bot.userId ||
+    (Boolean(botEmail) &&
+      (await canUseBotMailbox(deps.prisma, { botId: bot.id, userId: run.userId })));
   const emailInbox =
     Boolean(botEmail) &&
-    run.userId === bot.userId &&
+    mailboxUser &&
     run.trigger !== "bot_message" &&
     !conversationThread.groupId &&
     !nonOwnerChatRun;

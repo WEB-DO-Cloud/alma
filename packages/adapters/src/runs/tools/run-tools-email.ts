@@ -5,7 +5,12 @@ import {
 } from "@rakazo/contracts";
 import { abortableDelay, attachmentComputerPath, redactSecrets } from "@rakazo/core";
 import { emailHtmlFromMarkdown } from "@rakazo/core/email-markdown";
-import { botEmailApprovalRecipients, claimBotEmailName, storedEmailAttachments } from "@rakazo/db";
+import {
+  botEmailApprovalRecipients,
+  canUseBotMailbox,
+  claimBotEmailName,
+  storedEmailAttachments,
+} from "@rakazo/db";
 import { bestEffort } from "@rakazo/logging";
 import { z } from "zod";
 import { redactConnectorPayload } from "../../integrations/connector-safety.js";
@@ -52,6 +57,19 @@ const DeleteEmailSchema = z
   })
   .strict();
 
+/** ALMA layer: the owner, or a member of the bot's Space or organization, may use its mailbox. */
+async function mailboxAllowed(
+  ctx: RunContext,
+  bot: { id: string; userId: string },
+  userId: string,
+): Promise<boolean> {
+  return (
+    userId === bot.userId || (await canUseBotMailbox(ctx.deps.prisma, { botId: bot.id, userId }))
+  );
+}
+
+const MAILBOX_FORBIDDEN = "Only the bot's owner or a member of its organization can do that.";
+
 function sender(email: { fromName: string; fromAddress: string }): string {
   return email.fromName ? `${email.fromName} <${email.fromAddress}>` : email.fromAddress;
 }
@@ -64,7 +82,8 @@ async function readEmail(ctx: RunContext, call: ToolCall) {
   const input = parsed.data;
   const { deps, bot, run } = ctx;
   // The inbox is the owner's mail: only their own runs of their own bot read it.
-  if (run.userId !== bot.userId) return call.finish({ error: "Only the bot's owner can do that." });
+  if (!(await mailboxAllowed(ctx, bot, run.userId)))
+    return call.finish({ error: MAILBOX_FORBIDDEN });
 
   if (input.id) {
     const email = await deps.prisma.botEmailMessage.findFirst({
@@ -217,7 +236,8 @@ async function deleteEmail(ctx: RunContext, call: ToolCall) {
     return call.finish({ error: argsError(parsed.error) });
   }
   const { deps, bot, run } = ctx;
-  if (run.userId !== bot.userId) return call.finish({ error: "Only the bot's owner can do that." });
+  if (!(await mailboxAllowed(ctx, bot, run.userId)))
+    return call.finish({ error: MAILBOX_FORBIDDEN });
   // Only mail it received: the bot's own sent mail stays as its record of what went out.
   const count = await deleteBotEmailMessagesCore(deps.prisma, bot.id, parsed.data.ids);
   if (count > 0 && deps.events?.publishSpaceChange) {
@@ -274,7 +294,8 @@ const SendEmailSchema = z
 
 export async function emailApprovalPreview(ctx: RunContext, args: Record<string, unknown>) {
   const { bot, run, deps } = ctx;
-  if (!deps.email || !deps.inboundEmailDomain || bot.userId !== run.userId) return;
+  if (!deps.email || !deps.inboundEmailDomain || !(await mailboxAllowed(ctx, bot, run.userId)))
+    return;
   const parsed = SendEmailSchema.safeParse(args);
   if (!parsed.success) return;
   const { to, cc = [], inReplyTo, subject, text } = parsed.data;
@@ -313,7 +334,8 @@ async function sendEmail(ctx: RunContext, call: ToolCall) {
   const { deps, bot, run } = ctx;
   const domain = deps.inboundEmailDomain;
   if (!deps.email || !domain) return call.finish({ error: "This server can't send email." });
-  if (run.userId !== bot.userId) return call.finish({ error: "Only the bot's owner can do that." });
+  if (!(await mailboxAllowed(ctx, bot, run.userId)))
+    return call.finish({ error: MAILBOX_FORBIDDEN });
   const parsed = SendEmailSchema.safeParse(call.args);
   if (!parsed.success) return call.finish({ error: argsError(parsed.error) });
   const input = parsed.data;

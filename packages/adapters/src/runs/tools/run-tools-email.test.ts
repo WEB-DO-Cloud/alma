@@ -43,6 +43,8 @@ function fakeRun(
   rows: Row[],
   options: {
     runUserId?: string;
+    /** ALMA layer: the visitor's organization role in the bot's Space or organization. */
+    memberRole?: string;
     arriving?: Row;
     secrets?: string[];
     /** The Space's query tokens per key version, as content encryption returns them. */
@@ -75,6 +77,20 @@ function fakeRun(
   const ctx = {
     deps: {
       prisma: {
+        ...(options.memberRole
+          ? {
+              bot: {
+                findUnique: async () => ({
+                  userId: "owner-1",
+                  space: {
+                    deletingAt: null,
+                    memberships: [{ member: { role: options.memberRole } }],
+                    organization: { members: [{ role: options.memberRole }] },
+                  },
+                }),
+              },
+            }
+          : {}),
         ...(options.queryTokens
           ? {
               $contentEncryption: () => ({
@@ -364,7 +380,25 @@ describe("read_email", () => {
     expect(await mine.call({ id: "theirs" })).toEqual({
       error: "No email with that id in your inbox.",
     });
-    expect(await visitor.call({})).toEqual({ error: "Only the bot's owner can do that." });
+    expect(await visitor.call({})).toEqual({
+      error: "Only the bot's owner or a member of its organization can do that.",
+    });
+  });
+
+  it("lets a member of the bot's organization read its inbox, but not a guest or an outsider", async () => {
+    const member = fakeRun([row({})], { runUserId: "member-1", memberRole: "member" });
+    const guest = fakeRun([row({})], { runUserId: "guest-1", memberRole: "guest" });
+    const outsider = fakeRun([row({})], { runUserId: "outsider-1" });
+
+    expect(await member.call({})).toMatchObject({
+      emails: [expect.objectContaining({ id: "email-1" })],
+    });
+    expect(await guest.call({})).toEqual({
+      error: "Only the bot's owner or a member of its organization can do that.",
+    });
+    expect(await outsider.call({})).toEqual({
+      error: "Only the bot's owner or a member of its organization can do that.",
+    });
   });
 
   it("is offered only where the inbox may be read, and needs no approval to read", () => {
@@ -404,7 +438,7 @@ describe("delete_email", () => {
     const owner = fakeRun([row({})]);
 
     expect(await visitor.remove({ ids: ["email-1"] })).toEqual({
-      error: "Only the bot's owner can do that.",
+      error: "Only the bot's owner or a member of its organization can do that.",
     });
     expect(visitor.inbox).toHaveLength(1);
     expect(await owner.remove({ ids: [] })).toHaveProperty("error");
@@ -599,6 +633,9 @@ describe("send_email", () => {
       verified?: boolean;
       deactivated?: boolean;
       ownerSentToday?: number;
+      runUserId?: string;
+      memberRole?: string;
+      mailboxRecipients?: string[];
       fail?: boolean;
       original?: Record<string, unknown>;
       secrets?: string[];
@@ -621,12 +658,38 @@ describe("send_email", () => {
         recipientCount: 1,
       })),
     ];
+    const reservedFor: string[] = [];
+    const membership = options.memberRole
+      ? {
+          findUnique: async () => ({
+            userId: "owner-1",
+            space: {
+              deletingAt: null,
+              memberships: [{ member: { role: options.memberRole } }],
+              organization: { members: [{ role: options.memberRole }] },
+            },
+          }),
+        }
+      : undefined;
+    const mailbox = async () =>
+      options.mailboxRecipients
+        ? {
+            name: "scout",
+            allowedRecipients: options.mailboxRecipients,
+            bot: { spaceId: "space-1", userId: "owner-1" },
+          }
+        : null;
     const botEmailSend = {
       deleteMany: async () => ({ count: 0 }),
       aggregate: async () => ({
         _sum: { recipientCount: sends.reduce((total, row) => total + row.recipientCount, 0) },
       }),
-      create: async ({ data }: { data: { botId: string; recipientCount: number } }) => {
+      create: async ({
+        data,
+      }: {
+        data: { botId: string; recipientCount: number; userId: string };
+      }) => {
+        reservedFor.push(data.userId);
         const row = {
           id: `send-${sends.length + 1}`,
           botId: data.botId,
@@ -657,9 +720,16 @@ describe("send_email", () => {
               $queryRaw: async () => [],
               botEmailSend,
               user,
-              botEmailAddress: { findUnique: async () => null },
+              botEmailAddress: { findUnique: mailbox },
+              ...(membership ? { bot: membership } : {}),
+              space: {
+                findUniqueOrThrow: async () => ({
+                  organization: { allowPermanentApprovals: true },
+                }),
+              },
             }),
           botEmailSend,
+          ...(membership ? { bot: membership } : {}),
           botEmailAddress: { findUnique: async () => ({ name: "scout" }) },
           botEmailMessage: {
             findFirst: async ({ where }: { where: { id: string } }) =>
@@ -696,7 +766,7 @@ describe("send_email", () => {
         },
       },
       bot: { id: "bot-1", userId: "owner-1", spaceId: "space-1", name: 'Scout "Bot"' },
-      run: { userId: "owner-1" },
+      run: { userId: options.runUserId ?? "owner-1" },
       secrets: options.secrets ?? ["hunter2-secret", "line-one\nline-two"],
     };
     const call = (args: Record<string, unknown>, effectKey = "effect-1") =>
@@ -710,7 +780,7 @@ describe("send_email", () => {
           finish: async (r: unknown) => r,
         } as never,
       ) as Promise<Record<string, unknown>>;
-    return { call, send, saved, sends };
+    return { call, send, saved, sends, reservedFor };
   }
 
   it("sends from the bot's own address and keeps a copy in its inbox", async () => {
@@ -1079,6 +1149,50 @@ describe("send_email", () => {
       ).toBeTruthy();
       expect(run.send).not.toHaveBeenCalled();
       expect(run.sends).toHaveLength(0);
+    }
+  });
+
+  it("lets a member send from the bot's address under the member's own policy, and records who sent", async () => {
+    const member = sendRun({
+      runUserId: "member-1",
+      memberRole: "member",
+      ownerApprovals: true,
+      mailboxRecipients: ["reports@example.test"],
+    });
+    expect(
+      await member.call({ to: "reports@example.test", subject: "Report", text: "Done" }),
+    ).toMatchObject({ sent: true, from: "scout@bots.test" });
+    expect(member.reservedFor).toEqual(["member-1"]);
+    // The allowed-recipients safeguard still applies to members.
+    expect(
+      (
+        await member.call(
+          { to: "stranger@example.test", subject: "Hi", text: "Hello" },
+          "member-other",
+        )
+      ).error,
+    ).toContain("isn't approved");
+    expect(member.send).toHaveBeenCalledOnce();
+  });
+
+  it("applies the sending member's own daily allowance", async () => {
+    const member = sendRun({ runUserId: "member-1", memberRole: "admin", dailyLimit: 0 });
+    expect(
+      (await member.call({ to: "a@shop.test", subject: "Hi", text: "Hello" })).error,
+    ).toContain("paused");
+    expect(member.send).not.toHaveBeenCalled();
+  });
+
+  it("refuses guests and people outside the bot's organization", async () => {
+    for (const options of [
+      { runUserId: "guest-1", memberRole: "guest" },
+      { runUserId: "outsider-1" },
+    ]) {
+      const run = sendRun(options);
+      expect((await run.call({ to: "a@shop.test", subject: "Hi", text: "Hello" })).error).toBe(
+        "Only the bot's owner or a member of its organization can do that.",
+      );
+      expect(run.send).not.toHaveBeenCalled();
     }
   });
 
