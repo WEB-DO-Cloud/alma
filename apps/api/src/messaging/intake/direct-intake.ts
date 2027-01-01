@@ -358,7 +358,7 @@ async function prepareDirectEvent(
     ids = {
       provider: existing.provider,
       address: existing.address,
-      userId: existing.userId,
+      userId: "userId" in thread ? thread.userId : existing.userId,
       spaceId: existing.spaceId,
       botId: existing.botId,
       threadId: thread.id,
@@ -713,9 +713,14 @@ export async function whatsappBusinessSenderThread(
     installationId: string | null;
     displayName: string | null;
   },
-): Promise<{ id: string }> {
-  // Each sender gets an external-conversation thread of their own. A thread needs exactly one
-  // owner, and a member chat is closed on a shared bot, so the conversation row is the owner.
+): Promise<{ id: string; userId: string }> {
+  // Each sender gets an external-conversation thread of their own, owned by the bot's owner so
+  // runs pass Space membership checks (later senders hold synthetic -msg messaging users).
+  const bot = await prisma.bot.findUnique({
+    where: { id: identity.botId },
+    select: { userId: true },
+  });
+  const ownerUserId = bot?.userId ?? identity.userId;
   const key = {
     provider_workspaceId_externalKey: {
       provider: "whatsapp-business",
@@ -726,7 +731,13 @@ export async function whatsappBusinessSenderThread(
   const find = async () => {
     const conversation = await prisma.externalConversation.findUnique({
       where: key,
-      select: { id: true, spaceId: true, botId: true, thread: { select: { id: true } } },
+      select: {
+        id: true,
+        spaceId: true,
+        botId: true,
+        userId: true,
+        thread: { select: { id: true, userId: true } },
+      },
     });
     return conversation;
   };
@@ -742,27 +753,31 @@ export async function whatsappBusinessSenderThread(
           displayName: identity.displayName,
           spaceId: identity.spaceId,
           botId: identity.botId,
-          userId: identity.userId,
+          userId: ownerUserId,
         },
       })
       .catch(() => undefined);
     conversation = await find();
   }
   if (!conversation) throw new Error(`WhatsApp Business sender ${identity.id} has no conversation`);
-  if (conversation.spaceId !== identity.spaceId || conversation.botId !== identity.botId) {
+  if (
+    conversation.spaceId !== identity.spaceId ||
+    conversation.botId !== identity.botId ||
+    conversation.userId !== ownerUserId
+  ) {
     await prisma.externalConversation.update({
       where: { id: conversation.id },
-      data: { spaceId: identity.spaceId, botId: identity.botId },
+      data: { spaceId: identity.spaceId, botId: identity.botId, userId: ownerUserId },
     });
   }
   if (conversation.thread) {
-    if (conversation.spaceId !== identity.spaceId) {
+    if (conversation.spaceId !== identity.spaceId || conversation.thread.userId !== ownerUserId) {
       await prisma.thread.update({
         where: { id: conversation.thread.id },
-        data: { spaceId: identity.spaceId },
+        data: { spaceId: identity.spaceId, userId: ownerUserId },
       });
     }
-    return { id: conversation.thread.id };
+    return { id: conversation.thread.id, userId: ownerUserId };
   }
   const id = whatsappBusinessSenderThreadId(identity.id);
   await prisma.thread
@@ -770,7 +785,7 @@ export async function whatsappBusinessSenderThread(
       data: {
         id,
         spaceId: identity.spaceId,
-        userId: identity.userId,
+        userId: ownerUserId,
         externalConversationId: conversation.id,
       },
     })
@@ -778,7 +793,7 @@ export async function whatsappBusinessSenderThread(
       const again = await prisma.thread.findUnique({ where: { id }, select: { id: true } });
       if (!again) throw error;
     });
-  return { id };
+  return { id, userId: ownerUserId };
 }
 
 export async function isWhatsAppBusinessSenderThread(
