@@ -175,6 +175,8 @@ function createWorld() {
       nextMessageSeq: number;
       nextEventSeq: number;
       conversationBotId?: string;
+      conversationProvider?: string;
+      conversationExternalKey?: string;
     }>,
     runs: [] as Array<{
       id: string;
@@ -343,7 +345,17 @@ function createPrisma(world: World, jobs: ReturnType<typeof createJobs>) {
           thread: {
             externalConversation: (() => {
               const thread = world.threads.find((candidate) => candidate.id === run.threadId);
-              return thread?.conversationBotId ? { botId: thread.conversationBotId } : null;
+              return thread?.conversationBotId
+                ? {
+                    botId: thread.conversationBotId,
+                    ...(thread.conversationProvider
+                      ? { provider: thread.conversationProvider }
+                      : {}),
+                    ...(thread.conversationExternalKey
+                      ? { externalKey: thread.conversationExternalKey }
+                      : {}),
+                  }
+                : null;
             })(),
           },
           externalMessage: copy(world.externalMessages.find((message) => message.runId === run.id)),
@@ -998,6 +1010,55 @@ describe("deliverRun to a 1:1 chat", () => {
     expect([...t.jobs.scheduled.keys()]).toEqual([]);
     expect(t.world.identities[0]!.outboundSinceInbound).toBe(1);
     expect(t.world.runs[0]!.messagingMirroredAt).toEqual(expect.any(Date));
+  });
+
+  it("routes a WhatsApp Business external-conversation reply to the sender identity even when the run executes as the bot owner", async () => {
+    const t = setup();
+    t.world.identities.push({
+      id: "mi-wa-2",
+      provider: "whatsapp-business",
+      address: "inst-1:18095550103",
+      userId: "synthetic-sender-2-msg",
+      spaceId: "ws-1",
+      botId: "bot-1",
+      dmThreadId: "whatsapp-business~inst-1:7999:18095550103",
+      outboundSinceInbound: 0,
+      lastInboundAt: new Date(),
+    });
+    t.world.threads.push({
+      id: "wabusiness-mi-wa-2",
+      botId: "bot-1",
+      userId: "user-1",
+      nextMessageSeq: 1,
+      nextEventSeq: 1,
+      conversationBotId: "bot-1",
+      conversationProvider: "whatsapp-business",
+      conversationExternalKey: "mi-wa-2",
+    });
+    addRun(t.world, {
+      id: "run-wa-2",
+      threadId: "wabusiness-mi-wa-2",
+      userId: "user-1",
+      replies: [text("m-wa-2", "Hola desde ALMA")],
+    });
+
+    await t.delivery.deliverRun("run-wa-2");
+
+    expect(requests(t)).toEqual([
+      {
+        threadId: "whatsapp-business~inst-1:7999:18095550103",
+        body: "Hola desde ALMA",
+        idempotencyKey: "msg:m-wa-2",
+      },
+    ]);
+    expect(t.world.outbound).toEqual([
+      expect.objectContaining({
+        idempotencyKey: "msg:m-wa-2",
+        kind: "dm",
+        identityId: "mi-wa-2",
+        status: "sent",
+      }),
+    ]);
   });
 
   it("sends a page the bot named as its title, never as an app-only page link", async () => {

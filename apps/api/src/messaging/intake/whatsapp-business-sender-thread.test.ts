@@ -28,7 +28,9 @@ type StoredThread = {
   externalConversationId: string | null;
 };
 
-function createFakeStore(bots: Record<string, { conversationMode: "shared" | "private" }>) {
+function createFakeStore(
+  bots: Record<string, { conversationMode: "shared" | "private"; userId: string }>,
+) {
   const conversations = new Map<string, StoredConversation>();
   const threads = new Map<string, StoredThread>();
   let nextConv = 1;
@@ -37,6 +39,12 @@ function createFakeStore(bots: Record<string, { conversationMode: "shared" | "pr
     `${k.provider}:${k.workspaceId}:${k.externalKey}`;
 
   const prisma = {
+    bot: {
+      async findUnique({ where }: { where: { id: string } }) {
+        const bot = bots[where.id];
+        return bot ? { userId: bot.userId } : null;
+      },
+    },
     externalConversation: {
       async findUnique({
         where,
@@ -54,7 +62,7 @@ function createFakeStore(bots: Record<string, { conversationMode: "shared" | "pr
         const thread = [...threads.values()].find((t) => t.externalConversationId === conv.id);
         return {
           ...conv,
-          thread: thread ? { id: thread.id } : null,
+          thread: thread ? { id: thread.id, userId: thread.userId } : null,
         };
       },
       async create({ data }: { data: Omit<StoredConversation, "id"> }) {
@@ -69,12 +77,13 @@ function createFakeStore(bots: Record<string, { conversationMode: "shared" | "pr
         data,
       }: {
         where: { id: string };
-        data: { spaceId: string; botId: string };
+        data: { spaceId: string; botId: string; userId: string };
       }) {
         for (const conv of conversations.values()) {
           if (conv.id === where.id) {
             conv.spaceId = data.spaceId;
             conv.botId = data.botId;
+            conv.userId = data.userId;
             return conv;
           }
         }
@@ -120,10 +129,17 @@ function createFakeStore(bots: Record<string, { conversationMode: "shared" | "pr
         threads.set(row.id, row);
         return row;
       },
-      async update({ where, data }: { where: { id: string }; data: { spaceId: string } }) {
+      async update({
+        where,
+        data,
+      }: {
+        where: { id: string };
+        data: { spaceId: string; userId?: string };
+      }) {
         const t = threads.get(where.id);
         if (!t) throw new Error("Thread not found");
         t.spaceId = data.spaceId;
+        if (data.userId) t.userId = data.userId;
         return t;
       },
     },
@@ -146,7 +162,7 @@ describe("WhatsApp Business sender threads", () => {
     const ALMA_BOT = "cmy1hlq2o8gtx86fohtz6opb0";
     const INSTALLATION = "786032efb14c40d60e9c5a51c25154bf";
     const store = createFakeStore({
-      [ALMA_BOT]: { conversationMode: "shared" },
+      [ALMA_BOT]: { conversationMode: "shared", userId: "damien-owner" },
     });
 
     const first = await whatsappBusinessSenderThread(store.prisma as never, {
@@ -206,7 +222,7 @@ describe("WhatsApp Business sender threads", () => {
     const INSTALLATION = "786032efb14c40d60e9c5a51c25154bf";
     const store = createFakeStore({
       [ALMA_BOT]: { conversationMode: "shared" },
-      [NAHARA_BOT]: { conversationMode: "shared" },
+      [NAHARA_BOT]: { conversationMode: "shared", userId: "edgar-approver" },
     });
 
     const naharaThread = await whatsappBusinessSenderThread(store.prisma as never, {

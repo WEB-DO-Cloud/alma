@@ -89,7 +89,10 @@ export class MessagingDelivery extends MessagingOutboundQueue {
           sourceMessage: true,
           bot: { select: { name: true, conversationMode: true } },
           thread: {
-            select: { memberUserId: true, externalConversation: { select: { botId: true } } },
+            select: {
+              memberUserId: true,
+              externalConversation: { select: { botId: true, provider: true, externalKey: true } },
+            },
           },
           externalMessage: { include: { externalConversation: true } },
         },
@@ -262,7 +265,10 @@ export class MessagingDelivery extends MessagingOutboundQueue {
       userId: string;
       status: string;
       bot: { conversationMode: string };
-      thread: { memberUserId: string | null };
+      thread: {
+        memberUserId: string | null;
+        externalConversation?: { botId: string; provider?: string; externalKey?: string } | null;
+      };
       threadId: string;
       routineReplyMessageId?: string | null;
       routineReplyIdentityId?: string | null;
@@ -274,12 +280,33 @@ export class MessagingDelivery extends MessagingOutboundQueue {
     // The linked DM is one person's chat: the owner's for a shared chat, the member's for their
     // private chat. Another member's run on this bot, such as a reply to their message_bot, stays
     // in the app instead of reaching that person's chat app.
+    const whatsappConversation =
+      run.thread.externalConversation?.provider === "whatsapp-business" &&
+      run.thread.externalConversation.botId === run.botId &&
+      run.thread.externalConversation.externalKey
+        ? run.thread.externalConversation
+        : null;
     const member = run.thread.memberUserId;
-    if (!member && isPrivateBot(run.bot)) return undefined;
-    const identity = await this.deps.prisma.messagingIdentity.findUnique({
-      where: { botId_userId: { botId: run.botId, userId: member ?? run.userId } },
-    });
-    if (!identity || identity.userId !== run.userId) return undefined;
+    if (!whatsappConversation && !member && isPrivateBot(run.bot)) return undefined;
+    const identity = whatsappConversation
+      ? await this.deps.prisma.messagingIdentity.findUnique({
+          where: { id: whatsappConversation.externalKey },
+        })
+      : await this.deps.prisma.messagingIdentity.findUnique({
+          where: { botId_userId: { botId: run.botId, userId: member ?? run.userId } },
+        });
+    if (!identity) return undefined;
+    if (whatsappConversation) {
+      if (
+        identity.provider !== "whatsapp-business" ||
+        identity.botId !== run.botId ||
+        identity.spaceId !== run.spaceId
+      ) {
+        return undefined;
+      }
+    } else if (identity.userId !== run.userId) {
+      return undefined;
+    }
     if (run.routineReplyIdentityId && identity.id !== run.routineReplyIdentityId) return undefined;
     if (await linkedInstallationDraftOnly(this.deps.prisma, identity)) return undefined;
     const platform = await this.resolvePlatform(identity.provider);
