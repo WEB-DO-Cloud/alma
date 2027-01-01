@@ -1,10 +1,5 @@
+import { asRecord } from "@rakazo/core";
 import { arrayField, stringField } from "./messaging-platform-descriptor.js";
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
 
 export const DEFAULT_WHATSAPP_DEBOUNCE_MS = 5_000;
 export const MAX_WHATSAPP_DEBOUNCE_MS = 30_000;

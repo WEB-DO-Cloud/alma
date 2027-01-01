@@ -1,3 +1,4 @@
+import { createListeners } from "@rakazo/core";
 import type { AppearancePreference, ResolvedAppearance } from "@rakazo/ui-tokens";
 import { resolveAppearance, tokensForAppearance } from "@rakazo/ui-tokens";
 import type { ColorSchemeName } from "react-native";
@@ -6,7 +7,7 @@ import { Appearance } from "react-native";
 export type { AppearancePreference, ResolvedAppearance };
 
 let memoryPreference: AppearancePreference | null = null;
-const listeners = new Set<() => void>();
+const listeners = createListeners();
 
 function systemAppearance(scheme?: ColorSchemeName | null): ResolvedAppearance {
   return (scheme ?? Appearance.getColorScheme()) === "light" ? "light" : "dark";
@@ -47,14 +48,11 @@ export function mobileTokens(
 }
 
 export function subscribeAppearance(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  return listeners.subscribe(listener);
 }
 
 function notify() {
-  for (const listener of listeners) listener();
+  listeners.emit();
 }
 
 // Native surfaces (alerts, action sheets, the keyboard, iOS platform colors) follow the

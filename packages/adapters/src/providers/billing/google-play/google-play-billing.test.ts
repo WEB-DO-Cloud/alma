@@ -153,7 +153,7 @@ describe("GooglePlayBillingProvider", () => {
   it("links to Play's subscription page for the app", () => {
     const { provider } = setup();
     expect(provider.manageUrl()).toBe(
-      "https://play.google.com/store/account/subscriptions?sku=own_key&package=com.example.app",
+      "https://play.google.com/store/account/subscriptions?package=com.example.app",
     );
   });
 
