@@ -703,38 +703,75 @@ export function whatsappBusinessSenderThreadId(identityId: string): string {
   return `wabusiness-${identityId}`;
 }
 
-async function whatsappBusinessSenderThread(
+export async function whatsappBusinessSenderThread(
   prisma: MessagingInboundDeps["prisma"],
-  identity: { id: string; spaceId: string; userId: string; botId: string },
+  identity: {
+    id: string;
+    spaceId: string;
+    userId: string;
+    botId: string;
+    installationId: string | null;
+    displayName: string | null;
+  },
 ): Promise<{ id: string }> {
-  const id = whatsappBusinessSenderThreadId(identity.id);
-  const existing = await prisma.thread.findUnique({
-    where: { id },
-    select: { id: true, spaceId: true },
-  });
-  if (existing) {
-    if (existing.spaceId !== identity.spaceId) {
-      await prisma.thread.update({ where: { id }, data: { spaceId: identity.spaceId } });
-    }
-    return { id };
-  }
-  // A thread needs exactly one owner. A member chat of the target bot, owned by this sender's
-  // messaging user, satisfies that, and replies are matched back to the sender through it.
-  const member = await prisma.thread.findUnique({
-    where: {
-      memberBotId_memberUserId: { memberBotId: identity.botId, memberUserId: identity.userId },
+  // Each sender gets an external-conversation thread of their own. A thread needs exactly one
+  // owner, and a member chat is closed on a shared bot, so the conversation row is the owner.
+  const key = {
+    provider_workspaceId_externalKey: {
+      provider: "whatsapp-business",
+      workspaceId: identity.installationId ?? identity.botId,
+      externalKey: identity.id,
     },
-    select: { id: true },
-  });
-  if (member) return { id: member.id };
+  };
+  const find = async () => {
+    const conversation = await prisma.externalConversation.findUnique({
+      where: key,
+      select: { id: true, spaceId: true, botId: true, thread: { select: { id: true } } },
+    });
+    return conversation;
+  };
+  let conversation = await find();
+  if (!conversation) {
+    await prisma.externalConversation
+      .create({
+        data: {
+          provider: "whatsapp-business",
+          workspaceId: identity.installationId ?? identity.botId,
+          externalKey: identity.id,
+          conversationId: identity.id,
+          displayName: identity.displayName,
+          spaceId: identity.spaceId,
+          botId: identity.botId,
+          userId: identity.userId,
+        },
+      })
+      .catch(() => undefined);
+    conversation = await find();
+  }
+  if (!conversation) throw new Error(`WhatsApp Business sender ${identity.id} has no conversation`);
+  if (conversation.spaceId !== identity.spaceId || conversation.botId !== identity.botId) {
+    await prisma.externalConversation.update({
+      where: { id: conversation.id },
+      data: { spaceId: identity.spaceId, botId: identity.botId },
+    });
+  }
+  if (conversation.thread) {
+    if (conversation.spaceId !== identity.spaceId) {
+      await prisma.thread.update({
+        where: { id: conversation.thread.id },
+        data: { spaceId: identity.spaceId },
+      });
+    }
+    return { id: conversation.thread.id };
+  }
+  const id = whatsappBusinessSenderThreadId(identity.id);
   await prisma.thread
     .create({
       data: {
         id,
         spaceId: identity.spaceId,
         userId: identity.userId,
-        memberBotId: identity.botId,
-        memberUserId: identity.userId,
+        externalConversationId: conversation.id,
       },
     })
     .catch(async (error: unknown) => {
@@ -744,21 +781,25 @@ async function whatsappBusinessSenderThread(
   return { id };
 }
 
-async function isWhatsAppBusinessSenderThread(
+export async function isWhatsAppBusinessSenderThread(
   tx: Pick<Prisma.TransactionClient, "thread">,
-  target: { threadId: string; spaceId: string },
+  target: { threadId: string; spaceId: string; botId: string },
 ): Promise<boolean> {
   const thread = await tx.thread.findUnique({
     where: { id: target.threadId },
-    select: { spaceId: true, botId: true, memberBotId: true, memberUserId: true, groupId: true },
+    select: {
+      spaceId: true,
+      externalConversation: { select: { provider: true, spaceId: true, botId: true } },
+    },
   });
+  const conversation = thread?.externalConversation;
   return (
     !!thread &&
     thread.spaceId === target.spaceId &&
-    !thread.botId &&
-    !!thread.memberBotId &&
-    !!thread.memberUserId &&
-    !thread.groupId
+    !!conversation &&
+    conversation.provider === "whatsapp-business" &&
+    conversation.spaceId === target.spaceId &&
+    conversation.botId === target.botId
   );
 }
 
@@ -846,6 +887,7 @@ async function deliverDirectMessage(
             !(await isWhatsAppBusinessSenderThread(tx, {
               threadId,
               spaceId: ids.spaceId,
+              botId: ids.botId,
             }))
           )
             throw new OwnerChatMovedError();
@@ -858,7 +900,8 @@ async function deliverDirectMessage(
   // Recheck inside the send transaction: if the bot switched between shared and private chats
   // after prepareDirectEvent resolved ids.threadId, never write into the stale chat.
   const sent = await send(ids.threadId).catch(async (error: unknown) => {
-    if (!(error instanceof OwnerChatMovedError)) throw error;
+    if (event.provider === "whatsapp-business" || !(error instanceof OwnerChatMovedError))
+      throw error;
     // Artifacts were stored for the old chat's visibility; let retry/settlement handle media safely.
     if (stored.artifacts.length > 0) throw error;
     const moved = await linkedChatThread(deps.prisma, owner);
