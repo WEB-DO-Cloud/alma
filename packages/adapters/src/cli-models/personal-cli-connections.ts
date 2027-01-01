@@ -97,7 +97,7 @@ export function personalCliHostRefusal(descriptor: Pick<PersonalCliDescriptor, "
 
 /**
  * Catalog entries for personal local CLI providers available on this install. Stays empty on
- * hosted Rakazo (model credit billing enabled), multi-user servers, and Docker containers without
+ * hosted ALMA (model credit billing enabled), multi-user servers, and Docker containers without
  * the CLI.
  */
 export async function personalCliCatalogEntries(deps: {

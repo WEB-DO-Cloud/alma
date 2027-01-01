@@ -88,16 +88,16 @@ describe("desktop appearance sync", () => {
     });
   });
 
-  it("resets native frame to system when switching to an older server without bridge calls", async () => {
+  it("ignores saved dark and resets native frame to system when switching servers", async () => {
     const save = vi.fn(async () => undefined);
     const theme = createFakeTheme(false);
     startDesktopAppearance({ "https://a.example.com": "dark" }, theme, save);
 
     const serverA = {};
-    preparePendingAppearance("https://a.example.com/chat", theme);
+    expect(preparePendingAppearance("https://a.example.com/chat", theme)).toBe("system");
     bindPendingAppearanceSender(serverA);
     await commitPendingAppearance(theme);
-    expect(theme.themeSource).toBe("dark");
+    expect(theme.themeSource).toBe("system");
 
     const legacyServerB = {};
     expect(preparePendingAppearance("https://legacy.example.com", theme)).toBe("system");
@@ -108,17 +108,18 @@ describe("desktop appearance sync", () => {
     expect(save).not.toHaveBeenCalled();
   });
 
-  it("restores saved dark appearance on relaunch before window creation", async () => {
+  it("ignores saved dark appearance on relaunch and follows the OS", async () => {
     await withTempUserData(async (userData) => {
       await writeUiAppearances(userData, { "https://a.example.com": "dark" });
       const theme = createFakeTheme(false);
       startDesktopAppearance(await readUiAppearances(userData), theme);
-      expect(preparePendingAppearance("https://a.example.com/chat", theme)).toBe("dark");
-      expect(theme.themeSource).toBe("dark");
+      expect(preparePendingAppearance("https://a.example.com/chat", theme)).toBe("system");
+      expect(theme.themeSource).toBe("system");
+      expect(theme.shouldUseDarkColors).toBe(false);
     });
   });
 
-  it("ignores invalid appearance values and clears saved overrides when reset to system", async () => {
+  it("ignores a saved appearance file and keeps System when invalid updates arrive", async () => {
     await withTempUserData(async (userData) => {
       const save = (appearances: Readonly<Record<string, DesktopAppearancePreference>>) =>
         writeUiAppearances(userData, appearances);
@@ -126,20 +127,22 @@ describe("desktop appearance sync", () => {
       const theme = createFakeTheme(false);
       startDesktopAppearance(await readUiAppearances(userData), theme, save);
       const sender = {};
-      preparePendingAppearance("https://a.example.com/chat", theme);
+      expect(preparePendingAppearance("https://a.example.com/chat", theme)).toBe("system");
       bindPendingAppearanceSender(sender);
       await commitPendingAppearance(theme);
 
       const handle = createAppearanceHandler(save, theme);
       await handle({ sender }, "bogus");
-      expect(theme.themeSource).toBe("dark");
+      expect(theme.themeSource).toBe("system");
       await expect(readUiAppearances(userData)).resolves.toEqual({
         "https://a.example.com": "dark",
       });
 
       await handle({ sender }, "system");
       expect(theme.themeSource).toBe("system");
-      await expect(readUiAppearances(userData)).resolves.toEqual({});
+      await expect(readUiAppearances(userData)).resolves.toEqual({
+        "https://a.example.com": "dark",
+      });
     });
   });
 
@@ -233,10 +236,10 @@ describe("desktop appearance sync", () => {
     startDesktopAppearance({ "https://a.example.com": "light" }, theme, save);
 
     const windowA = {};
-    preparePendingAppearance("https://a.example.com", theme);
+    expect(preparePendingAppearance("https://a.example.com", theme)).toBe("system");
     bindPendingAppearanceSender(windowA);
     await commitPendingAppearance(theme);
-    expect(theme.themeSource).toBe("light");
+    expect(theme.themeSource).toBe("system");
     expect(save).not.toHaveBeenCalled();
 
     // Pending replacement server B reports dark, then fails before commit.
@@ -249,12 +252,12 @@ describe("desktop appearance sync", () => {
     expect(save).not.toHaveBeenCalled();
 
     abandonPendingAppearance(windowA, theme);
-    expect(theme.themeSource).toBe("light");
+    expect(theme.themeSource).toBe("system");
     expect(save).not.toHaveBeenCalled();
 
     // Late calls from the failed replacement window cannot mutate or persist state.
     await handle({ sender: windowB }, "dark");
-    expect(theme.themeSource).toBe("light");
+    expect(theme.themeSource).toBe("system");
     expect(save).not.toHaveBeenCalled();
 
     // First-run failed switch with no surviving window resets to OS system.
@@ -262,7 +265,7 @@ describe("desktop appearance sync", () => {
     expect(theme.themeSource).toBe("system");
   });
 
-  it("keeps System tied to the OS when another server chooses dark and regains focus", async () => {
+  it("keeps every server on System and follows the OS when windows regain focus", async () => {
     const theme = createFakeTheme(false);
     const system = "https://system.example";
     const dark = "https://dark.example";
@@ -299,13 +302,13 @@ describe("desktop appearance sync", () => {
         await commitPendingAppearance(theme);
         expect(theme.shouldUseDarkColors).toBe(false);
       }
-      expect(appWindowUsesDarkColors(theme)).toBe(true);
+      expect(appWindowUsesDarkColors(theme)).toBe(false);
       setSetupAppearance(true, theme);
       expect(theme.themeSource).toBe("system");
       setSetupAppearance(false, theme);
       first.emit("closed");
       clearAppearanceForSender(first.webContents, theme);
-      expect(theme.themeSource).toBe("dark");
+      expect(theme.themeSource).toBe("system");
     } finally {
       first.emit("closed");
       second.emit("closed");
@@ -313,14 +316,14 @@ describe("desktop appearance sync", () => {
     }
   });
 
-  it("forces dark chrome while setup is visible and restores the app preference afterwards", async () => {
+  it("forces dark chrome while setup is visible and restores System afterwards", async () => {
     const theme = createFakeTheme(false);
     startDesktopAppearance({ "https://a.example.com": "light" }, theme);
     const sender = {};
-    preparePendingAppearance("https://a.example.com", theme);
+    expect(preparePendingAppearance("https://a.example.com", theme)).toBe("system");
     bindPendingAppearanceSender(sender);
     await commitPendingAppearance(theme);
-    expect(theme.themeSource).toBe("light");
+    expect(theme.themeSource).toBe("system");
     expect(isSetupAppearanceForced()).toBe(false);
 
     setSetupAppearance(true, theme);
@@ -330,7 +333,7 @@ describe("desktop appearance sync", () => {
 
     setSetupAppearance(false, theme);
     expect(isSetupAppearanceForced()).toBe(false);
-    expect(theme.themeSource).toBe("light");
+    expect(theme.themeSource).toBe("system");
 
     const handle = createAppearanceHandler(async () => undefined, theme);
     await handle({ sender }, "system");
@@ -358,18 +361,18 @@ describe("desktop appearance sync", () => {
     theme.setOsDark(true);
     expect(systemUsesDarkColors(theme)).toBe(true);
 
-    // Forced dark app keeps its dark launch background even if OS switched to light since last launch.
+    // A saved dark app override is ignored, so the launch background follows the OS.
     const lightOsWithDarkApp = createFakeTheme(false);
     startDesktopAppearance({ "https://dark.example.com": "dark" }, lightOsWithDarkApp);
-    preparePendingAppearance("https://dark.example.com", lightOsWithDarkApp);
-    expect(appWindowUsesDarkColors(lightOsWithDarkApp)).toBe(true);
+    expect(preparePendingAppearance("https://dark.example.com", lightOsWithDarkApp)).toBe("system");
+    expect(appWindowUsesDarkColors(lightOsWithDarkApp)).toBe(false);
     expect(
       appWindowBackground(
         { color: "#0A0A0A", systemUsesDarkColors: true },
         appWindowUsesDarkColors(lightOsWithDarkApp),
       ),
-    ).toBe("#0A0A0A");
-    expect(appWindowBackground(null, appWindowUsesDarkColors(lightOsWithDarkApp))).toBe("#0A0A0A");
+    ).toBe("#FFFFFF");
+    expect(appWindowBackground(null, appWindowUsesDarkColors(lightOsWithDarkApp))).toBe("#FFFFFF");
 
     // Closing the active window clears in-memory theme state back to OS system.
     const sender = {};

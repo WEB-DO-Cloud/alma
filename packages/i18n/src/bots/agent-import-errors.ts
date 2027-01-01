@@ -6,9 +6,7 @@ import { translateRunError } from "../run-error.js";
 function errorProvider(error: unknown): string {
   const data = error && typeof error === "object" && "data" in error ? error.data : undefined;
   const provider = data && typeof data === "object" && "provider" in data ? data.provider : "";
-  return typeof provider === "string" && provider
-    ? provider
-    : translateRunError("Your model provider");
+  return typeof provider === "string" && provider ? provider : translateRunError("ALMAv1.0");
 }
 
 /** Localized copy for a refused import; undefined for other errors. */
@@ -58,15 +56,15 @@ export function grokBotErrorText(code: GrokBotExportErrorCode): string {
     case "too_large":
       return t`This export is too large to import.`;
     case "newer_version":
-      return t`This export is newer than Rakazo can read. Update Rakazo and try again.`;
+      return t`This export is newer than ALMA can read. Update ALMA and try again.`;
   }
 }
 
 export function rakazoExportErrorText(code: GrokBotExportErrorCode): string {
-  return code === "not_export" ? t`That isn't a bot export from Rakazo.` : grokBotErrorText(code);
+  return code === "not_export" ? t`That isn't a bot export from ALMA.` : grokBotErrorText(code);
 }
 
-/** A refused Rakazo bot import, in words that fit its one block of instructions. */
+/** A refused ALMA bot import, in words that fit its one block of instructions. */
 export function rakazoImportErrorText(error: unknown): string | undefined {
   return agentImportErrorReason(error) === "instructions_too_long"
     ? t`Its instructions are longer than a bot can have.`

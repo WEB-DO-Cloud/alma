@@ -49,17 +49,25 @@ const MAX_COPIES_PER_SEARCH = 100;
 /** Includes the cited fact; leave it available for retry when cleanup reaches the cap. */
 const MAX_DELETIONS_PER_FORGET = 200;
 
-/** Spaces do not share memory implicitly, so each Space gets its own Honcho workspace by default. */
-export function honchoWorkspaceId(settings: Record<string, string>, spaceId: string): string {
+/** Spaces and organizations do not share memory. A configured workspace is ignored when it would cross tenants. */
+export function honchoWorkspaceId(
+  settings: Record<string, string>,
+  spaceId: string,
+  organizationId?: string,
+): string {
+  const tenant = honchoResourceId(
+    organizationId ? `alma-${organizationId}-${spaceId}` : `rakazo-${spaceId}`,
+  );
   const configured = settings.workspaceId?.trim();
-  return honchoResourceId(configured || `rakazo-${spaceId}`);
+  if (configured && honchoResourceId(configured) !== tenant) return tenant;
+  return tenant;
 }
 
 export function honchoBotPeerId(botId: string): string {
   return honchoResourceId(`${BOT_PEER_PREFIX}${botId}`);
 }
 
-/** Peer IDs Rakazo creates and writes to: the shared Space peer and every bot peer. */
+/** Peer IDs ALMA creates and writes to: the shared Space peer and every bot peer. */
 export function isReservedHonchoPeerId(peerId: string): boolean {
   return peerId === SHARED_PEER_ID || peerId.startsWith(BOT_PEER_PREFIX);
 }
@@ -95,9 +103,9 @@ function parseHonchoConnection(
   if (userPeerId && !/^[A-Za-z0-9_-]{1,512}$/.test(userPeerId)) {
     throw new Error("userPeerId may contain only letters, digits, '_' and '-'");
   }
-  // Rakazo writes to its own peers, so a user peer that aliases one would not stay read-only.
+  // ALMA writes to its own peers, so a user peer that aliases one would not stay read-only.
   if (userPeerId && isReservedHonchoPeerId(userPeerId)) {
-    throw new Error("userPeerId uses a peer ID reserved for Rakazo");
+    throw new Error("userPeerId uses a peer ID reserved for ALMA");
   }
   // A user peer only exists in a workspace another Honcho app already writes to.
   if (userPeerId && !workspaceId) {
@@ -259,7 +267,7 @@ export class HonchoMemoryProvider implements SemanticMemoryProvider {
   ): Promise<SemanticMemoryResponse<SemanticMemoryResult[]>> {
     const connection = await this.connectionForRequest();
     if (!connection.ok) return connection;
-    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId);
+    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId, context.organizationId);
     const bot = honchoBotPeerId(request.botId);
     const ready = await this.ensurePeers(
       connection.value,
@@ -290,7 +298,7 @@ export class HonchoMemoryProvider implements SemanticMemoryProvider {
       perspectives.map(async ({ entity, ...perspective }) => {
         const [result, conclusions] = await Promise.all([
           honchoPeerChat(connection.value, workspaceId, perspective, context.signal),
-          // Only Rakazo's own facts are cited, so forget never reaches the user peer.
+          // Only ALMA's own facts are cited, so forget never reaches the user peer.
           observers.includes(entity)
             ? queryHonchoConclusions(
                 connection.value,
@@ -362,7 +370,7 @@ export class HonchoMemoryProvider implements SemanticMemoryProvider {
     context: AdapterContext,
   ): Promise<SemanticMemoryResponse> {
     if (request.source.kind === "history") {
-      // Compaction summaries stay in Rakazo; Honcho holds durable facts only.
+      // Compaction summaries stay in ALMA; Honcho holds durable facts only.
       return { ok: true, value: undefined };
     }
     const content = request.content.trim();
@@ -375,7 +383,7 @@ export class HonchoMemoryProvider implements SemanticMemoryProvider {
     }
     const connection = await this.connectionForRequest();
     if (!connection.ok) return connection;
-    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId);
+    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId, context.organizationId);
     const bot = honchoBotPeerId(request.botId);
     const ready = await this.ensurePeers(
       connection.value,
@@ -403,7 +411,7 @@ export class HonchoMemoryProvider implements SemanticMemoryProvider {
     }
     const connection = await this.connectionForRequest();
     if (!connection.ok) return connection;
-    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId);
+    const workspaceId = honchoWorkspaceId(this.settings, context.spaceId, context.organizationId);
     const found = await getHonchoConclusion(connection.value, workspaceId, id, context.signal);
     if (!found.ok) return found;
     // Honcho deletes any conclusion in the workspace, so only facts this bot can recall qualify.

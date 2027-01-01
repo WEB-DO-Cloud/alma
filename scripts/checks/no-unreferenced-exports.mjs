@@ -14,7 +14,7 @@ const SOURCE = /^(?:apps|packages)\/[^/]+\/.+\.(?:ts|tsx|mts|mjs|js)$/;
 // Tests, declarations and config files; Expo Router screens, whose exports the router reads; and
 // the marketing site, whose modules also serve pages cloned in from a private repository at build.
 const SKIP =
-  /\.(?:test|spec)\.|\.d\.ts$|(?:^|\/)[^/]+\.config\.[a-z]+$|^apps\/mobile\/app\/|^apps\/www\//;
+  /\.(?:test|spec)\.|\.d\.ts$|(?:^|\/)[^/]+\.config\.[a-z]+$|^apps\/mobile\/app\/|^apps\/www\/|^apps\/exact\//;
 const EXPORT =
   /^export\s+(?:declare\s+)?(?:async\s+)?(?:abstract\s+)?(?:function\*?|const|let|var|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm;
 const IDENTIFIER = /[A-Za-z_$][\w$]*/g;
@@ -49,8 +49,6 @@ export function findUnreferenced(root = repoRoot, files = trackedFiles(root)) {
   const texts = new Map();
   const exports = new Map();
   for (const file of files) {
-    // A locally mounted Exact checkout must not change the baseline for the core repository.
-    if (file.startsWith("apps/exact/")) continue;
     const text = read(root, file);
     if (text === undefined) continue;
     texts.set(file, text);

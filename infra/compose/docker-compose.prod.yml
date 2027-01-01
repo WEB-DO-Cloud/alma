@@ -58,6 +58,21 @@ x-app-environment: &app-environment # Runtime
   MAX_ATTACHMENTS_PER_MESSAGE:
   WORKSPACE_SAVE_MAX_GB:
   RAKAZO_UPDATE_RESTART_SUPERVISOR:
+  TICKET_BOARD_ENABLED:
+  ALMA_LABS_OPT_IN:
+  ALMA_INFERENCE_BASE_URL:
+  ALMA_INFERENCE_MODEL:
+  ALMA_INFERENCE_API_KEY:
+  PRIVACY_GATEWAY_URL:
+  PRIVACY_GATEWAY_TOKEN:
+  PRIVACY_GATEWAY_REQUIRED:
+  ALMA_WHATSAPP_LINKED_ENABLED:
+  ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF:
+  ALMA_WHATSAPP_LINKED_APPROVED_PAIRS:
+  ALMA_WHATSAPP_LINKED_GATEWAY_URL:
+  ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN:
+  ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET:
+  BOARD_SUGGESTIONS_ENABLED:
   AUTH_RATE_LIMIT_ENABLED:
   USER_DEVICES_ENABLED:
   RAKAZO_MESSAGE_USER_MAX_CHARS:
@@ -85,7 +100,6 @@ x-app-environment: &app-environment # Runtime
   EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
   RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
   EXPO_ACCESS_TOKEN:
-  PUSH_PREVIEWS_ENABLED:
   APNS_VOIP_KEY_ID:
   APNS_VOIP_TEAM_ID:
   APNS_VOIP_PRIVATE_KEY:
@@ -349,7 +363,6 @@ x-app-environment: &app-environment # Runtime
   WEB_PROVIDER:
   WEB_SEARCH_API_KEY:
   WEB_SEARCH_URL:
-  WEB_SEARCH_COST_USD:
   KEENABLE_API_KEY:
   PARALLEL_API_KEY:
   COMPOSIO_API_KEY:
@@ -561,7 +574,7 @@ services:
   # container gets the owner login: the API and worker connect as rakazo_app, which row-level
   # security binds, so code running in either cannot find a login that bypasses it.
   migrate:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-local}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -596,7 +609,7 @@ services:
     # The default tag is `local`, which no registry serves, so a fresh install builds from the
     # checkout via `up -d --build` instead of failing on a `pull` of an image that does not exist
     # yet. Once a release is published, pin RAKAZO_IMAGE_TAG to it and the pull path takes over.
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-local}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -625,6 +638,8 @@ services:
       replicas: ${RAKAZO_API_REPLICAS:-1}
     environment:
       <<: *app-environment
+      ALMA_USD_DOP_RATE:
+      ALMA_COUNTRY_HEADER:
       # Sign-in, sessions, billing and inbound webhooks: API only.
       # Where the ingress forwards to: the inbound listener, never the app port.
       INGRESS_UPSTREAM_URL: http://api:${INGRESS_PORT:-3101}
@@ -728,7 +743,7 @@ services:
       start_interval: 1s
 
   worker:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-local}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -781,7 +796,7 @@ services:
         condition: service_healthy
 
   web:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-local}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/compose/Dockerfile
@@ -872,7 +887,7 @@ services:
     profiles: [updater]
     # Pinned separately from the application image: the updater does not recreate itself, so moving
     # its own version is an operator action, not something an update can do underneath itself.
-    image: ${RAKAZO_UPDATER_IMAGE:-ghcr.io/elie222/rakazo/updater}:${RAKAZO_UPDATER_IMAGE_TAG:-local}
+    image: ${RAKAZO_UPDATER_IMAGE:-ghcr.io/web-do-cloud/alma/updater}:${RAKAZO_UPDATER_IMAGE_TAG:-local}
     build:
       context: ../..
       dockerfile: infra/updater/Dockerfile
@@ -898,8 +913,8 @@ services:
       RAKAZO_AUTO_UPDATE_INTERVAL_HOURS: ${RAKAZO_AUTO_UPDATE_INTERVAL_HOURS:-0}
       RAKAZO_UPDATER_HOST: "0.0.0.0"
       RAKAZO_UPDATER_PORT: "7092"
-      RAKAZO_IMAGE: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}
-      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}
+      RAKAZO_IMAGE: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}
+      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/web-do-cloud/alma/computer}
       # `-p` is available to Compose interpolation but is not injected into containers unless it is
       # declared here. The sidecar must target the project the operator actually started.
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-rakazo-prod}

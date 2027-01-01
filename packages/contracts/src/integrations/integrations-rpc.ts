@@ -43,6 +43,12 @@ import {
   MessagingStatusSchema,
   PersonalLinqConnectionSchema,
   PersonalLinqProviderSchema,
+  SharedWhatsAppBusinessStatusSchema,
+  WhatsAppBusinessAssignableTargetSchema,
+  WhatsAppBusinessConnectionSchema,
+  WhatsAppBusinessRouteSchema,
+  WhatsAppLinkedConnectionSchema,
+  WhatsAppLinkedStatusSchema,
 } from "./messaging.js";
 import {
   CapabilityInstallSchema,
@@ -448,6 +454,103 @@ export const integrationsRpc = {
         )
         .output(PersonalLinqConnectionSchema),
       remove: oc.input(z.object({ id: Id })).output(z.object({ ok: z.literal(true) })),
+    },
+    /** Official WhatsApp Business Cloud API accounts, scoped to the current Space. */
+    whatsappBusiness: {
+      list: oc.output(
+        z.object({
+          available: z.boolean(),
+          connections: z.array(WhatsAppBusinessConnectionSchema),
+          sharedRouting: SharedWhatsAppBusinessStatusSchema.optional(),
+        }),
+      ),
+      save: oc
+        .input(
+          z.object({
+            id: z.string().optional(),
+            botId: Id,
+            accessToken: z.string().trim().max(16_384).optional(),
+            phoneNumberId: z.string().trim().min(1).max(64),
+            appSecret: z.string().trim().max(16_384).optional(),
+            verifyToken: z.string().trim().max(256).optional(),
+            displayPhone: z.string().trim().min(1).max(64),
+            debounceMs: z.number().int().min(0).max(30_000).optional(),
+          }),
+        )
+        .output(WhatsAppBusinessConnectionSchema),
+      remove: oc.input(z.object({ id: Id })).output(z.object({ ok: z.literal(true) })),
+      setSharedRoutingEnabled: oc
+        .input(z.object({ enabled: z.boolean() }))
+        .output(z.object({ enabled: z.boolean() })),
+      listRoutes: oc.input(z.object({ installationId: Id })).output(
+        z.object({
+          routes: z.array(WhatsAppBusinessRouteSchema),
+          targets: z.array(WhatsAppBusinessAssignableTargetSchema),
+        }),
+      ),
+      upsertRoute: oc
+        .input(
+          z.object({
+            installationId: Id,
+            senderPhone: z.string().trim().min(1).max(64),
+            label: z.string().trim().max(120).nullable().optional(),
+            targetOrgId: Id,
+            targetSpaceId: Id,
+            targetBotId: Id,
+            enabled: z.boolean().optional(),
+          }),
+        )
+        .output(WhatsAppBusinessRouteSchema),
+      seedRoutes: oc
+        .input(
+          z.object({
+            installationId: Id,
+            routes: z
+              .array(
+                z.object({
+                  senderPhone: z.string().trim().min(1).max(64),
+                  label: z.string().trim().max(120).nullable().optional(),
+                  targetOrgId: Id,
+                  targetSpaceId: Id,
+                  targetBotId: Id,
+                  enabled: z.boolean().optional(),
+                }),
+              )
+              .max(500),
+          }),
+        )
+        .output(z.object({ routes: z.array(WhatsAppBusinessRouteSchema) })),
+      removeRoute: oc
+        .input(z.object({ installationId: Id, routeId: Id }))
+        .output(z.object({ ok: z.literal(true) })),
+    },
+    whatsappLinked: {
+      list: oc.output(
+        z.object({
+          available: z.boolean(),
+          connections: z.array(WhatsAppLinkedConnectionSchema),
+          canEnable: z.boolean(),
+          enabled: z.boolean(),
+        }),
+      ),
+      setEnabled: oc
+        .input(z.object({ enabled: z.boolean() }))
+        .output(z.object({ enabled: z.boolean() })),
+      start: oc
+        .input(
+          z.object({
+            botId: Id,
+            business: z.string().regex(/^\+[1-9]\d{7,14}$/u),
+            recipient: z.string().regex(/^(\+[1-9]\d{7,14}|\*)$/u),
+          }),
+        )
+        .output(z.object({ id: Id, status: WhatsAppLinkedStatusSchema })),
+      status: oc.input(z.object({ id: Id })).output(WhatsAppLinkedStatusSchema),
+      reconnect: oc.input(z.object({ id: Id })).output(WhatsAppLinkedStatusSchema),
+      setDraftOnly: oc
+        .input(z.object({ id: Id, draftOnly: z.boolean() }))
+        .output(z.object({ draftOnly: z.boolean() })),
+      remove: oc.input(z.object({ id: Id })).output(z.object({ remoteRevoked: z.boolean() })),
     },
     /** Server admins and messaging managers: live DB-backed deployment messaging configuration (no .env edits or restarts). */
     deployment: {

@@ -64,7 +64,7 @@ it.skipIf(!databaseUrl)(
         get(`http://127.0.0.1:${port}${path}`, {
           headers: {
             authorization: `Bearer ${credential}`,
-            origin: "rakazo://",
+            origin: "alma://",
             connection: "Upgrade",
             upgrade: "websocket",
             "sec-websocket-version": "13",

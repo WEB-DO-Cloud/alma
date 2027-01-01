@@ -1191,9 +1191,7 @@ describe("example plugins", () => {
 });
 
 describe("bundled curated skill packs", () => {
-  const bundled = CURATED_SKILL_PACKS.filter((entry) =>
-    entry.source.startsWith("rakazo://skills/"),
-  );
+  const bundled = CURATED_SKILL_PACKS.filter((entry) => entry.source.startsWith("alma://skills/"));
 
   it("previews every bundled pack offline and enforces SHA pins", async () => {
     expect(bundled.map((entry) => entry.name)).toEqual(["find-skills", "find-a-domain"]);
@@ -1218,7 +1216,7 @@ describe("bundled curated skill packs", () => {
       ).rejects.toThrow("Plugin commit SHA did not match the requested pin");
     }
     await expect(
-      previewPluginInstall({ source: "rakazo://skills/does-not-exist", fetcher }),
+      previewPluginInstall({ source: "alma://skills/does-not-exist", fetcher }),
     ).rejects.toThrow('Unknown bundled skill pack "does-not-exist"');
   });
 });

@@ -1,6 +1,12 @@
 import { sliceWellFormed, truncateUtf8 } from "@rakazo/core";
 import { memoryServiceRequest } from "../../../memory/memory-http.js";
 import type { LocalServiceConnection } from "../../../network/local-service-endpoint.js";
+import { fetchLocalService } from "../../../network/local-service-endpoint.js";
+import {
+  PrivacyGatewayError,
+  privacyFetch,
+  privacyGatewayFromEnv,
+} from "../../../privacy/privacy-gateway.js";
 
 export const HONCHO_CLOUD_BASE_URL = "https://api.honcho.dev";
 
@@ -73,6 +79,27 @@ async function honchoRequest(
     readJson: options.readJson,
     service: "Honcho",
     allowNotFound: options.allowNotFound,
+    fetch: (url, init) => {
+      const privacy = privacyGatewayFromEnv();
+      if (process.env.PRIVACY_GATEWAY_REQUIRED === "true" && !privacy) {
+        throw new PrivacyGatewayError("Privacy gateway is required");
+      }
+      const send: typeof fetch = (target, request) =>
+        config.baseUrl === HONCHO_CLOUD_BASE_URL
+          ? (config.fetch ?? fetch)(target, request)
+          : fetchLocalService(config, String(target), request ?? {});
+      if (!privacy || typeof init?.body !== "string") return send(url, init);
+      return privacyFetch(
+        send,
+        privacy,
+        {
+          organizationId: "honcho",
+          spaceId: "honcho",
+          requestId: "honcho",
+        },
+        { checkInferenceTarget: false },
+      )(url, init);
+    },
   });
 }
 

@@ -752,6 +752,9 @@ export type ConnectedRun = Awaited<ReturnType<typeof connectRun>>;
 
 export type PreloadedRunMetadata = {
   hasMessagingIdentity: boolean;
+  whatsappLinked: boolean;
+  whatsappLinkedDraftOnly: boolean;
+  whatsappSend: boolean;
   emailName: { name: string } | null;
   teammates: Array<{ id: string; name: string; description: string }>;
   otherGroups: Array<{ id: string }>;
@@ -806,25 +809,43 @@ export async function preloadRunMetadata(
 ): Promise<PreloadedRunMetadata> {
   const { deps, run } = hold;
   const { bot, conversationThread, privateMemberUserId, thread } = records;
-  const [hasMessagingIdentity, emailName, teammates, otherGroups, runningSubagents] =
-    await Promise.all([
-      deps.messaging?.hasIdentity(bot, privateMemberUserId) ?? false,
-      deps.inboundEmailDomain
-        ? deps.prisma.botEmailAddress.findUnique({
-            where: { botId: bot.id },
-            select: { name: true },
-          })
-        : null,
-      loadRunTeammates(deps.prisma, run.spaceId, bot, conversationThread.groupId),
-      loadRunOtherGroups(deps.prisma, run.spaceId, bot.id, conversationThread.groupId),
-      helperToolAllowed("stop_subagent", run.trigger) && !records.nonOwnerChatRun
-        ? bestEffort(
-            "load running subagents",
-            runningHelpers(deps.prisma, { threadId: thread.id, botId: run.botId }),
-          )
-        : Promise.resolve(undefined),
-    ]);
-  return { hasMessagingIdentity, emailName, teammates, otherGroups, runningSubagents };
+  const identityContext = deps.messaging?.identityContext
+    ? deps.messaging.identityContext(bot, privateMemberUserId)
+    : (deps.messaging?.hasIdentity(bot, privateMemberUserId) ?? Promise.resolve(false)).then(
+        (hasIdentity) => ({
+          hasIdentity,
+          whatsappLinked: false,
+          whatsappLinkedDraftOnly: false,
+          whatsappSend: false,
+        }),
+      );
+  const [identity, emailName, teammates, otherGroups, runningSubagents] = await Promise.all([
+    identityContext,
+    deps.inboundEmailDomain
+      ? deps.prisma.botEmailAddress.findUnique({
+          where: { botId: bot.id },
+          select: { name: true },
+        })
+      : null,
+    loadRunTeammates(deps.prisma, run.spaceId, bot, conversationThread.groupId),
+    loadRunOtherGroups(deps.prisma, run.spaceId, bot.id, conversationThread.groupId),
+    helperToolAllowed("stop_subagent", run.trigger) && !records.nonOwnerChatRun
+      ? bestEffort(
+          "load running subagents",
+          runningHelpers(deps.prisma, { threadId: thread.id, botId: run.botId }),
+        )
+      : Promise.resolve(undefined),
+  ]);
+  return {
+    hasMessagingIdentity: identity.hasIdentity,
+    whatsappLinked: identity.whatsappLinked,
+    whatsappLinkedDraftOnly: identity.whatsappLinkedDraftOnly,
+    whatsappSend: identity.whatsappSend,
+    emailName,
+    teammates,
+    otherGroups,
+    runningSubagents,
+  };
 }
 
 async function loadRunSourceMessage({ deps, run }: RunHold) {

@@ -5,7 +5,7 @@ import { useIsMobile } from "@rakazo/ui-web/hooks/use-mobile";
 import { useQuery } from "@tanstack/react-query";
 import { Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { LazyCallCard } from "../components/call/LazyCallCard";
+import { CallCard } from "../components/call/CallCard";
 import { LazyIncomingCall } from "../components/call/LazyIncomingCall";
 import { PageLoading } from "../components/PageLoading";
 import { PageViewHost } from "../components/pages/PageViewHost";
@@ -32,8 +32,7 @@ import { ChatColumn } from "./shell/chat/chat-column";
 import { useChatMenu } from "./shell/chat/chat-context-menu";
 import { ChatHeader } from "./shell/chat/chat-header";
 import { HelperDetailsContext, useHelperDetails } from "./shell/chat/helper-details";
-import type { Transcript } from "./shell/chat/live-transcript";
-import { LiveTranscript } from "./shell/chat/live-transcript";
+import { Transcript } from "./shell/chat/transcript";
 import { useChatRead } from "./shell/chat/use-chat-read";
 import { useMessageActions } from "./shell/chat/use-message-actions";
 import { useMessageJump } from "./shell/chat/use-message-jump";
@@ -181,11 +180,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
     messagingIdentities,
     chatConnections,
     voiceStatus,
-  } = useShellStatus(queries, Boolean(session.data?.user), {
-    loadSkills: overlay?.kind === "skills",
-    loadMessaging:
-      panel === "settings" || panel === "routines" || panel === "routine" || overlay !== null,
-  });
+  } = useShellStatus(queries, Boolean(session.data?.user));
   const { mobileSidebarOpen, setMobileSidebarOpen, swipeHandlers } = useMobileSidebar();
   const search = useSidebarSearch({ rpc, navigate, setMobileSidebarOpen });
   const isMobileSidebar = useIsMobile();
@@ -347,7 +342,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
   const recordingSkill = activeTaughtSkills.find((skill) => skill.status === "recording") ?? null;
   const modelShortcuts = useComposerModelShortcuts({
     botId: inGroup ? undefined : active?.id,
-    enabled: chatPreferences.composerModelPicker && !recordingSkill,
+    enabled: false,
   });
   const {
     chatPanelOpen,
@@ -419,20 +414,18 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
   useRailSpaceSwitch(openSpaceChat);
   const { activeSnapshot, transcript, composerRunning } = view;
   const sideChats = useSideChats(rpc, userId, view, setPanel);
-  const { composerMentionTargets, footerLogos, setFooterLogos, onMentionOpen } =
-    useComposerMentions({
-      activeBot: active ?? undefined,
-      spaceId: openSpaceId,
-      userId,
-      rpc,
-      queries,
-      bots,
-      groups,
-      groupId,
-      integrationsOpen: overlay?.kind === "integrations",
-      initialBotsLoaded,
-      mentionsActive: false,
-    });
+  const { composerMentionTargets, footerLogos, setFooterLogos } = useComposerMentions({
+    activeBot: active ?? undefined,
+    spaceId: openSpaceId,
+    userId,
+    rpc,
+    queries,
+    bots,
+    groups,
+    groupId,
+    integrationsOpen: overlay?.kind === "integrations",
+    initialBotsLoaded,
+  });
   // Hide the prompt while navigating to onboarding or reopening a group chat.
   const showNewBotPrompt =
     initialBotsLoaded &&
@@ -673,7 +666,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
     running: composerRunning,
     enterToSend,
     sendColors: userBubble,
-    modelPicker: chatPreferences.composerModelPicker ? modelShortcuts.pickerProps : null,
+    modelPicker: null,
     onBotSaved: panelCb.onBotSaved,
     phoneCallsEnabled: bootstrapMe?.phoneCallsEnabled === true,
     voiceCall,
@@ -682,7 +675,6 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
     mentionTargets: composerMentionTargets,
     agentSkills: inGroup ? agentSkills : filterSkillsForBot(agentSkills, active),
     onSlashOpen: refreshAgentSkills,
-    onMentionOpen,
     openSettings,
     openChatSettings,
     setPanel,
@@ -816,7 +808,6 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
         footerLogos={footerLogos}
         user={session.data?.user}
         changelog={{ me: bootstrapMe, rpc, onMeUpdated: setBootstrapMe }}
-        billingEnabled={bootstrapMe?.billingEnabled}
         navLinks={desktopBridge() ? [] : (bootstrapMe?.navLinks ?? [])}
         openSettings={openSettings}
         openIntegrations={() => setOverlay({ kind: "integrations" })}
@@ -854,19 +845,12 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
           <NewBotPrompt onCreate={() => dialogs.setCreateBotOpen(true)} />
         ) : (
           <HelperDetailsContext value={helper.context}>
-            <LiveTranscript
-              key={activeSnapshot?.threadId}
-              thread={thread}
-              coarseSnapshot={activeSnapshot}
-              inChain={Boolean(view.back)}
-              {...transcriptProps}
-              floatingHeader
-            />
+            <Transcript key={activeSnapshot?.threadId} {...transcriptProps} floatingHeader />
           </HelperDetailsContext>
         )}
       </ChatColumn>
       <PageViewHost />
-      <LazyCallCard onSettings={() => openSettings("voice")} />
+      <CallCard onSettings={() => openSettings("voice")} />
       <LazyIncomingCall
         {...voice}
         bots={!pointAsk && bootstrapMe?.phoneCallsEnabled ? bots : []}
@@ -908,6 +892,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
         modelFocusRequest={modelFocusRequest}
         onClearBot={panelCb.onClearBot}
       />
+
       <Suspense fallback={null}>
         <ShellDialogs
           dialogs={dialogs}
@@ -940,6 +925,9 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
           onConnectedAppsChange={setFooterLogos}
           onOpenBot={openAndRefreshBot}
         />
+      </Suspense>
+
+      <Suspense fallback={null}>
         <SettingsOverlays
           rpc={rpc}
           queries={queries}
@@ -971,9 +959,9 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
         onOpenChange={setShortcutsOpen}
         host={{ desktop: Boolean(desktopBridge()), apple: isApplePlatform() }}
         dictation={Boolean(bootstrapMe?.phoneCallsEnabled)}
-        modelPicker={chatPreferences.composerModelPicker}
+        modelPicker={false}
       />
-      {computerOpen && computerBot && (
+      {computerOpen && computerBot ? (
         <ComputerOverlay
           {...computerControls.overlayProps(computerBot)}
           {...computerChat.overlayProps}
@@ -986,7 +974,7 @@ function SpaceShell({ inbox }: { inbox: ReturnType<typeof useInboxNavigation> })
           onStopRun={() => void stopRun()}
           onRefreshTeaching={refreshActiveTeaching}
         />
-      )}
+      ) : null}
     </BotsSidebarLayout>
   );
 

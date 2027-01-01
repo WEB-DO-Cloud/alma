@@ -16,6 +16,7 @@
     },
     "production": {
       "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_API_URL": "https://app.alma.com.do" },
       "environment": "production",
       "channel": "production",
       "node": "24.24.0",

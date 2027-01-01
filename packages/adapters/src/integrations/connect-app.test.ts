@@ -548,7 +548,7 @@ describe("built-in MCP presets", () => {
   });
 
   it("offers Postiz OAuth on hosted origins and Postiz Public API on ordinary self-hosts", async () => {
-    const hostedPresets = mcpSourcePresetsFor("https://app.rakazo.com");
+    const hostedPresets = mcpSourcePresetsFor("https://app.alma.invalid");
     const selfHostedPresets = mcpSourcePresetsFor("https://rakazo.self-hosted.example");
 
     const hosted = presetFixture();

@@ -1,13 +1,13 @@
 # MCP server
 
-Connect an MCP client to your Rakazo bots to start tasks, read replies and answer questions.
+Connect an MCP client to your ALMA bots to start tasks, read replies and answer questions.
 
 ## Connect with OAuth
 
-Add `https://app.rakazo.com/api/mcp` to your client as a Streamable HTTP server.
-Sign in to Rakazo and approve access to your bots.
+Add `https://app.alma.invalid/api/mcp` to your client as a Streamable HTTP server.
+Sign in to ALMA and approve access to your bots.
 
-If you self-host, replace `https://app.rakazo.com` with your Rakazo base URL and keep
+If you self-host, replace `https://app.alma.invalid` with your ALMA base URL and keep
 `/api/mcp`. OAuth requires HTTPS except on HTTP loopback addresses for local development.
 
 Disconnect a signed-in client under **Settings → General → MCP clients**.
@@ -21,7 +21,7 @@ Disconnect a signed-in client under **Settings → General → MCP clients**.
   "mcpServers": {
     "rakazo": {
       "type": "http",
-      "url": "https://app.rakazo.com/api/mcp",
+      "url": "https://app.alma.invalid/api/mcp",
       "headers": { "Authorization": "Bearer <your key>" }
     }
   }

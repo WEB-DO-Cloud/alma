@@ -36,7 +36,7 @@ import { ChatSdkMessagingSurface } from "./chat-sdk-surface.js";
 import type { MessagingMountContext } from "./messaging-platform-descriptor.js";
 import { shutdownCachedMessagingSurfaces } from "./messaging-platform-descriptor.js";
 
-export const PERSONAL_LINQ_PROVIDERS = ["linq", "linq-whatsapp"] as const;
+const PERSONAL_LINQ_PROVIDERS = ["linq", "linq-whatsapp"] as const;
 export type PersonalLinqProvider = (typeof PERSONAL_LINQ_PROVIDERS)[number];
 
 const INSTALLATION_ID_RE = /^[0-9a-f]{32}$/;

@@ -43,7 +43,7 @@ services:
       secrets:
         condition: service_completed_successfully
   computer:
-    image: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
+    image: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/web-do-cloud/alma/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
     pull_policy: missing
     command:
       - "true"
@@ -82,7 +82,7 @@ services:
     volumes:
       - appdata:/data
   supervisor:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging:
       driver: local
@@ -108,7 +108,7 @@ services:
       SUPERVISOR_HOST: 0.0.0.0
       SUPERVISOR_PORT: "7091"
       DOCKER_SOCKET: /var/run/docker.sock
-      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
+      RAKAZO_COMPUTER_IMAGE: ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/web-do-cloud/alma/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-latest}
       RAKAZO_COMPUTER_MEMORY: ${RAKAZO_COMPUTER_MEMORY:-2g}
       RAKAZO_COMPUTER_SWAP: ${RAKAZO_COMPUTER_SWAP:-0}
       RAKAZO_COMPUTER_CPUS: ${RAKAZO_COMPUTER_CPUS:-2}
@@ -163,7 +163,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   migrate:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     working_dir: /app/apps/api
     command:
       - pnpm
@@ -198,7 +198,7 @@ services:
     volumes:
       - secrets-migrate:/run/rakazo-secrets:ro
   api:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging:
       driver: local
@@ -263,6 +263,21 @@ services:
       MAX_ATTACHMENTS_PER_MESSAGE:
       WORKSPACE_SAVE_MAX_GB:
       RAKAZO_UPDATE_RESTART_SUPERVISOR:
+      TICKET_BOARD_ENABLED:
+      ALMA_LABS_OPT_IN:
+      ALMA_INFERENCE_BASE_URL:
+      ALMA_INFERENCE_MODEL:
+      ALMA_INFERENCE_API_KEY:
+      PRIVACY_GATEWAY_URL:
+      PRIVACY_GATEWAY_TOKEN:
+      PRIVACY_GATEWAY_REQUIRED:
+      ALMA_WHATSAPP_LINKED_ENABLED:
+      ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF:
+      ALMA_WHATSAPP_LINKED_APPROVED_PAIRS:
+      ALMA_WHATSAPP_LINKED_GATEWAY_URL:
+      ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN:
+      ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET:
+      BOARD_SUGGESTIONS_ENABLED:
       AUTH_RATE_LIMIT_ENABLED:
       USER_DEVICES_ENABLED:
       RAKAZO_MESSAGE_USER_MAX_CHARS:
@@ -288,7 +303,6 @@ services:
       EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
       RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
       EXPO_ACCESS_TOKEN:
-      PUSH_PREVIEWS_ENABLED:
       APNS_VOIP_KEY_ID:
       APNS_VOIP_TEAM_ID:
       APNS_VOIP_PRIVATE_KEY:
@@ -543,7 +557,6 @@ services:
       WEB_PROVIDER:
       WEB_SEARCH_API_KEY:
       WEB_SEARCH_URL:
-      WEB_SEARCH_COST_USD:
       KEENABLE_API_KEY:
       PARALLEL_API_KEY:
       COMPOSIO_API_KEY:
@@ -620,6 +633,8 @@ services:
       https_proxy: ${https_proxy:-${HTTPS_PROXY:-}}
       no_proxy: ${no_proxy:-${NO_PROXY:-}}
       RAKAZO_PROXY_CONNECT_BY_HOSTNAME_HOSTS:
+      ALMA_USD_DOP_RATE:
+      ALMA_COUNTRY_HEADER:
       INGRESS_UPSTREAM_URL: http://api:${INGRESS_PORT:-3101}
       API_HOST: 0.0.0.0
       API_PORT:
@@ -725,7 +740,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   worker:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging:
       driver: local
@@ -801,6 +816,21 @@ services:
       MAX_ATTACHMENTS_PER_MESSAGE:
       WORKSPACE_SAVE_MAX_GB:
       RAKAZO_UPDATE_RESTART_SUPERVISOR:
+      TICKET_BOARD_ENABLED:
+      ALMA_LABS_OPT_IN:
+      ALMA_INFERENCE_BASE_URL:
+      ALMA_INFERENCE_MODEL:
+      ALMA_INFERENCE_API_KEY:
+      PRIVACY_GATEWAY_URL:
+      PRIVACY_GATEWAY_TOKEN:
+      PRIVACY_GATEWAY_REQUIRED:
+      ALMA_WHATSAPP_LINKED_ENABLED:
+      ALMA_WHATSAPP_LINKED_AUTHORIZATION_REF:
+      ALMA_WHATSAPP_LINKED_APPROVED_PAIRS:
+      ALMA_WHATSAPP_LINKED_GATEWAY_URL:
+      ALMA_WHATSAPP_LINKED_GATEWAY_TOKEN:
+      ALMA_WHATSAPP_LINKED_WEBHOOK_SECRET:
+      BOARD_SUGGESTIONS_ENABLED:
       AUTH_RATE_LIMIT_ENABLED:
       USER_DEVICES_ENABLED:
       RAKAZO_MESSAGE_USER_MAX_CHARS:
@@ -826,7 +856,6 @@ services:
       EMAIL_COPY_DIR: ${EMAIL_COPY_DIR:-/app/email-copy}
       RAKAZO_SECRETS_ALLOW_PRIVATE_HTTP:
       EXPO_ACCESS_TOKEN:
-      PUSH_PREVIEWS_ENABLED:
       APNS_VOIP_KEY_ID:
       APNS_VOIP_TEAM_ID:
       APNS_VOIP_PRIVATE_KEY:
@@ -1081,7 +1110,6 @@ services:
       WEB_PROVIDER:
       WEB_SEARCH_API_KEY:
       WEB_SEARCH_URL:
-      WEB_SEARCH_COST_USD:
       KEENABLE_API_KEY:
       PARALLEL_API_KEY:
       COMPOSIO_API_KEY:
@@ -1183,7 +1211,7 @@ services:
       - /run/rakazo-secrets/start
       - docker-entrypoint.sh
   web:
-    image: ${RAKAZO_IMAGE:-ghcr.io/elie222/rakazo/app}:${RAKAZO_IMAGE_TAG:-latest}
+    image: ${RAKAZO_IMAGE:-ghcr.io/web-do-cloud/alma/app}:${RAKAZO_IMAGE_TAG:-latest}
     restart: unless-stopped
     logging:
       driver: local

@@ -89,6 +89,7 @@ export async function memoryServiceRequest(options: {
   allowNotFound?: boolean;
   accountRefusedStatuses?: ReadonlySet<number>;
   reportStatus?: boolean;
+  fetch?: (url: string, init: RequestInit) => Promise<Response>;
 }): Promise<MemoryServiceResult> {
   const method = options.method ?? "POST";
   const result = await memoryHttpRequest({
@@ -100,10 +101,12 @@ export async function memoryServiceRequest(options: {
     signal: options.signal,
     readJson: options.readJson,
     service: options.service,
-    fetch: (url, init) =>
-      options.config.baseUrl === options.cloudBaseUrl
-        ? (options.config.fetch ?? fetch)(url, init)
-        : fetchLocalService(options.config, url, init),
+    fetch:
+      options.fetch ??
+      ((url, init) =>
+        options.config.baseUrl === options.cloudBaseUrl
+          ? (options.config.fetch ?? fetch)(url, init)
+          : fetchLocalService(options.config, url, init)),
   });
   if (result.ok) return { ok: true, value: result.data };
   if (result.status === undefined) {

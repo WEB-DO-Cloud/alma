@@ -1,14 +1,16 @@
 name: publish-server-image
 
 # Release tags publish the source-addressed image used by in-app updates plus the human-readable
-# semver tags, and advance edge when the release is ahead of it. Scheduled (every 2 hours when
-# main changed) and manual main builds publish sha-<commit> and edge independently of the
-# production rollout. Pull requests build with a read-only token and isolated cache.
+# semver tags, and advance edge when the release is ahead of it. Pushes to main, scheduled
+# builds (every 2 hours when main changed) and manual main builds publish sha-<commit> and
+# edge independently of the production rollout. Pull requests build with a read-only token
+# and isolated cache.
 #
 # Published builds run on Depot when the DEPOT_PROJECT_ID repository variable names a project, and
 # on GitHub's runners otherwise (forks) or when a Depot build fails. Pull requests never use Depot.
 on:
   push:
+    branches: ["main"]
     tags: ["v*"]
   schedule:
     - cron: "37 */2 * * *"
@@ -22,12 +24,11 @@ on:
       - "infra/compose/**"
       - "infra/sandboxes/**"
       - "infra/updater/**"
+      - "infra/whatsapp-linked/**"
       - "patches/**"
       - "**/package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
-      - "!**/*.md"
-      - "!**/*.test.*"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +38,7 @@ env:
   # docker/metadata-action otherwise truncates commit tags to seven collision-prone characters.
   DOCKER_METADATA_SHORT_SHA_LENGTH: 40
 
-# Serialize nightly and manual main snapshots so an older build cannot overtake a newer one.
+# Serialize main, nightly and manual snapshots so an older build cannot overtake a newer one.
 concurrency:
   group: publish-server-image-${{ github.event.pull_request.number || (github.ref == 'refs/heads/main' && 'main') || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -45,8 +46,7 @@ concurrency:
 jobs:
   installer-smoke:
     name: Compose installer smokes
-    if: github.event_name == 'pull_request' && needs.validate-targets.outputs.compose == 'true'
-    needs: [validate-targets]
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -57,91 +57,9 @@ jobs:
           persist-credentials: false
       - run: bash infra/compose/run-smokes.sh
 
-  validate-targets:
-    name: Select images to validate
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      images: ${{ steps.targets.outputs.images }}
-      compose: ${{ steps.targets.outputs.compose }}
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          persist-credentials: false
-          # The merge commit's first parent is the base, so this diff is exactly what the PR adds.
-          fetch-depth: 2
-          filter: blob:none
-          sparse-checkout: .github
-      - id: targets
-        run: |
-          set -euo pipefail
-          app=false
-          updater=false
-          computer=false
-          compose=false
-          while IFS= read -r file; do
-            case "$file" in
-              *.md|*.test.*)
-                ;;
-              .github/workflows/publish-server-image.yml|.github/actions/publish-image/*|.github/actions/build-native-image/*|.github/actions/setup-trivy/*)
-                app=true
-                updater=true
-                computer=true
-                compose=true
-                ;;
-              infra/sandboxes/computer/apt-security.sh)
-                app=true
-                updater=true
-                computer=true
-                ;;
-              infra/sandboxes/computer/*)
-                computer=true
-                ;;
-              infra/updater/package.json)
-                app=true
-                updater=true
-                ;;
-              infra/updater/*)
-                updater=true
-                ;;
-              infra/compose/*)
-                app=true
-                compose=true
-                ;;
-              infra/sandboxes/*)
-                app=true
-                ;;
-              .dockerignore|patches/*|pnpm-lock.yaml|pnpm-workspace.yaml|package.json|packages/contracts/package.json|packages/core/package.json|packages/ui-tokens/package.json|packages/logging/package.json)
-                app=true
-                updater=true
-                ;;
-              */package.json)
-                app=true
-                ;;
-            esac
-          done < <(git -c core.quotePath=false diff --no-renames --name-only HEAD^1 HEAD)
-
-          # Fallback to all images if nothing matched so matrix.include is never empty.
-          if [[ "$app" == false && "$updater" == false && "$computer" == false ]]; then
-            app=true
-            updater=true
-            computer=true
-          fi
-
-          items=()
-          [[ "$app" == true ]] && items+=('{"name":"app","dockerfile":"infra/compose/Dockerfile","context":"."}')
-          [[ "$updater" == true ]] && items+=('{"name":"updater","dockerfile":"infra/updater/Dockerfile","context":"."}')
-          [[ "$computer" == true ]] && items+=('{"name":"computer","dockerfile":"infra/sandboxes/computer/Dockerfile","context":"infra/sandboxes/computer"}')
-          printf 'images=[%s]\n' "$(IFS=,; echo "${items[*]}")" >> "$GITHUB_OUTPUT"
-          printf 'compose=%s\n' "$compose" >> "$GITHUB_OUTPUT"
-
   validate:
     name: Validate ${{ matrix.name }} image
     if: github.event_name == 'pull_request'
-    needs: [validate-targets]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -149,7 +67,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJson(needs.validate-targets.outputs.images) }}
+        include:
+          - name: app
+            dockerfile: infra/compose/Dockerfile
+            context: .
+          - name: updater
+            dockerfile: infra/updater/Dockerfile
+            context: .
+          - name: computer
+            dockerfile: infra/sandboxes/computer/Dockerfile
+            context: infra/sandboxes/computer
+          - name: whatsapp-linked
+            dockerfile: infra/whatsapp-linked/Dockerfile
+            context: .
     steps:
       - id: repo
         # Image names must be lowercase; a repository's owner or name may not be.
@@ -230,7 +160,7 @@ jobs:
             exit 0
           fi
           repo_lower="${REPO,,}"
-          for name in app updater computer; do
+          for name in app updater computer whatsapp-linked; do
             revisions="$(docker buildx imagetools inspect "ghcr.io/${repo_lower}/${name}:edge" \
               --format '{{range .Image}}{{or (index .Config.Labels "org.opencontainers.image.revision") "missing"}}{{println}}{{end}}' 2>/dev/null \
               | tr '[:upper:]' '[:lower:]' | sort -u || true)"
@@ -262,7 +192,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [app, updater, computer]
+        name: [app, updater, computer, whatsapp-linked]
         arch: [amd64, arm64]
         include:
           # Only the updater image contains the Docker CLI; the application image stays unprivileged.
@@ -276,6 +206,9 @@ jobs:
           - name: computer
             dockerfile: infra/sandboxes/computer/Dockerfile
             context: infra/sandboxes/computer
+          - name: whatsapp-linked
+            dockerfile: infra/whatsapp-linked/Dockerfile
+            context: .
           - arch: amd64
             runner: ubuntu-latest
           - arch: arm64
@@ -327,6 +260,7 @@ jobs:
       app: ${{ steps.depot.outputs.app }}
       updater: ${{ steps.depot.outputs.updater }}
       computer: ${{ steps.depot.outputs.computer }}
+      whatsapp-linked: ${{ steps.depot.outputs.whatsapp-linked }}
     concurrency:
       group: publish-image-${{ matrix.name }}
       cancel-in-progress: false
@@ -344,6 +278,9 @@ jobs:
           - name: computer
             dockerfile: infra/sandboxes/computer/Dockerfile
             context: infra/sandboxes/computer
+          - name: whatsapp-linked
+            dockerfile: infra/whatsapp-linked/Dockerfile
+            context: .
     steps:
       - id: repo
         # Image names must be lowercase; a repository's owner or name may not be.
@@ -416,8 +353,6 @@ jobs:
           digests-directory: /tmp/digests
           # Installs made before the repository moved still pull the personal account's packages.
           # Only main and release tags publish there, so only they receive the token.
-          mirror-image: ${{ github.repository == 'rakazobot/rakazo' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && format('ghcr.io/elie222/rakazo/{0}', matrix.name) || '' }}
-          mirror-token: ${{ github.repository == 'rakazobot/rakazo' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.LEGACY_GHCR_TOKEN || '' }}
 
   publish:
     name: Publish ${{ matrix.name }} image
@@ -443,6 +378,7 @@ jobs:
           - name: app
           - name: updater
           - name: computer
+          - name: whatsapp-linked
     steps:
       - id: repo
         # Image names must be lowercase; a repository's owner or name may not be.
@@ -466,5 +402,3 @@ jobs:
           digests-directory: /tmp/digests
           # Installs made before the repository moved still pull the personal account's packages.
           # Only main and release tags publish there, so only they receive the token.
-          mirror-image: ${{ github.repository == 'rakazobot/rakazo' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && format('ghcr.io/elie222/rakazo/{0}', matrix.name) || '' }}
-          mirror-token: ${{ github.repository == 'rakazobot/rakazo' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && secrets.LEGACY_GHCR_TOKEN || '' }}

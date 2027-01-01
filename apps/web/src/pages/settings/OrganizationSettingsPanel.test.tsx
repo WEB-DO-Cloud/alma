@@ -393,46 +393,30 @@ describe("organization members", () => {
     expect(button("Members3")).toBeTruthy();
   });
 
-  it("does not request inventory through a paused Space", async () => {
-    const data = organization(5, "admin");
-    organizations.list.mockResolvedValue({
-      ...data,
-      organizations: data.organizations.map((org) => ({ ...org, pausedSpaceIds: org.spaceIds })),
-    });
+  it("hides managed organization rows and falls back from hidden pages", async () => {
+    organizations.list.mockResolvedValue(organization(2));
     organizations.integrations.mockClear();
-    await render();
-    await act(async () => button("Integrations")!.click());
+    const onPageChange = vi.fn();
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={queryClient}>
+          <QueryUserProvider value="user-a">
+            <SpaceRpcProvider spaceId="space-work">
+              <OrganizationSettingsPanel page="models" onPageChange={onPageChange} />
+            </SpaceRpcProvider>
+          </QueryUserProvider>
+        </QueryClientProvider>,
+      ),
+    );
     await act(flush);
+    expect(button("Policies")).toBeUndefined();
+    expect(button("Models")).toBeUndefined();
+    expect(button("Integrations")).toBeUndefined();
+    expect(button("Members2")).toBeTruthy();
+    expect(button("Shared vault")).toBeTruthy();
+    expect(onPageChange).toHaveBeenCalledWith("main");
     expect(organizations.integrations).not.toHaveBeenCalled();
-    expect(container.textContent).toContain("active Space");
-  });
-
-  it("shows the admin a read-only summary of the selected organization", async () => {
-    organizations.list.mockResolvedValue(organization(5, "admin"));
-    organizations.integrations.mockResolvedValue([
-      { kind: "app", name: "Slack", connectedMembers: 4, shared: 1 },
-      { kind: "mcp", name: null, connectedMembers: 2, shared: 0 },
-      { kind: "app", name: null, connectedMembers: 0, shared: 2 },
-    ]);
-    await render();
-    await act(async () => button("Integrations")!.click());
-    await act(flush);
-    expect(organizations.integrations).toHaveBeenCalledWith("space-work");
-    expect(container.textContent).toContain("Slack");
-    expect(container.querySelectorAll("li button")).toHaveLength(0);
-
-    organizations.list.mockResolvedValue(organization(5, "member"));
-    await act(async () => {
-      await queryClient.invalidateQueries();
-    });
-    await act(flush);
-    expect(container.textContent).not.toContain("Slack");
-    organizations.list.mockResolvedValue(organization(5, "admin"));
-    await act(async () => {
-      await queryClient.invalidateQueries();
-    });
-    await act(flush);
-    expect(button("Integrations")).toBeTruthy();
+    expect(container.querySelector('[data-testid="organization-settings"]')).not.toBeNull();
   });
 
   it("lists members, invites by email and copies the link when no email went out", async () => {
@@ -538,6 +522,7 @@ it("reads and revokes shared logins through the displayed organization's Space",
         botIds: [],
       },
     ],
+    credentials: [],
   });
   const client = new QueryClient();
   await act(async () =>

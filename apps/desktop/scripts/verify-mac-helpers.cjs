@@ -3,7 +3,11 @@ const { existsSync } = require("node:fs");
 const path = require("node:path");
 
 // Check the actual app, including local packages built outside the release workflow.
-module.exports = async ({ electronPlatformName, appOutDir, packager }) => {
+module.exports = async ({ electronPlatformName, appOutDir, packager, arch }) => {
+  if (electronPlatformName === "linux" && arch === require("electron-builder").Arch.x64) {
+    require("./package-linux-koffi.cjs")(appOutDir);
+    return;
+  }
   if (electronPlatformName !== "darwin") return;
   const name = packager.appInfo.productFilename;
   const contents = path.join(appOutDir, `${name}.app`, "Contents");

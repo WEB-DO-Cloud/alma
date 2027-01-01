@@ -228,10 +228,10 @@ it("connects a model once when Continue is clicked again while the first connect
   await act(async () => button("Continue").click());
   await act(async () => button("Continue").click());
   expect(rpc.models.connect).toHaveBeenCalledOnce();
-  expect(button("Try with Rakazo credits")).toBeUndefined();
+  expect(button("Try with ALMA credits")).toBeUndefined();
   await act(async () => connect.reject(new Error("Key refused")));
   vi.mocked(rpc.onboarding.firstBot).mockReturnValueOnce(deferred<{ botId: string }>().promise);
-  await act(async () => button("Try with Rakazo credits").click());
+  await act(async () => button("Try with ALMA credits").click());
   expect(vi.mocked(rpc.analytics.starterCreditRecovery).mock.calls).toEqual([
     [{ step: "shown", surface: "web" }],
     [{ step: "clicked", attempt: 2 }],
@@ -267,37 +267,65 @@ it("offers a retry when the model list fails to load", async () => {
   expect(button("Try again")).toBeUndefined();
 });
 
-it("uses starter credits without switching plans or opening checkout", async () => {
-  vi.clearAllMocks();
-  vi.mocked(rpc.onboarding.firstBot).mockReturnValueOnce(deferred<{ botId: string }>().promise);
-  const root = mountRoot();
-  await act(async () =>
-    root.render(
-      <MemoryRouter initialEntries={["/onboarding"]}>
-        <Routes>
-          <Route path="/onboarding/:step?" element={<OnboardingPage />} />
-        </Routes>
-      </MemoryRouter>,
-    ),
-  );
-  await act(async () =>
-    account.resolve({
-      needsModel: false,
-      starterCredits: true,
-      needsSignupSurvey: false,
-      billingEnabled: true,
-    }),
-  );
-  for (const label of ["Rakazo credits", "Continue"])
+it.each([false, true])(
+  "uses starter credits without switching plans or opening checkout",
+  async (classicModelPicker) => {
+    vi.clearAllMocks();
+    vi.mocked(rpc.onboarding.firstBot).mockReturnValueOnce(deferred<{ botId: string }>().promise);
+    const root = mountRoot();
     await act(async () =>
-      [...document.querySelectorAll("button")]
-        .find((button) => button.textContent === label)!
-        .click(),
+      root.render(
+        <MemoryRouter initialEntries={["/onboarding"]}>
+          <Routes>
+            <Route path="/onboarding/:step?" element={<OnboardingPage />} />
+          </Routes>
+        </MemoryRouter>,
+      ),
     );
-  expect(rpc.onboarding.firstBot).toHaveBeenCalledOnce();
-  expect(rpc.billing.selectFunding).not.toHaveBeenCalled();
-  expect(rpc.billing.purchaseCredits).not.toHaveBeenCalled();
-});
+    await act(async () =>
+      account.resolve({
+        needsModel: false,
+        starterCredits: true,
+        needsSignupSurvey: false,
+        billingEnabled: true,
+      }),
+    );
+    for (const label of ["ALMA credits", "Continue"])
+      await act(async () =>
+        [...document.querySelectorAll("button")]
+          .find((button) => button.textContent === label)!
+          .click(),
+      );
+    await act(async () =>
+      account.resolve({
+        needsModel: false,
+        starterCredits: true,
+        classicModelPicker,
+        needsSignupSurvey: false,
+        billingEnabled: true,
+      }),
+    );
+    if (classicModelPicker) {
+      await act(async () =>
+        document.querySelector<HTMLElement>('[aria-label="Provider"]')!.click(),
+      );
+      await act(async () =>
+        [...document.querySelectorAll<HTMLElement>('[role="option"]')]
+          .find((option) => option.textContent === "ALMA credits")!
+          .click(),
+      );
+    }
+    for (const label of classicModelPicker ? ["Continue"] : ["ALMA credits", "Continue"])
+      await act(async () =>
+        [...document.querySelectorAll("button")]
+          .find((button) => button.textContent === label)!
+          .click(),
+      );
+    expect(rpc.onboarding.firstBot).toHaveBeenCalledOnce();
+    expect(rpc.billing.selectFunding).not.toHaveBeenCalled();
+    expect(rpc.billing.purchaseCredits).not.toHaveBeenCalled();
+  },
+);
 
 it.each([
   [0, 0],
@@ -332,7 +360,7 @@ it.each([
   );
   await act(async () =>
     [...document.querySelectorAll("button")]
-      .find((button) => button.textContent === "Rakazo credits")!
+      .find((button) => button.textContent === "ALMA credits")!
       .click(),
   );
   expect(Boolean(document.querySelector('[aria-label="Monthly plan"]'))).toBe(!balance);

@@ -53,13 +53,13 @@ function fixture(
 }
 
 describe("ensureFirstBot", () => {
-  it("creates and greets a private Rakazo in a Space that never held a chat", async () => {
+  it("creates and greets a private Chief in a Space that never held a chat", async () => {
     const { deps, run } = fixture();
     await expect(run()).resolves.toEqual({ botId: "chief-new" });
     expect(deps.createBot).toHaveBeenCalledWith(
       actor,
       expect.objectContaining({
-        name: "Rakazo",
+        name: "Chief",
         dailyCheckIns: false,
         color: "#FF781C",
         conversationMode: "private",

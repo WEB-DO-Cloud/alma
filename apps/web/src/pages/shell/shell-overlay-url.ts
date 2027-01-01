@@ -67,8 +67,7 @@ export function readShellOverlay(params: URLSearchParams): ShellOverlay {
     };
   }
   if (params.has("integrations")) return { kind: "integrations" };
-  if (params.has("skills")) return { kind: "skills" };
-  if (params.has("templates")) return { kind: "templates" };
+  if (params.has("skills") || params.has("templates")) return null;
   if (params.has("import")) return { kind: "import" };
   if (params.has("mcp")) {
     const serverId = params.get("mcp");

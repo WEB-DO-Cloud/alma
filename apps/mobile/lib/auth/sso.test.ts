@@ -80,7 +80,7 @@ beforeEach(() => {
     .mockImplementation(fakeServer as typeof fetchMobileJson);
   vi.mocked(openInAppAuthSession).mockResolvedValue({
     type: "success",
-    url: "rakazo://sign-in?code=one-time-code",
+    url: "alma://sign-in?code=one-time-code",
   });
 });
 afterEach(() => vi.restoreAllMocks());
@@ -99,9 +99,9 @@ it("uses the Expo proxy, exchanges the returned code, and saves the existing ses
   expect(vi.mocked(fetchMobileJson).mock.calls[1]?.[1]?.headers).toMatchObject({
     "x-rakazo-signup-surface": "ios",
   });
-  expect(socialBody().callbackURL).toBe("rakazo://sign-in?challenge=app-challenge");
+  expect(socialBody().callbackURL).toBe("alma://sign-in?challenge=app-challenge");
   const [url, callback] = vi.mocked(openInAppAuthSession).mock.calls[0]!;
-  expect(callback).toBe("rakazo://sign-in");
+  expect(callback).toBe("alma://sign-in");
   expect(new URL(url).pathname).toBe("/api/auth/expo-authorization-proxy");
   expect(new URL(url).searchParams.get("oauthState")).toBe("encrypted-state");
   expect(replaceSessionTokenIfCurrent).toHaveBeenCalledWith(1, "new-session");
@@ -109,8 +109,8 @@ it("uses the Expo proxy, exchanges the returned code, and saves the existing ses
 });
 it("ignores a session cookie or someone else's code on the return, since any app can send it", async () => {
   for (const url of [
-    `rakazo://sign-in?cookie=${sessionCookie}`,
-    "rakazo://sign-in?code=someone-elses-code",
+    `alma://sign-in?cookie=${sessionCookie}`,
+    "alma://sign-in?code=someone-elses-code",
   ]) {
     vi.mocked(openInAppAuthSession).mockResolvedValue({ type: "success", url });
     await expect(continueWithSso()).rejects.toThrow();
@@ -125,8 +125,8 @@ it("does not store a session on cancel", async () => {
 });
 it.each([
   "https://attacker.example.test/?code=one-time-code",
-  "rakazo://sign-in?error=account_not_linked",
-  "rakazo://sign-in",
+  "alma://sign-in?error=account_not_linked",
+  "alma://sign-in",
 ])("rejects invalid callbacks", async (url) => {
   vi.mocked(openInAppAuthSession).mockResolvedValue({ type: "success", url });
   await expect(continueWithSso()).rejects.toThrow();
@@ -171,7 +171,7 @@ it("reports missing code and exchange failures to mobile monitoring without repo
 it("says when the server refused a deactivated account", async () => {
   vi.mocked(openInAppAuthSession).mockResolvedValue({
     type: "success",
-    url: "rakazo://sign-in?error=ACCOUNT_DEACTIVATED",
+    url: "alma://sign-in?error=ACCOUNT_DEACTIVATED",
   });
   await expect(continueWithSso()).rejects.toThrow("This account is deactivated");
   expect(replaceSessionTokenIfCurrent).not.toHaveBeenCalled();
@@ -181,7 +181,7 @@ it.each(["server", "session"])("drops results when the %s changes", async (chang
     if (changed === "server")
       vi.mocked(currentApiBase).mockReturnValue("https://other.example.test");
     else vi.mocked(currentSessionGeneration).mockReturnValue(2);
-    return { type: "success", url: "rakazo://sign-in?code=one-time-code" };
+    return { type: "success", url: "alma://sign-in?code=one-time-code" };
   });
   await expect(continueWithSso()).rejects.toThrow();
   expect(fetchMobileJson).toHaveBeenCalledTimes(2);
@@ -192,7 +192,7 @@ it("requires reauthentication to return the same account", async () => {
   sessionUsers = ["user-1", "other-user"];
   vi.mocked(openInAppAuthSession).mockResolvedValue({
     type: "success",
-    url: "rakazo://account?code=one-time-code",
+    url: "alma://account?code=one-time-code",
   });
   await expect(continueWithSso("reauthenticate")).rejects.toThrow();
   expect(authHeaders).toHaveBeenCalled();
@@ -201,7 +201,7 @@ it("requires reauthentication to return the same account", async () => {
 it("keeps unsent messages when reauthentication returns the same account", async () => {
   vi.mocked(openInAppAuthSession).mockResolvedValue({
     type: "success",
-    url: "rakazo://account?code=one-time-code",
+    url: "alma://account?code=one-time-code",
   });
   await expect(continueWithSso("reauthenticate")).resolves.toBe(true);
   // Like a password change: the queue and its cache namespace move to the new token.
@@ -212,7 +212,7 @@ it("keeps unsent messages when reauthentication returns the same account", async
 it("moves unsent messages from the token the reauthentication request carried", async () => {
   vi.mocked(openInAppAuthSession).mockResolvedValue({
     type: "success",
-    url: "rakazo://account?code=one-time-code",
+    url: "alma://account?code=one-time-code",
   });
   // A second read of the session store fails and reads as no session.
   vi.mocked(loadSessionToken).mockResolvedValueOnce("");
@@ -220,7 +220,7 @@ it("moves unsent messages from the token the reauthentication request carried", 
   expect(rotateSessionTokenIfCurrent).toHaveBeenCalledWith(1, "old-session", "new-session");
 });
 it("starts authenticated linking without replacing the session", async () => {
-  vi.mocked(openInAppAuthSession).mockResolvedValue({ type: "success", url: "rakazo://account" });
+  vi.mocked(openInAppAuthSession).mockResolvedValue({ type: "success", url: "alma://account" });
   await expect(continueWithSso("link")).resolves.toBe(true);
   const link = vi
     .mocked(fetchMobileJson)
@@ -259,4 +259,19 @@ it("maps a malformed oauth_state cookie to a friendly error instead of URIError"
   };
   await expect(continueWithSso()).rejects.toThrow("Could not continue");
   expect(openInAppAuthSession).not.toHaveBeenCalled();
+});
+
+it.each([
+  "alma://sign-in",
+  "alma://other@sign-in",
+  "alma://sign-in/extra",
+  "alma://sign-in.invalid",
+  "ALMA://sign-in",
+])("rejects a noncanonical return %s", async (target) => {
+  vi.mocked(openInAppAuthSession).mockResolvedValue({
+    type: "success",
+    url: target + "?cookie=fixture",
+  });
+  await expect(continueWithSso()).rejects.toThrow();
+  expect(replaceSessionTokenIfCurrent).not.toHaveBeenCalled();
 });

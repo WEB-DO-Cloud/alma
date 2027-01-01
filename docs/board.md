@@ -7,12 +7,10 @@
 Lists lets you and your bots keep structured records—such as trackers, inventories, contacts, or
 plans—and view or update them in one place.
 
-- **On web and desktop**, **Lists** is in the navigation rail once you have a list. Change that with
-  **Lists in sidebar** in **Settings → General**. In a narrow window or a phone browser, where there
-  is no rail, go to `/app/collections`. Show a list as a **Table**, **Board**, **Calendar** or
-  **List**.
-- **In the iOS and Android apps**, open **Lists** from your account screen, or from the apps menu once
-  you have a list.
+- **On web and desktop**, **Lists** is in the navigation rail. In a narrow window or a phone browser,
+  where there is no rail, go to `/app/collections`. Show a list as a **Table**, **Board**, **Calendar**
+  or **List**.
+- **In the iOS and Android apps**, open **Lists** from your account screen, or from the apps menu.
 
 To start one, select **New list** or ask a bot.
 

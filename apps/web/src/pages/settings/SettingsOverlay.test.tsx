@@ -254,10 +254,10 @@ it("reports a section picked in the nav so the shell can keep it in the URL", as
   const onSectionChange = vi.fn();
   const { container, cleanup } = await render({ onSectionChange });
   try {
-    const usage = container.querySelector<HTMLButtonElement>('[data-testid="settings-nav-usage"]');
-    if (!usage) throw new Error("Missing Usage nav item");
-    await act(async () => usage.click());
-    expect(onSectionChange).toHaveBeenCalledWith("usage");
+    const vault = container.querySelector<HTMLButtonElement>('[data-testid="settings-nav-vault"]');
+    if (!vault) throw new Error("Missing Vault nav item");
+    await act(async () => vault.click());
+    expect(onSectionChange).toHaveBeenCalledWith("vault");
   } finally {
     await cleanup();
   }
@@ -279,21 +279,26 @@ it("opens a linked billing section once billing turns out to be on", async () =>
   }
 });
 
-it("edits the account's models, voice, confirmations, and vault", async () => {
+it("edits the account's vault, and keeps models, voice, approvals and usage hidden", async () => {
   scopes.length = 0;
   const props = { space: acme, spaces };
   const { container, rerender, cleanup } = await render({ ...props, section: "models" });
   try {
-    for (const section of ["models", "voice", "confirmations", "vault"] as const) {
+    expect(
+      container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section"),
+    ).toBe("general");
+    for (const section of ["voice", "confirmations", "usage", "vault"] as const) {
       await rerender({ ...props, section });
     }
     const vaultNav = container.querySelector('[data-testid="settings-nav-vault"]');
     expect(vaultNav?.textContent).toBe("Vault");
     expect(vaultNav?.getAttribute("aria-current")).toBe("page");
     expect(container.querySelector("h2")?.textContent).toBe("Vault");
-    expect(new Set(scopes)).toEqual(
-      new Set(["models:account", "voice:account", "confirmations:account", "vault:account"]),
-    );
+    expect(container.querySelector('[data-testid="settings-nav-models"]')).toBeNull();
+    expect(container.querySelector('[data-testid="settings-nav-voice"]')).toBeNull();
+    expect(container.querySelector('[data-testid="settings-nav-confirmations"]')).toBeNull();
+    expect(container.querySelector('[data-testid="settings-nav-usage"]')).toBeNull();
+    expect(new Set(scopes)).toEqual(new Set(["vault:account"]));
   } finally {
     await cleanup();
   }
@@ -301,9 +306,11 @@ it("edits the account's models, voice, confirmations, and vault", async () => {
 
 it("reads account settings without naming the Space the app is showing", async () => {
   providerConfig.mockReset();
-  const { cleanup } = await render({ space: spaces[1], spaces, section: "memory" });
+  const { container, cleanup } = await render({ space: spaces[1], spaces, section: "memory" });
   try {
-    expect(providerConfig).toHaveBeenCalledWith(null);
+    expect(
+      container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section"),
+    ).toBe("general");
     expect(providerConfig).not.toHaveBeenCalledWith(spaces[1]!.id);
   } finally {
     await cleanup();
@@ -348,7 +355,7 @@ it("offers Wallet only when the deployment has a wallet provider", async () => {
   }
 });
 
-it("hides Labs when the deployment turns every feature on", async () => {
+it("hides Labs navigation independently of feature flags", async () => {
   const { container, rerender, cleanup } = await render({ section: "labs", labsAvailable: [] });
   const shown = () =>
     container.querySelector("[data-settings-section]")?.getAttribute("data-settings-section");
@@ -356,7 +363,7 @@ it("hides Labs when the deployment turns every feature on", async () => {
     expect(container.querySelector('[data-testid="settings-nav-labs"]')).toBeNull();
     expect(shown()).toBe("general");
     await rerender({ section: "labs", labsAvailable: ["calendar"] });
-    expect(container.querySelector('[data-testid="settings-nav-labs"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="settings-nav-labs"]')).toBeNull();
     expect(shown()).toBe("labs");
   } finally {
     await cleanup();
@@ -372,9 +379,11 @@ it("says what a page is for only where its name does not", async () => {
   }
   const voice = await render({ section: "voice" });
   try {
-    expect(voice.container.querySelector("h2 + p")?.textContent).toBe(
-      "Calls, dictation, and replies read aloud.",
-    );
+    expect(
+      voice.container
+        .querySelector("[data-settings-section]")
+        ?.getAttribute("data-settings-section"),
+    ).toBe("general");
   } finally {
     await voice.cleanup();
   }
@@ -479,9 +488,9 @@ it("finds a desktop shortcut from a different section and clears search on selec
   }
 });
 
-it("moves focus to the matching setting after its page mounts", async () => {
+it("does not expose hidden sections through search", async () => {
   const onSectionChange = vi.fn();
-  const { container, rerender, cleanup } = await render({ section: "general", onSectionChange });
+  const { container, cleanup } = await render({ section: "general", onSectionChange });
   try {
     const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
     await act(async () => {
@@ -491,12 +500,8 @@ it("moves focus to the matching setting after its page mounts", async () => {
       );
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await act(async () => container.querySelector<HTMLButtonElement>("nav button")!.click());
-    expect(onSectionChange).toHaveBeenCalledWith("labs");
-    await rerender({ section: "labs" });
-    const toggle = container.querySelector('[data-testid="lab-calendar-toggle"]');
-    expect(toggle).not.toBeNull();
-    expect(document.activeElement).toBe(toggle);
+    expect(container.querySelector("nav button")).toBeNull();
+    expect(onSectionChange).not.toHaveBeenCalled();
   } finally {
     await cleanup();
   }

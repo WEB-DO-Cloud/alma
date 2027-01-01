@@ -163,6 +163,28 @@ describe("buildApprovalAskBlock", () => {
     expect(block).toHaveProperty("detail", expect.not.stringContaining("private-name"));
   });
 
+  it("offers an editable WhatsApp draft with Send and Discard", () => {
+    expect(
+      buildApprovalAskBlock(
+        "effect",
+        "send_whatsapp",
+        { to: "+15551234567", text: "Hi there" },
+        [],
+        { allowOutgoingDraft: true, onceOnly: true },
+      ),
+    ).toMatchObject({
+      outgoingDraft: {
+        source: "WhatsApp",
+        keys: { to: "to", body: "text" },
+        values: { kind: "message", to: "+15551234567", body: "Hi there" },
+      },
+      actions: [
+        { id: "allow", label: "Send" },
+        { id: "deny", label: "Discard" },
+      ],
+    });
+  });
+
   it("offers editable draft for built-in send_email with new recipients and respects once-only policy", () => {
     const emailPreview = {
       blocked: ["copy@example.test"],

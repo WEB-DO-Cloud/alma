@@ -17,7 +17,6 @@ import { RunErrorSheetContainer } from "./run-error-sheet-container";
 
 /** Saved provider diagnostics do not identify the credential owner. */
 export function useRunError(details: string | null, includeReset = true) {
-  const { t } = useLingui();
   const dateLocale = useDateLocale();
   const [clockVersion, refreshClock] = useReducer((version: number) => version + 1, 0);
   const error = details
@@ -26,10 +25,7 @@ export function useRunError(details: string | null, includeReset = true) {
         (message, values) => {
           if (!includeReset && message === "{summary} Resets {date}.")
             return String(values?.summary ?? "");
-          if (message === "Your OpenRouter") return "OpenRouter";
-          if (message === "Your OpenAI") return "OpenAI";
-          if (message === "Your Anthropic") return "Anthropic";
-          if (message === "Your model provider") return t`Model provider`;
+          if (message === "ALMAv1.0") return "ALMAv1.0";
           return translateRunError(message, values);
         },
         dateLocale,

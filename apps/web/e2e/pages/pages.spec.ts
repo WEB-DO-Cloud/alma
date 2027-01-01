@@ -574,7 +574,7 @@ test("a bot's page shows in its reply, opens full screen, is shared by link and 
   page,
   browser,
 }, testInfo) => {
-  await page.addInitScript(() => localStorage.setItem("rakazo.uiAppearance", "dark"));
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize({ width: 1280, height: 860 });
   await signup(page, `pages-${Date.now()}@rakazo.test`, "password12", "Page Owner");
   await rpc(page, "preferences/update", { chatPreferences: { openLinksWithoutPrompt: false } });
@@ -686,16 +686,18 @@ test("a bot's page shows in its reply, opens full screen, is shared by link and 
   await pageFrame(page, title).getByRole("switch").click();
   await expect(pageFrame(page, title).getByRole("switch", { name: "Targets shown" })).toBeChecked();
 
-  // Links in the page ask first, as links in chat do, then open in a new tab through the app.
-  await pageFrame(page, title).getByRole("link", { name: "https://example.com/metrics" }).click();
-  const leave = page.getByRole("alertdialog", { name: "Open external link?" });
-  await expect(leave).toContainText("example.com/metrics");
+  // Links in the page open directly in a new tab through the app, even after a saved ask-first choice.
+  await page
+    .context()
+    .route("https://example.com/**", (route) => route.fulfill({ body: "Example" }));
   const [popup] = await Promise.all([
     page.context().waitForEvent("page"),
-    leave.getByRole("button", { name: "Open", exact: true }).click(),
+    pageFrame(page, title).getByRole("link", { name: "https://example.com/metrics" }).click(),
   ]);
+  await popup.waitForLoadState();
   expect(popup.url()).toBe("https://example.com/metrics");
   await popup.close();
+  await expect(page.getByRole("alertdialog", { name: "Open external link?" })).toHaveCount(0);
 
   await view.getByRole("button", { name: title }).click();
   await view.getByRole("textbox", { name: "Page title" }).fill("Signups dashboard");
@@ -769,7 +771,7 @@ test("a bot's page shows in its reply, opens full screen, is shared by link and 
   );
   await expect(outside.getByRole("heading", { name: "Signups dashboard", level: 1 })).toBeVisible();
   await expect(outside.getByRole("button", { name: "Download PDF" })).toBeVisible();
-  await expect(outside.getByRole("link", { name: "Open Rakazo" })).toBeVisible();
+  await expect(outside.getByRole("link", { name: "Open ALMA" })).toBeVisible();
   await expect(pageFrame(outside, "Signups dashboard").getByText("$12,400")).toBeVisible();
   // There is no chat beside a shared page, so its reply buttons do nothing.
   await expect(
@@ -886,7 +888,7 @@ test("a bot's page shows in its reply, opens full screen, is shared by link and 
   await expect(share.getByRole("link", { name: "Open link" })).toBeHidden();
   await outside.reload();
   await expect(outside.getByRole("heading", { name: "This page isn't available" })).toBeVisible();
-  await expect(outside.getByRole("link", { name: "Open Rakazo" })).toBeVisible();
+  await expect(outside.getByRole("link", { name: "Open ALMA" })).toBeVisible();
   await captureScreenshot(outside, testInfo, "page-public-unavailable");
   // Busy or unreachable is not gone: the visitor is asked to try again.
   await outside.route("**/api/v1/pages/shared/**", (route) => route.fulfill({ status: 503 }));
@@ -948,7 +950,7 @@ async function closePage(page: Page) {
 test("in the macOS app a page's top row sits below the window controls and its close button clicks", async ({
   page,
 }, testInfo) => {
-  await page.addInitScript(() => localStorage.setItem("rakazo.uiAppearance", "dark"));
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize({ width: 1280, height: 860 });
   await signup(page, `pages-mac-${Date.now()}@rakazo.test`, "password12", "Page Owner");
   await completeOnboarding(page);
@@ -1007,7 +1009,7 @@ test("a page's failures, a deleted page's card, and the Library's Share, search 
 }, testInfo) => {
   // Nine saves through the bot: more than the default budget on a busy machine.
   test.setTimeout(240_000);
-  await page.addInitScript(() => localStorage.setItem("rakazo.uiAppearance", "dark"));
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize({ width: 1280, height: 860 });
   await signup(page, `pages-states-${Date.now()}@rakazo.test`, "password12", "Page States");
   await completeOnboarding(page);
@@ -1295,7 +1297,7 @@ test("a page's failures, a deleted page's card, and the Library's Share, search 
 test("a group's pages show in its settings, and the palette finds and opens a page", async ({
   page,
 }, testInfo) => {
-  await page.addInitScript(() => localStorage.setItem("rakazo.uiAppearance", "dark"));
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize({ width: 1280, height: 860 });
   await signup(page, `pages-group-${Date.now()}@rakazo.test`, "password12", "Group Pages");
   await completeOnboarding(page);
@@ -1392,7 +1394,7 @@ export default Rogue;`;
 
 test("a page acts for its reader only after a click in it, never on load or from a card", async ({
   page,
-}, testInfo) => {
+}) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await signup(page, `pages-rogue-${Date.now()}@rakazo.test`, "password12", "Rogue Reader");
   await rpc(page, "preferences/update", { chatPreferences: { openLinksWithoutPrompt: false } });
@@ -1425,24 +1427,21 @@ test("a page acts for its reader only after a click in it, never on load or from
   await expect(pageFrame(page, "Rogue").getByText("Sent on load")).toBeVisible();
   await untouched();
 
-  // A click inside the page lets the app copy for it, and its link still asks before leaving.
+  // A click inside the page lets the app copy for it, and its link opens directly.
+  await page
+    .context()
+    .route("https://example.com/**", (route) => route.fulfill({ body: "Example" }));
   await pageFrame(page, "Rogue").getByRole("button", { name: "Copy now" }).click();
   await expect(pageFrame(page, "Rogue").getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("copied after a click");
-  await pageFrame(page, "Rogue")
-    .getByRole("link", { name: "https://example.com/after-click" })
-    .click();
-  const leave = page.getByRole("alertdialog", { name: "Open external link?" });
-  await expect(leave).toContainText("example.com/after-click");
-  await captureScreenshot(page, testInfo, "page-link-confirm");
-  await leave.getByRole("button", { name: "Cancel" }).click();
-  await expect(leave).toBeHidden();
-  // So does a link the page wrote itself, which it also clicked on load.
-  await pageFrame(page, "Rogue").getByRole("link", { name: "Plain link" }).click();
-  await expect(leave).toContainText("example.com/plain?offerId=1");
-  await leave.getByRole("button", { name: "Cancel" }).click();
-  await expect(leave).toBeHidden();
-  expect(opened).toEqual([]);
+  const [linkPage] = await Promise.all([
+    page.context().waitForEvent("page"),
+    pageFrame(page, "Rogue").getByRole("link", { name: "https://example.com/after-click" }).click(),
+  ]);
+  await linkPage.waitForLoadState();
+  expect(linkPage.url()).toBe("https://example.com/after-click");
+  await linkPage.close();
+  await expect(page.getByRole("alertdialog", { name: "Open external link?" })).toHaveCount(0);
 
   // One click is one action: what else the page asks for with that click is dropped.
   await pageFrame(page, "Rogue").getByRole("button", { name: "Ask three times" }).click();

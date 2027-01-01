@@ -4,7 +4,6 @@ import type { SpaceBot, SpaceGroup } from "@rakazo/contracts";
 import { enabledWorkspaceApps } from "@rakazo/contracts";
 import { accountDisplay, chatSnoozed } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
-import { useQuery } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import { Redirect, useGlobalSearchParams, useIsFocused, usePathname, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -97,7 +96,6 @@ import {
   loadActivityMode,
   saveActivityMode,
 } from "../lib/preferences/activity-mode";
-import { queryClient, rpcQuery } from "../lib/query/query";
 import {
   openInboxChat,
   organizationSwitchEpoch,
@@ -636,14 +634,9 @@ function Home({
     [runCreateAction],
   );
 
-  const collectionsQuery = useQuery(
-    { ...rpcQuery("collections/list", {}), enabled: hasSession && ready },
-    queryClient,
-  );
-  const hasCollections = (collectionsQuery.data?.length ?? 0) > 0;
   const workspaceApps = useMemo(
-    () => enabledWorkspaceApps(me?.labs, { showCollections: hasCollections }),
-    [me?.labs, hasCollections],
+    () => enabledWorkspaceApps(me?.labs, { showCollections: true }),
+    [me?.labs],
   );
   useInboxHeader({
     nativeHeader,

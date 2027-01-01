@@ -10,7 +10,7 @@ import {
 
 const DENSITY_KEY = "rakazo.botsSidebarDensity";
 
-test("compact bot sidebar hides previews and preserves roster status accessibly", async ({
+test("the sidebar stays compact, ignoring a saved density, and the controls are hidden", async ({
   page,
 }, testInfo) => {
   const stamp = Date.now();
@@ -31,78 +31,34 @@ test("compact bot sidebar hides previews and preserves roster status accessibly"
   await rpc(page, "threads/send", { botId: previewBot.id, text: preview });
   await rpc(page, "threads/stop", { botId: previewBot.id });
   await rpc(page, "threads/markUnread", { botId: previewBot.id });
+  await page.evaluate((key) => localStorage.setItem(key, "comfortable"), DENSITY_KEY);
   await page.reload();
 
   const sidebar = page.getByTestId("bots-sidebar");
   const selectedRow = page.locator(`[data-roster-bot-id="${selectedBotId}"]`);
   const previewRow = page.locator(`[data-roster-bot-id="${previewBot.id}"]`);
-  await expect(sidebar).toHaveAttribute("data-bots-sidebar-density", "comfortable");
-  await expect(selectedRow).toHaveAttribute("aria-current", "page");
-  await expect(previewRow).toContainText(preview);
-  await expect(previewRow.locator("[data-roster-bot-name]")).toHaveText("Compact Sample");
-  await page.mouse.move(1, 1);
-  await captureScreenshot(page, testInfo, "sidebar-density-comfortable");
-  // Previews stay on one line and end in an ellipsis instead of wrapping.
-  await expect(previewRow.locator("[data-roster-preview]")).toHaveCSS("white-space", "nowrap");
-  await expect(previewRow.locator("[data-roster-preview]")).toHaveCSS("text-overflow", "ellipsis");
-  await expect(previewRow).toHaveAttribute("data-roster-unread", "true");
-  await expect(previewRow).toHaveAccessibleName(/Compact Sample.*unread/i);
-  // The unread dot is the one blue in the sidebar, not ink.
-  await expect(previewRow.locator("[data-roster-unread-dot]")).toHaveCSS(
-    "background-color",
-    "rgb(11, 109, 211)",
-  );
-  // Times are tertiary text; a hovered row takes the light hover fill, lighter than selection.
-  await expect(previewRow.locator("[data-roster-time]")).toHaveCSS(
-    "color",
-    "rgba(28, 28, 28, 0.56)",
-  );
-  await previewRow.hover();
-  await expect(previewRow).toHaveCSS("background-color", "rgba(28, 28, 28, 0.06)");
-  await expect(selectedRow).toHaveCSS("background-color", "rgba(28, 28, 28, 0.08)");
-  // Once read, the preview is secondary text.
-  await rpc(page, "threads/markRead", { botId: previewBot.id });
-  await page.reload();
-  await expect(previewRow).not.toHaveAttribute("data-roster-unread", "true");
-  await expect(previewRow.locator("[data-roster-preview]")).toHaveCSS(
-    "color",
-    "rgba(28, 28, 28, 0.68)",
-  );
-  await rpc(page, "threads/markUnread", { botId: previewBot.id });
-  await page.reload();
-  await expect(previewRow).toHaveAttribute("data-roster-unread", "true");
-  await previewRow.scrollIntoViewIfNeeded();
-  const comfortableHeight = await previewRow.evaluate(
-    (element) => element.getBoundingClientRect().height,
-  );
-
-  const settings = await openUserSettings(page);
-  const compact = settings.getByTestId("bots-sidebar-density-compact");
-  await compact.scrollIntoViewIfNeeded();
-  await compact.click();
-  await expect(compact).toHaveAttribute("aria-pressed", "true");
-  await expect
-    .poll(() => page.evaluate((key) => window.localStorage.getItem(key), DENSITY_KEY))
-    .toBe("compact");
-  await settings.getByRole("button", { name: "Close user settings" }).click();
-
   await expect(sidebar).toHaveAttribute("data-bots-sidebar-density", "compact");
+  await expect(page.locator("html")).toHaveAttribute("data-bots-sidebar-density", "compact");
+  await expect(selectedRow).toHaveAttribute("aria-current", "page");
   await expect(previewRow).not.toContainText(preview);
-  await expect(previewRow).not.toContainText("Field notes");
   await expect(previewRow.locator("[data-roster-preview]")).toHaveCount(0);
+  await expect(previewRow.locator("[data-roster-bot-name]")).toHaveText("Compact Sample");
   await expect(previewRow).toHaveAttribute("data-roster-unread", "true");
   await expect(previewRow).toHaveAccessibleName(/Compact Sample.*unread/i);
   const compactHeight = await previewRow.evaluate(
     (element) => element.getBoundingClientRect().height,
   );
-  expect(compactHeight).toBeLessThan(comfortableHeight);
   expect(compactHeight).toBeGreaterThanOrEqual(44);
   await captureScreenshot(page, testInfo, "sidebar-density-compact-unread");
 
-  await page.reload();
-  await expect(sidebar).toHaveAttribute("data-bots-sidebar-density", "compact");
-  await expect(previewRow).not.toContainText(preview);
-  await expect(previewRow).toHaveAttribute("data-roster-unread", "true");
+  const settings = await openUserSettings(page);
+  await expect(settings.getByTestId("bots-sidebar-density-select")).toHaveCount(0);
+  await expect(settings.getByText("Sidebar density")).toHaveCount(0);
+  await expect(settings.getByTestId("collections-rail-visibility-select")).toHaveCount(0);
+  await expect(settings.getByText("Lists in sidebar")).toHaveCount(0);
+  await expect(settings.getByTestId("ui-appearance-select")).toHaveCount(0);
+  await expect(settings.getByText("Appearance")).toHaveCount(0);
+  await settings.getByRole("button", { name: "Close user settings" }).click();
 
   await previewRow.focus();
   await expect(previewRow).toBeFocused();
@@ -122,27 +78,6 @@ test("compact bot sidebar hides previews and preserves roster status accessibly"
     await expect(previewRow.locator('[data-roster-status="running"]')).toHaveCount(0);
     await expect(previewRow).not.toContainText("keep working until I stop you");
     await captureScreenshot(page, testInfo, "sidebar-density-compact-working");
-
-    const workingSettings = await openUserSettings(page);
-    const comfortable = workingSettings.getByTestId("bots-sidebar-density-comfortable");
-    await comfortable.scrollIntoViewIfNeeded();
-    await comfortable.click();
-    await workingSettings.getByRole("button", { name: "Close user settings" }).click();
-
-    await expect(sidebar).toHaveAttribute("data-bots-sidebar-density", "comfortable");
-    await expect(previewRow.locator('[data-working="true"]')).toBeVisible();
-    await expect(previewRow.locator("[data-roster-preview]")).toContainText(
-      "keep working until I stop you",
-    );
-    await expect(previewRow).toHaveAccessibleName(/Compact Sample.*Working…/i);
-    await captureScreenshot(page, testInfo, "sidebar-density-comfortable-working");
-
-    const compactAgain = await openUserSettings(page);
-    const compactBtn = compactAgain.getByTestId("bots-sidebar-density-compact");
-    await compactBtn.scrollIntoViewIfNeeded();
-    await compactBtn.click();
-    await compactAgain.getByRole("button", { name: "Close user settings" }).click();
-    await expect(sidebar).toHaveAttribute("data-bots-sidebar-density", "compact");
   } finally {
     await rpc(page, "threads/stop", { botId: previewBot.id }).catch(() => undefined);
   }
@@ -152,7 +87,6 @@ test("compact bot sidebar hides previews and preserves roster status accessibly"
   await expect(page.getByTestId("composer-error")).toBeVisible({ timeout: 30_000 });
   await expect(previewRow).toHaveAttribute("data-roster-error", "true");
   await expect(previewRow.locator('[data-roster-status="error"]')).toContainText("Error");
-  // A status line must not make the row taller, or the rows below it jump.
   const errorHeight = await previewRow.evaluate(
     (element) => element.getBoundingClientRect().height,
   );

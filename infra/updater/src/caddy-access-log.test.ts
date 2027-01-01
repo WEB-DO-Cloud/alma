@@ -22,7 +22,7 @@ describe.each(caddyfiles)("%s access log", (filename) => {
       "request>headers>Proxy-Authorization delete",
       "request>headers>Cookie delete",
       "request>headers>Referer delete",
-      "request>headers>X-Rakazo-Egress-Host delete",
+      "request>headers>X-ALMA-Egress-Host delete",
       "resp_headers>Set-Cookie delete",
       "resp_headers>Location delete",
     ]) {

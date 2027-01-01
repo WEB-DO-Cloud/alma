@@ -1,4 +1,4 @@
-import { OPENAI_COMPATIBLE_PROVIDER_ID } from "@rakazo/contracts";
+import { isAlmaModel, OPENAI_COMPATIBLE_PROVIDER_ID } from "@rakazo/contracts";
 
 /**
  * Model makers' marks, drawn beside a model's name in the maker's brand color, or the text color for
@@ -158,6 +158,12 @@ const MARKS: Record<string, ModelMark> = {
     viewBox: "0 0 24 24",
     path: "M12.105 2L9.927 4.953H.653L2.83 2h9.276zM23.254 19.048L21.078 22h-9.242l2.174-2.952h9.244zM24 2L9.264 22H0L14.736 2H24z",
   },
+  // Four-point ALMA star, traced from the product mark. Drawn in the text color so it
+  // stays legible in both themes.
+  alma: {
+    viewBox: "0 0 24 24",
+    path: "M12 1.2 L12.15 1.35 L12.15 2.9 L12.31 3.05 L12.31 3.67 L12.46 3.82 L12.46 4.59 L12.62 4.75 L12.77 5.52 L13.08 5.98 L13.08 6.29 L13.85 7.22 L14.16 7.22 L14.47 6.91 L15.24 6.6 L16.94 5.37 L16.94 5.52 L15.24 7.22 L15.24 7.37 L14.93 7.68 L14.93 7.99 L15.09 8.14 L15.39 8.14 L15.86 8.45 L16.78 8.61 L16.94 8.76 L17.86 8.76 L18.02 8.91 L18.79 8.91 L18.94 9.07 L21.26 9.07 L21.41 9.22 L20.49 9.38 L20.33 9.53 L19.71 9.53 L19.56 9.69 L18.79 9.84 L18.33 10.15 L18.02 10.15 L17.4 10.46 L17.09 10.77 L16.63 10.92 L15.39 12 L15.39 12.31 L16.17 13.08 L16.17 13.23 L16.47 13.39 L16.47 13.54 L16.78 13.7 L16.94 14.01 L15.09 12.77 L14.78 12.77 L14.47 13.08 L14.31 13.54 L14.01 13.85 L13.39 15.09 L13.39 15.55 L13.08 16.01 L13.08 16.47 L12.77 17.09 L12.77 17.86 L12.62 18.02 L12.62 18.48 L12.46 18.63 L12.46 19.87 L12.31 20.02 L12.31 20.79 L12.15 20.95 L12.15 22.65 L12 22.8 L12 21.57 L11.85 21.41 L11.85 20.49 L11.69 20.33 L11.69 19.1 L11.54 18.94 L11.54 18.33 L11.38 18.17 L11.38 17.4 L11.07 16.78 L11.07 16.17 L10.77 15.7 L10.77 15.24 L9.53 12.93 L9.22 12.62 L8.76 12.62 L6.75 14.01 L8.45 12.15 L8.45 11.85 L7.68 11.07 L7.53 11.07 L6.75 10.46 L6.45 10.46 L6.14 10.15 L5.83 10.15 L5.37 9.84 L4.9 9.84 L4.44 9.53 L3.67 9.53 L3.51 9.38 L2.59 9.22 L2.9 9.07 L5.21 9.07 L5.37 8.91 L5.98 8.91 L6.14 8.76 L7.22 8.76 L7.37 8.61 L8.61 8.3 L8.91 7.99 L8.91 7.83 L7.06 5.83 L7.06 5.67 L6.75 5.52 L6.75 5.37 L7.06 5.67 L7.22 5.67 L8.45 6.6 L9.22 6.91 L9.53 7.22 L9.84 7.22 L9.99 7.37 L10.3 7.22 L11.07 6.14 L11.07 5.83 L11.38 5.37 L11.38 4.9 L11.69 4.29 L11.69 3.36 L11.85 3.21 L11.85 2.43 L12 2.28 Z",
+  },
 };
 
 /** The names a maker goes by in model ids, catalog labels and provider ids, folded to letters and digits. */
@@ -244,11 +250,17 @@ const leadingWord = (text?: string | null) => text?.match(/^([a-zA-Z]+)/)?.[1];
  * ("deepseek-…", "gpt-…"), then the provider that runs it.
  */
 export function modelMark(model: {
+  id?: string | null;
+  offeringId?: string | null;
+  creditOfferingId?: string | null;
   provider?: string | null;
   providerName?: string | null;
   modelId?: string | null;
   modelLabel?: string | null;
+  offeringLabel?: string | null;
+  label?: string | null;
 }): ModelMark | undefined {
+  if (isAlmaModel(model)) return MARKS.alma;
   const label = model.provider === OPENAI_COMPATIBLE_PROVIDER_ID ? undefined : model.modelLabel;
   const providerName =
     model.providerName && fold(model.providerName) !== "openaicompatible"

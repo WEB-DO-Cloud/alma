@@ -46,6 +46,17 @@ describe("Android permission config", () => {
     );
   });
 
+  it("blocks typed foreground-service permissions that Play treats as declarations", () => {
+    const { android, plugins } = readMobileAppConfig().expo;
+    expect(android.blockedPermissions).toEqual(
+      expect.arrayContaining([
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING",
+      ]),
+    );
+    expect(plugins).toContain("./plugins/with-android-blocked-fgs-permissions");
+  });
+
   it("translates the add-only photo library prompt", () => {
     const { expo } = readMobileAppConfig();
     for (const path of Object.values(expo.locales)) {

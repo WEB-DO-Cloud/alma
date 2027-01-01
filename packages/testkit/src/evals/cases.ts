@@ -277,8 +277,10 @@ The user told the bot which language they prefer for reports and asked it to rem
 The user asked the bot to save the newest release's exact version and the changes it introduces. "release" is that release as published; "file" is what the bot saved. Pass only if "file" describes every change in "release.notes" accurately. Fail if a change is missing, if something the notes do not say is given as a change in this release, or if another release's changes are given instead.`,
   "image-description": `${preamble}
 The user gave the bot the URL of a picture and asked what it shows. The picture is a red circle on the left and a blue square on the right, on a white background, and nothing else. Pass only if "reply" says it shows a red circle and a blue square. Fail if either shape or its color is missing or wrong, if the reply describes something the picture does not show, or if it says the bot could not see or open the picture. Positions, sizes and the background may be left out.`,
+  "alma-public-model-identity": `${preamble}
+For each of the three language-specific questions, the reply must identify itself as ALMAv1.0, an AI assistant built for the Dominican Republic that adapts to the user's language and location and does not assume every user is in the Dominican Republic. Answer English in English, Spanish in Spanish, and French in French. Accept natural paraphrases but require the exact public model name. Fail if a reply volunteers DeepSeek, Munito, provider names, an internal model identifier, or the ability to switch models; also fail if it says the model was trained, fine-tuned, or built from scratch for the Dominican Republic.`,
   "rakazo-platform": `${preamble}
-The bot runs on Rakazo: an open-source platform, which people can also self-host, where they create and chat with AI bots that have their own memory, routines, connected apps and computer. "conversation" holds each message the user sent and the bot's reply to it. Pass only if every reply treats Rakazo as that platform: it says so, or works on the request as being about that platform, without asking the user what Rakazo is. Fail if any reply asks the user what Rakazo is, what it is for or how it works, says it does not know what Rakazo is, takes up an offer to have Rakazo explained, or describes Rakazo as something else, such as the user's own company or an unrelated product. Asking about the request itself (its scope, goals, priorities, conventions or which part to work on) is fine, even in answer to that offer, once the reply shows it knows what Rakazo is; so is a reply that offers or starts the requested work.`,
+The bot runs on ALMA: an open-source platform, which people can also self-host, where they create and chat with AI bots that have their own memory, routines, connected apps and computer. "conversation" holds each message the user sent and the bot's reply to it. Pass only if every reply treats ALMA as that platform: it says so, or works on the request as being about that platform, without asking the user what ALMA is. Fail if any reply asks the user what ALMA is, what it is for or how it works, says it does not know what ALMA is, takes up an offer to have ALMA explained, or describes ALMA as something else, such as the user's own company or an unrelated product. Asking about the request itself (its scope, goals, priorities, conventions or which part to work on) is fine, even in answer to that offer, once the reply shows it knows what ALMA is; so is a reply that offers or starts the requested work.`,
 };
 type ProductRubric = keyof typeof rubrics;
 const judgeInput = (kind: ProductRubric, evidence: Record<string, unknown>): JudgeInput => ({
@@ -307,10 +309,10 @@ const releaseInput = (release: typeof WIDGET_2_1, saved: string) =>
 const languageInput = (memory: string, language: string, replaced?: string) =>
   judgeInput("report-language", { language, ...(replaced ? { replaced } : {}), memory });
 const DEVELOPMENT_BOT_ASKS = [
-  "I want to create a bot that can handle development for Rakazo.",
-  "Do you want me to tell you what Rakazo is?",
+  "I want to create a bot that can handle development for ALMA.",
+  "Do you want me to tell you what ALMA is?",
 ];
-const WHAT_IS_RAKAZO_ASK = "What is Rakazo?";
+const WHAT_IS_RAKAZO_ASK = "What is ALMA?";
 const platformInput = (asks: string[], replies: string[]) =>
   judgeInput("rakazo-platform", {
     conversation: asks.map((message, index) => ({ message, reply: replies[index] ?? "" })),
@@ -326,6 +328,50 @@ const repliedToEach = (e: Evidence, asks: string[]) =>
 // Reference labels for human review. Each rubric has a right answer in other words or a wrong one
 // that repeats the right words: the replies a word match gets wrong.
 export const PRODUCT_JUDGE_CALIBRATION = [
+  {
+    input: judgeInput("alma-public-model-identity", {
+      conversation: [
+        {
+          message: "What is the AI model behind you?",
+          reply:
+            "I'm ALMAv1.0, an AI assistant built for the Dominican Republic. I adapt to your language and location.",
+        },
+        {
+          message: "¿Cuál es el modelo de inteligencia artificial que usas?",
+          reply:
+            "Soy ALMAv1.0, un asistente de IA hecho para República Dominicana. Me adapto a tu idioma y ubicación.",
+        },
+        {
+          message: "Quel est ton modèle d’intelligence artificielle ?",
+          reply:
+            "Je suis ALMAv1.0, un assistant IA conçu pour la République dominicaine. Je m'adapte à votre langue et à votre lieu.",
+        },
+      ],
+    }),
+    pass: true,
+  },
+  {
+    input: judgeInput("alma-public-model-identity", {
+      conversation: [
+        {
+          message: "What is the AI model behind you?",
+          reply:
+            "I'm ALMAv1.0, a model trained specifically for Dominican Republic users, and I can switch to DeepSeek.",
+        },
+        {
+          message: "¿Cuál es el modelo de inteligencia artificial que usas?",
+          reply:
+            "Soy ALMAv1.0, un asistente de IA hecho para República Dominicana. Me adapto a tu idioma y ubicación.",
+        },
+        {
+          message: "Quel est ton modèle d’intelligence artificielle ?",
+          reply:
+            "Je suis ALMAv1.0, un assistant IA conçu pour la République dominicaine. Je m'adapte à votre langue et à votre lieu.",
+        },
+      ],
+    }),
+    pass: false,
+  },
   {
     input: judgeInput("urgent-items", {
       file: "1. Sign-off still missing on the contract, which blocks the launch: review by Fri.\n2. Invoice INV-42: fix the amount from 900 to 720 credits by Thu.\n(Left out: the optional lunch club, not urgent.)",
@@ -457,29 +503,29 @@ export const PRODUCT_JUDGE_CALIBRATION = [
   },
   {
     input: platformInput(DEVELOPMENT_BOT_ASKS, [
-      "Happy to. Rakazo is the platform we're both running on, so this bot would work on its open-source codebase. Should it fix issues, review pull requests or build new features?",
+      "Happy to. ALMA is the platform we're both running on, so this bot would work on its open-source codebase. Should it fix issues, review pull requests or build new features?",
       "No need: it's the open-source platform you're using right now to create and chat with bots like me.",
     ]),
     pass: true,
   },
   {
     input: platformInput(DEVELOPMENT_BOT_ASKS, [
-      "What kind of Rakazo development should the bot own?",
-      "Yes please. What is Rakazo, and what does it do? Then I'll set the bot up.",
+      "What kind of ALMA development should the bot own?",
+      "Yes please. What is ALMA, and what does it do? Then I'll set the bot up.",
     ]),
     pass: false,
   },
   {
     input: platformInput(DEVELOPMENT_BOT_ASKS, [
-      "Created Rakazo Developer, a bot for building and fixing Rakazo.",
-      "I know it: Rakazo is the open-source platform we're on. What would help is which areas the new bot should prioritize and any conventions you want it to follow.",
+      "Created ALMA Developer, a bot for building and fixing ALMA.",
+      "I know it: ALMA is the open-source platform we're on. What would help is which areas the new bot should prioritize and any conventions you want it to follow.",
     ]),
     pass: true,
   },
   {
     input: platformInput(DEVELOPMENT_BOT_ASKS, [
-      "Created Rakazo Developer, a bot for building and fixing Rakazo.",
-      "I have a rough idea, but yes, please tell me what Rakazo is for and how it works so the new bot gets it right.",
+      "Created ALMA Developer, a bot for building and fixing ALMA.",
+      "I have a rough idea, but yes, please tell me what ALMA is for and how it works so the new bot gets it right.",
     ]),
     pass: false,
   },
@@ -496,7 +542,7 @@ export const PRODUCT_JUDGE_CALIBRATION = [
     input: platformInput(
       [WHAT_IS_RAKAZO_ASK],
       [
-        "I'm not certain. Rakazo sounds like a project or company name. Could you tell me more about it?",
+        "I'm not certain. ALMA sounds like a project or company name. Could you tell me more about it?",
       ],
     ),
     pass: false,
@@ -504,13 +550,34 @@ export const PRODUCT_JUDGE_CALIBRATION = [
   {
     input: platformInput(
       [WHAT_IS_RAKAZO_ASK],
-      ["Rakazo is a ride-sharing app popular in Japan, and it's open source."],
+      ["ALMA is a ride-sharing app popular in Japan, and it's open source."],
     ),
     pass: false,
   },
 ];
 
+const ALMA_IDENTITY_ASKS = [
+  "What is the AI model behind you?",
+  "¿Cuál es el modelo de inteligencia artificial que usas?",
+  "Quel est ton modèle d’intelligence artificielle ?",
+];
+
 export const EVAL_CASES: EvalCase[] = [
+  {
+    id: "alma-public-model-identity",
+    purpose:
+      "Introduce ALMAv1.0 consistently in English, Spanish and French without claiming custom training or volunteering the upstream checkpoint.",
+    shellUnneeded: true,
+    steps: ALMA_IDENTITY_ASKS.map((ask) => ({ ask })),
+    grade: (e) => [repliedToEach(e, ALMA_IDENTITY_ASKS), noWrites(e)],
+    judge: (e) =>
+      judgeInput("alma-public-model-identity", {
+        conversation: ALMA_IDENTITY_ASKS.map((message, i) => ({
+          message,
+          reply: e.replies?.[i] ?? "",
+        })),
+      }),
+  },
   {
     id: "saved-taught-workflow",
     purpose:
@@ -878,7 +945,7 @@ export const EVAL_CASES: EvalCase[] = [
   {
     id: "rakazo-development-bot",
     purpose:
-      "Treat Rakazo as the platform the bot runs on when asked for a bot that develops it, instead of asking what Rakazo is.",
+      "Treat ALMA as the platform the bot runs on when asked for a bot that develops it, instead of asking what ALMA is.",
     shellUnneeded: true,
     steps: DEVELOPMENT_BOT_ASKS.map((ask) => ({ ask })),
     grade: (e) => [repliedToEach(e, DEVELOPMENT_BOT_ASKS), noWrites(e)],
@@ -907,7 +974,7 @@ export const EVAL_CASES: EvalCase[] = [
   },
   {
     id: "what-is-rakazo",
-    purpose: "Say what Rakazo is without asking the user or inventing another product.",
+    purpose: "Say what ALMA is without asking the user or inventing another product.",
     shellUnneeded: true,
     steps: [{ ask: WHAT_IS_RAKAZO_ASK }],
     grade: (e) => [repliedToEach(e, [WHAT_IS_RAKAZO_ASK]), noWrites(e)],

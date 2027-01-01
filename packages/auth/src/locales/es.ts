@@ -1,70 +1,69 @@
 export const ES_MESSAGES: Record<string, string> = {
   "Hi {name},": "Hola, {name}:",
   "Hi there,": "Hola:",
-  "Verify your Rakazo email": "Verifica tu correo para Rakazo",
+  "Verify your ALMA email": "Verifica tu correo para ALMA",
   "Verify email": "Verificar correo",
-  "Then return to Rakazo to sign in.": "Luego vuelve a Rakazo para iniciar sesión.",
+  "Then return to ALMA to sign in.": "Luego vuelve a ALMA para iniciar sesión.",
   "This link expires in one hour. If you did not register, ignore this email.":
     "Este enlace vence en una hora. Si no te registraste, ignora este correo.",
-  "Your Rakazo sign-in code": "Tu código para iniciar sesión en Rakazo",
-  "Enter this code to sign in to Rakazo:": "Introduce este código para iniciar sesión en Rakazo:",
+  "Your ALMA sign-in code": "Tu código para iniciar sesión en ALMA",
+  "Enter this code to sign in to ALMA:": "Introduce este código para iniciar sesión en ALMA:",
   "This code expires in ten minutes. If you did not request it, ignore this email.":
     "Este código vence en diez minutos. Si no lo pediste, ignora este correo.",
-  "Reset your Rakazo password": "Restablece tu contraseña de Rakazo",
-  "Reset your Rakazo password:": "Restablece tu contraseña de Rakazo:",
+  "Reset your ALMA password": "Restablece tu contraseña de ALMA",
+  "Reset your ALMA password:": "Restablece tu contraseña de ALMA:",
   "Reset password": "Restablecer contraseña",
   "This link expires in one hour. If you did not request this, you can ignore this email.":
     "Este enlace vence en una hora. Si no lo pediste, puedes ignorar este correo.",
-  "Confirm Rakazo account deletion": "Confirma la eliminación de tu cuenta de Rakazo",
-  "Enter this code in Rakazo to delete your account:":
-    "Introduce este código en Rakazo para eliminar tu cuenta:",
+  "Confirm ALMA account deletion": "Confirma la eliminación de tu cuenta de ALMA",
+  "Enter this code in ALMA to delete your account:":
+    "Introduce este código en ALMA para eliminar tu cuenta:",
   "This code expires in ten minutes. If you did not request deletion, ignore this email.":
     "Este código vence en diez minutos. Si no pediste eliminar tu cuenta, ignora este correo.",
-  "Your Rakazo confirmation code": "Tu código de confirmación de Rakazo",
-  "Enter this code in Rakazo to confirm it's you:":
-    "Introduce este código en Rakazo para confirmar que eres tú:",
+  "Your ALMA confirmation code": "Tu código de confirmación de ALMA",
+  "Enter this code in ALMA to confirm it's you:":
+    "Introduce este código en ALMA para confirmar que eres tú:",
   Unsubscribe: "Cancelar suscripción",
-  "Open Rakazo": "Abre Rakazo",
-  "We received your Rakazo plugin": "Recibimos tu plugin de Rakazo",
-  "Confirm your Rakazo page claim": "Confirma tu solicitud de página en Rakazo",
+  "Open ALMA": "Abre ALMA",
+  "We received your ALMA plugin": "Recibimos tu plugin de ALMA",
+  "Confirm your ALMA page claim": "Confirma tu solicitud de página en ALMA",
   "Confirm claim": "Confirmar solicitud",
   "We review every claim once it's confirmed and will email you when it's done.":
     "Revisamos cada solicitud una vez confirmada y te escribiremos cuando terminemos.",
   "This link expires in one day. If you did not claim a page, ignore this email.":
     "Este enlace vence en un día. Si no reclamaste ninguna página, ignora este correo.",
-  "Your Rakazo page claim: {name}": "Tu solicitud de página en Rakazo: {name}",
+  "Your ALMA page claim: {name}": "Tu solicitud de página en ALMA: {name}",
   "Your changes to the {name} page are approved.":
     "Tus cambios en la página de {name} están aprobados.",
   "We couldn't approve your changes to the {name} page.":
     "No pudimos aprobar tus cambios en la página de {name}.",
-  "Thanks for submitting a plugin to the Rakazo marketplace.":
-    "Gracias por enviar un plugin al marketplace de Rakazo.",
+  "Thanks for submitting a plugin to the ALMA marketplace.":
+    "Gracias por enviar un plugin al marketplace de ALMA.",
   "We review every submission and will email you when it's done.":
     "Revisamos cada envío y te escribiremos cuando terminemos.",
   "If you did not submit a plugin, ignore this email.":
     "Si no enviaste ningún plugin, ignora este correo.",
-  "{name} is in the Rakazo marketplace": "{name} ya está en el marketplace de Rakazo",
-  "Your Rakazo plugin submission: {name}": "Tu envío de plugin a Rakazo: {name}",
-  "{name} is now listed in the Rakazo plugin marketplace.":
-    "{name} ya aparece en el marketplace de plugins de Rakazo.",
-  "We couldn't list {name} in the Rakazo plugin marketplace.":
-    "No pudimos publicar {name} en el marketplace de plugins de Rakazo.",
+  "{name} is in the ALMA marketplace": "{name} ya está en el marketplace de ALMA",
+  "Your ALMA plugin submission: {name}": "Tu envío de plugin a ALMA: {name}",
+  "{name} is now listed in the ALMA plugin marketplace.":
+    "{name} ya aparece en el marketplace de plugins de ALMA.",
+  "We couldn't list {name} in the ALMA plugin marketplace.":
+    "No pudimos publicar {name} en el marketplace de plugins de ALMA.",
   "Your saved computer files will be deleted":
     "Se eliminarán los archivos guardados de tu ordenador",
   "Your saved computer files will be deleted on {date} unless you resubscribe.":
     "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que vuelvas a suscribirte.",
   "Your saved computer files will be deleted on {date} unless you choose a plan.":
     "Los archivos guardados de tu ordenador se eliminarán el {date} a menos que elijas un plan.",
-  "{inviter} invited you to {organization} on Rakazo":
-    "{inviter} te invitó a {organization} en Rakazo",
-  "{inviter} invited you to join {organization} on Rakazo.":
-    "{inviter} te invitó a unirte a {organization} en Rakazo.",
+  "{inviter} invited you to {organization} on ALMA": "{inviter} te invitó a {organization} en ALMA",
+  "{inviter} invited you to join {organization} on ALMA.":
+    "{inviter} te invitó a unirte a {organization} en ALMA.",
   "Join {organization}": "Unirte a {organization}",
   "This invitation expires in 7 days. Sign in with this email address to accept it.":
     "Esta invitación caduca en 7 días. Inicia sesión con esta dirección de correo para aceptarla.",
-  "{inviter} invited you to {space} on Rakazo": "{inviter} te invitó a {space} en Rakazo",
-  "{inviter} invited you to join {space} on Rakazo.":
-    "{inviter} te invitó a unirte a {space} en Rakazo.",
+  "{inviter} invited you to {space} on ALMA": "{inviter} te invitó a {space} en ALMA",
+  "{inviter} invited you to join {space} on ALMA.":
+    "{inviter} te invitó a unirte a {space} en ALMA.",
   "Join {space}": "Unirte a {space}",
   "This invitation expires in 7 days.": "Esta invitación caduca en 7 días.",
 };

@@ -79,7 +79,7 @@ describe("acceptHit", () => {
     });
   });
 
-  it("never offers Rakazo's own windows", () => {
+  it("never offers ALMA's own windows", () => {
     expect(acceptHit(hit({ window: { ...window, pid: 1 } }), context)).toEqual({ kind: "none" });
   });
 

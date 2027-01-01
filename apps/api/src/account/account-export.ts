@@ -280,7 +280,7 @@ async function* iterate<T>(items: AsyncIterable<T>): AsyncGenerator<T> {
 }
 
 function accountExportFilename(now = new Date()): string {
-  return `rakazo-export-${now.toISOString().slice(0, 10)}.zip`;
+  return `alma-export-${now.toISOString().slice(0, 10)}.zip`;
 }
 
 /**

@@ -66,6 +66,7 @@ import type {
   MemorySearchResult,
   MemorySnapshot,
 } from "./memory/memory.js";
+import type { WhatsAppLinkedSurface } from "./messaging/whatsapp-linked-surface.js";
 import type {
   MessagingInboundEvent,
   MessagingInboundMessage,
@@ -581,7 +582,7 @@ export interface RemoteDiskProvider {
     context: AdapterContext,
     options?: HomeExportOptions,
   ): AsyncIterable<PortableFile>;
-  /** Lists disks created by Rakazo so the worker reconciler can sweep orphaned disks. */
+  /** Lists disks created by ALMA so the worker reconciler can sweep orphaned disks. */
   listOwnedDiskIds?(context: AdapterContext): AsyncIterable<{ diskId: string; createdAt?: Date }>;
 }
 
@@ -806,7 +807,7 @@ export interface VoiceProvider {
  * orchestration never sees platform wire formats. Webhook verification and
  * payload translation live behind handleWebhook, per platform.
  */
-export interface MessagingSurface {
+export interface MessagingSurface extends WhatsAppLinkedSurface {
   describe(): AdapterDescriptor<{ providers: string[] }>;
   /** Enabled platforms and what each supports. */
   platforms(): MessagingPlatformDescriptor[];

@@ -21,9 +21,9 @@ export function pluginSubmissionReceivedEmail(
   return message(
     email,
     locale,
-    say("We received your Rakazo plugin"),
+    say("We received your ALMA plugin"),
     <>
-      <Text>{say("Thanks for submitting a plugin to the Rakazo marketplace.")}</Text>
+      <Text>{say("Thanks for submitting a plugin to the ALMA marketplace.")}</Text>
       <Text>{say("We review every submission and will email you when it's done.")}</Text>
       <FinePrint>{say("If you did not submit a plugin, ignore this email.")}</FinePrint>
     </>,
@@ -38,7 +38,7 @@ export function integrationClaimConfirmEmail(
 ): Promise<TransactionalEmail> {
   const say = emailText(locale);
   return actionEmail(email, locale, {
-    subject: say("Confirm your Rakazo page claim"),
+    subject: say("Confirm your ALMA page claim"),
     url,
     button: say("Confirm claim"),
     note: say("We review every claim once it's confirmed and will email you when it's done."),
@@ -169,10 +169,10 @@ export function pluginSubmissionReviewedEmail(
     submission.email,
     locale,
     submission.claim
-      ? say("Your Rakazo page claim: {name}", { name })
+      ? say("Your ALMA page claim: {name}", { name })
       : approved
-        ? say("{name} is in the Rakazo marketplace", { name })
-        : say("Your Rakazo plugin submission: {name}", { name }),
+        ? say("{name} is in the ALMA marketplace", { name })
+        : say("Your ALMA plugin submission: {name}", { name }),
     <>
       <Text>
         {submission.claim
@@ -180,8 +180,8 @@ export function pluginSubmissionReviewedEmail(
             ? say("Your changes to the {name} page are approved.", { name })
             : say("We couldn't approve your changes to the {name} page.", { name })
           : approved
-            ? say("{name} is now listed in the Rakazo plugin marketplace.", { name })
-            : say("We couldn't list {name} in the Rakazo plugin marketplace.", { name })}
+            ? say("{name} is now listed in the ALMA plugin marketplace.", { name })
+            : say("We couldn't list {name} in the ALMA plugin marketplace.", { name })}
       </Text>
       {submission.reason ? <Text>{submission.reason}</Text> : null}
     </>,

@@ -1,4 +1,4 @@
-import type { BillingStatus, ByokInterval } from "@rakazo/contracts";
+import type { BillingStatus, ByokInterval, ModelCreditAmount } from "@rakazo/contracts";
 import type { Purchase } from "expo-iap";
 import { Platform } from "react-native";
 import type { SaveSend } from "../query/query";
@@ -12,7 +12,9 @@ export interface StoreOffer {
   price: string;
   trial: boolean;
 }
-export type StoreOffers = Record<ByokInterval, StoreOffer>;
+export type StoreOffers = Record<ByokInterval, StoreOffer | null> & {
+  credits?: Partial<Record<ModelCreditAmount, StoreOffer>>;
+};
 
 /** The purchase library, or null in a build made before this platform sold plans. */
 export async function storeLibrary() {

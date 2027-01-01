@@ -81,7 +81,7 @@ export async function readRunDiagnostics(
   ]);
   const timing = runTimingFields(run);
   const lines = [
-    `Rakazo · ${run.createdAt.toISOString()}`,
+    `ALMA · ${run.createdAt.toISOString()}`,
     `Status: ${RunStatus.safeParse(run.status).data ?? "unknown"} · Attempts: ${run._count.attempts}`,
   ];
   const provider = POPULAR_MODEL_PROVIDER_IDS.find((id) => id === run.modelProvider);

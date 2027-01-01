@@ -95,8 +95,8 @@ describe("pointShortcut", () => {
 
 describe("launchCommand", () => {
   it("prefers the AppImage and quotes paths with spaces", () => {
-    expect(launchCommand({ APPIMAGE: "/home/me/Rakazo.AppImage" }, "/tmp/x")).toBe(
-      "/home/me/Rakazo.AppImage --point-ask",
+    expect(launchCommand({ APPIMAGE: "/home/me/ALMA.AppImage" }, "/tmp/x")).toBe(
+      "/home/me/ALMA.AppImage --point-ask",
     );
     expect(launchCommand({}, "/opt/My Apps/it's/rakazo")).toBe(
       "'/opt/My Apps/it'\\''s/rakazo' --point-ask",

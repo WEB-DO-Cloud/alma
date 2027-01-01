@@ -145,7 +145,7 @@ describe("last bot shortcut target", () => {
       .mockResolvedValueOnce({ response: Response.json({}), body: { user: { id: "account-a" } } });
     vi.mocked(openInAppAuthSession).mockResolvedValue({
       type: "success",
-      url: "rakazo://account?code=one-time-code",
+      url: "alma://account?code=one-time-code",
     });
     expect(await continueWithSso("reauthenticate")).toBe(true);
     expect(await loadLastBotId()).toBe("researcher");

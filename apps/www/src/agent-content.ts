@@ -1,16 +1,103 @@
+import { getHomeCopy, HOME_CHANNELS, HOME_FEATURE_KINDS, HOME_MODEL_PROVIDERS } from "./i18n/home";
 import { DEFAULT_LOCALE, isLocale } from "./i18n/locales";
+import { APP_URL } from "./site";
 
 export const AGENT_DISCOVERY_LINKS =
   '</llms.txt>; rel="describedby"; type="text/plain", </.well-known/ai-catalog.json>; rel="ai-catalog"; type="application/ai-catalog+json"';
 
+const home = getHomeCopy("en");
+
+export const HOME_MARKDOWN = `# ALMA
+
+${home.hero.eyebrow}
+
+${home.hero.lead}
+
+## ${home.roster.heading}
+
+${home.roster.copy}
+
+${home.roster.bots.map((bot) => `- **${bot.name}:** ${bot.desc}`).join("\n")}
+
+## ${home.channels.heading}
+
+${home.channels.copy}
+
+${HOME_CHANNELS.map((channel) => `- ${channel.name}${channel.selfHosted ? ` (${home.selfHost.heading})` : ""}`).join("\n")}
+
+## ${home.features.heading}
+
+${HOME_FEATURE_KINDS.map((kind) => `- **${home.features.items[kind].title}:** ${home.features.items[kind].body}`).join("\n")}
+
+## ${home.security.heading}
+
+${home.security.items.map((item) => `- **${item.title}:** ${item.body}`).join("\n")}
+
+## ${home.testimonials.heading}
+
+${home.testimonials.items.map((item) => `> ${item.quote}\n>\n> — ${item.attribution}`).join("\n\n")}
+
+## ${home.selfHost.heading}
+
+${home.selfHost.copy}
+
+${home.models.heading}: ${HOME_MODEL_PROVIDERS.join(", ")}.
+
+## ${home.openSource.heading}
+
+${home.openSource.copy}
+
+[${home.openSource.cloudTitle}](${APP_URL})
+
+## FAQ
+
+${getHomeCopy("en")
+  .faq.items.map((item) => `### ${item.question}\n\n${item.answer}`)
+  .join("\n\n")}
+
+## ${home.cta.heading}
+
+${home.cta.copy}
+
+- [Agent setup prompt](https://github.com/WEB-DO-Cloud/alma/blob/main/SETUP_PROMPT.md)
+- [Self-hosting guide](https://alma.invalid/self-hosted-ai-agent/)
+- [Full self-hosting reference](https://github.com/WEB-DO-Cloud/alma/blob/main/docs/self-host.md)
+- [OpenClaw comparison](https://alma.invalid/openclaw-alternative/)
+- [Source code](https://github.com/WEB-DO-Cloud/alma)
+
+## Site index
+
+- [Agent instructions](https://alma.invalid/llms.txt)
+- [Self-hosted AI agent](https://alma.invalid/self-hosted-ai-agent/)
+- [OpenClaw comparison](https://alma.invalid/openclaw-alternative/)
+- [Alternatives](https://alma.invalid/alternatives/)
+- [Docs](https://alma.invalid/docs/)
+- [Changelog](https://alma.invalid/changelog/)
+- [Integrations](https://alma.invalid/integrations/)
+- [Sandboxes for AI agents](https://alma.invalid/sandboxes/)
+- [Integration platforms for AI agents](https://alma.invalid/integration-platforms/)
+- [Voice providers for AI agents](https://alma.invalid/voice-providers/)
+- [Blog](https://alma.invalid/blog/)
+- [Grok Bot alternatives](https://alma.invalid/grok-bot-alternative/)
+- [Pricing](https://alma.invalid/pricing/): free to self-host, or hosted with your own model or ALMA credits.
+- [Enterprise](https://alma.invalid/enterprise/): SSO, SCIM, audit log, encryption at rest, and approval rules on your own infrastructure.
+- [Download](https://alma.invalid/download/): desktop, mobile, and web apps.
+- [About](https://alma.invalid/about/)
+- [Brand](https://alma.invalid/brand/)
+- [Support](https://alma.invalid/support/)
+- [Privacy](https://alma.invalid/privacy/)
+- [Terms](https://alma.invalid/terms/)
+- [Sitemap](https://alma.invalid/sitemap-index.xml)
+`;
+
 export const NOT_FOUND_MARKDOWN = `# Page not found
 
-The requested Rakazo page does not exist.
+The requested ALMA page does not exist.
 
-- [Agent instructions](https://rakazo.com/llms.txt)
-- [Site map](https://rakazo.com/sitemap-index.xml)
-- [Home](https://rakazo.com/)
-- [Self-hosting guide](https://rakazo.com/self-hosted-ai-agent/)
+- [Agent instructions](https://alma.invalid/llms.txt)
+- [Site map](https://alma.invalid/sitemap-index.xml)
+- [Home](https://alma.invalid/)
+- [Self-hosting guide](https://alma.invalid/self-hosted-ai-agent/)
 `;
 
 type MediaPreference = {

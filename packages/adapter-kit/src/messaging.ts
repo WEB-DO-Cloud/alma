@@ -7,7 +7,7 @@ export interface MessagingCapabilities {
   /** Sends image and file attachments. Absent means replies go out as text only. */
   files?: boolean;
   /**
-   * Keeps unsolicited DMs (bot-to-bot notices, connection invites/confirmations) in Rakazo,
+   * Keeps unsolicited DMs (bot-to-bot notices, connection invites/confirmations) in ALMA,
    * sending only replies to customer-initiated turns.
    */
   replyOnly?: boolean;
@@ -138,6 +138,10 @@ export interface MessagingInboundMessage {
   installationBotId?: string;
   /** Present on user-owned personal connections; limits linking and intake to that owner. */
   installationUserId?: string;
+  /** Optional per-sender debounce window in ms for batching consecutive inbound messages. */
+  debounceMs?: number;
+  /** When true, store the message in the conversation without waking the bot. */
+  nonWaking?: boolean;
   /** Stable conversation key within the workspace (channel id, DM key, …). */
   conversationKey?: string;
   /** How this message should engage the team-chat bot. */

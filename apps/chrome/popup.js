@@ -105,9 +105,7 @@ function render() {
   if (state.currentTab) {
     card.classList.remove("hidden");
     $("current-site-host").textContent = state.currentTab.siteKey;
-    $("current-site-sub").textContent = state.currentTab.allowed
-      ? "Syncing to Rakazo"
-      : "Not synced";
+    $("current-site-sub").textContent = state.currentTab.allowed ? "Syncing to ALMA" : "Not synced";
     const btn = $("toggle-site-btn");
     btn.disabled = busy;
     btn.textContent = state.currentTab.allowed
@@ -197,7 +195,7 @@ $("code-input").addEventListener("input", () => {
 $("connect-btn").addEventListener("click", () => {
   const code = $("code-input").value.trim();
   if (!code) {
-    actionError = "Paste the connection code from Rakazo Settings.";
+    actionError = "Paste the connection code from ALMA Settings.";
     renderErrorBanner();
     return;
   }

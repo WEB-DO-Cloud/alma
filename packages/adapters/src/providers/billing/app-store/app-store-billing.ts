@@ -116,6 +116,8 @@ export class AppStoreBillingProvider implements StoreBillingProvider {
     const renewal = renewalSchema.parse(jwsPayload(latest.signedRenewalInfo));
     return {
       accountId: transaction.appAccountToken?.toLowerCase() ?? null,
+      productId: transaction.productId,
+      creditPurchase: null,
       linkedPurchaseToken: null,
       // The app finishes the transaction once this server has recorded it.
       acknowledged: true,

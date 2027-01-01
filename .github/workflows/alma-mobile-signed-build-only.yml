@@ -1,0 +1,68 @@
+name: ALMA EAS signed build only
+# Explicitly guarded: uses existing managed signing credentials and increments remote counters,
+# but never submits, uploads to stores, publishes an OTA, or creates a GitHub release.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        required: true
+        options: [ios, android-aab, android-apk]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ inputs.target == 'ios' && 'release-mobile' || 'release-android' }}
+  cancel-in-progress: false
+jobs:
+  signed-build-only:
+    if: github.repository == 'WEB-DO-Cloud/alma' && github.ref == 'refs/heads/main' && vars.ALMA_MOBILE_REVIEW_APPROVED == 'true' && vars.ALMA_NATIVE_CUTOVER_VERIFIED == 'true' && vars.ALMA_EXPO_OWNER == 'damiencals-team' && vars.ALMA_EXPO_PROJECT_ID != ''
+    runs-on: ubuntu-24.04
+    environment: alma-mobile-build-review
+    timeout-minutes: 180
+    env:
+      RAKAZO_EXPO_PROJECT_ID: ${{ vars.ALMA_EXPO_PROJECT_ID }}
+      RAKAZO_EXPO_OWNER: ${{ vars.ALMA_EXPO_OWNER }}
+      ALMA_COUNTER_REVIEW: ${{ inputs.target == 'ios' && vars.ALMA_IOS_COUNTER_REVIEW || vars.ALMA_ANDROID_COUNTER_REVIEW }}
+      TARGET: ${{ inputs.target }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+      - name: Verify existing native identity and source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          pnpm install --frozen-lockfile
+          pnpm --filter @rakazo/mobile check
+      - name: Build with existing EAS signing (no submission)
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPO_TOKEN"
+          case "$TARGET" in
+            ios) platform=ios; profile=production ;;
+            android-aab) platform=android; profile=production ;;
+            android-apk) platform=android; profile=android-apk ;;
+            *) exit 1 ;;
+          esac
+          node scripts/check-release-identity.cjs "$platform" "$profile"
+          # The counter review must be for this precise commit and already verified signing.
+          if [[ "$platform" == android ]]; then
+            vars="$(pnpm exec eas env:list production --format short)"
+            grep -q '^GOOGLE_SERVICES_JSON=' <<< "$vars"
+          fi
+          umask 077
+          record="$RUNNER_TEMP/build.json"
+          trap 'rm -f "$record"' EXIT
+          pnpm exec eas build --platform "$platform" --profile "$profile" --non-interactive --wait --json > "$record"
+          node scripts/check-release-identity.cjs "$platform" "$profile" "$record"
+          # Signed pre-release binaries remain in the authorized EAS project, not the public
+          # repository's artifact storage. Link the build record without exposing artifact URLs.
+          jq -r '.[0] | "Verified EAS build: \(.id), version \(.appVersion) (\(.appBuildVersion))"' "$record" >> "$GITHUB_STEP_SUMMARY"

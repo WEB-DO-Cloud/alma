@@ -255,7 +255,12 @@ async function teamChatRun(input: {
       create: vi.fn(async ({ data }: { data: object }) => ({ id: "message-1", ...data })),
     },
     event: { create: vi.fn(async () => ({ seq: 1 })) },
-
+    task: {
+      findUniqueOrThrow: vi.fn(async () => ({
+        id: run.taskId,
+        prompt: "Use @Private recipe and @ALMA and @Grill Me",
+      })),
+    },
     connection: { findMany: vi.fn(async () => []) },
     userModelPreference: { findFirst: vi.fn(async () => null) },
     userModelRoleChoice: { findMany: vi.fn(async () => []) },
@@ -574,7 +579,7 @@ describe("private skills in shared-channel prompts", () => {
     const result = await teamChatRun({ senders: [{ senderId: "member" }], sharedChannel: true });
     expect(result.context).not.toContain("PRIVATE_SKILL");
     expect(result.context).not.toContain("PRIVATE_TAUGHT");
-    expect(result.context).toContain("Use skill: Rakazo");
+    expect(result.context).toContain("Use skill: ALMA");
     expect(result.context).toContain("Use skill: Grill Me");
   });
 

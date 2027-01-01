@@ -981,5 +981,5 @@ function nextObservation(
 
 /** The name the bot shows in a call, so its own seat can be told apart from the people in it. */
 function meetingBotName(name: string) {
-  return `${name.slice(0, 88)} · Rakazo`;
+  return `${name.slice(0, 88)} · ALMA`;
 }

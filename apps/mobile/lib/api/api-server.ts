@@ -90,7 +90,7 @@ export async function checkAccountSession(signal: AbortSignal): Promise<void> {
   const context = await captureApiRequestContext(null);
   const { response, body, invalidJson } = await fetchMobileJson<unknown>(
     `${context.apiBase}/api/auth/get-session`,
-    { signal, headers: { ...context.headers, origin: "rakazo://" } },
+    { signal, headers: { ...context.headers, origin: "alma://" } },
     {},
   );
   if (

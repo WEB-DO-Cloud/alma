@@ -83,7 +83,7 @@ describe("desktop deep-link events", () => {
       isOpening,
       reopen,
       onClosedPageServer,
-      launch: (...argv: string[]) => app.emit("second-instance", {}, ["Rakazo", ...argv]),
+      launch: (...argv: string[]) => app.emit("second-instance", {}, ["ALMA", ...argv]),
       openUrl: (url: string) => {
         const preventDefault = vi.fn();
         app.emit("open-url", { preventDefault }, url);
@@ -102,21 +102,21 @@ describe("desktop deep-link events", () => {
     const events = listen();
     const win = fakeWindow();
     desktop.mainWindow = win;
-    expect(events.openUrl("rakazo://billing")).toHaveBeenCalled();
-    events.launch("rakazo://billing/");
+    expect(events.openUrl("alma://billing")).toHaveBeenCalled();
+    events.launch("alma://billing/");
     expect(win.focus).toHaveBeenCalledTimes(2);
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
   });
 
   it("reopens a closed window on checkout return without racing startup or an existing open", () => {
     const events = listen();
-    events.openUrl("rakazo://billing");
+    events.openUrl("alma://billing");
     expect(events.reopen).not.toHaveBeenCalled();
     events.finishStartup();
-    events.openUrl("rakazo://billing");
+    events.openUrl("alma://billing");
     expect(events.reopen).toHaveBeenCalledOnce();
     events.isOpening.mockReturnValue(true);
-    events.openUrl("rakazo://billing/");
+    events.openUrl("alma://billing/");
     expect(events.reopen).toHaveBeenCalledOnce();
   });
 
@@ -160,7 +160,7 @@ describe("desktop deep-link events", () => {
     desktop.mainWindow = win;
     desktop.currentTargetUrl = "https://rakazo.example:8443";
 
-    events.launch("rakazo://app/bot-99?m=abc");
+    events.launch("alma://app/bot-99?m=abc");
 
     expect(win.restore).toHaveBeenCalledOnce();
     expect(win.focus).toHaveBeenCalledOnce();
@@ -170,7 +170,7 @@ describe("desktop deep-link events", () => {
   });
 
   it("defers Point and Ask until startup, then activates without reopening the app", () => {
-    const events = listen(["Rakazo", "--point-ask"]);
+    const events = listen(["ALMA", "--point-ask"]);
     const activate = vi.fn();
     events.launch("--point-ask");
     events.finishStartup(activate);
@@ -181,7 +181,7 @@ describe("desktop deep-link events", () => {
   });
 
   it("opens a cold-start argument once startup finishes", () => {
-    const events = listen(["Rakazo", "rakazo://app/cold"]);
+    const events = listen(["ALMA", "alma://app/cold"]);
     const win = fakeWindow();
     desktop.mainWindow = win;
     desktop.currentTargetUrl = "https://rakazo.example";
@@ -204,13 +204,13 @@ describe("desktop deep-link events", () => {
     desktop.setupWindow = setup;
     desktop.currentTargetUrl = "https://previous.example";
 
-    events.launch("rakazo://app/first");
+    events.launch("alma://app/first");
     expect(setup.focus).toHaveBeenCalledOnce();
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
 
     desktop.setupWindow = null;
     events.isOpening.mockReturnValue(true);
-    events.launch("rakazo://app/latest");
+    events.launch("alma://app/latest");
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
 
     desktop.currentTargetUrl = "https://rakazo.example";
@@ -223,11 +223,11 @@ describe("desktop deep-link events", () => {
 
   it("waits for startup before reopening a closed app for a macOS URL", () => {
     const events = listen();
-    expect(events.openUrl("rakazo://app/early")).toHaveBeenCalledOnce();
+    expect(events.openUrl("alma://app/early")).toHaveBeenCalledOnce();
     expect(events.reopen).not.toHaveBeenCalled();
     events.finishStartup();
 
-    events.openUrl("rakazo://app/reopen");
+    events.openUrl("alma://app/reopen");
     expect(events.reopen).toHaveBeenCalledOnce();
 
     const win = fakeWindow();
@@ -246,7 +246,7 @@ describe("desktop deep-link events", () => {
     desktop.mainWindow = win;
 
     events.launch("--regular-launch");
-    expect(events.openUrl("rakazo://billing/unknown")).not.toHaveBeenCalled();
+    expect(events.openUrl("alma://billing/unknown")).not.toHaveBeenCalled();
     expect(win.focus).toHaveBeenCalledOnce();
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
   });
@@ -265,8 +265,8 @@ describe("desktop deep-link events", () => {
     desktop.mainWindow = win;
     const query = "?nonce=6f1c&returnTo=https%3A%2F%2Frakazo.example%2Fapp&code=code_1";
 
-    app.emit("open-url", { preventDefault: vi.fn() }, `rakazo://sso${query}`);
-    app.emit("second-instance", {}, ["Rakazo.exe", `rakazo://sso/${query}`]);
+    app.emit("open-url", { preventDefault: vi.fn() }, `alma://sso${query}`);
+    app.emit("second-instance", {}, ["ALMA.exe", `alma://sso/${query}`]);
     expect(onSsoLink).toHaveBeenCalledTimes(2);
     expect(onSsoLink).toHaveBeenLastCalledWith({
       nonce: "6f1c",
@@ -279,7 +279,7 @@ describe("desktop deep-link events", () => {
     expect(win.webContents.loadURL).not.toHaveBeenCalled();
 
     onSsoLink.mockClear();
-    app.emit("open-url", { preventDefault: vi.fn() }, "rakazo://app/bot-1");
+    app.emit("open-url", { preventDefault: vi.fn() }, "alma://app/bot-1");
     expect(onSsoLink).not.toHaveBeenCalled();
   });
 
@@ -289,7 +289,7 @@ describe("desktop deep-link events", () => {
       Pick<App, "on" | "relaunch">;
     const reopen = vi.fn();
     registerDeepLinkHandlers(app, {
-      initialArgv: ["Rakazo.exe", "--point-ask", "rakazo://app/old-bot"],
+      initialArgv: ["ALMA.exe", "--point-ask", "alma://app/old-bot"],
       isOpening: () => false,
       reopen,
       onClosedPageServer: vi.fn(),
@@ -298,14 +298,14 @@ describe("desktop deep-link events", () => {
     desktop.quitting = true;
     desktop.installingUpdate = true;
     try {
-      app.emit("second-instance", {}, ["Rakazo.exe"]);
+      app.emit("second-instance", {}, ["ALMA.exe"]);
       expect(relaunch).not.toHaveBeenCalled();
 
       desktop.installingUpdate = false;
-      app.emit("second-instance", {}, ["Rakazo.exe", "rakazo://app/new-bot"]);
-      app.emit("second-instance", {}, ["Rakazo.exe"]);
+      app.emit("second-instance", {}, ["ALMA.exe", "alma://app/new-bot"]);
+      app.emit("second-instance", {}, ["ALMA.exe"]);
       expect(relaunch).toHaveBeenCalledOnce();
-      expect(relaunch).toHaveBeenCalledWith({ args: ["rakazo://app/new-bot"] });
+      expect(relaunch).toHaveBeenCalledWith({ args: ["alma://app/new-bot"] });
       expect(reopen).not.toHaveBeenCalled();
     } finally {
       desktop.quitting = false;

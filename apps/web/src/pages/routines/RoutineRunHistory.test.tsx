@@ -1,4 +1,4 @@
-// @vitest-environment ctrl-dom
+// @vitest-environment jsdom
 
 import { i18n } from "@lingui/core";
 import type { ProductEvent, RoutineHistory, RoutineRun, ThreadSnapshot } from "@rakazo/contracts";
@@ -323,33 +323,19 @@ it("opens a group run in its group thread", async () => {
   }
 });
 
-it("shows a silent failed run directly without Details, and keeps Details when extra diagnostic exists", async () => {
+it("shows a silent failed run summary with diagnostics behind Details", async () => {
   i18n.loadAndActivate({ locale: "en", messages: {} });
-  const simpleError = "504: request timed out";
-  const detailedError =
-    '403: {"message":"Key limit exceeded (weekly limit). Manage it using https://openrouter.ai/workspaces/default/keys/abc $20.05 of $20.00 used.","metadata":{"limit_source":"openrouter_key_limit"}}';
-  routines.history.mockResolvedValue(
-    page([
-      { ...run, id: "run-simple", status: "failed", messageId: null, error: simpleError },
-      { ...run, id: "run-detailed", status: "failed", messageId: null, error: detailedError },
-    ]),
-  );
+  const error = "504: request timed out";
+  routines.history.mockResolvedValue(page([{ ...run, status: "failed", messageId: null, error }]));
   const view = await mounted();
   try {
-    await view.settled(() => expect(view.rows()).toHaveLength(2));
-    const [simpleRow, detailedRow] = view.rows();
-    expect(simpleRow?.textContent).toContain(
-      "Your model provider took too long to respond. Try again.",
-    );
-    expect(simpleRow?.querySelector("details")).toBeNull();
-    expect(simpleRow?.querySelector("a")).toBeNull();
-
-    expect(detailedRow?.textContent).toContain("Your OpenRouter key hit its weekly limit.");
-    const details = detailedRow?.querySelector("details");
+    await view.settled(() => expect(view.rows()).toHaveLength(1));
+    expect(view.container.textContent).toContain("ALMAv1.0 took too long to respond. Try again.");
+    const details = view.container.querySelector("details");
     expect(details?.open).toBe(false);
     expect(details?.querySelector("summary")?.textContent).toBe("Details");
-    expect(details?.querySelector("pre")?.textContent).toBe(detailedError);
-    expect(detailedRow?.querySelector("a")).toBeNull();
+    expect(details?.querySelector("pre")?.textContent).toBe(error);
+    expect(view.container.querySelector("a")).toBeNull();
   } finally {
     await view.close();
   }
@@ -361,7 +347,7 @@ it("omits error UI for a completed run carrying a stale error", async () => {
   try {
     await view.settled(() => expect(view.rows()).toHaveLength(1));
     expect(view.container.querySelector("details")).toBeNull();
-    expect(view.container.textContent).not.toContain("Your model provider");
+    expect(view.container.textContent).not.toContain("ALMAv1.0");
   } finally {
     await view.close();
   }

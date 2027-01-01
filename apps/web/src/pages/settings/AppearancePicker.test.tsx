@@ -47,10 +47,10 @@ it("registers site tools only when the appearance pilot is enabled", async () =>
   const light = container.querySelector<HTMLButtonElement>('[data-testid="ui-appearance-light"]');
   expect(light).not.toBeNull();
   await act(async () => light?.click());
-  expect(uiAppearancePreference.get()).toBe("light");
+  expect(uiAppearancePreference.get()).toBe("system");
 });
 
-it("lets an agent set Appearance and removes the tools when the picker closes", async () => {
+it("lets an agent query Appearance but keeps System, removing the tools when the picker closes", async () => {
   history.replaceState(null, "", "/?ui-sdk-pilot=1");
   await act(async () => root.render(<AppearancePicker />));
   await act(async () => vi.dynamicImportSettled());
@@ -77,11 +77,10 @@ it("lets an agent set Appearance and removes the tools when the picker closes", 
       steps: [{ ref: "Appearance", action: "setValue", args: ["Light"] }],
     });
   });
-  expect(await change).toMatchObject({ ok: true });
-  expect(uiAppearancePreference.get()).toBe("light");
-  expect(document.documentElement.dataset.theme).toBe("light");
-  expect(container.querySelector('[aria-pressed="true"]')?.textContent).toBe("Light");
-  expect(await snapshot.execute({})).toEqual([expect.objectContaining({ value: "light" })]);
+  expect(await change).toMatchObject({ ok: false });
+  expect(uiAppearancePreference.get()).toBe("system");
+  expect(container.querySelector('[aria-pressed="true"]')?.textContent).toBe("System");
+  expect(await snapshot.execute({})).toEqual([expect.objectContaining({ value: "system" })]);
 
   for (const step of [
     { ref: "Appearance", action: "setValue", args: ["invalid"] },
@@ -90,11 +89,12 @@ it("lets an agent set Appearance and removes the tools when the picker closes", 
   ]) {
     expect(await actTool.execute({ steps: [step] })).toMatchObject({ ok: false });
   }
-  expect(uiAppearancePreference.get()).toBe("light");
+  expect(uiAppearancePreference.get()).toBe("system");
 
   await act(async () => uiAppearancePreference.set("dark"));
-  expect(container.querySelector('[aria-pressed="true"]')?.textContent).toBe("Dark");
-  expect(await snapshot.execute({})).toEqual([expect.objectContaining({ value: "dark" })]);
+  expect(uiAppearancePreference.get()).toBe("system");
+  expect(container.querySelector('[aria-pressed="true"]')?.textContent).toBe("System");
+  expect(await snapshot.execute({})).toEqual([expect.objectContaining({ value: "system" })]);
 
   await act(async () => root.render(null));
   expect(tools.size).toBe(0);

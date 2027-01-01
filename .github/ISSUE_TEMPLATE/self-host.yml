@@ -1,14 +1,14 @@
 name: Self-host setup
-description: Cannot start Rakazo, run compose, migrate, or build the sandbox
+description: Cannot start ALMA, run compose, migrate, or build the sandbox
 labels:
   - self-host
 body:
   - type: markdown
     attributes:
       value: |
-        For **security vulnerabilities**, email [security@rakazo.com](mailto:security@rakazo.com). See [SECURITY.md](https://github.com/elie222/rakazo/blob/main/SECURITY.md).
+        For **security vulnerabilities**, email [security@alma.invalid](mailto:security@alma.invalid). See [SECURITY.md](https://github.com/WEB-DO-Cloud/alma/blob/main/SECURITY.md).
 
-        Setup steps are in [README.md](https://github.com/elie222/rakazo/blob/main/README.md). Do not paste `.env` contents or API keys.
+        Setup steps are in [README.md](https://github.com/WEB-DO-Cloud/alma/blob/main/README.md). Do not paste `.env` contents or API keys.
 
   - type: dropdown
     id: step
@@ -52,7 +52,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Rakazo version or commit
+      label: ALMA version or commit
       placeholder: main @ abc1234
     validations:
       required: true

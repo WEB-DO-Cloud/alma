@@ -35,7 +35,7 @@ import { LOST_NODE_TOLERATIONS } from "./kubernetes-lost-node.js";
 const DEFAULT_NAMESPACE = "rakazo-sandboxes";
 // The Compose stack's default image. Pin a digest with KUBERNETES_SANDBOX_COMPUTER_IMAGE in
 // production so every pod runs the image the API was tested against.
-const DEFAULT_COMPUTER_IMAGE = "ghcr.io/elie222/rakazo/computer:edge";
+const DEFAULT_COMPUTER_IMAGE = "ghcr.io/web-do-cloud/alma/computer:edge";
 const DEFAULT_READY_TIMEOUT_MS = 120_000;
 const REQUEST_TIMEOUT_MS = 10_000;
 /** Ends the scan in the pod too, so a slow one cannot outlive the caller's wait. */
@@ -62,7 +62,7 @@ export interface KubernetesSandboxOptions {
   /** `host:allowed port:blocked port`; the image starts nothing until only the first answers. */
   networkCheck?: string;
   /**
-   * Claim in the sandbox namespace that holds the Rakazo data directory. When
+   * Claim in the sandbox namespace that holds the ALMA data directory. When
    * set, each Computer mounts only its own `homes/<bot id>` directory at the
    * workspace, so the home persists in place and is never copied in or out.
    * The claim's volume is ReadWriteOnce, so the pod must also be placed with

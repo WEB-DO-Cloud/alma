@@ -6,18 +6,12 @@ Open **Settings** from the account menu (your avatar at the bottom of the sideba
 
 ## Preferences
 
-**Settings → General** holds your name, **Appearance** (light, dark or system), **Sidebar density**,
-**Language** and **Timezone**. Routines run on your timezone.
+**Settings → General** holds your name, **Language** and **Timezone**. ALMA follows your device's
+light or dark appearance, uses the compact sidebar, and shows Lists in the sidebar. Routines run on
+your timezone.
 
-Under **Advanced**:
-
-- **Send with Enter**: on by default on desktop, off on touch devices.
-- **Stream replies**: show replies as they're written.
-- **Show tool activity and thinking**: list the tools a bot used under its reply and show collapsed live thinking while it works. Off by default.
-- **Load web images automatically**: show images from outside sites in chat. On by default on each device.
-
-When you open an outside link from a chat, Rakazo asks first. Choose **Always open** for a site you
-trust; those sites are listed under **Trusted sites**, where you can remove them.
+Enter sends messages, tool activity and thinking stay hidden, web images load automatically, and
+outside links open directly while unsafe URL protocols stay blocked.
 
 ## Sign-in and security
 
@@ -44,7 +38,8 @@ organization you're in; open it to switch to another or choose **New organizatio
 To bring your team in, open **Members** there (on mobile, the **Organization** row under
 **Account**, then **Organization settings**), enter an email and choose **Invite**. Each person
 gets a private space of their own; [share a space](./spaces.md#share-a-space) to work together.
-The owner and admins invite people, change roles and remove members.
+The owner and admins invite people, change roles and remove members. **Shared vault** stays
+available; Policies, Models and Integrations are hidden in this fork.
 
 ## Usage
 
@@ -60,25 +55,25 @@ In **Settings → General**:
 
 - **Export data** downloads a zip of your account: every space's chats, files and bot workspaces,
   including your private per-member chats and memory in shared spaces.
-- **Import data** loads an export, for example to move between rakazo.com and your own server
+- **Import data** loads an export, for example to move between alma.invalid and your own server
   (private per-member chats are restored for bots you created).
-- **Import an agent** brings in an OpenClaw, Hermes, ChatGPT, Grok Bot or Rakazo `.zip` export. See
+- **Import an agent** brings in an OpenClaw, Hermes, ChatGPT, Grok Bot or ALMA `.zip` export. See
   [Import an agent](./import-an-agent.md).
 - **Delete account** emails you a code, then permanently deletes your account and data.
 
-## Billing on rakazo.com
+## Billing on alma.invalid
 
-rakazo.com is free to try; the sidebar shows when your free period ends. To keep going, choose a
+alma.invalid is free to try; the sidebar shows when your free period ends. To keep going, choose a
 plan:
 
 - **Use my subscription or API key**: connect a supported [model subscription](./model-subscriptions.md)
   or [model provider](./models.md) key. Your provider's allowance and billing apply.
-- **Use Rakazo credits**: model usage is paid from **Monthly credits** included in the plan. Choose
+- **Use ALMA credits**: model usage is paid from **Monthly credits** included in the plan. Choose
   **Add credits** for more. Monthly credits expire at renewal; credits you add don't.
 
 Both plans come in monthly or yearly, and include monthly hours on your bots' computers.
 **Settings → Billing** shows your plan, when it renews and the computer hours left. Choose
-**Manage** to change it. See [pricing](https://rakazo.com/pricing) for current plans.
+**Manage** to change it. See [pricing](https://alma.invalid/pricing) for current plans.
 
 Cloud computers start at Standard size. On plans that offer larger sizes, choose **Computer size**
 in **Settings → Computers** to size all your bots' computers, in every Space. A Space's own settings

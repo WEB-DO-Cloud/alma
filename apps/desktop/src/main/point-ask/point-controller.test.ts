@@ -49,7 +49,7 @@ function setup(options: { enabled?: boolean; wayland?: boolean; mac?: boolean } 
       setBounds(rect) {
         win.bounds = rect as Panel["bounds"];
       },
-      getTitle: () => "Rakazo Point and Ask 1",
+      getTitle: () => "ALMA Point and Ask 1",
       show: vi.fn(),
       hide: vi.fn(),
       focus: vi.fn(),
@@ -384,7 +384,7 @@ describe("Point and Ask controller", () => {
     expect(backend.restore).not.toHaveBeenCalled();
   });
 
-  it("refuses a Rakazo window over a previous target", async () => {
+  it("refuses a ALMA window over a previous target", async () => {
     const { point, pick, frames, backend } = setup({ mac: true });
     await point.activate();
     await flush();

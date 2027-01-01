@@ -1,0 +1,24 @@
+size 1100x760
+answer fetch "https://rakazo.test/api/auth/capabilities" with 200 {"passwordAuth":true,"passwordReset":false,"resetUrl":null,"demoAccount":null}
+answer fetch "https://rakazo.test/api/auth/sign-in/email" with 200 {"token":"fixture-token.signature"}
+answer fetch "https://rakazo.test/rpc/me" with 200 {"json":{"userId":"u1","name":"Ada","email":"ada@rakazo.test","spaceId":"s1"}}
+answer fetch "https://rakazo.test/rpc/spaces/list" with 200 {"json":{"current":{"id":"s1","name":"Personal"},"spaces":[{"id":"s1","name":"Personal","bots":[],"groups":[]}]}}
+answer fetch "https://rakazo.test/rpc/organizations/list" with 200 {"json":{"activeOrganizationId":"o1","organizations":[{"id":"o1","name":"Example organization","role":"owner","defaultSpaceId":"s1","spaceIds":["s1"],"canManage":true}]}}
+answer fetch "https://rakazo.test/rpc/organizations/members/list" with 200 {"json":{"canManage":true,"members":[],"invitations":[]}}
+
+test "Organization models stays hidden and its direct link falls back to Organization"
+  type "server" "rakazo.test"
+  type "email" "ada@rakazo.test"
+  type "password" "correct-password"
+  tap "sign-in-submit"
+  clock data
+  type "home" "/settings/organization"
+  clock data
+  clock settle
+  expect tree has "organization-pane"
+  expect tree missing "organization-models"
+  type "home" "/settings/organization-models"
+  clock data
+  clock settle
+  expect tree has "organization-pane"
+  expect tree missing "organization-models-pane"

@@ -563,10 +563,13 @@ export function createRunReconciler(
     | "reconcileAbandonedWorkers"
     | "reconcileAppTriggers"
   > = {},
-  chat: { messagingDelivery?: MessagingDelivery; teamChat?: TeamChat } = {},
+  options: {
+    messagingDelivery?: MessagingDelivery;
+    teamChat?: TeamChat;
+  } = {},
 ) {
   const { prisma, jobs, cloudAgent, paymentWallet, mediaGeneration } = deps;
-  const { messagingDelivery, teamChat } = chat;
+  const { messagingDelivery, teamChat } = options;
   const chatHistoryDays = chatHistoryRetentionDays();
   return createJobReconciler({
     prisma,

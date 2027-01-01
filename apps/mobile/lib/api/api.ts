@@ -247,7 +247,7 @@ export async function fetchAuthenticatedAccountJson<T>(
     `${context.apiBase}${path}`,
     {
       ...init,
-      headers: { ...headerRecord(init.headers), origin: "rakazo://", ...context.headers },
+      headers: { ...headerRecord(init.headers), origin: "alma://", ...context.headers },
     },
     context.apiBase,
     async (response, signal) => {
@@ -751,7 +751,7 @@ async function request(
           method: "POST",
           headers: {
             "content-type": "application/json",
-            origin: "rakazo://",
+            origin: "alma://",
             ...requestHeaders,
             ...correlation,
           },

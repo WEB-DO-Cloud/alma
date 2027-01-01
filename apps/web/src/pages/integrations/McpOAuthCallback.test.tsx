@@ -82,11 +82,11 @@ it("offers a manual return button when redirecting back to a native app", async 
         </MemoryRouter>,
       ),
     );
-    expect(replace).toHaveBeenCalledWith("rakazo://mcp-oauth?code=code-3&state=mobile-session-3");
+    expect(replace).toHaveBeenCalledWith("alma://mcp-oauth?code=code-3&state=mobile-session-3");
     const button = host.querySelector("button");
-    expect(button?.textContent).toBe("Return to Rakazo");
+    expect(button?.textContent).toBe("Return to ALMA");
     await act(async () => button?.click());
-    expect(assign).toHaveBeenCalledWith("rakazo://mcp-oauth?code=code-3&state=mobile-session-3");
+    expect(assign).toHaveBeenCalledWith("alma://mcp-oauth?code=code-3&state=mobile-session-3");
   } finally {
     await act(async () => root.unmount());
     vi.unstubAllGlobals();

@@ -101,6 +101,7 @@ type IdentityRecord = {
   spaceId: string;
   provider: string;
   address: string;
+  installationId: string | null;
   dmThreadId: string | null;
   lastInboundAt: Date | null;
   outboundSinceInbound: number;
@@ -128,6 +129,7 @@ function createWorld() {
       ["bot-2", bot("Helper", "user-2", "ws-2")],
       ["bot-9", bot("Scout", "user-9", "ws-9")],
     ]),
+    installations: [] as Array<{ id: string; draftOnly: boolean }>,
     identities: [
       {
         id: "mi-1",
@@ -136,6 +138,7 @@ function createWorld() {
         spaceId: "ws-1",
         provider: "sendblue",
         address: "+15551234567",
+        installationId: null,
         dmThreadId: "sendblue:dm-1",
         lastInboundAt: new Date(),
         outboundSinceInbound: 0,
@@ -147,6 +150,7 @@ function createWorld() {
         spaceId: "ws-2",
         provider: "sendblue",
         address: "+15553333333",
+        installationId: null,
         dmThreadId: "sendblue:dm-2",
         lastInboundAt: new Date(),
         outboundSinceInbound: 0,
@@ -420,6 +424,12 @@ function createPrisma(world: World, jobs: ReturnType<typeof createJobs>) {
         return { ...event };
       }),
     },
+    messagingInstallation: {
+      findUnique: vi.fn(
+        async ({ where }: { where: { id: string } }) =>
+          world.installations.find((installation) => installation.id === where.id) ?? null,
+      ),
+    },
     messagingIdentity: {
       findUnique: vi.fn(async ({ where }: { where: Where }) =>
         copy(world.identities.find((identity) => matches(identity, where))),
@@ -644,6 +654,11 @@ const PLATFORMS: MessagingPlatformDescriptor[] = [
     provider: "whatsapp",
     outbound: whatsappOutbound,
     capabilities: { direct: true, groups: false, receipt: null, files: true },
+  },
+  {
+    provider: "whatsapp-linked",
+    outbound: { ...whatsappOutbound, windowMs: 14 * 24 * 60 * 60 * 1000 },
+    capabilities: { direct: true, groups: false, receipt: null, files: false, replyOnly: true },
   },
   {
     provider: "slack",
@@ -2420,6 +2435,7 @@ describe("deliverRun for team chat", () => {
       spaceId: "ws-1",
       provider: "slack",
       address: "U1",
+      installationId: null,
       dmThreadId: "slack:D1:",
       lastInboundAt: new Date(),
       outboundSinceInbound: 0,
@@ -2680,7 +2696,7 @@ describe("deliverRun for team chat", () => {
     expect(t.world.externalMessages[0]!.status).toBe("running");
   });
 
-  const failure = "Assistant could not complete that request. Open Rakazo for details.";
+  const failure = "Assistant could not complete that request. Open ALMA for details.";
   it.each([
     ["a run that failed", "direct", "failed", [["external-message:em-1:failure", failure]]],
     [
@@ -3032,7 +3048,7 @@ describe("delegated team-chat replies", () => {
       [
         "team-chat-run:run-c",
         "slack:C1:1700.1",
-        "Assistant could not complete the delegated request. Open Rakazo for details.",
+        "Assistant could not complete the delegated request. Open ALMA for details.",
         "sent",
       ],
     ]);
@@ -4171,7 +4187,7 @@ describe("reply-only, window, eligibility, paused sends and early receipts", () 
     ]);
     expect(await t.delivery.allowsUnsolicitedDirect("sendblue")).toBe(false);
 
-    // Unsolicited bot_message stays in Rakazo.
+    // Unsolicited bot_message stays in ALMA.
     addRun(t.world, {
       id: "run-bot",
       trigger: "bot_message",
@@ -4275,5 +4291,59 @@ describe("reply-only, window, eligibility, paused sends and early receipts", () 
       deliveryTransport: "iMessage",
     });
     expect(t.world.receipts).toEqual([]);
+  });
+});
+
+describe("WhatsApp linked draft-only delivery", () => {
+  function linkedWorld(draftOnly: boolean) {
+    const t = setup();
+    Object.assign(t.world.identities[0]!, {
+      provider: "whatsapp-linked",
+      address: `${"a".repeat(32)}:+15551234567`,
+      installationId: "inst-linked",
+      dmThreadId: `whatsapp-linked~${"a".repeat(32)}:+15551234567`,
+    });
+    t.world.installations.push({ id: "inst-linked", draftOnly });
+    t.openDirectThread.mockImplementation(
+      async (_provider: string, address: string) => `whatsapp-linked~${address}`,
+    );
+    return t;
+  }
+
+  it("keeps the bot reply in ALMA and does not send it to WhatsApp when draft-only is on", async () => {
+    const t = linkedWorld(true);
+    addRun(t.world, {
+      replies: [{ id: "m-draft", blocks: [{ kind: "text", text: "Draft reply" }] }],
+    });
+    await t.delivery.deliverRun("run-1");
+    expect(t.world.outbound).toEqual([]);
+    expect(t.sendToThread).not.toHaveBeenCalled();
+  });
+
+  it("still sends the bot reply to WhatsApp when draft-only is off", async () => {
+    const t = linkedWorld(false);
+    addRun(t.world, {
+      replies: [{ id: "m-reply", blocks: [{ kind: "text", text: "WhatsApp reply" }] }],
+    });
+    await t.delivery.deliverRun("run-1");
+    expect(bodies(t)).toEqual(["WhatsApp reply"]);
+  });
+
+  it("does not queue a WhatsApp reply after draft-only is turned on", async () => {
+    const t = linkedWorld(false);
+    addRun(t.world, {
+      replies: [{ id: "m-queued", blocks: [{ kind: "text", text: "Queued reply" }] }],
+    });
+    await t.delivery.deliverRun("run-1");
+    expect(t.sendToThread).toHaveBeenCalledTimes(1);
+    t.sendToThread.mockClear();
+    t.world.installations[0]!.draftOnly = true;
+    addRun(t.world, {
+      id: "run-2",
+      replies: [{ id: "m-later", blocks: [{ kind: "text", text: "Later draft" }] }],
+    });
+    await t.delivery.deliverRun("run-2");
+    expect(t.sendToThread).not.toHaveBeenCalled();
+    expect(t.world.outbound.filter((row) => row.status !== "sent")).toEqual([]);
   });
 });

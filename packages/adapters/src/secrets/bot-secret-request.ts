@@ -24,8 +24,9 @@ import {
   SECRET_PAGE_GET_ONLY_NOTE,
   SECRET_PAGE_READ_ON_NOTE,
 } from "./bot-secret-request.prompt.js";
+import { findUsableOrganizationVaultCredential } from "./vault/organization-vault-credentials.js";
 import type { BotSecretScope, VaultItemUse } from "./vault/vault-access.js";
-import { usableVaultFields } from "./vault/vault-access.js";
+import { usableVaultFields, vaultFields } from "./vault/vault-access.js";
 import { apiKeyRedactionForms } from "./vault/vault-redaction.js";
 import { openVaultValue } from "./vault/vault-values.js";
 
@@ -226,9 +227,14 @@ export async function requestWithBotSecret(input: {
   if (request.saveTo !== undefined && !input.saveFile) {
     return { error: "saveTo needs this bot's computer and write_file; nothing was sent." };
   }
-  const row = await input.prisma.vaultCredential.findFirst({
-    where: { ...(await usableVaultFields(input.prisma, input.scope)), name: request.name },
+  const member = await input.prisma.vaultCredential.findFirst({
+    where: { ...(await vaultFields(input.prisma, input.scope)), name: request.name },
   });
+  const row = member
+    ? await input.prisma.vaultCredential.findFirst({
+        where: { ...(await usableVaultFields(input.prisma, input.scope)), name: request.name },
+      })
+    : await findUsableOrganizationVaultCredential(input.prisma, input.scope, request.name);
   if (!row) return { error: "Credential is unavailable. Use request_secret to save it first." };
   const destination = normalizeSecretDestination(row);
   if (destination.auth.type === "login") {
@@ -260,7 +266,12 @@ export async function requestWithBotSecret(input: {
     if (recorded) return;
     recorded = true;
     await input.recordUse?.(
-      { id: row.id, name: row.name, spaceId: row.spaceId, kind: destination.auth.type },
+      {
+        id: row.id,
+        name: row.name,
+        spaceId: "spaceId" in row ? row.spaceId : null,
+        kind: destination.auth.type,
+      },
       destination.origin,
     );
   };

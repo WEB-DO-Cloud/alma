@@ -138,16 +138,45 @@ vi.mock("../../lib/locale/i18n", () => ({
 }));
 
 import { authClient } from "../../lib/auth/auth";
-import { TOOL_ACTIVITY_STORAGE_KEY } from "../../lib/chat/tool-activity-preference";
-import {
-  COMPOSER_ENTER_TO_SEND_STORAGE_KEY,
-  composerEnterToSendPreference,
-} from "../../lib/composer/composer-enter-to-send-pref";
-import { remoteImagesPreference } from "../../lib/preferences/remote-images-preference";
 import { GeneralSettingsPanels } from "./AccountSettingsOverlay";
 
 afterEach(() => {
   localStorage.clear();
+});
+
+it("hides managed preference and Chat rows from General", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<GeneralSettingsPanels name="Test" />));
+    for (const testId of [
+      "ui-appearance-select",
+      "bots-sidebar-density-select",
+      "collections-rail-visibility-select",
+      "composer-enter-to-send-toggle",
+      "tool-activity-toggle",
+      "remote-images-toggle",
+      "open-links-without-prompt-toggle",
+    ]) {
+      expect(container.querySelector(`[data-testid="${testId}"]`)).toBeNull();
+    }
+    for (const text of [
+      "Appearance",
+      "Sidebar density",
+      "Lists in sidebar",
+      "Chat",
+      "Send with Enter",
+      "Show tool activity and thinking",
+      "Load web images automatically",
+      "Open links without asking",
+    ]) {
+      expect(container.textContent).not.toContain(text);
+    }
+  } finally {
+    await act(async () => root.unmount());
+    vi.unstubAllGlobals();
+  }
 });
 
 it("tracks a language change that finishes after settings reopen", async () => {
@@ -208,77 +237,6 @@ it.each([undefined, null, "device", "different"])(
   },
 );
 
-it("flips the stored tool activity preference from the settings toggle", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  try {
-    await act(async () => {
-      root.render(<GeneralSettingsPanels name="Jamie" />);
-    });
-
-    const toggle = container.querySelector<HTMLButtonElement>(
-      '[data-testid="tool-activity-toggle"]',
-    );
-    if (!toggle) throw new Error("Missing tool activity toggle");
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
-
-    await act(async () => {
-      toggle.click();
-    });
-
-    expect(localStorage.getItem(TOOL_ACTIVITY_STORAGE_KEY)).toBe("on");
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
-
-    await act(async () => {
-      toggle.click();
-    });
-
-    expect(localStorage.getItem(TOOL_ACTIVITY_STORAGE_KEY)).toBe("off");
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
-  } finally {
-    await act(async () => root.unmount());
-    container.remove();
-    vi.unstubAllGlobals();
-  }
-});
-
-it("turns automatic web image loading off and back on from the settings toggle", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  try {
-    await act(async () => {
-      root.render(<GeneralSettingsPanels name="Jamie" />);
-    });
-
-    const toggle = container.querySelector<HTMLButtonElement>(
-      '[data-testid="remote-images-toggle"]',
-    );
-    if (!toggle) throw new Error("Missing remote images toggle");
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
-    expect(remoteImagesPreference.get()).toBe(true);
-
-    await act(async () => {
-      toggle.click();
-    });
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
-    expect(remoteImagesPreference.get()).toBe(false);
-
-    await act(async () => {
-      toggle.click();
-    });
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
-    expect(remoteImagesPreference.get()).toBe(true);
-  } finally {
-    await act(async () => root.unmount());
-    container.remove();
-    vi.unstubAllGlobals();
-  }
-});
-
 it.each([undefined, true, false])("respects the password-change policy (%s)", async (enabled) => {
   accountPolicy.passwordChangeEnabled = enabled;
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -330,35 +288,6 @@ it("keeps the password form closed until asked and closes it after a change", as
   } finally {
     await act(async () => root.unmount());
     container.remove();
-    vi.unstubAllGlobals();
-  }
-});
-
-it("updates the Enter preference from Settings and reflects external changes", async () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  composerEnterToSendPreference.set(true);
-  const container = document.createElement("div");
-  const root = createRoot(container);
-  try {
-    await act(async () => {
-      root.render(<GeneralSettingsPanels name="Test" />);
-    });
-    const toggle = container.querySelector<HTMLButtonElement>(
-      '[data-testid="composer-enter-to-send-toggle"]',
-    );
-    if (!toggle) throw new Error("Missing Enter preference");
-    expect(container.querySelector(`label[for="${toggle.id}"]`)?.textContent).toBe(
-      "Send with Enter",
-    );
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
-    await act(async () => toggle.click());
-    expect(composerEnterToSendPreference.get()).toBe(false);
-    expect(localStorage.getItem(COMPOSER_ENTER_TO_SEND_STORAGE_KEY)).toBe("0");
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
-    await act(async () => composerEnterToSendPreference.set(true));
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
-  } finally {
-    await act(async () => root.unmount());
     vi.unstubAllGlobals();
   }
 });
@@ -616,7 +545,7 @@ it("closes the name editor before refresh finishes and ignores a refresh failure
   }
 });
 
-it("keeps bot style available without a saved value and saves an explicit Original choice", async () => {
+it("hides personalisation controls even when an avatar callback is supplied", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const saving = deferred<void>();
   const onChange = vi.fn(() => saving.promise);
@@ -628,17 +557,10 @@ it("keeps bot style available without a saved value and saves an explicit Origin
       root.render(<GeneralSettingsPanels name="Tester" onBotAvatarSetChange={onChange} />);
     });
     const picker = container.querySelector('[data-testid="bot-style-select"]');
-    expect(picker).not.toBeNull();
-    await act(async () => (picker as HTMLButtonElement).click());
-    const original = Array.from(
-      document.querySelectorAll<HTMLButtonElement>('[data-testid="avatar-packs"] button'),
-    ).find((button) => button.textContent === "Original")!;
-    expect(original.getAttribute("aria-pressed")).toBe("false");
-    await act(async () => original.click());
-    expect(onChange).toHaveBeenCalledWith("organic");
-    expect((picker as HTMLButtonElement).disabled).toBe(true);
-    await act(async () => saving.resolve());
-    expect((picker as HTMLButtonElement).disabled).toBe(false);
+    expect(picker).toBeNull();
+    expect(container.querySelector('[data-testid="composer-model-picker-toggle"]')).toBeNull();
+    expect(container.querySelector('[data-testid="response-streaming-toggle"]')).toBeNull();
+    expect(onChange).not.toHaveBeenCalled();
   } finally {
     await act(async () => root.unmount());
     container.remove();

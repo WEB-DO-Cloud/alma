@@ -75,7 +75,7 @@ test("an own-key trial can start a bot with starter credits", async ({ page }, t
   });
   await page.route("**/rpc/billing/status", (route) => route.fulfill({ json: { json: status } }));
   await signup(page, `starter-${Date.now()}@rakazo.test`, "password12", "Starter");
-  await page.getByRole("button", { name: "Rakazo credits", exact: true }).click();
+  await page.getByRole("button", { name: "ALMA credits", exact: true }).click();
   await captureScreenshot(page, testInfo, "onboarding-starter-credits");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page).toHaveURL(/\/app\//, { timeout: 20_000 });
@@ -114,7 +114,7 @@ test("an own-key trial can choose monthly credits after using its starter balanc
   });
   await page.route("**/checkout-test", (route) => route.fulfill({ body: "Checkout" }));
   await signup(page, `credits-${Date.now()}@rakazo.test`, "password12", "Credits");
-  const credits = page.getByRole("button", { name: "Rakazo credits", exact: true });
+  const credits = page.getByRole("button", { name: "ALMA credits", exact: true });
   await expect(credits).toBeVisible({ timeout: 20_000 });
   await captureScreenshot(page, testInfo, "onboarding-provider-choices");
   await credits.click();
@@ -309,7 +309,7 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   await page.goto("/app?plans");
   // The bare route redirects to the first chat and keeps the link's `plans` param.
   await expect(page).toHaveURL(/\/app\/[^/?]+\?plans$/);
-  const plans = page.getByRole("dialog", { name: "Choose how to use Rakazo" });
+  const plans = page.getByRole("dialog", { name: "Choose how to use ALMA" });
   await expect(plans).toBeVisible();
   await expect(plans.getByText("$10", { exact: true })).toBeVisible();
   await expect(plans.getByRole("button", { name: "Subscribe", exact: true })).toBeVisible();
@@ -374,12 +374,12 @@ test("choose your own key or monthly credits, then add a one-time top-up", async
   });
   await captureScreenshot(page, testInfo, "billing-use-existing-credits");
   // Switching reloads the page; the URL keeps Billing open to show the result.
-  await existingCredits.getByRole("button", { name: "Use Rakazo credits", exact: true }).click();
+  await existingCredits.getByRole("button", { name: "Use ALMA credits", exact: true }).click();
   const reactivated = page.getByTestId("user-settings");
   await expect(reactivated).toHaveAttribute("data-settings-section", "billing");
   await expect(reactivated.getByText("1,200 credits", { exact: true })).toBeVisible();
   await expect(
-    reactivated.getByRole("button", { name: "Use Rakazo credits", exact: true }),
+    reactivated.getByRole("button", { name: "Use ALMA credits", exact: true }),
   ).toHaveCount(0);
   expect(purchase).toEqual({ amountCents: 5000, monthly: false });
 });
@@ -570,7 +570,7 @@ test("an early user whose free period ended can still self-host", async ({ page 
   await page.reload();
   await expect(page.getByRole("link", { name: "self-host" })).toHaveAttribute(
     "href",
-    "https://rakazo.com/docs/self-host",
+    "https://alma.invalid/docs/self-host",
   );
   await captureScreenshot(page, testInfo, "billing-free-period-ended");
 });

@@ -5,24 +5,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-
-const rpcMock = vi.hoisted(() => ({
-  me: vi.fn(),
-  trustedLinkSites: { list: vi.fn(), trust: vi.fn(), remove: vi.fn() },
-}));
-vi.mock("../../lib/query/rpc", () => ({
-  rpc: rpcMock,
-  rpcForSpace: () => rpcMock,
-  createSpaceRpc: () => rpcMock,
-  selectedSpaceId: () => null,
-}));
-
 import { QueryUserProvider } from "../../lib/query/query";
 import { CloudAgentCard } from "./CloudAgentCard";
 import { MarkdownLinkPrompt } from "./markdown-link-prompt";
 
 afterEach(() => {
-  vi.resetAllMocks();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -51,7 +38,6 @@ async function render() {
       </QueryClientProvider>,
     );
   });
-  await vi.waitFor(() => expect(rpcMock.trustedLinkSites.list).toHaveBeenCalled());
   const link = () => container.querySelector("a");
   return {
     link,
@@ -62,23 +48,9 @@ async function render() {
   };
 }
 
-it("asks before opening the pull request link", async () => {
+it("opens the pull request link without asking", async () => {
   const open = vi.spyOn(window, "open").mockReturnValue(null);
-  rpcMock.trustedLinkSites.list.mockResolvedValue([]);
   const view = await render();
-  await act(async () => view.link()?.click());
-  expect(open).not.toHaveBeenCalled();
-  expect(document.querySelector("[role='alertdialog']")).not.toBeNull();
-  const cancel = [...document.querySelectorAll<HTMLButtonElement>("[role='alertdialog'] button")];
-  await act(async () => cancel.find((button) => button.textContent === "Cancel")?.click());
-  await view.cleanup();
-});
-
-it("opens a trusted site's link without asking", async () => {
-  const open = vi.spyOn(window, "open").mockReturnValue(null);
-  rpcMock.trustedLinkSites.list.mockResolvedValue(["example.test"]);
-  const view = await render();
-  await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
   await act(async () => view.link()?.click());
   expect(document.querySelector("[role='alertdialog']")).toBeNull();
   expect(open).toHaveBeenCalledWith(

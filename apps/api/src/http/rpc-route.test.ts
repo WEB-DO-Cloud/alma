@@ -87,7 +87,7 @@ describe("nativeDeviceRequest", () => {
       false,
     );
     expect(
-      nativeDeviceRequest(rpcRequest({ authorization: "Bearer token", origin: "rakazo://" })),
+      nativeDeviceRequest(rpcRequest({ authorization: "Bearer token", origin: "alma://" })),
     ).toBe(true);
     expect(nativeDeviceRequest(rpcRequest({ cookie: "session=1" }))).toBe(false);
   });
@@ -134,4 +134,22 @@ describe("streamStillAuthorized", () => {
     );
     expect(streamStillAuthorized(previous, current, actor.spaceId)).toBe(false);
   });
+});
+
+it.each(["rakazo://", "alma://untrusted", "alma://sign-in", "alma:///", "alma://@other"])(
+  "refuses native origin lookalike %s for cookie RPC and device access",
+  (origin) => {
+    expect(crossSiteCookieRequest(rpcRequest({ cookie: "session=fixture", origin }), env)).toBe(
+      true,
+    );
+    const bearer = rpcRequest({ authorization: "Bearer fixture", origin });
+    expect(crossSiteCookieRequest(bearer, env)).toBe(true);
+    expect(nativeDeviceRequest(bearer)).toBe(false);
+  },
+);
+
+it("accepts the exact native bearer identity", () => {
+  const request = rpcRequest({ authorization: "Bearer fixture", origin: "alma://" });
+  expect(crossSiteCookieRequest(request, env)).toBe(false);
+  expect(nativeDeviceRequest(request)).toBe(true);
 });

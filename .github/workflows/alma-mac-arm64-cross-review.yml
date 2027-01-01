@@ -1,0 +1,48 @@
+name: ALMA Apple Silicon cross-build review
+# Fallback when GitHub's Apple Silicon runners have no capacity.
+# A real Apple Silicon machine is still required to pass runtime verification.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'WEB-DO-Cloud/alma' && github.ref == 'refs/heads/main'
+    runs-on: macos-26-intel
+    timeout-minutes: 90
+    env:
+      TARGET_CPU: arm64
+      MACH_CPU: arm64
+      SIGN_MODE: test-only
+      ALMA_MAC_CROSS_REVIEW: "1"
+      ALMA_ENABLE_UPDATES: "0"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.24.0"
+      - name: Build remote client and ARM64 resources on Intel
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -m)" = x86_64
+          test "$(node -p process.arch)" = x64
+          pnpm install --frozen-lockfile
+          DATABASE_URL=postgres://fixture:fixture@127.0.0.1:5433/fixture pnpm db:generate
+          pnpm --filter @rakazo/web build
+          RAKAZO_DESKTOP_RELEASE=1 pnpm --filter @rakazo/desktop build
+          node apps/desktop/scripts/prepare-mac-review.cjs
+          pnpm --filter @rakazo/desktop exec electron-builder --mac dmg --arm64 --publish never
+      - name: Verify ARM64 binary, resources and package (no native execution)
+        run: bash apps/desktop/scripts/verify-mac-review.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ALMA-mac-arm64-cross-test-only-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7

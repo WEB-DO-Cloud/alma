@@ -1,10 +1,10 @@
 # Mobile builds and store releases
 
-Rakazo's public repository does not contain production App Store Connect,
+ALMA's public repository does not contain production App Store Connect,
 Google Play, Apple team, or private EAS submission identifiers. Those values
 belong in the release operator's private configuration.
 
-Self-hosters normally do not need to publish their own mobile app: the Rakazo
+Self-hosters normally do not need to publish their own mobile app: the ALMA
 client can select a compatible server from the sign-in screen. If you distribute
 your own branded build, use your own Expo and store accounts.
 
@@ -110,7 +110,7 @@ scores once processed. Managed publishing can delay release after approval.
 
 ## Android APK
 
-Android users should install [Rakazo from Google Play](https://play.google.com/store/apps/details?id=com.rakazo.app).
+Android users should install [ALMA from Google Play](https://github.com/WEB-DO-Cloud/alma/releases).
 For manual installation, an APK remains available.
 `release-mobile` publishes it, or run the `release-android-apk` workflow from
 `main` on its own. It builds the `android-apk` EAS profile, signed with the
@@ -118,7 +118,7 @@ project's managed keystore, and replaces the rolling `android` GitHub release,
 so the download link stays the same:
 
 ```text
-https://github.com/elie222/rakazo/releases/download/android/rakazo.apk
+https://github.com/WEB-DO-Cloud/alma/releases/download/android/alma.apk
 ```
 
 The APK uses the production update channel, so JavaScript changes reach it
@@ -167,7 +167,7 @@ Builds verify update signatures once `apps/mobile/certs/certificate.pem` is
 committed; without it, updates stay unsigned. To turn signing on, from
 `apps/mobile`:
 
-1. Run `npx expo-updates codesigning:generate --key-output-directory ~/rakazo-update-keys --certificate-output-directory certs --certificate-validity-duration-years 10 --certificate-common-name "Rakazo updates"`.
+1. Run `npx expo-updates codesigning:generate --key-output-directory ~/rakazo-update-keys --certificate-output-directory certs --certificate-validity-duration-years 10 --certificate-common-name "ALMA updates"`.
    Keep the key directory outside the repository.
 2. Store `private-key.pem` as the `EXPO_UPDATES_SIGNING_KEY` Actions secret and
    in a password manager or other safe offline place. Losing it means shipping

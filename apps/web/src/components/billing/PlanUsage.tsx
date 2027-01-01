@@ -1,13 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { BillingStatus, PlanLimits, PlanLimitWindow } from "@rakazo/contracts";
-import {
-  modelCreditsUsd,
-  planUsagePercent,
-  planWindowRemainingPercent,
-  usdToCredits,
-} from "@rakazo/contracts";
+import { modelCreditsUsd, planWindowRemainingPercent } from "@rakazo/contracts";
 import { writeSaved } from "@rakazo/core/query";
-import { formatCredits, formatResetWait } from "@rakazo/i18n/billing";
+import { formatResetWait } from "@rakazo/i18n/billing";
 import { Button, Progress } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
@@ -33,18 +28,21 @@ export function usePlanUsage() {
     planUsage,
     planEnding: status?.cancelAtPeriodEnd === true,
     creditsUsd: planUsage ? null : modelCreditsUsd(status),
+    media: status?.media,
   };
 }
 
-/** What the account menu shows beside Usage, or null when there is nothing to watch. */
-export function useUsageHint(): string | null {
-  const { t, i18n } = useLingui();
-  const { plans, planUsage, creditsUsd } = usePlanUsage();
-  if (planUsage) return t`${Math.round(planUsage.usedPercent)}% used`;
-  const used = planUsagePercent(plans);
-  if (used !== null) return t`${Math.round(Math.max(0, 100 - used))}% left`;
-  if (creditsUsd !== null) return t`${formatCredits(usdToCredits(creditsUsd), i18n.locale)} left`;
-  return null;
+function useFormatUsd() {
+  const { i18n } = useLingui();
+  const queries = useSpaceQueries();
+  const me = useQuery(queries.me.queryOptions()).data;
+  return (value: number) => {
+    const dop = me?.displayCurrency === "DOP" && me.usdToDopRate;
+    return new Intl.NumberFormat(i18n.locale, {
+      style: "currency",
+      currency: dop ? "DOP" : "USD",
+    }).format(dop ? value * me.usdToDopRate! : value);
+  };
 }
 
 function WindowUsage({ window }: { window: PlanLimitWindow }) {
@@ -142,20 +140,20 @@ function PlanLimitsCard({ plan }: { plan: PlanLimits }) {
 }
 
 /** How much of this month's included AI usage is used, and when it resets or, renewal off, ends. */
-export function IncludedUsageMeter({
+function IncludedUsageMeter({
   usage,
   ending,
 }: {
   usage: NonNullable<BillingStatus["planUsage"]>;
   ending: boolean;
 }) {
-  const { t, i18n } = useLingui();
+  const { t } = useLingui();
+  const usd = useFormatUsd();
   const used = Math.round(usage.usedPercent);
   const high = used >= 90;
   const reset = formatResetWait(usage.resetsAt);
   const resetText = reset ? (ending ? t`Ends in ${reset}` : t`Resets in ${reset}`) : null;
-  const extraCredits = usage.extraCredits ?? (usage.extraUsd ? usdToCredits(usage.extraUsd) : 0);
-  const extraText = extraCredits > 0 ? t`${formatCredits(extraCredits, i18n.locale)} extra` : null;
+  const extraText = usage.extraUsd ? t`${usd(usage.extraUsd)} extra usage left` : null;
   return (
     <div data-testid="included-usage">
       <p className="text-body text-foreground">{t`${used}% of this month's usage used`}</p>
@@ -180,8 +178,9 @@ export function IncludedUsageMeter({
 
 /** Each subscription's allowances and the credit balance; the caller frames them. */
 export function PlanUsageRows() {
-  const { t, i18n } = useLingui();
-  const { plans, planUsage, planEnding, creditsUsd } = usePlanUsage();
+  const { t } = useLingui();
+  const { plans, planUsage, planEnding, creditsUsd, media } = usePlanUsage();
+  const usd = useFormatUsd();
   return (
     <div className="divide-y divide-border">
       {planUsage ? (
@@ -199,7 +198,18 @@ export function PlanUsageRows() {
         >
           <span className="text-body font-medium text-foreground">{t`Credits`}</span>
           <span className="text-body tabular-nums text-foreground">
-            {t`${formatCredits(usdToCredits(creditsUsd), i18n.locale)} left`}
+            {t`${usd(creditsUsd)} left`}
+          </span>
+        </div>
+      ) : null}
+      {media ? (
+        <div
+          data-testid="media-balance"
+          className="flex items-baseline justify-between gap-3 px-4 py-3"
+        >
+          <span className="text-body font-medium text-foreground">{t`Images and video`}</span>
+          <span className="text-body tabular-nums text-foreground">
+            {t`${usd(media.leftCents / 100)} of ${usd(media.limitCents / 100)} left`}
           </span>
         </div>
       ) : null}
@@ -209,8 +219,8 @@ export function PlanUsageRows() {
 
 /** Settings > Usage; renders nothing for a member with no subscription or credits. */
 export function PlanUsage() {
-  const { plans, planUsage, creditsUsd } = usePlanUsage();
-  if (!plans.length && !planUsage && creditsUsd === null) return null;
+  const { plans, planUsage, creditsUsd, media } = usePlanUsage();
+  if (!plans.length && !planUsage && creditsUsd === null && !media) return null;
   return (
     <SettingsGroup className="mb-3">
       <PlanUsageRows />

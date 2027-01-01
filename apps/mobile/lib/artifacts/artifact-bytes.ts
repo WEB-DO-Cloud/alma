@@ -62,7 +62,7 @@ export async function downloadToFile(
     const response = await wait(
       fetchServer(
         `${context.apiBase}${path}`,
-        { headers: { origin: "rakazo://", ...context.headers }, signal: request.signal },
+        { headers: { origin: "alma://", ...context.headers }, signal: request.signal },
         context.apiBase,
       ),
     );

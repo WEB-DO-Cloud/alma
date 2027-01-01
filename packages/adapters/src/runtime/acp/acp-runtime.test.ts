@@ -177,7 +177,7 @@ describe("acpAgentRuntime", () => {
     expect(requests("session/delete")).toHaveLength(0);
   });
 
-  it("runs a Rakazo tool the agent calls and streams its reply", async () => {
+  it("runs a ALMA tool the agent calls and streams its reply", async () => {
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
     const input = request({ prompt: "What is the weather?" });
 
@@ -216,7 +216,7 @@ describe("acpAgentRuntime", () => {
     expect(recorded().find((event) => event.type === "unauthenticated")?.status).toBe(401);
   });
 
-  it("gives the agent Rakazo's instructions and only the allowlisted environment", async () => {
+  it("gives the agent ALMA's instructions and only the allowlisted environment", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "sk-fake-openrouter-key");
     vi.stubEnv("DATABASE_URL", "postgres://user:fake-password@db.example.invalid/rakazo");
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
@@ -668,7 +668,7 @@ describe("acpAgentRuntime", () => {
       request({ threadId, prompt: "Send a note", executeTool }),
     );
     const pausedArgs = executeTool.mock.calls[0]?.[1];
-    // The prompt Rakazo builds for a run resumed after the person approved the request.
+    // The prompt ALMA builds for a run resumed after the person approved the request.
     const continuation = buildApprovalContinuation(
       [{ kind: "send_note", request: pausedArgs }],
       (args) => JSON.stringify(args),
@@ -704,7 +704,7 @@ describe("acpAgentRuntime", () => {
     expect(requests("session/resume")).toHaveLength(0);
   });
 
-  it("returns unknown-tool guidance for unlisted Rakazo server tools", async () => {
+  it("returns unknown-tool guidance for unlisted ALMA server tools", async () => {
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
 
     const { text, error } = await collect(runtime, request({ prompt: "deferred" }));
@@ -736,7 +736,7 @@ describe("acpAgentRuntime", () => {
     expect(JSON.parse(text)).toEqual({ outcome: { outcome: "cancelled" } });
   });
 
-  it("approves permission requests for Rakazo's own MCP tools", async () => {
+  it("approves permission requests for ALMA's own MCP tools", async () => {
     const runtime = acpAgentRuntime(fallback, descriptor(), { accessCheck: allowed });
 
     const { text, error } = await collect(runtime, request({ prompt: "own-permission" }));

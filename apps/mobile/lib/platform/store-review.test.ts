@@ -4,11 +4,12 @@ const store = new Map<string, string>();
 const native = vi.hoisted(() => ({
   os: "ios",
   appState: "active",
-  appId: "com.rakazo.app" as string | null,
+  appId: "do.alma.app" as string | null,
   module: {} as object | null,
   available: true,
   requestReview: vi.fn(async () => undefined),
   openUrl: vi.fn(async (_url: string) => undefined),
+  linkingOpen: vi.fn(async (_url: string) => undefined),
 }));
 
 const failRead = vi.hoisted(() => ({ on: false }));
@@ -27,6 +28,9 @@ vi.mock("react-native", () => ({
       return native.appState;
     },
   },
+  Linking: {
+    openURL: native.linkingOpen,
+  },
   Platform: {
     get OS() {
       return native.os;
@@ -44,7 +48,7 @@ vi.mock("expo-store-review", () => ({
   requestReview: native.requestReview,
 }));
 vi.mock("./open-url", () => ({ openExternalUrl: native.openUrl }));
-vi.mock("./store-update", () => ({ OFFICIAL_BUNDLE_ID: "com.rakazo.app" }));
+vi.mock("./store-update", () => ({ OFFICIAL_BUNDLE_ID: "do.alma.app" }));
 
 const DAY = 24 * 60 * 60_000;
 const start = new Date(2026, 10, 2, 12).getTime();
@@ -76,7 +80,7 @@ describe("store review prompt", () => {
     Object.assign(native, {
       os: "ios",
       appState: "active",
-      appId: "com.rakazo.app",
+      appId: "do.alma.app",
       module: {},
       available: true,
     });
@@ -191,16 +195,50 @@ describe("store review prompt", () => {
 
   it("opens each store's write-a-review page, and none for a fork", async () => {
     const review = await load();
-    review.openWriteReview();
-    expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://apps.apple.com/app/rakazo/id6801531099?action=write-review",
+    expect(review.writeReviewUrl()).toBe(
+      "https://apps.apple.com/app/id6829162072?action=write-review",
     );
-    native.os = "android";
     review.openWriteReview();
-    expect(native.openUrl).toHaveBeenLastCalledWith(
-      "https://play.google.com/store/apps/details?id=com.rakazo.app",
+    await vi.waitFor(() =>
+      expect(native.linkingOpen).toHaveBeenLastCalledWith(
+        "itms-apps://itunes.apple.com/app/viewContentsUserReviews/id6829162072?action=write-review",
+      ),
+    );
+    expect(review.writeReviewUrl()).not.toMatch(/rakazo/i);
+    native.os = "android";
+    expect(review.writeReviewUrl()).toBe(
+      "https://play.google.com/store/apps/details?id=do.alma.app",
+    );
+    review.openWriteReview();
+    await vi.waitFor(() =>
+      expect(native.linkingOpen).toHaveBeenLastCalledWith("market://details?id=do.alma.app"),
     );
     native.appId = "com.example.fork";
+    expect(review.writeReviewUrl()).toBeNull();
+  });
+
+  it("falls back to the https store listing when the native review link cannot open", async () => {
+    native.linkingOpen.mockRejectedValueOnce(new Error("no store app"));
+    const review = await load();
+    review.openWriteReview();
+    await vi.waitFor(() =>
+      expect(native.openUrl).toHaveBeenLastCalledWith(
+        "https://apps.apple.com/app/id6829162072?action=write-review",
+      ),
+    );
+    native.os = "android";
+    native.linkingOpen.mockRejectedValueOnce(new Error("no play store"));
+    review.openWriteReview();
+    await vi.waitFor(() =>
+      expect(native.openUrl).toHaveBeenLastCalledWith(
+        "https://play.google.com/store/apps/details?id=do.alma.app",
+      ),
+    );
+  });
+
+  it("hides rating on the web", async () => {
+    native.os = "web";
+    const review = await load();
     expect(review.writeReviewUrl()).toBeNull();
   });
 });

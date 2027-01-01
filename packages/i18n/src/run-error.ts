@@ -48,6 +48,8 @@ export const translateRunError: RunErrorTranslator = (message, values) => {
         message: "This model's image limit is {limit}. Send fewer images or choose another model.",
         values,
       });
+    case "ALMAv1.0":
+      return "ALMAv1.0";
     case "Your OpenRouter":
       return i18n._({ id: "Your OpenRouter", message: "Your OpenRouter", values });
     case "Your OpenAI":
@@ -68,10 +70,10 @@ export const translateRunError: RunErrorTranslator = (message, values) => {
         message: "Your model provider signed you out. Sign in again to keep using it.",
         values,
       });
-    case "Connect your own API key in Models or choose Rakazo credits in Billing.":
+    case "Connect your own API key in Models or choose ALMA credits in Billing.":
       return i18n._({
-        id: "Connect your own API key in Models or choose Rakazo credits in Billing.",
-        message: "Connect your own API key in Models or choose Rakazo credits in Billing.",
+        id: "Connect your own API key in Models or choose ALMA credits in Billing.",
+        message: "Connect your own API key in Models or choose ALMA credits in Billing.",
         values,
       });
     case "The model provider returned an error.":

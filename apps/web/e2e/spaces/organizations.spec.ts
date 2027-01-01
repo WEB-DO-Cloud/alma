@@ -97,6 +97,10 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   const single = settings.getByTestId("organization-settings");
   await expect(single.getByLabel("Name")).toHaveValue("Personal");
   await expect(single.getByRole("button", { name: /^Members/ })).toBeVisible();
+  await expect(single.getByRole("button", { name: "Shared vault" })).toBeVisible();
+  await expect(single.getByRole("button", { name: "Policies" })).toHaveCount(0);
+  await expect(single.getByRole("button", { name: "Models" })).toHaveCount(0);
+  await expect(single.getByRole("button", { name: "Integrations" })).toHaveCount(0);
   // The options menu is in the page header, next to the close button.
   await settings
     .getByTestId("settings-header")
@@ -106,15 +110,8 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   await expect(page.getByRole("menuitem", { name: "Delete organization" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await captureScreenshot(page, testInfo, "org-settings-single");
-  await single.getByRole("button", { name: "Policies" }).click();
-  const guests = settings.getByRole("switch", { name: "Allow new guests" });
-  await expect(guests).toBeChecked();
-  await guests.click();
-  await expect(guests).not.toBeChecked();
-  await captureScreenshot(page, testInfo, "organization-policies");
-  await settings.getByRole("button", { name: "Back", exact: true }).click();
-  await single.getByRole("button", { name: "Shared logins" }).click();
-  await expect(settings.getByRole("heading", { name: "Shared logins" })).toBeVisible();
+  await single.getByRole("button", { name: "Shared vault" }).click();
+  await expect(settings.getByRole("heading", { name: "Shared vault" })).toBeVisible();
   await expect(settings.getByText("Protected sign-in is unavailable.")).toBeVisible();
   await captureScreenshot(page, testInfo, "organization-shared-logins");
   await settings.getByRole("button", { name: "Back", exact: true }).click();
@@ -190,7 +187,7 @@ test("create, switch, rename and delete an organization", async ({ page }, testI
   await captureScreenshot(page, testInfo, "org-menu-two-orgs");
   await closeAvatarMenu(page);
 
-  // Work starts empty: the account already has chats, so no Rakazo is made there.
+  // Work starts empty: the account already has chats, so no Chief is made there.
   menu = await openOrganizationMenu(page);
   await menu.getByRole("button", { name: "Work", exact: true }).click();
   await expect.poll(() => selectedSpace(page)).toBe(work.defaultSpaceId);

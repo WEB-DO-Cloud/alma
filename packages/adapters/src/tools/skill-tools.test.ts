@@ -627,7 +627,12 @@ describe("skill tools", () => {
       const parsed = parseSkillMd(skill.content);
       expect(parsed).toMatchObject({ name: skill.name, description: skill.description });
       // / picker truncates at 72; keep descriptions short so they stay readable.
-      expect(skill.description.length).toBeLessThanOrEqual(72);
+      // seo-aeo-geo-audit keeps its full when-to-use text so catalog matching can fire.
+      if (skill.name === "seo-aeo-geo-audit") {
+        expect(skill.description.length).toBeLessThanOrEqual(2000);
+      } else {
+        expect(skill.description.length).toBeLessThanOrEqual(72);
+      }
     }
 
     const records = await listAgentSkillRecords(prisma as never, owner);
@@ -660,6 +665,30 @@ describe("skill tools", () => {
     expect(await skillDeleteFromTool(prisma as never, owner, { name: "Grill Me" })).toEqual({
       error: "Builtin and plugin skills are read-only.",
     });
+  });
+
+  it("loads the builtin seo-aeo-geo-audit skill with its full content", async () => {
+    expect(BUILTIN_AGENT_SKILLS.map((skill) => skill.name)).toContain("seo-aeo-geo-audit");
+    const records = await listAgentSkillRecords(prisma as never, owner);
+    const audit = records.find((row) => row.name === "seo-aeo-geo-audit");
+    expect(audit).toMatchObject({
+      id: "builtin:seo-aeo-geo-audit",
+      source: "builtin",
+      readOnly: true,
+    });
+    expect(formatSkillsCatalogInstruction(records)).toContain("- seo-aeo-geo-audit:");
+
+    const read = await skillReadFromTool(prisma as never, owner, { name: "SEO-AEO-GEO-AUDIT" });
+    expect(read).toMatchObject({
+      name: "seo-aeo-geo-audit",
+      source: "builtin",
+      readOnly: true,
+    });
+    expect(String(read.content)).toBe(
+      BUILTIN_AGENT_SKILLS.find((skill) => skill.name === "seo-aeo-geo-audit")!.content,
+    );
+    expect(String(read.content)).toContain("## 8. Re-runs");
+    expect(String(read.content)).toContain("Never invent data");
   });
 
   it.each(["grill me", " Grill Me "])("preserves a saved skill named %j", async (name) => {

@@ -30,17 +30,16 @@ import {
   pruneStaleDeliveryReceipts,
 } from "./messaging-delivery-status.js";
 import { attachmentLoader, fileArtifactId } from "./outbound-files.js";
-
+import { linkedOutboundThread } from "./whatsapp-linked-installations.js";
 /**
  * Margin under vendor consecutive-outbound caps (sendblue enforces one hard):
  * past this many DMs without a reply from the owner, rows stay pending until
  * the next inbound resets the counter.
  */
 export const MESSAGING_DM_OUTBOUND_CAP = 140;
-
 /**
  * How long one send may take, file upload included. Providers that take the abort signal stop
- * there; the vendor clients Rakazo configures (Slack, Sendblue) already give up well before it.
+ * there; the vendor clients ALMA configures (Slack, Sendblue) already give up well before it.
  */
 export const MESSAGING_SEND_TIMEOUT_MS = 60_000;
 
@@ -673,9 +672,14 @@ export class MessagingOutboundQueue {
       // Nothing more reaches a deactivated person's chat app, including what was queued before.
       if (!identity || (await accountDeactivated(this.deps.prisma, identity.userId)))
         return { kind: "failed" };
+      if (identity.provider === "whatsapp-linked") {
+        context.spaceId = identity.spaceId;
+        context.userId = identity.userId;
+        context.botId = identity.botId;
+      }
       const platform = await this.resolvePlatform(identity.provider);
       // Reply-only platforms keep unsolicited notices (connection invites, peer confirmations)
-      // in Rakazo, even when an older release or external caller queued one.
+      // in ALMA, even when an older release or external caller queued one.
       if (platform?.capabilities.replyOnly && isUnsolicitedDirectKey(row.idempotencyKey)) {
         return { kind: "failed" };
       }
@@ -704,7 +708,7 @@ export class MessagingOutboundQueue {
         });
         if (!allowed) return { kind: "failed" };
       }
-      // Enforce customer service window at send time (including retries); answers stay in Rakazo.
+      // Enforce customer service window at send time (including retries); answers stay in ALMA.
       if (platform?.outbound?.windowMs !== undefined) {
         const lastInbound = identity.lastInboundAt?.getTime();
         if (lastInbound === undefined || Date.now() - lastInbound >= platform.outbound.windowMs) {
@@ -728,7 +732,9 @@ export class MessagingOutboundQueue {
         identity.outboundSinceInbound >= MESSAGING_DM_OUTBOUND_CAP
       )
         return { kind: "held" };
-      const threadId = await this.resolveDirectThread(identity, context);
+      const threadId =
+        (await linkedOutboundThread(this.deps.prisma, identity, row.sourceMessageId)) ??
+        (await this.resolveDirectThread(identity, context));
       const invitePair = connectInvitePair(row.idempotencyKey);
       if (invitePair) {
         const result = await this.sendConnectInvite(
@@ -895,10 +901,7 @@ export class MessagingOutboundQueue {
     }
   }
 
-  /**
-   * DM rows address the identity, not a thread: the conversation id is learned from inbound
-   * webhooks and cached, with a provider lookup as fallback for identities that predate it.
-   */
+  /** DM rows use the identity's cached conversation id, or a provider lookup if it is missing. */
   private async resolveDirectThread(
     identity: IdentityRow,
     context: AdapterContext,
@@ -985,13 +988,10 @@ function connectInvitePair(
   return { requesterBotId: match[1]!, targetBotId: match[2]! };
 }
 
-/** Outbox keys for unsolicited DMs that reply-only platforms keep inside Rakazo. */
+/** Outbox keys for unsolicited DMs that reply-only platforms keep inside ALMA. */
 function isUnsolicitedDirectKey(idempotencyKey: string): boolean {
-  return (
-    idempotencyKey.startsWith("routine:") ||
-    idempotencyKey.startsWith("connect:") ||
-    idempotencyKey.startsWith("command:connected:") ||
-    idempotencyKey.startsWith("invite:")
+  return ["routine:", "connect:", "command:connected:", "invite:"].some((prefix) =>
+    idempotencyKey.startsWith(prefix),
   );
 }
 

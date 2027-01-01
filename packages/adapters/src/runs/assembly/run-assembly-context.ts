@@ -14,8 +14,10 @@ import {
 import { bestEffort } from "@rakazo/logging";
 import { loadBotGroupDirectory } from "../../bots/group-handoff.js";
 import { parsePlaybook } from "../../bots/teaching-session.js";
+import { dominicanTurnInstruction } from "../../dominican/dominican.prompt.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { shownRecalledMemory } from "../../memory/recalled-memory.js";
+import { almaManagedModel } from "../../models/deployment-model.js";
 import { firstRoutineOfferOpen } from "../../routines/first-routine-offer.js";
 import { FIRST_ROUTINE_OFFER_NOTE } from "../../routines/first-routine-offer.prompt.js";
 import { routineEnded } from "../../routines/routine-end.js";
@@ -203,6 +205,7 @@ export async function createRunContext(
   };
 
   const ctx: RunContext = {
+    managedAlmaModel: almaManagedModel(parts.model.runModelId),
     deps,
     providers: {
       web,
@@ -514,7 +517,7 @@ export async function buildTurnPrompt(
   const [
     { resumeHistory, historyWithImages },
     groupDirectory,
-    [replyContextRow, userTimeZone, routine, sharedSpaceNote, subagents, offer],
+    [replyContextRow, userAccount, routine, sharedSpaceNote, subagents, offer],
   ] = await Promise.all([
     parts.promptHistory && Boolean(turnCheckpoint) === Boolean(parts.saved.turnCheckpoint)
       ? parts.promptHistory
@@ -530,17 +533,15 @@ export async function buildTurnPrompt(
           run.sourceMessageId,
           run.trigger === "user" ? parts.thread.messages : undefined,
         ),
-        parts.records.bot.userId === run.userId
-          ? parts.records.ownerTimeZone
-          : deps.prisma.user
-              .findUnique({
-                where: { id: run.userId },
-                select: { timezone: true },
-              })
-              .then(
-                (row) => row?.timezone,
-                () => undefined,
-              ),
+        deps.prisma.user
+          .findUnique({
+            where: { id: run.userId },
+            select: { timezone: true, locale: true },
+          })
+          .then(
+            (row) => row,
+            () => undefined,
+          ),
         // Daily check-ins share the routine trigger but belong to no routine.
         run.trigger === "routine" && run.routineId
           ? bestEffort(
@@ -581,6 +582,7 @@ export async function buildTurnPrompt(
     ),
   ]);
   const runningSubagents = runningHelpersPrompt(subagents ?? []);
+  const userTimeZone = userAccount?.timezone;
   const replyContext = replyContextRow?.note;
   let routineNote: string | undefined;
   let lateRoutineNote: string | undefined;
@@ -633,6 +635,7 @@ export async function buildTurnPrompt(
     ]
       .filter(Boolean)
       .join(" ")}\n</current_time>`,
+    dominicanTurnInstruction({ timeZone: userTimeZone, locale: userAccount?.locale }),
     // Per-turn for the same reason: a desktop connecting must not change the cacheable prefix.
     userComputerConnected === undefined
       ? undefined

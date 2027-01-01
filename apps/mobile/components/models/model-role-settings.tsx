@@ -567,6 +567,7 @@ export function ModelRoleSettings({
           provider: choice.provider,
           modelId: choice.modelId,
           modelLabel: name,
+          creditOfferingId: choice.creditOfferingId,
         });
         return (
           <View key={modelRoleChoiceKey(choice)} style={rowMenuStyles.row}>

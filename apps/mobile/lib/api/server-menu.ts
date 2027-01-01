@@ -5,8 +5,8 @@ import { defaultApiBase, displaySavedServer, usesCustomApiBase } from "./endpoin
 import type { SavedServer } from "./saved-servers";
 import type { ParkedAccount, SignedInAccount } from "./server-sessions";
 
-export const SERVER_ACTION_PREFIX = "server:";
-export const ADD_SERVER = "add-server";
+const SERVER_ACTION_PREFIX = "server:";
+const ADD_SERVER = "add-server";
 export const ADD_ACCOUNT = "add-account";
 
 const defaultServer: SavedServer = { apiBase: defaultApiBase(), headers: {} };
@@ -86,7 +86,7 @@ type InboxAccount = Pick<ParkedAccount, "apiBase" | "email">;
 
 export function inboxAccountTitle(account: InboxAccount, accounts: readonly InboxAccount[]) {
   const server =
-    account.apiBase === defaultServer.apiBase ? "Rakazo" : displaySavedServer(account.apiBase);
+    account.apiBase === defaultServer.apiBase ? "ALMA" : displaySavedServer(account.apiBase);
   const email =
     account.email &&
     accounts.some((other) => other.apiBase === account.apiBase && other.email !== account.email)

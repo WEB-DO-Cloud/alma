@@ -1,4 +1,4 @@
-import { canonicalPiProviderId, GROUP_MEMBER_MIN } from "@rakazo/contracts";
+import { ALMA_MODEL_LABEL, canonicalPiProviderId, GROUP_MEMBER_MIN } from "@rakazo/contracts";
 import { keysetPage, keysetTake } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { botChatMutedFor } from "@rakazo/db";
@@ -61,6 +61,7 @@ export async function listFleet(
   deps: FleetPrepareDeps,
   run: FleetRun,
   args: { bot_id?: unknown },
+  managedAlmaModel = false,
 ): Promise<FleetListing | { error: string }> {
   const { prisma } = deps;
   let detail: FleetListing["bot"];
@@ -82,8 +83,9 @@ export async function listFleet(
         instructionHistory: true,
       },
     });
-    const model =
-      row.modelProvider && row.modelId
+    const model = managedAlmaModel
+      ? ALMA_MODEL_LABEL
+      : row.modelProvider && row.modelId
         ? modelLabel(row.modelProvider, row.modelId)
         : botModelLabel(row, await deps.modelChange.defaultModel());
     detail = {
@@ -128,7 +130,7 @@ export async function listFleet(
       orderBy: { position: "asc" },
       take: keysetTake(FLEET_SECTION_LIMIT),
     }),
-    deps.modelChange.defaultModel(),
+    managedAlmaModel ? { provider: null, model: null } : deps.modelChange.defaultModel(),
   ]);
   const { items: listedBots, hasMore: moreBots } = keysetPage(bots, FLEET_BOT_LIMIT);
   const { items: listedGroups, hasMore: moreGroups } = keysetPage(groups, FLEET_GROUP_LIMIT);
@@ -155,7 +157,7 @@ export async function listFleet(
       pinned: bot.pinned,
       createdByMe: childIds.has(bot.id),
       // Everyone's model in one read, so nobody has to ask each bot to inspect itself.
-      model: botModelLabel(bot, fallback),
+      model: managedAlmaModel ? ALMA_MODEL_LABEL : botModelLabel(bot, fallback),
       thinkingLevel: bot.thinkingLevel ?? "default",
     })),
     groups: listedGroups,

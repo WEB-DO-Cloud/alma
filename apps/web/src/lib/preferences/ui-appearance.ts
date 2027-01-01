@@ -1,7 +1,6 @@
 import { bestEffort } from "@rakazo/logging/best-effort";
 import type { AppearancePreference, ResolvedAppearance } from "@rakazo/ui-tokens";
 import {
-  normalizeAppearancePreference,
   resolveAppearance,
   UI_APPEARANCE_STORAGE_KEY,
   UI_THEME_STORAGE_KEY,
@@ -24,10 +23,11 @@ const THEME_COLOR_META = 'meta[name="theme-color"]';
 
 let appliedCustomVars: string[] = [];
 
-export const uiAppearancePreference = createStoredPreference({
+export const uiAppearancePreference = createStoredPreference<AppearancePreference>({
+  fixed: true,
   key: UI_APPEARANCE_STORAGE_KEY,
-  parse: normalizeAppearancePreference,
-  serialize: (preference) => preference,
+  parse: () => "system",
+  serialize: () => "system",
 });
 
 export const uiThemePreference = createStoredPreference({
@@ -141,28 +141,30 @@ function syncDesktopAppearance(preference: AppearancePreference): void {
 }
 
 export function applyUiAppearance(
-  preference: AppearancePreference = uiAppearancePreference.get(),
   system: ResolvedAppearance = readSystemAppearance(),
   uiTheme: UiThemeSelection = uiThemePreference.get(),
   customTheme: CustomThemeDefinition = uiCustomThemePreference.get(),
 ): ResolvedAppearance {
-  const resolved = resolveAppearance(preference, system);
+  const resolved = resolveAppearance("system", system);
   applyResolvedAppearance(resolved, undefined, uiTheme, customTheme);
-  syncDesktopAppearance(preference);
+  syncDesktopAppearance("system");
   return resolved;
 }
 
-/** Keep `data-theme` in sync when the OS scheme changes and preference is System. */
+/** Keep `data-theme` in sync when the OS scheme changes. */
 export function watchSystemAppearance(
-  onChange: (system: ResolvedAppearance) => void = () => {
-    if (uiAppearancePreference.get() === "system") applyUiAppearance("system");
+  onChange: (system: ResolvedAppearance) => void = (system) => {
+    applyUiAppearance(system);
   },
 ): () => void {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
     return () => undefined;
   }
   const media = window.matchMedia("(prefers-color-scheme: light)");
-  const handler = () => onChange(media.matches ? "light" : "dark");
+  const handler = () => {
+    const system = media.matches ? "light" : "dark";
+    onChange(system);
+  };
   media.addEventListener("change", handler);
   return () => media.removeEventListener("change", handler);
 }

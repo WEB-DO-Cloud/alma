@@ -83,7 +83,7 @@ model User {
   /// The app language last chosen, such as "es" or "pt-BR". Null until an app reports it;
   /// emails then follow the language of the browser that asked for them.
   locale                      String?
-  labs                        String[]                     @default([])
+  labs                        String[]                     @default(["mail", "calendar", "board", "collections", "brief_updates"])
   hiddenBuiltinSkills         String[]                     @default([])
   dismissedChangelogIds       String[]                     @default([])
   marketingEmailOptOutAt      DateTime?
@@ -764,6 +764,14 @@ model Organization {
   allowPersonalModels Boolean @default(true)
   allowNeverAsk Boolean @default(true)
   allowPermanentApprovals Boolean @default(true)
+  /// Organization-scoped enablement and approval for WhatsApp linked-device QR pairing.
+  allowWhatsappLinked Boolean @default(false)
+  whatsappLinkedApprovedAt DateTime?
+  whatsappLinkedApprovedByUserId String?
+  /// Organization-scoped opt-in allowing a shared WhatsApp Business number to route senders here.
+  allowSharedWhatsappBusiness Boolean @default(false)
+  sharedWhatsappBusinessApprovedAt DateTime?
+  sharedWhatsappBusinessApprovedByUserId String?
   /// Email domains new members must be on; empty lets anyone in.
   allowedDomains String[]          @default([])
   members      Member[]
@@ -772,11 +780,13 @@ model Organization {
   billing      BillingAccount?
   modelCredits ModelCreditAccount?
   modelConnections OrganizationModelConnection[]
+  whatsappBusinessRoutes WhatsAppBusinessRoute[]
   mediaCharges MediaCharge[]
   referralCode ReferralCode?
   referredBy   Referral?           @relation("ReferredOrganization")
   referrals    Referral[]          @relation("ReferrerOrganization")
   organizationLogins OrganizationLogin[]
+  organizationVaultCredentials OrganizationVaultCredential[]
   mcpServers   McpServer[]
   connections  Connection[]
   secrets      Secret[]
@@ -1095,6 +1105,7 @@ model Space {
   @@map("spaces")
   messagingInstallations MessagingInstallation[]
   messagingInstallSessions MessagingInstallSession[]
+  whatsappBusinessRoutes WhatsAppBusinessRoute[]
 }
 
 /// Limits a Space's owners set for everyone in it. No row means none apply.
@@ -1388,6 +1399,7 @@ model SpaceVoicePreference {
 
 model Bot {
   organizationLoginGrants OrganizationLoginGrant[]
+  organizationVaultCredentialGrants OrganizationVaultCredentialGrant[]
   meetingSessions MeetingSession[]
   screenGeneration Int @default(0)
   id                String            @id @default(cuid())
@@ -1491,6 +1503,7 @@ model Bot {
   @@map("bots")
   messagingInstallations MessagingInstallation[]
   messagingInstallSessions MessagingInstallSession[]
+  whatsappBusinessRoutes WhatsAppBusinessRoute[]
 }
 
 model BotMember {
@@ -2558,7 +2571,7 @@ model Computer {
   homeBackupPendingAt     DateTime?
   /// Last oversized portable export. Only opportunistic run saves respect the retry deadline.
   homeSaveLimit           Json?
-  /// When a damaged system last made Rakazo stop and start the computer by itself. Tried once
+  /// When a damaged system last made ALMA stop and start the computer by itself. Tried once
   /// until a later save shows the computer works again.
   autoRecoveredAt         DateTime?
   /// The machine at `providerRef` came from a start whose restore never finished, so it holds no
@@ -3559,6 +3572,40 @@ model OrganizationLoginGrant {
   @@map("organization_login_grants")
 }
 
+/// An organization's shared API keys and command variables. Members' own vault items of the same
+/// name win at runtime; these rows fill in for every Space in the organization otherwise.
+model OrganizationVaultCredential {
+  id             String   @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  title          String   @default("")
+  note           String   @default("")
+  origin         String
+  auth           Json
+  ciphertext     String
+  policy         String   @default("allow")
+  grants         OrganizationVaultCredentialGrant[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("organization_vault_credentials")
+}
+
+/// Bots that may use a shared organization credential. No rows means every bot in the organization.
+model OrganizationVaultCredentialGrant {
+  credentialId String
+  credential   OrganizationVaultCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  botId        String
+  bot          Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@id([credentialId, botId])
+  @@index([botId])
+  @@map("organization_vault_credential_grants")
+}
+
 /// A member's vault items: logins, cards, contacts, API credentials and command variables. A null
 /// spaceId is the account vault every Space uses; a Space with a "credentials" override uses its
 /// own rows instead, which no other Space can read. `name` is the handle bots use, `auth` says what
@@ -3954,6 +4001,11 @@ model MessagingInstallation {
   bot Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
   ciphertext String
   ownerAddress String?
+  /// WhatsApp linked devices: keep bot replies in ALMA instead of sending them out.
+  draftOnly Boolean @default(false)
+  /// WhatsApp Business: batch consecutive inbound messages from one sender for this many ms.
+  debounceMs Int @default(5000)
+  whatsappBusinessRoutes WhatsAppBusinessRoute[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   @@unique([provider, workspaceId])
@@ -4354,4 +4406,28 @@ model ExternalTrigger {
   @@index([status, expiresAt])
   @@index([provider, app, event, externalId])
   @@map("external_triggers")
+}
+
+model WhatsAppBusinessRoute {
+  id              String                @id @default(cuid())
+  installationId  String
+  installation    MessagingInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  /// Normalized E.164 sender phone number (for example "+18099198808").
+  senderPhone     String
+  label           String?
+  targetOrgId     String
+  targetOrg       Organization          @relation(fields: [targetOrgId], references: [id], onDelete: Cascade)
+  targetSpaceId   String
+  targetSpace     Space                 @relation(fields: [targetSpaceId], references: [id], onDelete: Cascade)
+  targetBotId     String
+  targetBot       Bot                   @relation(fields: [targetBotId], references: [id], onDelete: Cascade)
+  enabled         Boolean               @default(true)
+  createdByUserId String
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@unique([installationId, senderPhone])
+  @@index([installationId, targetSpaceId])
+  @@index([targetOrgId])
+  @@map("whatsapp_business_routes")
 }

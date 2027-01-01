@@ -1,10 +1,9 @@
-// @vitest-environment ctrl-dom
+// @vitest-environment jsdom
 
 import "../bots/avatar-animation.test-support";
 import "../composer/composer-disk.test-support";
 import type { AccountSecurity } from "@rakazo/contracts";
 import { deferred, flush } from "@rakazo/core/test-async";
-import { avatarSetRequest } from "@rakazo/i18n/avatar-set-request";
 import { tokensForAppearance } from "@rakazo/ui-tokens";
 import { notifyManager } from "@tanstack/react-query";
 import * as SecureStore from "expo-secure-store";
@@ -40,7 +39,6 @@ import {
   writeComposerDraft,
 } from "../composer/composer-draft";
 import {
-  canPostPromotedNotifications,
   openPromotedNotificationSettings,
   setLiveNotificationSettings,
 } from "../notifications/live-notifications";
@@ -522,251 +520,59 @@ it("copies a standalone admin command only after the operator chooses Copy", asy
   );
 });
 
-it("keeps bot style visible when the account has no saved style", async () => {
+it("hides appearance and bot style controls in General", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);
   await act(async () => root?.render(<General />));
 
-  expect(container.querySelector('[aria-label="Appearance"]')).not.toBeNull();
+  expect(container.querySelector('[aria-label="Appearance"]')).toBeNull();
+  expect(container.textContent).not.toContain("Appearance");
   expect(container.textContent).toContain("Language");
-  expect(container.querySelector('[aria-label="Bot style"]')).not.toBeNull();
+  expect(container.querySelector('[aria-label="Bot style"]')).toBeNull();
   expect(container.textContent).not.toContain("Avatars");
   expect(container.textContent).not.toContain("Robot");
   expect(container.textContent).not.toContain("Organic");
+  for (const label of [
+    "Send with Enter",
+    "Load web images automatically",
+    "Open links without asking",
+  ]) {
+    expect(container.querySelector(`[aria-label="${label}"]`)).toBeNull();
+    expect(container.textContent).not.toContain(label);
+  }
+  expect(container.textContent).toContain("Import an agent");
 });
 
-it("reads and saves the account's model picker preference", async () => {
-  account.me = { ...account.me, chatPreferences: { composerModelPicker: true } };
+it("leaves existing chat choices intact and offers withdrawal only under Account settings", async () => {
+  account.me = {
+    ...account.me,
+    chatPreferences: { composerModelPicker: true, notificationSounds: false },
+  };
   const { screen } = await renderAccount(General);
-  const toggle = screen.querySelector<HTMLButtonElement>('[aria-label="Model picker in chat"]')!;
-  expect(toggle.getAttribute("aria-checked")).toBe("true");
-
-  vi.mocked(rpc).mockImplementationOnce(async () => {
-    account.me = { ...account.me, chatPreferences: { composerModelPicker: false } };
-    return account.me as never;
+  for (const label of ["Model picker in chat", "Stream replies", "Bot style", "AI data sharing"]) {
+    expect(screen.querySelector(`[aria-label="${label}"]`)).toBeNull();
+    expect(screen.textContent).not.toContain(label);
+  }
+  expect(account.me.chatPreferences).toEqual({
+    composerModelPicker: true,
+    notificationSounds: false,
   });
-  await act(async () => toggle.click());
-  expect(rpc).toHaveBeenCalledWith(
-    "preferences/update",
-    { chatPreferences: { composerModelPicker: false } },
-    expect.anything(),
-  );
-  await act(flush);
-  expect(toggle.getAttribute("aria-checked")).toBe("false");
-});
-
-it("uses the device preference when the account read fails", async () => {
-  vi.mocked(rpc).mockRejectedValueOnce(new Error("offline"));
-  const { screen } = await renderAccount(General);
-  expect(queryClient.getQueryState(accountRpcQuery("me").queryKey)?.status).toBe("error");
-  const toggle = screen.querySelector<HTMLButtonElement>('[aria-label="Stream replies"]')!;
-  expect(toggle.disabled).toBe(false);
-  await act(async () => toggle.click());
-  expect(setResponseStreamingPreference).toHaveBeenCalledWith("off");
+  expect(screen.querySelector('[aria-label="Sound for alerts that need attention"]')).toBeNull();
   expect(rpc).not.toHaveBeenCalledWith("preferences/update", expect.anything(), expect.anything());
 });
-
-/** Answers one preference save when the test says so; the account read sees it only then. */
+it("keeps withdrawal reachable", async () => {
+  const view = await renderAccount(Profile);
+  await view.press("AI data sharing");
+  expect(account.push).toHaveBeenCalledWith("/ai-data-sharing");
+});
 function holdPreferenceSave() {
   const saving = deferred<unknown>();
   const reads = () => vi.mocked(rpc).mock.calls.filter(([method]) => method === "me").length;
   vi.mocked(rpc).mockImplementationOnce(async () => saving.promise as never);
   return { saving, reads };
 }
-
-function botStyleButton(screen: HTMLElement, key = "organic") {
-  return screen.querySelector<HTMLButtonElement>(
-    `[aria-label="Bot style"] [data-menu-action="choice:${key}"]`,
-  )!;
-}
-
-it("rechecks Custom when the selected Space changes with General open", async () => {
-  const { screen } = await renderAccount(General);
-  expect(botStyleButton(screen, "custom")).not.toBeNull();
-  vi.mocked(rpc).mockResolvedValueOnce({ available: true, canCreateDesigner: false } as never);
-  await act(async () => {
-    setSelectedSpace("space-2");
-    await flush();
-  });
-  expect(botStyleButton(screen, "custom")).toBeNull();
-});
-
-it.each([{ available: false }, { available: true, canCreateDesigner: false }])(
-  "removes Custom when generation or bot creation is unavailable (%j)",
-  async (generation) => {
-    const { screen } = await renderAccount(General);
-    expect(botStyleButton(screen, "custom")).not.toBeNull();
-    await act(async () => {
-      queryClient.setQueryData(rpcQuery("botAvatars/generation").queryKey, generation);
-    });
-    expect(botStyleButton(screen, "custom")).toBeNull();
-    expect(botStyleButton(screen)).not.toBeNull();
-  },
-);
-
-it("sends a fresh request after reopening while the previous connection is still pending", async () => {
-  const { screen } = await renderAccount(General);
-  const previous = deferred<unknown>();
-  vi.mocked(rpc).mockImplementationOnce(async () => previous.promise as never);
-  await act(async () => botStyleButton(screen, "custom").click());
-  await act(async () => root?.render(null));
-  await act(async () => root?.render(<General />));
-  await act(flush);
-  const bot = { id: "designer", threadId: "reconnected" };
-  vi.mocked(rpc).mockResolvedValueOnce(bot as never);
-  await act(async () => botStyleButton(screen, "custom").click());
-  await act(flush);
-  const scope = composerDraftScope("user-1", bot.id, undefined, bot.threadId)!;
-  expect(readComposerDraft(scope).text).toBe(avatarSetRequest.message);
-  writeComposerDraft(scope, "My edits", []);
-  await act(async () => previous.resolve(bot));
-  await act(flush);
-  expect(readComposerDraft(scope).text).toBe("My edits");
-});
-
-it("retries the same designer when a closed picker succeeds and the current attempt fails", async () => {
-  const { screen } = await renderAccount(General);
-  const previous = deferred<unknown>();
-  const current = deferred<unknown>();
-  const bot = { id: "designer", threadId: "overlap" };
-  vi.mocked(rpc).mockImplementationOnce(async () => previous.promise as never);
-  await act(async () => botStyleButton(screen, "custom").click());
-  await act(async () => root?.render(null));
-  await act(async () => root?.render(<General />));
-  await act(flush);
-  vi.mocked(rpc).mockImplementationOnce(async () => current.promise as never);
-  await act(async () => botStyleButton(screen, "custom").click());
-  await act(async () => previous.resolve(bot));
-  await act(flush);
-  const reason = "Not enough media balance left this month for this image.";
-  await act(async () => current.reject(new Error(reason)));
-  await act(flush);
-  expect(Alert.alert).toHaveBeenCalledWith(reason);
-  vi.mocked(rpc).mockResolvedValueOnce(bot as never);
-  await act(async () => botStyleButton(screen, "custom").click());
-  await act(flush);
-  const requests = vi
-    .mocked(rpc)
-    .mock.calls.filter(([method]) => method === "botAvatars/createDesigner");
-  expect(requests).toHaveLength(3);
-  expect(requests[2]?.[1]).toEqual(requests[0]?.[1]);
-});
-
-it("keeps a lost designer request scoped to its Space across picker visits", async () => {
-  const { screen } = await renderAccount(General);
-  for (const [attempt, id] of ["space-1", "space-2", "space-1"].entries()) {
-    await act(async () => setSelectedSpace(id));
-    await act(flush);
-    if (attempt === 0) vi.mocked(rpc).mockRejectedValueOnce(new Error("offline"));
-    else vi.mocked(rpc).mockResolvedValueOnce({ id: "designer", threadId: id } as never);
-    await act(async () => botStyleButton(screen, "custom").click());
-    await act(async () => root?.render(null));
-    await act(async () => root?.render(<General />));
-    await act(flush);
-  }
-  const calls = vi
-    .mocked(rpc)
-    .mock.calls.filter(([method]) => method === "botAvatars/createDesigner");
-  expect(calls).toHaveLength(3);
-  expect(calls[1]?.[1]).not.toEqual(calls[0]?.[1]);
-  expect(calls[2]?.[1]).toEqual(calls[0]?.[1]);
-});
-
-it.each(["open", "blurred", "closed", "storage unavailable", "edited from roster"])(
-  "keeps the designer draft when General is %s",
-  async (state) => {
-    const { screen } = await renderAccount(General);
-    const created = deferred<unknown>();
-    vi.mocked(rpc).mockImplementationOnce(async () => created.promise as never);
-    const close = vi.fn();
-    const unregister = registerSettingsSheet(close);
-    try {
-      await act(async () => botStyleButton(screen, "custom").click());
-      expect(rpc).toHaveBeenCalledWith(
-        "botAvatars/createDesigner",
-        { requestId: expect.any(String) },
-        expect.anything(),
-      );
-      if (state === "closed") {
-        act(() => root?.unmount());
-        root = undefined;
-      }
-      if (state === "blurred") account.focused = false;
-      if (state === "storage unavailable") {
-        files.clear();
-        failing.create = true;
-      }
-      const threadId = `thread-${state}`;
-      const scope = composerDraftScope("user-1", "designer", undefined, threadId)!;
-      const edited = state === "edited from roster";
-      if (edited) writeComposerDraft(scope, "My own request", []);
-      await act(async () => created.resolve({ id: "designer", threadId }));
-      await act(flush);
-      expect(readComposerDraft(scope).text).toBe(
-        edited ? "My own request" : avatarSetRequest.message,
-      );
-      if (state === "storage unavailable") {
-        expect(Alert.alert).toHaveBeenCalled();
-        expect(readComposerDraft({ ...scope, userId: "other" }).text).toBe("");
-        writeComposerDraft(scope, "", []);
-        expect(readComposerDraft(scope).text).toBe("");
-      }
-      if (state === "open" || state === "storage unavailable" || edited) {
-        expect(close).toHaveBeenCalledBefore(account.push);
-        expect(account.push).toHaveBeenCalledWith({
-          pathname: "/thread",
-          params: { botId: "designer", threadId },
-        });
-      } else {
-        expect(close).not.toHaveBeenCalled();
-        expect(account.push).not.toHaveBeenCalled();
-      }
-    } finally {
-      failing.create = false;
-      account.focused = true;
-      unregister();
-    }
-  },
-);
-
-it("saves an Original choice even when the saved style is absent", async () => {
-  const { screen } = await renderAccount(General);
-
-  const { saving, reads } = holdPreferenceSave();
-  const before = reads();
-  await act(async () => botStyleButton(screen).click());
-  expect(rpc).toHaveBeenCalledWith(
-    "preferences/update",
-    { botAvatarSet: "organic" },
-    expect.anything(),
-  );
-  expect(botStyleButton(screen).dataset.state).toBe("on");
-  expect(String(botStyleButton(screen).disabled)).toBe("true");
-  account.me = { ...account.me, botAvatarSet: "organic" };
-  await act(async () => saving.resolve({}));
-  await act(flush);
-  expect(reads()).toBe(before + 1);
-  expect(botStyleButton(screen).dataset.state).toBe("on");
-  expect(String(botStyleButton(screen).disabled)).toBe("false");
-});
-
-it("puts the bot style back and releases it when the save fails", async () => {
-  account.me = { ...account.me, botAvatarSet: "rakazo" };
-  const { screen } = await renderAccount(General);
-  const { saving } = holdPreferenceSave();
-  await act(async () => botStyleButton(screen).click());
-  await act(async () => botStyleButton(screen).click());
-  expect(
-    vi.mocked(rpc).mock.calls.filter(([method]) => method === "preferences/update"),
-  ).toHaveLength(1);
-  await act(async () => saving.reject(new Error("offline")));
-  await act(flush);
-  expect(Alert.alert).toHaveBeenCalledWith("Couldn't update bot style");
-  expect(botStyleButton(screen, "rakazo").dataset.state).toBe("on");
-  expect(String(botStyleButton(screen).disabled)).toBe("false");
-});
 
 async function renderAccount(Screen: () => ReactNode = Account) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -875,12 +681,13 @@ it("offers a store update beside the version only when one is available", async 
 
 it("offers rating the app only on store builds", async () => {
   const view = await renderAccount();
-  expect(view.button("Rate Rakazo")).toBeUndefined();
+  expect(view.button("Rate ALMA")).toBeUndefined();
+  expect(view.screen.textContent).not.toMatch(/rakazo/i);
   act(() => root?.unmount());
 
-  storeReview.url = "https://apps.apple.com/app/rakazo/id6801531099?action=write-review";
+  storeReview.url = "https://apps.apple.com/app/id6829162072?action=write-review";
   const rateable = await renderAccount();
-  await rateable.press("Rate Rakazo");
+  await rateable.press("Rate ALMA");
   expect(storeReview.open).toHaveBeenCalled();
 });
 
@@ -1134,29 +941,22 @@ it.each([false, true])(
       );
       const links = [
         "General",
-        "Models",
-        "Approvals",
         "Vault",
         "Computers",
         "Spaces",
-        "Memory",
-        "Voice",
         "Messaging",
         "Integrations",
-        "Skills",
-        "Bot templates",
         "Artifacts",
         "Pages shared with you",
         "Lists",
       ];
-      expect(titles).toEqual([
-        "tester@example.test",
-        ...links,
-        "Usage",
-        "Labs",
-        "Changelog",
-        "Send feedback",
-      ]);
+      expect(titles).toEqual(["tester@example.test", ...links]);
+      expect(titles).not.toContain("Approvals");
+      expect(titles).not.toContain("Server");
+      expect(titles).not.toContain("Usage");
+      expect(titles).not.toContain("Credits");
+      expect(titles).not.toContain("Send feedback");
+      expect(titles).not.toContain("Rate ALMA");
       const artifacts = view.button("Artifacts")!;
       expect(artifacts.getAttribute("role")).toBe("button");
       expect(artifacts.dataset.chevron).toBe("right");
@@ -1177,10 +977,8 @@ it.each([false, true])(
       expect(events).toEqual(["/profile"]);
       for (const [title, href] of [
         ["General", "/general"],
-        ["Models", "/models"],
         ["Vault", "/vault"],
         ["Computers", "/computers"],
-        ["Memory", "/memory"],
         ["Messaging", "/messaging"],
         ["Spaces", "/spaces"],
       ]) {
@@ -1219,84 +1017,30 @@ it("lists trusted link sites only when there is one, each with a remove action",
   trusted.sites = [];
 });
 
-it("shows the approval mode as the Approvals row's value, with Rules only once there are some", async () => {
-  let view = await renderAccount();
-  const approvals = view.button("Approvals")!;
-  expect(approvals.dataset.value).toBe("Ask");
-  expect(approvals.dataset.chevron).toBeUndefined();
-  // The mode opens a menu in place; there is no screen for it.
-  await act(async () => approvals.click());
-  expect(account.push).not.toHaveBeenCalled();
-  expect(view.button("Rules")).toBeUndefined();
-
-  act(() => root?.unmount());
-  container?.remove();
+it("hides Approvals and Rules from the settings hub", async () => {
   account.rules = [{ id: "rule-1" }, { id: "rule-2" }];
-  view = await renderAccount();
-  const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles.slice(titles.indexOf("Approvals"), titles.indexOf("Approvals") + 3)).toEqual([
-    "Approvals",
-    "Rules",
-    "Vault",
-  ]);
-  expect(view.button("Rules")!.dataset.value).toBe("2");
-  await view.press("Rules");
-  expect(account.push).toHaveBeenCalledWith("/approvals");
+  const view = await renderAccount();
+  expect(view.button("Approvals")).toBeUndefined();
+  expect(view.button("Rules")).toBeUndefined();
 });
 
 it("hides Messaging when no chat app is connected to the server", async () => {
   account.messaging = { enabled: false };
   const view = await renderAccount();
   const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles).toContain("Skills");
+  expect(titles).toContain("Integrations");
   expect(titles).not.toContain("Messaging");
 });
 
-it.each([true, false])("labels mobile Usage with catalog available: %s", async (available) => {
-  const fallback = vi.mocked(rpc).getMockImplementation()!;
+it("keeps Usage hidden even when a usage-focused settings link opens", async () => {
   account.params = { focus: "usage" };
-  vi.mocked(rpc).mockImplementation(async (...args) => {
-    const provider = "openai-compatible";
-    switch (args[0]) {
-      case "usage/summary":
-        return {
-          runs: 1,
-          models: [
-            { provider: "vendor", model: "slug" },
-            { provider, model: "custom", partial: ["totalTokens", "costUsd"] },
-            { provider, model: "retired" },
-          ].map((row) => ({ ...row, modelCalls: 1, totalTokens: 3, costUsd: 0 })),
-        } as never;
-      case "models/list":
-        if (!available) throw new Error("offline");
-        return [
-          { provider: "vendor", providerName: "Vendor AI", id: "slug", label: "Fast" },
-        ] as never;
-      case "models/media":
-        return { image: { options: [] }, video: { options: [] } } as never;
-      case "models/credentials":
-        return [{ provider, modelId: "custom", modelLabels: { custom: "Local Chat" } }] as never;
-      default:
-        return fallback(...args);
-    }
-  });
   try {
     const view = await renderAccount();
-    await act(flush);
-    expect(view.screen.textContent).toContain("Local Chat");
-    if (available) {
-      const custom = view.button("Local Chat")!;
-      expect(custom.dataset.detail).not.toContain("openai-compatible");
-      expect(custom.dataset.detail).toContain("3+ tokens");
-      expect(custom.dataset.value).toBe("$0.00+");
-      expect(view.button("Fast")?.dataset.detail).toContain("Vendor AI");
-      expect(view.button("Unlisted model")).toBeDefined();
-    } else {
-      expect(view.screen.textContent).toContain("Model name unavailable");
-    }
+    expect(view.button("Usage")).toBeUndefined();
+    expect(view.button("Credits")).toBeUndefined();
+    expect(view.screen.textContent).not.toMatch(/rakazo/i);
   } finally {
     account.params = {};
-    vi.mocked(rpc).mockImplementation(fallback);
   }
 });
 
@@ -1320,7 +1064,7 @@ it("shows the spending limit only once its read says so, and leaves it out when 
   const failed = await renderAccount();
   await act(flush);
   expect(rows(failed)).not.toContain("Spending limit");
-  expect(rows(failed)).toContain("Skills");
+  expect(rows(failed)).toContain("Integrations");
   vi.mocked(rpc).mockImplementation(fallback);
 });
 
@@ -1329,13 +1073,13 @@ it("shows the Calendar shortcut only to accounts that turned it on in Labs", asy
     Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
   account.me = { ...account.me, labs: [] };
   const off = await renderAccount();
-  expect(titles(off)).toContain("Labs");
-  expect(titles(off)).not.toContain("Calendar");
+  expect(titles(off)).not.toContain("Labs");
+  expect(titles(off)).not.toContain("Tasks");
   act(() => root?.unmount());
 
   account.me = { ...account.me, labs: ["mail", "calendar"] };
   const on = titles(await renderAccount());
-  expect(on).toEqual(expect.arrayContaining(["Mail", "Calendar", "Lists"]));
+  expect(on).toEqual(expect.arrayContaining(["Mail", "Calendar", "Lists", "Lists"]));
   expect(on).not.toContain("mail");
   expect(on).not.toContain("calendar");
   expect(on).not.toContain("collections");
@@ -1456,14 +1200,13 @@ it("warns before sign-out deletes unsent messages and keeps them on cancel", asy
   }
 });
 
-it("shows subscription allowances and credits only for members who have them", async () => {
-  let view = await renderAccount();
-  let titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles).not.toContain("Session");
-  expect(titles).not.toContain("Credits");
+it("signs out through the session helper that hangs up an active call", async () => {
+  const view = await renderAccount();
+  await view.press("Sign out");
+  expect(signOut).toHaveBeenCalledOnce();
+});
 
-  act(() => root?.unmount());
-  container?.remove();
+it("hides Usage, Credits and subscription allowances from settings", async () => {
   account.plans = [
     {
       credentialId: "c1",
@@ -1473,120 +1216,53 @@ it("shows subscription allowances and credits only for members who have them", a
       fetchedAt: "2026-11-10T12:00:00.000Z",
       windows: [{ period: "session", usedPercent: 37.6, resetsAt: null }],
     },
-    {
-      credentialId: "c2",
-      name: "ChatGPT",
-      label: "work@example.com",
-      status: "unavailable",
-      fetchedAt: null,
-      windows: [],
-    },
   ];
   account.billing = { funding: "credits", balanceUsd: 12.5 };
-  view = await renderAccount();
-  titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
-  expect(titles).toContain("Session");
-  expect(titles).toContain("Allowance unavailable right now.");
-  expect(view.button("Session")!.dataset.value).toBe("62% left");
-  expect(view.button("Credits")!.dataset.value).toBe("1,250 credits left");
+  const view = await renderAccount();
+  const titles = Array.from(view.screen.querySelectorAll("[data-row]"), (row) => row.textContent);
+  expect(titles).not.toContain("Usage");
+  expect(titles).not.toContain("Credits");
+  expect(titles).not.toContain("Session");
 });
 
-it("marks a cost some calls did not report as a lower bound", async () => {
-  account.usage = { costUsd: 0.001 };
-  let view = await renderAccount();
-  expect(view.button("Usage")!.dataset.value).toBe("<$0.01");
-
-  act(() => root?.unmount());
-  container?.remove();
-  account.usage = { ...account.usage, partial: ["costUsd"] };
-  view = await renderAccount();
-  expect(view.button("Usage")!.dataset.value).toBe("$0.00+");
-});
-
-it("shows the Server row in Account only when another server is saved or active", async () => {
+it("hides the Server row even when another server is saved", async () => {
   const custom = "https://custom.example.test";
-  let view = await renderAccount();
-  expect(view.button("Server")).toBeUndefined();
-
-  act(() => root?.unmount());
-  container?.remove();
-  await recordSavedServer(custom, {});
-  try {
-    view = await renderAccount();
-    expect(view.button("Server")).toBeDefined();
-    const addServer = view.screen.querySelector(
-      '[data-menu-action="add-server"]',
-    ) as HTMLButtonElement | null;
-    expect(addServer).not.toBeNull();
-    await act(async () => addServer!.click());
-    expect(account.push).toHaveBeenCalledWith({ pathname: "/server", params: { mode: "add" } });
-  } finally {
-    await removeSavedServer(custom);
-  }
-});
-
-it("blocks sign-out during a pending server switch and skips dismissing if Account loses focus", async () => {
-  const custom = "https://custom.example.test";
-  const save = deferred<{ ok: true }>();
-  const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-    new Response(JSON.stringify({ json: { ok: true } }), {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    }),
-  );
-  account.saveApiBase.mockReset();
-  account.saveApiBase.mockImplementationOnce(() => save.promise);
-  account.dismissTo.mockReset();
-  account.focused = true;
   await recordSavedServer(custom, {});
   try {
     const view = await renderAccount();
-    const serverItem = view.screen.querySelector(
-      `[data-menu-action="server:${custom}"]`,
-    ) as HTMLButtonElement | null;
-    expect(serverItem).not.toBeNull();
-    await act(async () => {
-      serverItem!.click();
-      await flush();
-    });
-    expect(account.saveApiBase).toHaveBeenCalledOnce();
-    await view.press("Sign out");
-    expect(signOut).not.toHaveBeenCalled();
-
-    account.focused = false;
-    await act(async () => {
-      save.resolve({ ok: true });
-      await flush();
-    });
-    expect(account.dismissTo).not.toHaveBeenCalled();
+    expect(view.button("Server")).toBeUndefined();
   } finally {
-    account.focused = true;
-    fetchSpy.mockRestore();
     await removeSavedServer(custom);
   }
 });
 
-it.each(["denied", "failed"])(
-  "finishes turning live status off after a %s Android check",
-  async (outcome) => {
-    const previous = Platform.OS;
-    Object.assign(Platform, { OS: "android" });
-    try {
-      const permission = deferred<boolean>();
-      vi.mocked(canPostPromotedNotifications).mockReturnValueOnce(permission.promise);
-      const view = await renderAccount(General);
-      await view.press("Live working status");
-      expect(canPostPromotedNotifications).toHaveBeenCalledOnce();
-      await view.press("Live working status");
-      await act(async () => {
-        if (outcome === "failed") permission.reject(new Error("Check failed"));
-        else permission.resolve(false);
-      });
-      expect(view.screen.textContent).not.toContain("Check failed");
-      expect(openPromotedNotificationSettings).not.toHaveBeenCalled();
-      expect(setLiveNotificationSettings).toHaveBeenCalledTimes(2);
-    } finally {
-      Object.assign(Platform, { OS: previous });
-    }
-  },
-);
+it("keeps the Server switcher out of settings during a saved custom server", async () => {
+  const custom = "https://custom.example.test";
+  await recordSavedServer(custom, {});
+  try {
+    const view = await renderAccount();
+    expect(view.screen.querySelector(`[data-menu-action="server:${custom}"]`)).toBeNull();
+    expect(view.button("Server")).toBeUndefined();
+  } finally {
+    await removeSavedServer(custom);
+  }
+});
+
+it("keeps Android live status enabled without exposing its switch", async () => {
+  const previous = Platform.OS;
+  Object.assign(Platform, { OS: "android" });
+  try {
+    const view = await renderAccount(General);
+    await act(flush);
+    expect(view.screen.textContent).not.toContain("Live working status");
+    expect(setLiveNotificationSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ liveConnection: true }),
+      expect.anything(),
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(openPromotedNotificationSettings).not.toHaveBeenCalled();
+  } finally {
+    Object.assign(Platform, { OS: previous });
+  }
+});

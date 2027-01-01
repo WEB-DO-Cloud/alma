@@ -25,7 +25,6 @@ import {
 } from "../site";
 import { marketing } from "../marketing-site";
 import Logo from "./Logo.astro";
-import ProductHuntBadge from "./ProductHuntBadge.astro";
 
 type Props = {
   locale?: Locale;
@@ -131,12 +130,12 @@ const [product, resources, alternatives, company, marketplaces]: Array<{ heading
         external: true,
       },
       {
-        href: "https://marketplace.microsoft.com/en-us/product/inbox-zero.rakazo-hosted?tab=Overview",
+        href: "https://github.com/WEB-DO-Cloud/alma",
         label: "Microsoft",
         external: true,
       },
       {
-        href: "https://marketplace.digitalocean.com/apps/rakazo?refcode=de7fd0239eb7",
+        href: "https://github.com/WEB-DO-Cloud/alma",
         label: "DigitalOcean",
         external: true,
       },
@@ -194,7 +193,6 @@ const columns = [[product, resources], [alternatives], [company, marketplaces]];
         />
       </a>
     </div>
-    <ProductHuntBadge />
     <span class="site-footer__legal">
       <span>© 2026 <a href={INBOX_ZERO_URL} target="_blank" rel="noopener">Inbox Zero Inc.</a></span>
       <span>Apache-2.0</span>

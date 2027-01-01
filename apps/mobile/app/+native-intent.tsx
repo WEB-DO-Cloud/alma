@@ -4,7 +4,12 @@ import {
 } from "@rakazo/contracts";
 import { receiveIncomingShare } from "../lib/composer/incoming-share";
 import { isPendingSystemAuthCallback } from "../lib/platform/browser-auth";
-import { closeSettingsSheet, isSettingsLink, linkScreen } from "../lib/settings/settings-sheet";
+import {
+  closeSettingsSheet,
+  hiddenSettingsFallback,
+  isSettingsLink,
+  linkScreen,
+} from "../lib/settings/settings-sheet";
 
 const browserCallbacks = new Set(
   [MOBILE_MCP_OAUTH_CALLBACK_URL, MOBILE_MEETING_CALENDAR_CALLBACK_URL].map(linkScreen),
@@ -12,7 +17,7 @@ const browserCallbacks = new Set(
 
 /** A link to a screen outside settings closes the settings sheet first, so the screen opens on
  * the root stack instead of over the sheet. Settings links open inside the sheet. Something
- * shared from another app (expo-sharing opens `rakazo://expo-sharing`) opens the share target screen. */
+ * shared from another app (expo-sharing opens `alma://expo-sharing`) opens the share target screen. */
 export function redirectSystemPath({ path, initial }: { path: string; initial: boolean }): string {
   const screen = linkScreen(path);
   const isShare = screen === "expo-sharing";
@@ -20,6 +25,8 @@ export function redirectSystemPath({ path, initial }: { path: string; initial: b
   // An active browser auth flow already consumes this callback; stay on the current screen.
   if (browserCallbacks.has(screen) || isPendingSystemAuthCallback(path)) return "";
   if (!isSettingsLink(path)) closeSettingsSheet();
+  const fallback = hiddenSettingsFallback(path);
+  if (fallback) return fallback;
   return isShare ? "/share" : systemLink(path, screen);
 }
 

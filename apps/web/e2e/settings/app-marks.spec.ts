@@ -7,11 +7,11 @@ const apps = ["gmail", "notion", "github"];
 const catalogApps = ["gmail", "obscure-app", "notion", "github"];
 test.use({ deviceScaleFactor: 3 });
 
-for (const theme of ["light", "dark"]) {
+for (const theme of ["light", "dark"] as const) {
   test(`familiar app suggestions share a plate and separating ring in ${theme}`, async ({
     page,
   }, testInfo) => {
-    await page.addInitScript((theme) => localStorage.setItem("rakazo.uiAppearance", theme), theme);
+    await page.emulateMedia({ colorScheme: theme });
     for (const app of catalogApps) {
       await page.route(`https://logos.composio.dev/api/${app}`, (route) =>
         route.fulfill({

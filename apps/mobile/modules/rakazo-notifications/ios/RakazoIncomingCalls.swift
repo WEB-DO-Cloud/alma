@@ -79,8 +79,8 @@ final class IncomingCalls: NSObject, PKPushRegistryDelegate, CXProviderDelegate,
     declined = declined.filter { $0.value > Date() }
     if (calls[id] != nil || declined[id] != nil) && !mandatory { completion(); return }
     let update = CXCallUpdate()
-    update.remoteHandle = CXHandle(type: .generic, value: call["botName"] ?? "Rakazo")
-    update.localizedCallerName = call["botName"] ?? "Rakazo"
+    update.remoteHandle = CXHandle(type: .generic, value: call["botName"] ?? "ALMA")
+    update.localizedCallerName = call["botName"] ?? "ALMA"
     update.hasVideo = false
     update.supportsHolding = false
     update.supportsGrouping = false
@@ -118,7 +118,7 @@ final class IncomingCalls: NSObject, PKPushRegistryDelegate, CXProviderDelegate,
     pending.append(call.merging(["action": "answer"]) { _, new in new })
     NotificationCenter.default.post(name: Self.changed, object: nil)
     // A URL alone cannot answer: only the pending native action grants that intent.
-    if let url = URL(string: "rakazo:///") { UIApplication.shared.open(url, options: [:]) }
+    if let url = URL(string: "alma:///") { UIApplication.shared.open(url, options: [:]) }
   }
   func provider(_ provider: CXProvider, perform action: CXEndCallAction) {
     // Not joined yet: the server still has it ringing, so this is a decline.
@@ -264,7 +264,7 @@ final class IncomingCalls: NSObject, PKPushRegistryDelegate, CXProviderDelegate,
     request.timeoutInterval = 8
     for (name, value) in saved.headers { request.setValue(value, forHTTPHeaderField: name) }
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.setValue("rakazo://", forHTTPHeaderField: "Origin")
+    request.setValue("alma://", forHTTPHeaderField: "Origin")
     request.httpBody = try? JSONSerialization.data(withJSONObject: ["json": input])
     let task = UIApplication.shared.beginBackgroundTask(expirationHandler: nil)
     session.dataTask(with: request) { data, response, _ in

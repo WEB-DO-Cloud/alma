@@ -429,7 +429,7 @@ describe("messaging.status", () => {
       parseAdminArgs(["messaging", "access", action, actor.userId])!.run(context);
     const status = async () => (await (await call(handler, actor, "messaging/status")).json()).json;
     const list = () => call(handler, actor, "messaging/deployment/list");
-    expect((await status()).setupApps).toEqual(["Slack", "Microsoft Teams", "Telegram"]);
+    expect((await status()).setupApps).toEqual(["Slack", "Microsoft Teams"]);
     await expect(access("grant")).rejects.toThrow(/unverified/);
     account.emailVerified = true;
     expect((await list()).status).toBe(403);
@@ -715,6 +715,117 @@ describe("messaging.identities", () => {
     expect(prisma.messagingIdentity.update).not.toHaveBeenCalled();
   });
 
+  it("cannot reassign a linked-device identity through generic chat links", async () => {
+    const { handler, actor, prisma } = messagingDeps({
+      identity: { ...identity, provider: "whatsapp-linked", installationId: "inst-1" },
+    });
+    const response = await call(handler, actor, "messaging/identities/setBot", {
+      identityId: "mi-1",
+      botId: "bot-2",
+    });
+    expect(response.status).toBe(404);
+    expect(prisma.messagingIdentity.update).not.toHaveBeenCalled();
+  });
+
+  it("reports linked-device pairing unavailable by default", async () => {
+    const { handler, actor } = messagingDeps();
+    const response = await call(handler, actor, "messaging/whatsappLinked/list");
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      json: { available: false, connections: [], canEnable: false, enabled: false },
+    });
+  });
+
+  it("uses organization-scoped managers for linked-device pairing, not canManageMessaging", async () => {
+    const { deps, handler, actor, prisma } = messagingDeps();
+    const whatsappLinked = {
+      access: vi.fn(async () => ({ manager: true, organizationId: "org-1", approved: true })),
+      list: vi.fn(async () => [
+        {
+          id: "wa-1",
+          business: "+33123456789",
+          botId: "bot-1",
+          botName: "Assistant",
+          draftOnly: false,
+        },
+      ]),
+      start: vi.fn(async () => ({
+        id: "wa-1",
+        status: {
+          state: "pairing",
+          qr: "synthetic",
+          expiresAt: new Date(Date.now() + 50_000).toISOString(),
+        },
+      })),
+      status: vi.fn(async () => ({ state: "connected" })),
+      reconnect: vi.fn(async () => ({ state: "pairing" })),
+      setDraftOnly: vi.fn(async () => ({ draftOnly: true })),
+      remove: vi.fn(async () => ({ remoteRevoked: true })),
+      setEnabled: vi.fn(async (_actor: Actor, enabled: boolean) => ({ enabled })),
+      gateway: { hasApproval: vi.fn(() => false) },
+    };
+    Object.assign(deps, { whatsappLinked });
+    vi.mocked(prisma.user.findUnique).mockClear();
+
+    const list = await call(handler, actor, "messaging/whatsappLinked/list");
+    expect(list.status).toBe(200);
+    await expect(list.json()).resolves.toEqual({
+      json: {
+        available: true,
+        connections: [
+          {
+            id: "wa-1",
+            business: "+33123456789",
+            botId: "bot-1",
+            botName: "Assistant",
+            draftOnly: false,
+          },
+        ],
+        canEnable: true,
+        enabled: true,
+      },
+    });
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+
+    const start = await call(handler, actor, "messaging/whatsappLinked/start", {
+      botId: "bot-1",
+      business: "+33123456789",
+      recipient: "*",
+    });
+    expect(start.status).toBe(200);
+    expect(whatsappLinked.start).toHaveBeenCalledWith(actor, {
+      botId: "bot-1",
+      business: "+33123456789",
+      recipient: "*",
+    });
+    const enabled = await call(handler, actor, "messaging/whatsappLinked/setEnabled", {
+      enabled: true,
+    });
+    expect(enabled.status).toBe(200);
+    expect(whatsappLinked.setEnabled).toHaveBeenCalledWith(actor, true);
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("keeps linked-device controls unavailable to a plain member", async () => {
+    const { deps, handler, actor } = messagingDeps();
+    Object.assign(deps, {
+      whatsappLinked: {
+        access: vi.fn(async () => ({
+          manager: false,
+          organizationId: null,
+          approved: false,
+        })),
+        list: vi.fn(),
+        gateway: { hasApproval: vi.fn() },
+      },
+    });
+    const list = await call(handler, actor, "messaging/whatsappLinked/list");
+    expect(list.status).toBe(200);
+    await expect(list.json()).resolves.toEqual({
+      json: { available: false, connections: [], canEnable: false, enabled: false },
+    });
+  });
+
   it("unlinks only the caller's own identity", async () => {
     const { handler, actor, prisma } = messagingDeps();
     const response = await call(handler, actor, "messaging/identities/unlink", {
@@ -722,7 +833,7 @@ describe("messaging.identities", () => {
     });
     expect(response.status).toBe(200);
     expect(prisma.messagingIdentity.deleteMany).toHaveBeenCalledWith({
-      where: { id: "mi-1", userId: "user-1" },
+      where: { id: "mi-1", userId: "user-1", provider: { not: "whatsapp-linked" } },
     });
     const missing = await call(handler, actor, "messaging/identities/unlink", {
       identityId: "mi-other",

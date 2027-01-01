@@ -16,6 +16,7 @@ import { argumentGiven } from "../../bots/update-bot-patch.js";
 import { credentialProxyTools } from "../../credential-proxy/credential-proxy-tools.js";
 import { phoneAppUsage } from "../../devices/tools/phone-app-usage.js";
 import { PHONE_APP_USAGE_TOOL } from "../../devices/tools/phone-app-usage.tool-definition.js";
+import { dominicanToolHandlers } from "../../dominican/dominican-tools.js";
 import { listChatTranscripts, readChatMeeting } from "../../meetings/meeting-chat.js";
 import {
   meetingTranscriptArgs,
@@ -26,6 +27,12 @@ import {
   BROADCAST_TEAM_CHAT_REPLY,
   REPLY_BUSINESS_CHAT,
 } from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
+import { whatsappTools } from "../../messaging/whatsapp-tools.js";
+import {
+  ALMA_MODEL_MANAGED_MESSAGE,
+  almaManagedModel,
+  almaModelChangeRequested,
+} from "../../models/deployment-model.js";
 import { IMAGE_RETURNING_COMPUTER_TOOLS } from "../../models/model-vision.js";
 import { MODEL_CANNOT_SEE_MESSAGE } from "../../models/model-vision.prompt.js";
 import { personalCalendarTools } from "../../personal-calendar/personal-calendar.tool-definition.js";
@@ -102,6 +109,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
       return call.finish(transcript ?? { error: "The meeting transcript is unavailable." });
     },
   ],
+  ...Object.entries(dominicanToolHandlers),
   ...Object.entries(integrationTools),
   ...Object.entries(taskTools),
   ...Object.entries(collectionTools),
@@ -120,6 +128,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
   ...Object.entries(feedbackTools),
   ...Object.entries(approvalRuleTools),
   ...Object.entries(emailTools),
+  ...Object.entries(whatsappTools),
   ...personalCalendarTools.map(({ name }) => [name, calendarTool] as const),
   [PHONE_APP_USAGE_TOOL, phoneAppUsage],
   [
@@ -427,6 +436,11 @@ async function dispatchTimedTool(
   ) {
     return { sent: false, next: EMAIL_ADDRESS_SETUP };
   }
+  if (
+    almaModelChangeRequested(request.name, request.args) &&
+    (ctx.managedAlmaModel || almaManagedModel(ctx.run.modelId))
+  )
+    return refuse(refusal("model_server_managed", ALMA_MODEL_MANAGED_MESSAGE), request.name);
   const refused = await prepareToolRequest(
     ctx,
     request,

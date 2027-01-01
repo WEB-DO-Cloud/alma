@@ -168,6 +168,7 @@ function database() {
       secrets: "secret",
       bot_secrets: "botSecret",
       vault_credentials: "vaultCredential",
+      organization_vault_credentials: "organizationVaultCredential",
       integration_provider_configs: "integrationProviderConfig",
       user: "user",
       spaces: "space",

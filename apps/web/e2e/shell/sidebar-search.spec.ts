@@ -18,7 +18,7 @@ test("sidebar search opens from its icon and closes without moving chats mid-cli
   await captureScreenshot(page, testInfo, "sidebar-search-open");
 
   // Leaving an empty field keeps the roster still, so a chat click lands.
-  const firstBot = sidebar.getByRole("button", { name: /^Rakazo/ }).first();
+  const firstBot = sidebar.getByRole("button", { name: /^Chief/ }).first();
   const before = await firstBot.boundingBox();
   await firstBot.click();
   await expect(search).toBeVisible();
@@ -96,9 +96,9 @@ test("a bot found by search can be pinned from its result", async ({ page }, tes
   const sidebar = page.locator("aside").first();
   await sidebar.getByTestId("sidebar-search-trigger").click();
   const search = sidebar.getByRole("textbox", { name: "Search", exact: true });
-  await search.fill("Rakazo");
+  await search.fill("Chief");
 
-  const result = sidebar.getByRole("button", { name: /^Rakazo.*Bot/ }).first();
+  const result = sidebar.getByRole("button", { name: /^Chief.*Bot/ }).first();
   await result.click({ button: "right" });
   const pin = page.getByRole("menuitem", { name: "Pin", exact: true });
   await expect(pin).toBeVisible();
@@ -106,7 +106,7 @@ test("a bot found by search can be pinned from its result", async ({ page }, tes
   await pin.click();
 
   await search.press("Escape");
-  await expect(sidebar.locator('[data-sidebar-group="pinned"]')).toContainText("Rakazo");
+  await expect(sidebar.locator('[data-sidebar-group="pinned"]')).toContainText("Chief");
 });
 
 test("a result whose bot and text use different scripts keeps its order and its opening words", async ({

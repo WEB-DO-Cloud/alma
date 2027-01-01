@@ -812,7 +812,7 @@ printf 'run:2\\n4242\\ndata:application/x-ns-proxy-autoconfig;base64,QQ==\\ninst
         writeFileSync(
           path.join(root, "image-menu"),
           [
-            "[begin] (Rakazo)",
+            "[begin] (ALMA)",
             "  [exec] (Browser) {rakazo-browser}",
             "  [exec] (Docs) {rakazo-browser https://example.test}",
             "  [exec] (Files) {pcmanfm}",
@@ -848,7 +848,7 @@ printf 'run:2\\n4242\\ndata:application/x-ns-proxy-autoconfig;base64,QQ==\\ninst
       expect(readFileSync(path.join(root, "flux-20/.fluxbox/menu"), "utf8")).toBe(
         imageMenu === "readable"
           ? [
-              "[begin] (Rakazo)",
+              "[begin] (ALMA)",
               `  [exec] (Browser) {${launcher}}`,
               `  [exec] (Docs) {${launcher} https://example.test}`,
               "  [exec] (Files) {pcmanfm}",

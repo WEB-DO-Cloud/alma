@@ -1,11 +1,17 @@
-import { ANDROID_APP_STORE_URL, IOS_APP_STORE_URL } from "@rakazo/contracts";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import * as Application from "expo-application";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import * as SecureStore from "expo-secure-store";
-import { AppState, Platform } from "react-native";
+import { AppState, Linking, Platform } from "react-native";
 import { openExternalUrl } from "./open-url";
 import { OFFICIAL_BUNDLE_ID } from "./store-update";
+
+/** App Store Connect listing for `do.alma.app`. */
+const IOS_APP_REVIEW_ID = "6829162072";
+const IOS_APP_REVIEW_URL = `https://apps.apple.com/app/id${IOS_APP_REVIEW_ID}?action=write-review`;
+const IOS_APP_REVIEW_NATIVE_URL = `itms-apps://itunes.apple.com/app/viewContentsUserReviews/id${IOS_APP_REVIEW_ID}?action=write-review`;
+const ANDROID_APP_REVIEW_URL = "https://play.google.com/store/apps/details?id=do.alma.app";
+const ANDROID_APP_REVIEW_NATIVE_URL = "market://details?id=do.alma.app";
 
 const STORAGE_KEY = "rakazo.store-review";
 const MIN_ACTIVE_DAYS = 2;
@@ -122,15 +128,31 @@ export async function askForReviewIfDue(isActive: () => boolean): Promise<void> 
   }
 }
 
-/** The store page to write a review on, for official store builds. */
+/** The store page to write a review on, for official iOS and Android builds. */
 export function writeReviewUrl(): string | null {
   if (!officialStoreBuild()) return null;
-  return Platform.OS === "ios" ? `${IOS_APP_STORE_URL}?action=write-review` : ANDROID_APP_STORE_URL;
+  return Platform.OS === "ios" ? IOS_APP_REVIEW_URL : ANDROID_APP_REVIEW_URL;
+}
+
+function nativeReviewUrl(): string | null {
+  if (!officialStoreBuild()) return null;
+  return Platform.OS === "ios" ? IOS_APP_REVIEW_NATIVE_URL : ANDROID_APP_REVIEW_NATIVE_URL;
 }
 
 export function openWriteReview(): void {
-  const url = writeReviewUrl();
-  if (url) void openExternalUrl(url);
+  const fallback = writeReviewUrl();
+  const native = nativeReviewUrl();
+  if (!fallback) return;
+  void (async () => {
+    if (native) {
+      const opened = await bestEffort(
+        "open store review",
+        Linking.openURL(native).then(() => true),
+      );
+      if (opened) return;
+    }
+    await openExternalUrl(fallback);
+  })();
 }
 
 /** Test-only: forget the loaded state. */

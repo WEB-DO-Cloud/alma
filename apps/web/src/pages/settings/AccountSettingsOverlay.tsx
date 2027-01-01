@@ -23,8 +23,6 @@ import {
   FormActions,
   Input,
   OptionSelect,
-  ToggleGroup,
-  ToggleGroupItem,
   toast,
 } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -49,32 +47,16 @@ import { TrustedLinkSitesSettings } from "../../components/settings/TrustedLinkS
 import { authClient } from "../../lib/auth/auth";
 import { fetchAuthCapabilities } from "../../lib/auth/auth-capabilities";
 import { usePasskeysSupported } from "../../lib/auth/passkeys";
-import { toolActivityPreference } from "../../lib/chat/tool-activity-preference";
-import { composerEnterToSendPreference } from "../../lib/composer/composer-enter-to-send-pref";
 import { getActiveUiLocale, setUiLocale } from "../../lib/locale/i18n";
 import { keepTimezone } from "../../lib/locale/kept-timezone";
 import { timezoneOptions } from "../../lib/locale/local-timezone";
 import type { UiLocale } from "../../lib/locale/ui-locale";
 import { UI_LOCALES } from "../../lib/locale/ui-locale";
-import { desktopBridge } from "../../lib/platform/desktop";
-import type { BotsSidebarDensity } from "../../lib/preferences/bots-sidebar-density-pref";
-import { botsSidebarDensityPreference } from "../../lib/preferences/bots-sidebar-density-pref";
-import {
-  chatPreferencesQuery,
-  deviceChatPreferences,
-  useChatPreferences,
-} from "../../lib/preferences/chat-preferences";
-import type { CollectionsRailVisibility } from "../../lib/preferences/collections-rail-pref";
-import { collectionsRailPreference } from "../../lib/preferences/collections-rail-pref";
-import { remoteImagesPreference } from "../../lib/preferences/remote-images-preference";
+import { chatPreferencesQuery } from "../../lib/preferences/chat-preferences";
 import { useQueryUserId, useSave, useSpaceQueries } from "../../lib/query/query";
 import type { RpcClient } from "../../lib/query/rpc";
 import { authErrorText } from "../../lib/query/user-error";
 import { useOrganizations } from "../../lib/spaces/organizations";
-import { AvatarPackPicker } from "../shell/bots/avatar-pack-picker";
-import { CustomAvatarsOption } from "../shell/bots/custom-avatars-option";
-import { AppearancePicker } from "./AppearancePicker";
-import { AppIconPicker } from "./AppIconPicker";
 import { ServerAdminRow } from "./ServerAdminRow";
 import { ThemePicker } from "./ThemePicker";
 
@@ -100,11 +82,8 @@ export function GeneralSettingsPanels({
   onNameSaved,
   timezone = null,
   onTimezoneChange,
-  botAvatarSet,
-  onBotAvatarSetChange,
   onAccountImported,
   onImportAgent,
-  onOpenBot,
 }: SettingsGeneralProps) {
   const { t } = useLingui();
   const account = accountDisplay({ name, email }, t`You`);
@@ -149,13 +128,6 @@ export function GeneralSettingsPanels({
   const [pendingLocale, setPendingLocale] = useState<UiLocale | null>(null);
   const locale = pendingLocale ?? getActiveUiLocale();
   const localeRequestRef = useRef(0);
-  const sidebarDensity = botsSidebarDensityPreference.use();
-  const sidebarDensityLabelId = useId();
-  const collectionsRail = collectionsRailPreference.use();
-  const collectionsRailLabelId = useId();
-  const showToolActivity = toolActivityPreference.use();
-  const enterToSend = composerEnterToSendPreference.use();
-  const loadRemoteImages = remoteImagesPreference.use();
   const timezoneId = useId();
   const showPassword = Boolean(
     accountSecurity?.hasPassword && accountSecurity.passwordChangeEnabled !== false,
@@ -186,7 +158,6 @@ export function GeneralSettingsPanels({
   const { organizations } = useOrganizations();
   const meRead = chatPreferencesQuery(queries, queryUserId);
   const { data: me, isLoading: loadingAccount } = useQuery(meRead);
-  const chat = useChatPreferences(me?.chatPreferences);
   const chatSave = useSave({
     save: async (chatPreferences: AccountChatPreferencesPatch, client) => {
       const saved = await client.preferences.update({ chatPreferences });
@@ -200,16 +171,7 @@ export function GeneralSettingsPanels({
   });
   const chatSaveDisabled = chatSave.pending || loadingAccount;
 
-  function changeChatPreference(key: keyof typeof deviceChatPreferences, value: boolean) {
-    if (me?.chatPreferences) chatSave.run({ [key]: value });
-    else deviceChatPreferences[key].set(value);
-  }
-
   const deviceTimezone = localTimezone();
-  const botStyle = useSave({
-    save: async (next: BotAvatarSet) => onBotAvatarSetChange?.(next),
-    failed: t`Couldn't update bot style`,
-  });
   const timezoneSave = useSave({
     save: async (next: string, client) => {
       await onTimezoneChange?.(next, client);
@@ -324,81 +286,6 @@ export function GeneralSettingsPanels({
       </SettingsGroup>
 
       <SettingsGroup title={<Trans>Preferences</Trans>}>
-        <SettingsRow label={<Trans>Appearance</Trans>} control={<AppearancePicker />} />
-        {onBotAvatarSetChange ? (
-          <SettingsRow
-            label={<Trans>Bot style</Trans>}
-            control={
-              <AvatarPackPicker
-                label={t`Bot style`}
-                value={botStyle.pending ? botStyle.input : botAvatarSet}
-                disabled={botStyle.pending}
-                onChange={(next) => botStyle.run(next)}
-              >
-                {onOpenBot ? <CustomAvatarsOption onOpenBot={onOpenBot} /> : null}
-              </AvatarPackPicker>
-            }
-          />
-        ) : null}
-        <SettingsRow label={<Trans>Theme</Trans>} control={<ThemePicker />} />
-        <AppIconPicker />
-        <SettingsRow
-          label={
-            <span id={sidebarDensityLabelId}>
-              <Trans>Sidebar density</Trans>
-            </span>
-          }
-          control={
-            <ToggleGroup
-              aria-labelledby={sidebarDensityLabelId}
-              data-testid="bots-sidebar-density-select"
-              value={[sidebarDensity]}
-              onValueChange={([next]) => {
-                if (next) botsSidebarDensityPreference.set(next as BotsSidebarDensity);
-              }}
-              spacing={1}
-              variant="segmented"
-              className="grid min-w-0 grid-cols-2"
-            >
-              <ToggleGroupItem value="comfortable" data-testid="bots-sidebar-density-comfortable">
-                <Trans>Comfortable</Trans>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="compact" data-testid="bots-sidebar-density-compact">
-                <Trans>Compact</Trans>
-              </ToggleGroupItem>
-            </ToggleGroup>
-          }
-        />
-        <SettingsRow
-          label={
-            <span id={collectionsRailLabelId}>
-              <Trans>Lists in sidebar</Trans>
-            </span>
-          }
-          control={
-            <ToggleGroup
-              aria-labelledby={collectionsRailLabelId}
-              data-testid="collections-rail-visibility-select"
-              value={[collectionsRail]}
-              onValueChange={([next]) => {
-                if (next) collectionsRailPreference.set(next as CollectionsRailVisibility);
-              }}
-              spacing={1}
-              variant="segmented"
-              className="grid min-w-0 grid-cols-3"
-            >
-              <ToggleGroupItem value="auto" data-testid="collections-rail-auto">
-                <Trans>Auto</Trans>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="show" data-testid="collections-rail-show">
-                <Trans>Show</Trans>
-              </ToggleGroupItem>
-              <ToggleGroupItem value="hide" data-testid="collections-rail-hide">
-                <Trans>Hide</Trans>
-              </ToggleGroupItem>
-            </ToggleGroup>
-          }
-        />
         <SettingsRow
           label={<Trans>Language</Trans>}
           control={<UiLocalePicker value={locale} onChange={chooseLocale} />}
@@ -454,75 +341,6 @@ export function GeneralSettingsPanels({
             checked={me.chatPreferences.unifiedInbox}
             disabled={chatSaveDisabled}
             onCheckedChange={(unifiedInbox) => chatSave.run({ unifiedInbox })}
-          />
-        </SettingsGroup>
-      ) : null}
-      <SettingsGroup title={<Trans>Chat</Trans>}>
-        <SettingsSwitchRow
-          label={<Trans>Send with Enter</Trans>}
-          data-testid="composer-enter-to-send-toggle"
-          checked={enterToSend}
-          onCheckedChange={(checked) => composerEnterToSendPreference.set(checked)}
-        />
-        <SettingsSwitchRow
-          label={<Trans>Model picker in chat</Trans>}
-          data-testid="composer-model-picker-toggle"
-          checked={chat.composerModelPicker}
-          disabled={chatSaveDisabled}
-          onCheckedChange={(checked) => changeChatPreference("composerModelPicker", checked)}
-        />
-        {me?.chatPreferences?.shortReplies !== undefined && (
-          <SettingsSwitchRow
-            label={<Trans>Short replies in new chats</Trans>}
-            description={
-              <Trans>
-                New bots reply in short texts. You can change this in each bot’s settings.
-              </Trans>
-            }
-            data-testid="short-replies-toggle"
-            checked={me.chatPreferences.shortReplies}
-            disabled={chatSaveDisabled}
-            onCheckedChange={(shortReplies) => chatSave.run({ shortReplies })}
-          />
-        )}
-        <SettingsSwitchRow
-          label={<Trans>Stream replies</Trans>}
-          data-testid="response-streaming-toggle"
-          checked={chat.streamReplies}
-          disabled={chatSaveDisabled}
-          onCheckedChange={(checked) => changeChatPreference("streamReplies", checked)}
-        />
-        <SettingsSwitchRow
-          label={<Trans>Show tool activity and thinking</Trans>}
-          data-testid="tool-activity-toggle"
-          checked={showToolActivity}
-          onCheckedChange={(checked) => toolActivityPreference.set(checked)}
-        />
-        <SettingsSwitchRow
-          label={<Trans>Load web images automatically</Trans>}
-          data-testid="remote-images-toggle"
-          checked={loadRemoteImages}
-          onCheckedChange={(checked) => remoteImagesPreference.set(checked)}
-        />
-        {me?.chatPreferences?.openLinksWithoutPrompt !== undefined ? (
-          <SettingsSwitchRow
-            label={<Trans>Open links without asking</Trans>}
-            description={<Trans>A link from a bot can lead somewhere other than it shows.</Trans>}
-            data-testid="open-links-without-prompt-toggle"
-            checked={me.chatPreferences.openLinksWithoutPrompt}
-            disabled={chatSaveDisabled}
-            onCheckedChange={(openLinksWithoutPrompt) => chatSave.run({ openLinksWithoutPrompt })}
-          />
-        ) : null}
-      </SettingsGroup>
-
-      {desktopBridge() && me?.chatPreferences?.notificationSounds !== undefined ? (
-        <SettingsGroup title={<Trans>Notifications</Trans>}>
-          <SettingsSwitchRow
-            label={<Trans>Notification sounds</Trans>}
-            checked={me.chatPreferences.notificationSounds}
-            disabled={chatSaveDisabled}
-            onCheckedChange={(notificationSounds) => chatSave.run({ notificationSounds })}
           />
         </SettingsGroup>
       ) : null}

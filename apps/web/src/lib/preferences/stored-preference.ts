@@ -47,10 +47,13 @@ export function createStoredPreference<T>({
   key,
   parse,
   serialize,
+  fixed = false,
 }: {
   key: string;
   parse: (raw: string | null) => T;
   serialize: (value: T) => string | null;
+  /** ALMA hides this setting, so writes cannot change its value. */
+  fixed?: boolean;
 }): StoredPreference<T> {
   const listeners = createListeners();
   let loaded = false;
@@ -65,6 +68,7 @@ export function createStoredPreference<T>({
   }
 
   function set(value: T): T {
+    if (fixed) value = parse(null);
     current = value;
     loaded = true;
     writeStoredString(key, serialize(value));

@@ -35,6 +35,7 @@ export * from "./bots/approval-settings.js";
 export * from "./bots/bot-access.js";
 export * from "./bots/bot-email-address.js";
 export * from "./bots/bot-email-attachments.js";
+export * from "./bots/bot-email-members.js";
 export * from "./bots/bot-email-sends.js";
 export * from "./bots/bot-instructions.js";
 export * from "./bots/bot-repository.js";

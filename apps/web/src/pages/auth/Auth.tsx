@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { BOT_COLOR_LIST, signInProviders } from "@rakazo/contracts";
+import { signInProviders } from "@rakazo/contracts";
 import type { AuthMode } from "@rakazo/core";
 import {
   authCapabilities,
@@ -40,7 +40,6 @@ import { PasswordResetUnavailable } from "./PasswordResetUnavailable";
 
 const fieldClass = "mt-2";
 export const submitClass = "mt-3 w-full";
-
 export function AuthPage({
   mode,
   at,
@@ -148,7 +147,7 @@ export function AuthPage({
     ) : presented && mode === "in" ? (
       <Trans>Welcome back</Trans>
     ) : mode === "in" ? (
-      <Trans>Sign in to Rakazo</Trans>
+      <Trans>Sign in to ALMA</Trans>
     ) : mode === "up" ? (
       <Trans>Create your account</Trans>
     ) : (
@@ -451,7 +450,7 @@ export function AuthPage({
   }
   if (firstAccountSetup) {
     return (
-      <AuthFrame title={<Trans>Set up Rakazo</Trans>} onSubmit={submit}>
+      <AuthFrame title={<Trans>Set up ALMA</Trans>} onSubmit={submit}>
         <FirstAccountSetupFields
           setupToken={setupToken}
           email={email}
@@ -847,7 +846,6 @@ export function PasswordResetPage() {
     </AuthFrame>
   );
 }
-
 export function AuthFrame({
   title,
   surface = false,
@@ -885,10 +883,14 @@ export function AuthFrame({
         >
           {leading ? <div className="mb-4 self-start">{leading}</div> : null}
           <div className={surface ? "flex w-full flex-col items-center" : "contents"}>
-            <LogoAvatar
-              size={74}
-              avatarValue={BOT_COLOR_LIST.find((color) => color.id === "orange")?.hex}
-              motion={false}
+            <img
+              src="/icon-192.png"
+              alt=""
+              width={74}
+              height={74}
+              aria-hidden="true"
+              data-alma-mark=""
+              className="size-[74px] rounded-[22%]"
             />
             <h1
               aria-live="polite"

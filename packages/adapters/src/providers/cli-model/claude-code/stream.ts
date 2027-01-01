@@ -55,6 +55,38 @@ import { startToolInventory, TOOL_SERVER } from "./tool-inventory.js";
 /** The CLI lists each MCP tool as `mcp__<server>__<tool>`. */
 const TOOL_PREFIX = `mcp__${TOOL_SERVER}__`;
 
+/**
+ * A stdio MCP server that only lists ALMA's tools to the CLI. It never runs one: the CLI runs
+ * in `dontAsk` mode with nothing allowed and stops after one turn, so a tool call comes back to
+ * ALMA, which runs it with its own approvals.
+ */
+const INVENTORY_SERVER = `import { readFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+const tools = JSON.parse(readFileSync(process.argv[2], "utf8"));
+const send = (message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\\n");
+for await (const line of createInterface({ input: process.stdin })) {
+  let request;
+  try { request = JSON.parse(line); } catch { continue; }
+  if (request === null || typeof request !== "object" || request.id === undefined) continue;
+  const { id, method, params } = request;
+  if (method === "initialize") {
+    send({ id, result: {
+      protocolVersion: params?.protocolVersion ?? "2025-06-18",
+      capabilities: { tools: {} },
+      serverInfo: { name: "${TOOL_SERVER}", version: "1" },
+    } });
+  } else if (method === "tools/list") {
+    send({ id, result: { tools } });
+  } else if (method === "tools/call") {
+    send({ id, result: { isError: true, content: [{ type: "text", text: "ALMA runs its tools itself." }] } });
+  } else if (method === "ping") {
+    send({ id, result: {} });
+  } else {
+    send({ id, error: { code: -32601, message: "Method not found" } });
+  }
+}
+`;
+
 type Block = Record<string, unknown>;
 interface Frame {
   type: "user" | "assistant";
@@ -283,11 +315,11 @@ async function exitError(child: ClaudeCodeProcess, during: string): Promise<Erro
   );
 }
 
-/** Read-only helpers the CLI adds for any MCP server; Rakazo's server offers no resources. */
+/** Read-only helpers the CLI adds for any MCP server; ALMA's server offers no resources. */
 const MCP_RESOURCE_TOOLS = new Set(["ListMcpResourcesTool", "ReadMcpResourceTool"]);
 
 /**
- * The CLI must offer Rakazo's tools only: its own tools stay off, and when the request has tools
+ * The CLI must offer ALMA's tools only: its own tools stay off, and when the request has tools
  * the tool server must be connected, so the model never answers without them.
  */
 function checkInit(event: Record<string, unknown>, expectTools: boolean): void {
@@ -304,7 +336,7 @@ function checkInit(event: Record<string, unknown>, expectTools: boolean): void {
     (entry) => entry && typeof entry === "object" && entry.name === TOOL_SERVER,
   ) as { status?: unknown } | undefined;
   if (expectTools && server?.status !== "connected") {
-    throw new Error("Claude Code could not load Rakazo's tools.");
+    throw new Error("Claude Code could not load ALMA's tools.");
   }
 }
 
@@ -315,7 +347,7 @@ interface OpenBlock {
 
 /**
  * Streams one model turn through the operator's signed-in Claude Code CLI. The CLI is only the
- * model: Rakazo keeps the conversation, runs every tool, and replays the history each turn.
+ * model: ALMA keeps the conversation, runs every tool, and replays the history each turn.
  */
 export function streamClaudeCode(
   model: Model<Api>,
@@ -746,7 +778,7 @@ export function streamClaudeCode(
       stream.end();
     } finally {
       options.signal?.removeEventListener("abort", stop);
-      // One turn is all Rakazo asks for: the CLI is done once the reply is complete.
+      // One turn is all ALMA asks for: the CLI is done once the reply is complete.
       child?.stop();
       await inventory?.close();
       if (place) {

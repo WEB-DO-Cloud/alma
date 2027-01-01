@@ -4,6 +4,11 @@ import { commandVariableName, commandVariableProblem } from "@rakazo/contracts";
 import { mapConcurrent } from "@rakazo/core";
 import type { Prisma, PrismaClient } from "@rakazo/db";
 import { isCommandCredential } from "../bot-secret-destination.js";
+import {
+  organizationVaultCredentialsForRedaction,
+  organizationVaultItemUse,
+  usableOrganizationVaultCredentials,
+} from "./organization-vault-credentials.js";
 import type { BotSecretScope, VaultItemUse } from "./vault-access.js";
 import {
   hiddenFromBot,
@@ -49,7 +54,7 @@ async function readCommandVariables(
       row,
       variable,
     }): Promise<{ item: VaultItemUse; variable: string; value?: string }> => {
-      const item = { id: row.id, name: row.name, spaceId: row.spaceId, kind: "command" };
+      const item = { id: row.id, name: row.name, spaceId: row.spaceId ?? null, kind: "command" };
       try {
         return { item, variable, value: await openForRedaction(prisma, secretStore, row) };
       } catch (error) {
@@ -107,16 +112,49 @@ export async function loadCommandVariables(
       orderBy: { name: "asc" },
     }),
   ]);
+  const memberVariables = new Set(
+    rows.flatMap((row) => (isCommandCredential(row.auth) ? [commandVariableName(row.name)] : [])),
+  );
+  const sharedUsable = (await usableOrganizationVaultCredentials(prisma, scope)).filter(
+    (row) => isCommandCredential(row.auth) && !memberVariables.has(commandVariableName(row.name)),
+  );
+  const sharedAll = (await organizationVaultCredentialsForRedaction(prisma, owner)).filter(
+    (row) => isCommandCredential(row.auth) && !memberVariables.has(commandVariableName(row.name)),
+  );
+  const asCommandRow = (row: (typeof sharedUsable)[number]) => ({
+    id: row.id,
+    name: row.name,
+    organizationId: row.organizationId,
+    auth: row.auth,
+    ciphertext: row.ciphertext,
+    spaceId: null as string | null,
+  });
   const read = new Set(usable.map((row) => `${row.id}\0${row.ciphertext}`));
-  const exported = await readCommandVariables(prisma, secretStore, usable, keyOutage);
+  const exported = await readCommandVariables(
+    prisma,
+    secretStore,
+    [...usable, ...sharedUsable.map(asCommandRow)],
+    keyOutage,
+  );
   const others = await readCommandVariables(
     prisma,
     secretStore,
-    rows.filter((row) => !read.has(`${row.id}\0${row.ciphertext}`)),
+    [
+      ...rows.filter((row) => !read.has(`${row.id}\0${row.ciphertext}`)),
+      ...sharedAll
+        .filter((row) => !sharedUsable.some((usableRow) => usableRow.id === row.id))
+        .map(asCommandRow),
+    ],
     keyOutage,
   );
+  const usedShared = new Map(sharedUsable.map((row) => [row.id, row]));
+  const env = commandEnvironment(exported, unsetVariables);
   return {
-    ...commandEnvironment(exported, unsetVariables),
+    env: env.env,
+    used: env.used.map((item) => {
+      const shared = usedShared.get(item.id);
+      return shared ? organizationVaultItemUse(shared) : item;
+    }),
     // Encoded forms too, as secret_request does, so an accidental `base64` or URL-encoding of a
     // value is still redacted from command output.
     // Every value, not one per variable: an item's old and new value share its variable.

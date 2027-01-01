@@ -395,7 +395,7 @@ describe("mobile call session", () => {
           botName: "Ada",
           realtime: true,
           realtimeOnly,
-          requestContext: { apiBase: "https://app.rakazo.com", headers: {} },
+          requestContext: { apiBase: "https://app.alma.invalid", headers: {} },
         },
         {
           ...fake.deps,
@@ -450,7 +450,7 @@ describe("mobile call session", () => {
         realtimeOnly: true,
         greeting: "The report is ready.",
         answered: { callId: "call-1", settle, muted: true },
-        requestContext: { apiBase: "https://app.rakazo.com", headers: {} },
+        requestContext: { apiBase: "https://app.alma.invalid", headers: {} },
       },
       {
         ...fake.deps,

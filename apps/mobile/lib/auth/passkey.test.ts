@@ -155,7 +155,7 @@ describe("passkey sign-in", () => {
     expect(options?.path).toBe("/api/auth/passkey/generate-authenticate-options");
     expect(get).toHaveBeenCalledWith({ challenge: "challenge", rpId: "rakazo.example.test" });
     expect(verify?.path).toBe("/api/auth/passkey/verify-authentication");
-    expect(verify?.headers).toMatchObject({ origin: "rakazo://", cookie: CHALLENGE });
+    expect(verify?.headers).toMatchObject({ origin: "alma://", cookie: CHALLENGE });
     expect(verify?.headers).not.toHaveProperty("authorization");
     // iOS would otherwise merge the jar's copy of the cookie with ours (CHALLENGE_NOT_FOUND).
     expect([options?.credentials, verify?.credentials]).toEqual(["omit", "omit"]);
@@ -249,7 +249,7 @@ describe("passkey registration", () => {
       .mockResolvedValueOnce(
         challengeResponse({
           challenge: "register",
-          rp: { id: "rakazo.example.test", name: "Rakazo" },
+          rp: { id: "rakazo.example.test", name: "ALMA" },
         }),
       )
       .mockResolvedValueOnce({ response: Response.json({}), body: { id: "passkey-1" } });
@@ -260,13 +260,13 @@ describe("passkey registration", () => {
     expect(options?.headers).toMatchObject({ authorization: "Bearer current-session" });
     expect(create).toHaveBeenCalledWith({
       challenge: "register",
-      rp: { id: "rakazo.example.test", name: "Rakazo" },
+      rp: { id: "rakazo.example.test", name: "ALMA" },
     });
     expect(verify?.path).toBe("/api/auth/passkey/verify-registration");
     expect(verify?.headers).toMatchObject({
       authorization: "Bearer current-session",
       cookie: CHALLENGE,
-      origin: "rakazo://",
+      origin: "alma://",
     });
     expect([options?.credentials, verify?.credentials]).toEqual(["omit", "omit"]);
     expect(verify?.body).toEqual({ response: credential });
@@ -286,7 +286,7 @@ describe("passkey registration", () => {
     vi.mocked(fetchMobileJson).mockResolvedValueOnce(
       challengeResponse({
         challenge: "register",
-        rp: { id: "rakazo.example.test", name: "Rakazo" },
+        rp: { id: "rakazo.example.test", name: "ALMA" },
       }),
     );
     vi.mocked(create).mockRejectedValue({ code: "ERR_USER_CANCELLED" });
@@ -391,7 +391,7 @@ describe("one-time passkey offer", () => {
       .mockResolvedValueOnce(
         challengeResponse({
           challenge: "register",
-          rp: { id: "rakazo.example.test", name: "Rakazo" },
+          rp: { id: "rakazo.example.test", name: "ALMA" },
         }),
       )
       .mockResolvedValueOnce({ response: Response.json({}), body: {} });
@@ -490,26 +490,26 @@ describe("browser passkey sign-in on custom servers", () => {
       });
     vi.mocked(WebBrowser.openAuthSessionAsync).mockResolvedValueOnce({
       type: "success",
-      url: "rakazo://sign-in?code=one-time-code",
+      url: "alma://sign-in?code=one-time-code",
     });
 
     await expect(signInWithPasskey(customCapabilities)).resolves.toBe(true);
 
     expect(WebBrowser.openAuthSessionAsync).toHaveBeenCalledWith(
       "https://self-hosted.example.test/api/auth/mobile-passkey?challenge=abc",
-      "rakazo://sign-in",
+      "alma://sign-in",
       { preferEphemeralSession: true },
     );
     expect(requests()).toEqual([
       {
         path: "/api/auth/mobile-passkey/start",
-        headers: { origin: "rakazo://" },
+        headers: { origin: "alma://" },
         credentials: "omit",
         body: undefined,
       },
       {
         path: "/api/auth/mobile-passkey/exchange",
-        headers: { "content-type": "application/json", origin: "rakazo://" },
+        headers: { "content-type": "application/json", origin: "alma://" },
         credentials: "omit",
         body: { code: "one-time-code", verifier: "secret-verifier" },
       },

@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyResolvedAppearance, applyUiAppearance, readSystemAppearance } from "./ui-appearance";
+import {
+  applyResolvedAppearance,
+  applyUiAppearance,
+  readSystemAppearance,
+  uiAppearancePreference,
+} from "./ui-appearance";
 
 describe("ui-appearance", () => {
   afterEach(() => {
@@ -26,10 +31,28 @@ describe("ui-appearance", () => {
     expect(root.dataset.uiTheme).toBeUndefined();
   });
 
-  it("forwards the appearance preference to desktop when running inside the desktop shell", () => {
+  it("always uses System and ignores a saved appearance", async () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => "dark",
+      setItem: () => undefined,
+    });
+    vi.resetModules();
+    const loaded = await import("./ui-appearance");
+    expect(loaded.uiAppearancePreference.get()).toBe("system");
+    expect(loaded.uiAppearancePreference.set("dark")).toBe("system");
+    expect(loaded.uiAppearancePreference.get()).toBe("system");
+    expect(uiAppearancePreference.get()).toBe("system");
+  });
+
+  it("forwards System to desktop when running inside the desktop shell", () => {
     const set = vi.fn(async () => undefined);
     vi.stubGlobal("window", { rakazoDesktop: { appearance: { set } } });
-    applyUiAppearance("dark", "light");
-    expect(set).toHaveBeenCalledWith("dark");
+    applyUiAppearance("light");
+    expect(set).toHaveBeenCalledWith("system");
+  });
+
+  it("applies the OS appearance", () => {
+    expect(applyUiAppearance("dark")).toBe("dark");
+    expect(applyUiAppearance("light")).toBe("light");
   });
 });

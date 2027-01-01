@@ -4,10 +4,13 @@ import { FLEET_WRITE_TOOL_NAMES, RUN_TRIGGERS } from "@rakazo/contracts";
 import {
   messagingChannelPrivacyBlock,
   messagingDmSurfaceNote,
+  messagingDraftOnlyNote,
+  messagingLinkedWhatsAppNote,
   nonOwnerChatPrivacyBlock,
 } from "@rakazo/core";
 import { promptSourceVersion } from "@rakazo/core/node/prompt-source-version";
 import { teamWorkspaceInstruction } from "../../computers/screens/computer-support.prompt.js";
+import { dominicanSystemInstruction } from "../../dominican/dominican.prompt.js";
 import { CONTEXT_POLICY_SETTINGS } from "../../runtime/context/runtime-context.js";
 import { HISTORY_FORMAT_VERSION } from "../../runtime/pi/pi-runtime-history.js";
 import { TASK_CATALOG_GUIDANCE } from "../../tasks/task-catalog.prompt.js";
@@ -80,6 +83,8 @@ export function promptVersionParts() {
     taskCatalog: TASK_CATALOG_GUIDANCE,
     messaging: [
       messagingDmSurfaceNote(),
+      messagingDraftOnlyNote(),
+      messagingLinkedWhatsAppNote(false),
       messagingChannelPrivacyBlock(),
       nonOwnerChatPrivacyBlock(),
     ],
@@ -137,6 +142,7 @@ export function promptVersionParts() {
             followUpsOffered: true,
             backgroundHelpersAllowed: true,
             userComputer,
+            dominicanInstruction: dominicanSystemInstruction(true),
           }),
         ),
       ),

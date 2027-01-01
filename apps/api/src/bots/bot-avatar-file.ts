@@ -88,7 +88,7 @@ export function mountBotAvatarFiles(
     if (!userId)
       return c.body(null, 401, {
         "cache-control": "no-store",
-        "www-authenticate": 'Bearer realm="rakazo"',
+        "www-authenticate": 'Bearer realm="ALMA"',
       });
     const bot = await avatarBot(prisma, userId, spaceId, botId, "session");
     const headers = {

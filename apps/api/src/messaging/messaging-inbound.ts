@@ -25,6 +25,7 @@ import {
   handOffToJob,
 } from "./intake/direct-intake.js";
 import { createSenderQueue } from "./intake/sender-queue.js";
+import { createWhatsAppBusinessDebouncer } from "./intake/whatsapp-business-debounce.js";
 import { handleChannelEvent } from "./messaging-channel-events.js";
 import type { MessagingReceipts } from "./messaging-receipts.js";
 
@@ -83,6 +84,9 @@ export function createMessagingInboundHandler(deps: MessagingInboundDeps) {
     pending: new Map(),
     closing: false,
   };
+  const deliverDirect = (event: MessagingInboundMessage) =>
+    handleDirectEvent(deps, intake, event).catch(droppedWhileDeleting);
+  const whatsappDebouncer = createWhatsAppBusinessDebouncer(deliverDirect);
   const handle = async (event: MessagingInboundMessage): Promise<void> => {
     // Groups here answer every message whether or not it mentions the bot, so the edit adds nothing.
     if (event.editId) return;
@@ -90,7 +94,8 @@ export function createMessagingInboundHandler(deps: MessagingInboundDeps) {
       await handleChannelEvent(deps, event);
       return;
     }
-    await handleDirectEvent(deps, intake, event).catch(droppedWhileDeleting);
+    if (whatsappDebouncer.enqueue(event)) return;
+    await deliverDirect(event);
   };
   return Object.assign(handle, {
     /**
@@ -100,6 +105,7 @@ export function createMessagingInboundHandler(deps: MessagingInboundDeps) {
      * grace, counted from now; a message that comes in after is its job's from the start.
      */
     prepareHandOff: async (): Promise<void> => {
+      await whatsappDebouncer.flushAll();
       await beginShutdown(deps, intake).recorded;
     },
     /**

@@ -460,7 +460,7 @@ describe("OIDC callbacks", () => {
       const callback = await start(
         undefined,
         false,
-        "rakazo://sign-in",
+        "alma://sign-in",
         false,
         {
           serverContext: { signupAttribution: { surface: "desktop" } },
@@ -470,7 +470,7 @@ describe("OIDC callbacks", () => {
       // The callback's browser has an unrelated web attribution cookie and no native header.
       cookies += `; rakazo_signup_attribution=${encodeURIComponent(JSON.stringify({ surface: "web", utmSource: "unrelated" }))}`;
       const returned = await request(callback);
-      expect(new URL(returned.headers.get("location")!).protocol).toBe("rakazo:");
+      expect(new URL(returned.headers.get("location")!).protocol).toBe("alma:");
       expect(rows("user")[0]).toMatchObject({ signupSurface: surface });
       expect(rows("user")[0]?.signupUtmSource).toBeUndefined();
     },
@@ -812,13 +812,13 @@ describe("OIDC callbacks", () => {
       name: "Local",
     });
     rows("user")[0]!.emailVerified = true;
-    const callback = await start(undefined, true, "rakazo://account");
+    const callback = await start(undefined, true, "alma://account");
     const authorize = `${issuer}/authorize?state=${new URL(`${origin}${callback}`).searchParams.get("state")}`;
     cookies = "";
     await request(
       `/expo-authorization-proxy?${new URLSearchParams({ authorizationURL: authorize })}`,
     );
-    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe("rakazo:");
+    expect(new URL((await request(callback)).headers.get("location")!).protocol).toBe("alma:");
     expect(rows("account").filter((account) => account.providerId === "oidc")).toHaveLength(1);
   });
   it("drops an unverified account's SSO links when its mailbox owner resets the password", async () => {
@@ -949,7 +949,7 @@ describe("OIDC callbacks", () => {
 
     it("returns only an attempt and a code, which its verifier exchanges once", async () => {
       const returned = await exactReturn();
-      expect(returned.protocol).toBe("rakazo-exact:");
+      expect(returned.protocol).toBe("alma-exact-alpha:");
       expect([...returned.searchParams.keys()].sort()).toEqual(["attempt", "code"]);
       expect(returned.searchParams.get("attempt")).toBe("a1");
       const code = returned.searchParams.get("code");
@@ -968,7 +968,7 @@ describe("OIDC callbacks", () => {
       const callback = await start(
         undefined,
         false,
-        `rakazo-exact://vault-confirm?${new URLSearchParams({ attempt: "a1", challenge })}`,
+        `alma-exact-alpha://vault-confirm?${new URLSearchParams({ attempt: "a1", challenge })}`,
         true,
         {},
         { authorization: `Bearer ${signedBearer(original)}`, "x-skip-oauth-proxy": "true" },
@@ -1000,6 +1000,33 @@ describe("OIDC callbacks", () => {
     const verifier = "desktop-verifier-with-enough-entropy-for-the-test";
     const challenge = createHash("sha256").update(verifier).digest("base64url");
 
+    it("rejects malformed, ambiguous and off-origin desktop returns", async () => {
+      setup();
+      const params = new URLSearchParams({ nonce: "n1", returnTo: `${origin}/app`, challenge });
+      const root = DESKTOP_SSO_RETURN_URL;
+      for (const callbackURL of [
+        `${root}.evil?${params}`,
+        `${root}/?${params}`,
+        `${root}?${params}#x`,
+        `${root}?${params}&nonce=n2`,
+        `${root}?${params}&returnTo=other`,
+        `${root}?${params}&challenge=bad`,
+        `alma://sso?${params}`,
+        ...[`blob:${origin}/app`, `${origin}.evil/app`, "invalid"].map(
+          (returnTo) => `${root}?${new URLSearchParams({ nonce: "n1", returnTo, challenge })}`,
+        ),
+        root +
+          "?" +
+          new URLSearchParams({ nonce: "n1", returnTo: `${origin}/app`, challenge: "bad" }),
+      ]) {
+        const response = await request("/sign-in/social", {
+          provider: "oidc",
+          callbackURL,
+          disableRedirect: true,
+        });
+        expect(response.status, callbackURL).toBe(403);
+      }
+    });
     async function desktopReturn() {
       setup();
       const callback = await start(
@@ -1014,7 +1041,7 @@ describe("OIDC callbacks", () => {
 
     it("returns the attempt and a code in place of the session cookie, which the verifier exchanges", async () => {
       const returned = await desktopReturn();
-      expect(returned.protocol).toBe("rakazo:");
+      expect(returned.protocol).toBe("alma:");
       expect(returned.host).toBe("sso");
       expect([...returned.searchParams.keys()].sort()).toEqual(["code", "nonce", "returnTo"]);
       expect(returned.searchParams.get("returnTo")).toBe(`${origin}/app`);
@@ -1053,11 +1080,11 @@ describe("OIDC callbacks", () => {
       const callback = await start(
         undefined,
         false,
-        `rakazo://sign-in?${new URLSearchParams({ challenge: challenge! })}`,
+        `alma://sign-in?${new URLSearchParams({ challenge: challenge! })}`,
       );
       const returned = new URL((await request(callback)).headers.get("location")!);
       cookies = "";
-      expect(`${returned.protocol}//${returned.host}`).toBe("rakazo://sign-in");
+      expect(`${returned.protocol}//${returned.host}`).toBe("alma://sign-in");
       expect([...returned.searchParams.keys()]).toEqual(["code"]);
       const code = returned.searchParams.get("code");
       const exchange = (proof: string) =>
@@ -1067,7 +1094,7 @@ describe("OIDC callbacks", () => {
       const again = await start(
         undefined,
         false,
-        `rakazo://sign-in?${new URLSearchParams({ challenge: challenge! })}`,
+        `alma://sign-in?${new URLSearchParams({ challenge: challenge! })}`,
       );
       const second = new URL((await request(again)).headers.get("location")!).searchParams.get(
         "code",
@@ -1645,7 +1672,7 @@ describe("SSO-only account deletion", () => {
       "/sign-in/social",
       {
         provider: "oidc",
-        callbackURL: `rakazo://sign-in?${new URLSearchParams({ challenge: challenge! })}`,
+        callbackURL: `alma://sign-in?${new URLSearchParams({ challenge: challenge! })}`,
         additionalData: { reauthenticate: true },
       },
       token,
@@ -1672,7 +1699,7 @@ describe("SSO-only account deletion", () => {
       `/callback/oidc?state=${url.searchParams.get("state")}&code=native-reauth`,
     );
     const destination = new URL(returned.headers.get("location")!);
-    expect(destination.protocol).toBe("rakazo:");
+    expect(destination.protocol).toBe("alma:");
     cookies = "";
     const exchanged = await request("/exact-sign-in/exchange", {
       code: destination.searchParams.get("code"),

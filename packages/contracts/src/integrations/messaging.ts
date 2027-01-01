@@ -98,6 +98,64 @@ export const MessagingAgentConnectionSchema = z.object({
 });
 export type MessagingAgentConnection = z.infer<typeof MessagingAgentConnectionSchema>;
 
+export const WhatsAppBusinessConnectionSchema = z.object({
+  id: Id,
+  phoneNumberId: z.string(),
+  displayPhone: z.string(),
+  botId: Id,
+  botName: z.string().optional(),
+  debounceMs: z.number().int().min(0).max(30_000).optional(),
+  webhookUrl: z.string(),
+  state: z.enum(["connected", "revoked"]),
+});
+export type WhatsAppBusinessConnection = z.infer<typeof WhatsAppBusinessConnectionSchema>;
+
+export const SharedWhatsAppBusinessStatusSchema = z.object({
+  enabled: z.boolean(),
+  canManage: z.boolean(),
+  organizationId: Id,
+  organizationName: z.string(),
+});
+export type SharedWhatsAppBusinessStatus = z.infer<typeof SharedWhatsAppBusinessStatusSchema>;
+
+export const WhatsAppBusinessRouteSchema = z.object({
+  id: Id,
+  installationId: Id,
+  senderPhone: z.string(),
+  label: z.string().nullable(),
+  targetOrgId: Id,
+  targetOrgName: z.string(),
+  targetSpaceId: Id,
+  targetSpaceName: z.string(),
+  targetBotId: Id,
+  targetBotName: z.string(),
+  enabled: z.boolean(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type WhatsAppBusinessRoute = z.infer<typeof WhatsAppBusinessRouteSchema>;
+
+export const WhatsAppBusinessAssignableTargetSchema = z.object({
+  organizationId: Id,
+  organizationName: z.string(),
+  isOwningOrg: z.boolean(),
+  spaces: z.array(
+    z.object({
+      spaceId: Id,
+      spaceName: z.string(),
+      bots: z.array(
+        z.object({
+          botId: Id,
+          botName: z.string(),
+        }),
+      ),
+    }),
+  ),
+});
+export type WhatsAppBusinessAssignableTarget = z.infer<
+  typeof WhatsAppBusinessAssignableTargetSchema
+>;
+
 export const PersonalLinqProviderSchema = z.enum(["linq", "linq-whatsapp"]);
 export type PersonalLinqProvider = z.infer<typeof PersonalLinqProviderSchema>;
 
@@ -134,3 +192,18 @@ export const DeploymentMessagingProviderSchema = z.object({
   fields: z.array(DeploymentMessagingFieldSchema),
 });
 export type DeploymentMessagingProvider = z.infer<typeof DeploymentMessagingProviderSchema>;
+
+export const WhatsAppLinkedConnectionSchema = z.object({
+  id: Id,
+  business: z.string(),
+  botId: Id,
+  botName: z.string(),
+  draftOnly: z.boolean(),
+});
+export const WhatsAppLinkedStatusSchema = z.object({
+  state: z.enum(["pairing", "connected", "disconnected", "expired"]),
+  qr: z.string().max(4096).optional(),
+  qrPng: z.string().max(100_000).optional(),
+  expiresAt: z.string().datetime().optional(),
+});
+export type WhatsAppLinkedStatus = z.infer<typeof WhatsAppLinkedStatusSchema>;

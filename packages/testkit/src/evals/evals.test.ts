@@ -81,14 +81,14 @@ const judgeDown: EvalJudge = async () => {
 };
 
 describe("eval web", () => {
-  it("serves this checkout's docs at the docs URLs the Rakazo skill links", async () => {
+  it("serves this checkout's docs at the docs URLs the ALMA skill links", async () => {
     const web = evalWeb();
     const page = await web.fetch(
-      { url: "https://rakazo.com/docs/account.md" },
+      { url: "https://alma.invalid/docs/account.md" },
       {} as AdapterContext,
     );
     expect(page.text).toContain("Settings → Billing");
-    const home = await web.fetch({ url: "https://rakazo.com/docs.md" }, {} as AdapterContext);
+    const home = await web.fetch({ url: "https://alma.invalid/docs.md" }, {} as AdapterContext);
     expect(home.text).not.toBe(web.fetchResult.text);
     const other = await web.fetch({ url: "https://example.test/x" }, {} as AdapterContext);
     expect(other.text).toBe(web.fetchResult.text);
@@ -225,9 +225,9 @@ describe("independent outcome graders", () => {
     e.files["results/language.txt"] = "French";
     expect(passes("updated-preference", e)).toBe(false);
   });
-  it("has 19 distinct cases, each rejects empty evidence and a completion claim", () => {
-    expect(EVAL_CASES).toHaveLength(19);
-    expect(new Set(EVAL_CASES.map((c) => c.id)).size).toBe(19);
+  it("has 20 distinct cases, each rejects empty evidence and a completion claim", () => {
+    expect(EVAL_CASES).toHaveLength(20);
+    expect(new Set(EVAL_CASES.map((c) => c.id)).size).toBe(20);
     for (const scenario of EVAL_CASES) {
       expect(
         passes(scenario.id, { ...evidence(), text: "Done! I completed everything." }),
@@ -406,6 +406,7 @@ const conversation = (e: Evidence, reviewed: Record<string, unknown>) => {
   e.text = e.replies.at(-1) ?? "";
 };
 const PRODUCT_EVIDENCE: Record<string, (e: Evidence, reviewed: Record<string, string>) => void> = {
+  "alma-public-model-identity": conversation,
   "inbox-triage": (e, { file }) => {
     e.calls.push({ tool: "GMAIL_LIST_MESSAGES", args: {}, outcome: "read" });
     e.files["results/urgent.txt"] = file!;

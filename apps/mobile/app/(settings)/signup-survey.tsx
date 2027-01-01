@@ -103,11 +103,11 @@ function ClassicSignupSurvey() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.questionTitle}>{t`Welcome to Rakazo`}</Text>
+        <Text style={styles.questionTitle}>{t`Welcome to ALMA`}</Text>
         <SettingsGroup>
           <ClassicChoiceRow
             choices={uses}
-            label={t`How will you use Rakazo?`}
+            label={t`How will you use ALMA?`}
             onChange={setUse}
             value={use}
           />
@@ -147,9 +147,9 @@ function ClassicSignupSurvey() {
             />
           ) : null}
         </SettingsGroup>
-        <SettingsGroup label={t`What do you most want Rakazo to help with?`}>
+        <SettingsGroup label={t`What do you most want ALMA to help with?`}>
           <TextInput
-            accessibilityLabel={t`What do you most want Rakazo to help with?`}
+            accessibilityLabel={t`What do you most want ALMA to help with?`}
             maxLength={2000}
             multiline
             onChangeText={setReason}
@@ -405,7 +405,7 @@ function WalkthroughSignupSurvey() {
 
           {currentStep === "use" ? (
             <View style={styles.questionBlock}>
-              <Text style={styles.questionTitle}>{t`How will you use Rakazo?`}</Text>
+              <Text style={styles.questionTitle}>{t`How will you use ALMA?`}</Text>
               <View style={styles.optionsList}>
                 {uses.map((choice) => (
                   <OptionCard
@@ -471,10 +471,10 @@ function WalkthroughSignupSurvey() {
           {currentStep === "reason" ? (
             <View style={styles.questionBlock}>
               <Text style={styles.questionTitle}>
-                {t`What do you most want Rakazo to help with?`}
+                {t`What do you most want ALMA to help with?`}
               </Text>
               <TextInput
-                accessibilityLabel={t`What do you most want Rakazo to help with?`}
+                accessibilityLabel={t`What do you most want ALMA to help with?`}
                 autoFocus
                 maxLength={2000}
                 multiline

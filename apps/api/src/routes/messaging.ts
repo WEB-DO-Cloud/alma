@@ -1,6 +1,15 @@
+import { ORPCError } from "@orpc/server";
 import { createAdapterContext, MessagingInstallRefusedError } from "@rakazo/adapter-kit";
 import { deploymentMessagingDescriptor } from "@rakazo/adapters";
-import { ClientError, displayName, messagingProviderName } from "@rakazo/core";
+import {
+  almaSetupAppProviders,
+  ClientError,
+  displayName,
+  isHiddenAlmaMessagingApp,
+  messagingProviderName,
+  visibleAlmaMessagingApps,
+  visibleAlmaMessagingProviders,
+} from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import {
   assertCanChangeBot,
@@ -122,9 +131,12 @@ export function messagingRoutes(ctx: RouterContext) {
               }),
             )
           : undefined;
-        const linked = new Set(identities.map((identity) => identity.botId));
-        const providers =
-          (await deps.messaging?.resolveProviders?.()) ?? deps.messaging?.providers ?? [];
+        const linked = new Set(
+          visibleAlmaMessagingApps(identities).map((identity) => identity.botId),
+        );
+        const providers = visibleAlmaMessagingProviders(
+          (await deps.messaging?.resolveProviders?.()) ?? deps.messaging?.providers ?? [],
+        );
         // Only a bot's creator starts its routines from chat, so only they learn it answers channels.
         const channelBot = deps.messaging?.channelBot;
         const ownsChannelBot =
@@ -179,23 +191,23 @@ export function messagingRoutes(ctx: RouterContext) {
           if (!providers.includes(provider)) continue;
           channelBots.set(`${botId}\0${provider}`, { botId, provider });
         }
-        const personalLinqAvailable = Boolean(deps.personalLinq);
         const canManageDeployment = deps.deploymentMessagingSettings
           ? await canManageMessaging(deps, userId)
           : false;
         const availableApps = new Set(providers.map(messagingProviderName));
         if (workspaceProvider) availableApps.add(messagingProviderName(workspaceProvider));
-        if (personalLinqAvailable) {
-          availableApps.add(messagingProviderName("linq"));
-          availableApps.add(messagingProviderName("linq-whatsapp"));
-        }
+        if (deps.whatsappBusiness) availableApps.add(messagingProviderName("whatsapp"));
         const setupApps = [
-          ...new Set(deps.deploymentMessagingSettings?.providers().map(messagingProviderName)),
+          ...new Set(
+            almaSetupAppProviders(deps.deploymentMessagingSettings?.providers() ?? []).map(
+              messagingProviderName,
+            ),
+          ),
         ].filter((name) => !availableApps.has(name));
         const baseEnabled = deps.messaging?.resolveProviders
           ? providers.length > 0 || Boolean(deps.messagingInstallations)
           : (deps.messaging?.enabled ?? false);
-        const enabled = baseEnabled || personalLinqAvailable || canManageDeployment;
+        const enabled = baseEnabled || Boolean(deps.whatsappBusiness) || canManageDeployment;
         return {
           enabled,
           providers,
@@ -204,17 +216,18 @@ export function messagingRoutes(ctx: RouterContext) {
             deps.messaging?.addresses ??
             {},
           openSignup: deps.messaging?.openSignup ?? false,
-          ...(personalLinqAvailable && { personalLinqAvailable }),
           ...(canManageDeployment && { canManageDeployment }),
           ...(setupApps.length && { setupApps }),
           identities: await Promise.all(
-            identities.map(async (identity) => ({
-              ...(await messagingIdentityDto(deps.prisma, userId, identity)),
-              ...((await deps.messagingDelivery?.allowsUnsolicitedDirect?.(identity.provider)) ===
-              false
-                ? { replyOnly: true }
-                : {}),
-            })),
+            visibleAlmaMessagingApps(identities)
+              .filter((identity) => identity.provider !== "whatsapp-linked")
+              .map(async (identity) => ({
+                ...(await messagingIdentityDto(deps.prisma, userId, identity)),
+                ...((await deps.messagingDelivery?.allowsUnsolicitedDirect?.(identity.provider)) ===
+                false
+                  ? { replyOnly: true }
+                  : {}),
+              })),
           ),
           ...(bots && {
             linkableBots: bots
@@ -289,7 +302,8 @@ export function messagingRoutes(ctx: RouterContext) {
               where: { id: input.identityId, userId: context.actor.userId },
             }),
           );
-          if (!identity) throw new MessagingResourceNotFoundError();
+          if (!identity || identity.provider === "whatsapp-linked")
+            throw new MessagingResourceNotFoundError();
           // A workspace install delivers DMs only into its own space, so moving
           // the link elsewhere would silently drop them.
           if (identity.installationId && identity.spaceId !== context.actor.spaceId) {
@@ -336,7 +350,11 @@ export function messagingRoutes(ctx: RouterContext) {
         unlink: authed.messaging.identities.unlink.handler(async ({ context, input }) => {
           const { count } = await acrossChatIdentities(() =>
             deps.prisma.messagingIdentity.deleteMany({
-              where: { id: input.identityId, userId: context.actor.userId },
+              where: {
+                id: input.identityId,
+                userId: context.actor.userId,
+                provider: { not: "whatsapp-linked" },
+              },
             }),
           );
           if (count === 0) throw new MessagingResourceNotFoundError();
@@ -552,12 +570,8 @@ export function messagingRoutes(ctx: RouterContext) {
         }),
       },
       personal: {
-        list: authed.messaging.personal.list.handler(async ({ context }) => {
-          if (!deps.personalLinq) return { available: false, connections: [] };
-          return {
-            available: true,
-            connections: await deps.personalLinq.list(context.actor),
-          };
+        list: authed.messaging.personal.list.handler(async () => {
+          return { available: false, connections: [] };
         }),
         prepare: authed.messaging.personal.prepare.handler(async ({ input }) => {
           if (!deps.personalLinq) throw new MessagingFeatureUnavailableError();
@@ -573,6 +587,105 @@ export function messagingRoutes(ctx: RouterContext) {
           return { ok: true as const };
         }),
       },
+      whatsappLinked: {
+        list: authed.messaging.whatsappLinked.list.handler(async ({ context }) => {
+          if (!deps.whatsappLinked)
+            return { available: false, connections: [], canEnable: false, enabled: false };
+          const access = await deps.whatsappLinked.access(context.actor);
+          if (!access.manager)
+            return { available: false, connections: [], canEnable: false, enabled: false };
+          const connections = await deps.whatsappLinked.list(context.actor);
+          return {
+            available: access.approved || deps.whatsappLinked.gateway.hasApproval(context.actor),
+            connections,
+            canEnable: true,
+            enabled: access.approved,
+          };
+        }),
+        setEnabled: authed.messaging.whatsappLinked.setEnabled.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
+            return deps.whatsappLinked.setEnabled(context.actor, input.enabled);
+          },
+        ),
+        start: authed.messaging.whatsappLinked.start.handler(async ({ context, input }) => {
+          if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
+          return deps.whatsappLinked.start(context.actor, input);
+        }),
+        status: authed.messaging.whatsappLinked.status.handler(async ({ context, input }) => {
+          if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
+          return deps.whatsappLinked.status(context.actor, input.id);
+        }),
+        reconnect: authed.messaging.whatsappLinked.reconnect.handler(async ({ context, input }) => {
+          if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
+          return deps.whatsappLinked.reconnect(context.actor, input.id);
+        }),
+        setDraftOnly: authed.messaging.whatsappLinked.setDraftOnly.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
+            return deps.whatsappLinked.setDraftOnly(context.actor, input.id, input.draftOnly);
+          },
+        ),
+        remove: authed.messaging.whatsappLinked.remove.handler(async ({ context, input }) => {
+          if (!deps.whatsappLinked) throw new ORPCError("FORBIDDEN");
+          return deps.whatsappLinked.remove(context.actor, input.id);
+        }),
+      },
+      whatsappBusiness: {
+        list: authed.messaging.whatsappBusiness.list.handler(async ({ context }) => {
+          if (!deps.whatsappBusiness) return { available: false, connections: [] };
+          const [connections, sharedRouting] = await Promise.all([
+            deps.whatsappBusiness.list(context.actor),
+            deps.whatsappBusiness.sharedRoutingStatus?.(context.actor),
+          ]);
+          return {
+            available: true,
+            connections,
+            ...(sharedRouting ? { sharedRouting } : {}),
+          };
+        }),
+        save: authed.messaging.whatsappBusiness.save.handler(async ({ context, input }) => {
+          if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+          return deps.whatsappBusiness.save(context.actor, input);
+        }),
+        remove: authed.messaging.whatsappBusiness.remove.handler(async ({ context, input }) => {
+          if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+          await deps.whatsappBusiness.remove(context.actor, input.id);
+          return { ok: true as const };
+        }),
+        setSharedRoutingEnabled: authed.messaging.whatsappBusiness.setSharedRoutingEnabled.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            return deps.whatsappBusiness.setSharedRoutingEnabled(context.actor, input.enabled);
+          },
+        ),
+        listRoutes: authed.messaging.whatsappBusiness.listRoutes.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            return deps.whatsappBusiness.listRoutes(context.actor, input.installationId);
+          },
+        ),
+        upsertRoute: authed.messaging.whatsappBusiness.upsertRoute.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            return deps.whatsappBusiness.upsertRoute(context.actor, input);
+          },
+        ),
+        seedRoutes: authed.messaging.whatsappBusiness.seedRoutes.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            const routes = await deps.whatsappBusiness.seedRoutes(context.actor, input);
+            return { routes };
+          },
+        ),
+        removeRoute: authed.messaging.whatsappBusiness.removeRoute.handler(
+          async ({ context, input }) => {
+            if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
+            await deps.whatsappBusiness.removeRoute(context.actor, input);
+            return { ok: true as const };
+          },
+        ),
+      },
       deployment: {
         list: authed.messaging.deployment.list.handler(async ({ context }) => {
           await requireMessagingAccess(deps, context.actor.userId);
@@ -586,7 +699,9 @@ export function messagingRoutes(ctx: RouterContext) {
           const active = new Set(activeProviders);
           const providers = deps.deploymentMessagingSettings
             .providers()
-            .filter((provider) => provider !== workspaceProvider)
+            .filter(
+              (provider) => provider !== workspaceProvider && !isHiddenAlmaMessagingApp(provider),
+            )
             .map((provider) => {
               const entry = loaded.get(provider);
               const webhookUrl = deploymentWebhookUrl(deps.messagingWebhookOrigin, provider);

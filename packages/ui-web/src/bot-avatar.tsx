@@ -242,7 +242,7 @@ function AvatarFace({
   );
 }
 
-/** Only live Rakazo consumers subscribe to public activity updates. */
+/** Only live ALMA consumers subscribe to public activity updates. */
 function LiveLogoAvatar({
   status,
   ...props
@@ -434,16 +434,5 @@ export function eyeFill(bodyHex: string): string {
 }
 
 export function Wordmark({ className }: { className?: string }) {
-  return (
-    <div className={cn("flex items-center gap-3", className)}>
-      <div className="flex h-11 w-11 items-center justify-center gap-1.5 rounded-full bg-card">
-        <span className="h-4 w-[7px] rounded-full bg-primary" />
-        <span className="h-4 w-[7px] rounded-full bg-primary" />
-      </div>
-      {/* off-scale: wordmark sized to the 44px logo mark */}
-      <span className="font-[Aeonik,ui-sans-serif] text-[28px] tracking-tight text-foreground">
-        Rakazo
-      </span>
-    </div>
-  );
+  return <span className={cn("font-medium tracking-tight text-foreground", className)}>ALMA</span>;
 }

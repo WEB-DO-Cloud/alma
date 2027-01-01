@@ -36,13 +36,13 @@ test("a new space starts empty, is renamed in its settings, and is deleted with 
   }
   await name.press("Enter");
 
-  // The account already has Rakazo, so the new space starts empty with a way to add a bot.
+  // The account already has Chief, so the new space starts empty with a way to add a bot.
   await page.waitForURL(/\/app/);
   await expect(sidebar.getByText("Typo space", { exact: true })).toBeVisible();
   await expect(
     page.locator("main").getByRole("button", { name: "New bot", exact: true }),
   ).toBeVisible();
-  await expect(sidebar.getByRole("button", { name: /^Rakazo/ })).toHaveCount(1);
+  await expect(sidebar.getByRole("button", { name: /^Chief/ })).toHaveCount(1);
   await captureScreenshot(page, testInfo, "new-space-empty");
   // One bot of its own, so deleting the space names what goes with it.
   const { spaces } = await rpc<{ spaces: Array<{ id: string; name: string }> }>(
@@ -104,18 +104,11 @@ test("a new space starts empty, is renamed in its settings, and is deleted with 
   await expect(settings.getByTestId("settings-nav-spaces")).toHaveAttribute("aria-current", "page");
   await captureScreenshot(page, testInfo, "settings-spaces");
 
-  // Memory has each Space's shared memory first, then the account's optional memory provider.
-  await settings.getByTestId("settings-nav-memory").click();
-  const notes = settings.getByTestId("space-memory-documents");
-  await expect(notes.getByRole("heading", { name: "Shared memory" })).toBeVisible();
-  await expect(notes.getByRole("button", { name: /Temporary/ })).toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-memory-spaces");
-  const personalSpace = notes.getByRole("button", { name: /Personal/ }).first();
-  await personalSpace.click();
-  await expect(notes.locator("textarea")).toBeVisible();
-  await captureScreenshot(page, testInfo, "settings-memory-note-editor");
-  await notes.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(notes.locator("textarea")).toHaveCount(0);
+  // Standard clients hide Memory. A deep link stays on General.
+  await openUserSettings(page, "memory");
+  await expect(settings).toHaveAttribute("data-settings-section", "general");
+  await expect(settings.getByTestId("space-memory-documents")).toHaveCount(0);
+  await captureScreenshot(page, testInfo, "settings-memory-hidden");
   await settings.getByTestId("settings-nav-spaces").click();
   await settings.getByRole("button", { name: "Manage Temporary" }).click();
   await expect(settings).toHaveAttribute("data-settings-section", "space");
@@ -130,7 +123,7 @@ test("a new space starts empty, is renamed in its settings, and is deleted with 
   await deleteSpaceDialog.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(sidebar.getByText("Temporary", { exact: true })).toHaveCount(0);
   await expect(page).not.toHaveURL(/\/onboarding/);
-  await expect(sidebar.getByRole("button", { name: /^Rakazo/ })).toHaveCount(1);
+  await expect(sidebar.getByRole("button", { name: /^Chief/ })).toHaveCount(1);
   await page.reload();
   await expect(sidebar.getByText("Temporary", { exact: true })).toHaveCount(0);
 
@@ -138,7 +131,7 @@ test("a new space starts empty, is renamed in its settings, and is deleted with 
   await page.goto("/onboarding");
   await page.waitForURL(/\/app/);
   await expect(page).not.toHaveURL(/\/onboarding/);
-  await expect(sidebar.getByRole("button", { name: /^Rakazo/ })).toHaveCount(1);
+  await expect(sidebar.getByRole("button", { name: /^Chief/ })).toHaveCount(1);
 
   // With one Space left, Spaces still names it, and its members are on its own page.
   await page.goto("/app?settings=spaces");
@@ -211,10 +204,10 @@ test("deleting the last bot in a space stays in the app after first use", {
     .click();
   await expect(sidebar.getByText("Side", { exact: true })).toHaveCount(0);
   await sidebar.getByRole("button", { name: /^Archived/ }).click();
-  await expect(sidebar.getByText("Rakazo", { exact: true })).toBeVisible();
+  await expect(sidebar.getByText("Chief", { exact: true })).toBeVisible();
 });
 
-test("deleting every bot leaves an empty space instead of a new Rakazo", async ({ page }) => {
+test("deleting every bot leaves an empty space instead of a new Chief", async ({ page }) => {
   await signup(page, `spaces-cleared-${Date.now()}@rakazo.test`, "password12", "Space Owner");
   await completeOnboarding(page);
   const [firstBot] = await rpc<Array<{ id: string }>>(page, "bots/list", {});

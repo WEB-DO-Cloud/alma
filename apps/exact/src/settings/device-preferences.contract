@@ -1,0 +1,15 @@
+members App
+  derive sendWithEnter = true
+  derive showToolActivity = false
+  derive scheme = "system"
+  derive pageTheme = viewport.prefersColorScheme == "dark" ? "dark" : "light"
+  action resetNativeScheme
+    setScheme("system")
+  task resetNativeSchemeTask when true key=true
+    after(1, resetNativeScheme)
+  state hapticsEnabled = true persist
+  action setHapticsEnabled(enabled: bool)
+    hapticsEnabled = enabled
+  action playHaptic(kind: enum<"impact-light", "success">)
+    if hapticsEnabled and page.platform == "ios" and page.visibilityState == "visible"
+      haptic(kind)

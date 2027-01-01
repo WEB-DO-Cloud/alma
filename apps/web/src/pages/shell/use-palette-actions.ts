@@ -1,29 +1,14 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Me } from "@rakazo/contracts";
-import {
-  FolderPlus,
-  Import,
-  Keyboard,
-  LayoutTemplate,
-  Lock,
-  Monitor,
-  Moon,
-  Plug,
-  Plus,
-  ScrollText,
-  Sun,
-  Users,
-} from "lucide-react";
+import { FolderPlus, Import, Keyboard, Lock, Plug, Plus, Users } from "lucide-react";
 import { computersAreUnavailable } from "../../lib/computers/computer-sandbox";
 import { desktopBridge } from "../../lib/platform/desktop";
-import type { AppearancePreference } from "../../lib/preferences/ui-appearance";
-import { uiAppearancePreference } from "../../lib/preferences/ui-appearance";
 import { useMemberLimits } from "../../lib/spaces/space-policy";
-import { useSettingsNavItems } from "../settings/settings-nav";
+import { isHiddenSettingsNav, useSettingsNavItems } from "../settings/settings-nav";
 import type { CommandPaletteAction } from "./command-palette";
 import type { SettingsSection, ShellOverlay } from "./shell-overlay-url";
 
-/** What the command menu offers: create, connect, settings sections, and appearance. */
+/** What the command menu offers: create, connect, and settings sections. */
 export function usePaletteActions({
   me,
   messagingEnabled,
@@ -92,12 +77,6 @@ export function usePaletteActions({
       onSelect: () => setOverlay({ kind: "integrations" }),
     },
     {
-      id: "bot-templates",
-      label: t`Bot templates`,
-      icon: LayoutTemplate,
-      onSelect: () => setOverlay({ kind: "templates" }),
-    },
-    {
       id: "import-agent",
       label: t`Import an agent`,
       icon: Import,
@@ -109,31 +88,14 @@ export function usePaletteActions({
       icon: Keyboard,
       onSelect: onShortcuts,
     },
-    {
-      id: "skills",
-      label: t`Skills`,
-      icon: ScrollText,
-      onSelect: () => setOverlay({ kind: "skills" }),
-    },
-    ...navItems.map(({ id, label, icon, keywords }) => ({
-      id: `settings-${id}`,
-      label: t`Settings: ${label}`,
-      keywords,
-      icon,
-      onSelect: () => openSettings(id),
-    })),
-    ...(
-      [
-        { value: "system", label: t`System`, icon: Monitor },
-        { value: "light", label: t`Light`, icon: Sun },
-        { value: "dark", label: t`Dark`, icon: Moon },
-      ] satisfies { value: AppearancePreference; label: string; icon: typeof Sun }[]
-    ).map(({ value, label, icon }) => ({
-      id: `appearance-${value}`,
-      label: t`Appearance: ${label}`,
-      icon,
-      checked: uiAppearancePreference.get() === value,
-      onSelect: () => uiAppearancePreference.set(value),
-    })),
+    ...navItems
+      .filter(({ id }) => !isHiddenSettingsNav(id))
+      .map(({ id, label, icon, keywords }) => ({
+        id: `settings-${id}`,
+        label: t`Settings: ${label}`,
+        keywords,
+        icon,
+        onSelect: () => openSettings(id),
+      })),
   ];
 }

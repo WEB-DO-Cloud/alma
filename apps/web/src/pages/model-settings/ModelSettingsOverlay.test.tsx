@@ -841,10 +841,10 @@ it("clears a refused key's message once a new key is typed", async () => {
     await typeInto(keyField(view.container), "sk-fixture-wrong");
     await click(buttons(view.container, "Connect API key")[0]);
     expect(view.container.textContent).toContain("Incorrect API key provided");
-    expect(buttons(view.container, "Try with Rakazo credits")).toHaveLength(1);
+    expect(buttons(view.container, "Try with ALMA credits")).toHaveLength(1);
     await typeInto(keyField(view.container), "sk-fixture-right");
     expect(view.container.textContent).not.toContain("Incorrect API key provided");
-    expect(view.container.textContent).not.toContain("Try with Rakazo credits");
+    expect(view.container.textContent).not.toContain("Try with ALMA credits");
   } finally {
     await view.unmount();
   }
@@ -2335,7 +2335,7 @@ it("probes, verifies, and connects a personal local CLI provider without asking 
       providerName: "Gemini (Antigravity CLI)",
       id: "antigravity-cli",
       label: "Gemini (Antigravity CLI)",
-      billing: "Uses your local Antigravity CLI sign-in and Google plan. Rakazo does not pay.",
+      billing: "Uses your local Antigravity CLI sign-in and Google plan. ALMA does not pay.",
       auth: "cli",
       authHint: "Gemini plan (local CLI)",
       subscription: true,
@@ -2412,7 +2412,7 @@ it("ModelSettingsOverlay opens directly on an initial local CLI provider", async
       providerName: "Gemini (Antigravity CLI)",
       id: "antigravity-cli",
       label: "Gemini (Antigravity CLI)",
-      billing: "Uses your local Antigravity CLI sign-in and Google plan. Rakazo does not pay.",
+      billing: "Uses your local Antigravity CLI sign-in and Google plan. ALMA does not pay.",
       auth: "cli",
       authHint: "Gemini plan (local CLI)",
       subscription: true,

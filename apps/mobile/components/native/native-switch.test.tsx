@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { setAppearancePreference } from "../../lib/appearance/appearance";
 import { NativeSwitch as AndroidSwitch } from "./native-switch";
 import { NativeSwitch as IosSwitch } from "./native-switch.ios";
 
@@ -47,10 +46,9 @@ vi.mock("@expo/ui/swift-ui/modifiers", () =>
 
 const props = { value: true, accessibilityLabel: "Notifications", onValueChange: () => {} };
 
-beforeEach(async () => {
+beforeEach(() => {
   vi.clearAllMocks();
   system.scheme = "light";
-  await setAppearancePreference("system");
 });
 
 describe("iOS switch tint", () => {
@@ -58,21 +56,6 @@ describe("iOS switch tint", () => {
     system.scheme = scheme;
     renderToStaticMarkup(<IosSwitch {...props} />);
     expect(swiftHost.mock.lastCall?.[0].colorScheme).toBe(scheme);
-    expect(
-      swiftToggle.mock.lastCall?.[0].modifiers.filter(
-        (modifier: { name: string }) => modifier.name === "tint",
-      ),
-    ).toEqual([]);
-  });
-
-  it.each([
-    ["light", "dark"],
-    ["dark", "light"],
-  ] as const)("respects explicit app %s over system %s", async (preference, scheme) => {
-    system.scheme = scheme;
-    await setAppearancePreference(preference);
-    renderToStaticMarkup(<IosSwitch {...props} />);
-    expect(swiftHost.mock.lastCall?.[0].colorScheme).toBe(preference);
     expect(
       swiftToggle.mock.lastCall?.[0].modifiers.filter(
         (modifier: { name: string }) => modifier.name === "tint",
@@ -94,16 +77,12 @@ describe("Android switch colors", () => {
   it.each([
     ["light", "#34C759"],
     ["dark", "#30D158"],
-  ] as const)(
-    "defaults to green on and platform off/thumb in app %s",
-    async (preference, green) => {
-      system.scheme = preference === "light" ? "dark" : "light";
-      await setAppearancePreference(preference);
-      renderToStaticMarkup(<AndroidSwitch {...props} />);
-      expect(androidSwitch.mock.lastCall?.[0].trackColor).toEqual({ true: green });
-      expect(androidSwitch.mock.lastCall?.[0].thumbColor).toBeUndefined();
-    },
-  );
+  ] as const)("defaults to green on and platform off/thumb in app %s", (scheme, green) => {
+    system.scheme = scheme;
+    renderToStaticMarkup(<AndroidSwitch {...props} />);
+    expect(androidSwitch.mock.lastCall?.[0].trackColor).toEqual({ true: green });
+    expect(androidSwitch.mock.lastCall?.[0].thumbColor).toBeUndefined();
+  });
 
   it("preserves track and thumb overrides ahead of the tint fallback", () => {
     const trackColor = { false: "grey", true: "blue" };

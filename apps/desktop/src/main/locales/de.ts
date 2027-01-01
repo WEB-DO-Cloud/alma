@@ -3,7 +3,7 @@ export const DE_MESSAGES: Record<string, string> = {
   "Check for Updates…": "Nach Updates suchen …",
   "Computer Access…": "Computerzugriff …",
   "Revoke Local Computer Access": "Zugriff auf lokalen Computer widerrufen",
-  "Change Rakazo Server…": "Rakazo-Server wechseln …",
+  "Change ALMA Server…": "ALMA-Server wechseln …",
   "Switch Server": "Server wechseln",
   "Open Server in New Window": "Server in neuem Fenster öffnen",
   "Add Server…": "Server hinzufügen …",
@@ -22,7 +22,7 @@ export const DE_MESSAGES: Record<string, string> = {
   "Could not send the message": "Nachricht konnte nicht gesendet werden",
   "Couldn't load conversation": "Unterhaltung konnte nicht geladen werden",
   "Quick Ask": "Schnell fragen",
-  "Open Rakazo": "Rakazo öffnen",
+  "Open ALMA": "ALMA öffnen",
   "Recent Bots": "Letzte Bots",
   "{name}, unread": "{name}, ungelesen",
   "1 unread chat": "1 ungelesener Chat",
@@ -60,13 +60,13 @@ export const DE_MESSAGES: Record<string, string> = {
   "Downloading Update…": "Update wird geladen …",
   "Restart to Update…": "Zum Aktualisieren neu starten …",
   "Installing Update…": "Update wird installiert …",
-  "Downloading Rakazo {version}…": "Rakazo {version} wird geladen …",
-  "Rakazo {version} is ready to install.": "Rakazo {version} ist bereit zur Installation.",
+  "Downloading ALMA {version}…": "ALMA {version} wird geladen …",
+  "ALMA {version} is ready to install.": "ALMA {version} ist bereit zur Installation.",
   Restart: "Neu starten",
   Later: "Später",
   "Could not install the update.": "Das Update konnte nicht installiert werden.",
   "Could not check for updates.": "Es konnte nicht nach Updates gesucht werden.",
-  "Rakazo is up to date.": "Rakazo ist auf dem neuesten Stand.",
+  "ALMA is up to date.": "ALMA ist auf dem neuesten Stand.",
   "Version {version}": "Version {version}",
   "Automatic updates are turned off for this install.":
     "Automatische Updates sind für diese Installation deaktiviert.",
@@ -74,11 +74,11 @@ export const DE_MESSAGES: Record<string, string> = {
     "Automatische Updates funktionieren nur in einer installierten Version.",
   "No desktop releases are published for this build yet.":
     "Für diesen Build wurden noch keine Desktop-Versionen veröffentlicht.",
-  "Move Rakazo to Applications to install updates.":
-    "Bewege Rakazo in den Ordner „Programme“, um Updates zu installieren.",
+  "Move ALMA to Applications to install updates.":
+    "Bewege ALMA in den Ordner „Programme“, um Updates zu installieren.",
   "Free up disk space to install updates.": "Gib Speicherplatz frei, um Updates zu installieren.",
-  "This update could not be verified. Reinstall Rakazo from a trusted download.":
-    "Dieses Update konnte nicht überprüft werden. Installiere Rakazo erneut aus einer vertrauenswürdigen Quelle.",
+  "This update could not be verified. Reinstall ALMA from a trusted download.":
+    "Dieses Update konnte nicht überprüft werden. Installiere ALMA erneut aus einer vertrauenswürdigen Quelle.",
   "The update could not be completed. Try again later.":
     "Das Update konnte nicht abgeschlossen werden. Versuche es später erneut.",
   "Could not reach the update server.": "Der Update-Server ist nicht erreichbar.",
@@ -123,14 +123,14 @@ export const DE_MESSAGES: Record<string, string> = {
     "Eine Anmeldung läuft bereits. Brich sie ab und versuche es erneut.",
   "Could not open browser sign-in. Close other sign-in attempts and retry.":
     "Die Anmeldung im Browser konnte nicht geöffnet werden. Schließe andere Anmeldeversuche und versuche es erneut.",
-  "Sign-in callback rejected. Return to Rakazo to retry.":
-    "Die Anmeldeantwort wurde abgelehnt. Kehre zu Rakazo zurück, um es erneut zu versuchen.",
-  "You can close this tab and return to Rakazo.":
-    "Du kannst diesen Tab schließen und zu Rakazo zurückkehren.",
-  "Set up Rakazo": "Rakazo einrichten",
-  "Quit Rakazo": "Rakazo beenden",
-  "Welcome to Rakazo": "Willkommen bei Rakazo",
-  "Choose where Rakazo runs.": "Wähle, wo Rakazo läuft.",
+  "Sign-in callback rejected. Return to ALMA to retry.":
+    "Die Anmeldeantwort wurde abgelehnt. Kehre zu ALMA zurück, um es erneut zu versuchen.",
+  "You can close this tab and return to ALMA.":
+    "Du kannst diesen Tab schließen und zu ALMA zurückkehren.",
+  "Set up ALMA": "ALMA einrichten",
+  "Quit ALMA": "ALMA beenden",
+  "Welcome to ALMA": "Willkommen bei ALMA",
+  "Choose where ALMA runs.": "Wähle, wo ALMA läuft.",
   Instance: "Instanz",
   "This computer": "Dieser Computer",
   "Existing instance": "Bestehende Instanz",
@@ -143,15 +143,15 @@ export const DE_MESSAGES: Record<string, string> = {
   Continue: "Weiter",
   Retry: "Erneut versuchen",
   "Getting ready…": "Wird vorbereitet …",
-  "Downloading Rakazo…": "Rakazo wird heruntergeladen …",
-  "Starting Rakazo…": "Rakazo wird gestartet …",
+  "Downloading ALMA…": "ALMA wird heruntergeladen …",
+  "Starting ALMA…": "ALMA wird gestartet …",
   "Almost ready…": "Fast fertig …",
-  "Rakazo is ready.": "Rakazo ist bereit.",
+  "ALMA is ready.": "ALMA ist bereit.",
   "{size} downloaded": "{size} heruntergeladen",
   "{done} of {total}": "{done} von {total}",
   "Connecting…": "Verbindung wird hergestellt …",
   "Checking…": "Wird geprüft …",
-  "Rakazo answered at {url}.": "Rakazo hat unter {url} geantwortet.",
+  "ALMA answered at {url}.": "ALMA hat unter {url} geantwortet.",
   "Enter a server address first.": "Gib zuerst eine Serveradresse ein.",
   "Could not save that address.": "Diese Adresse konnte nicht gespeichert werden.",
   "Could not save that address. Try again.":
@@ -163,18 +163,18 @@ export const DE_MESSAGES: Record<string, string> = {
   "Could not run the connection check. Try again.":
     "Die Verbindungsprüfung konnte nicht ausgeführt werden. Versuche es erneut.",
   "Setup bridge unavailable.": "Die Einrichtungsbrücke ist nicht verfügbar.",
-  "Setup could not start. Quit Rakazo and try again.":
-    "Die Einrichtung konnte nicht starten. Beende Rakazo und versuche es erneut.",
+  "Setup could not start. Quit ALMA and try again.":
+    "Die Einrichtung konnte nicht starten. Beende ALMA und versuche es erneut.",
   "Enter a server address.": "Gib eine Serveradresse ein.",
   "Enter a valid http:// or https:// address.":
     "Gib eine gültige http://- oder https://-Adresse ein.",
   "Enter a valid server address. Public servers require HTTPS; a new local instance must use localhost.":
     "Gib eine gültige Serveradresse ein. Öffentliche Server erfordern HTTPS; eine neue lokale Instanz muss localhost verwenden.",
   "Invalid custom headers": "Ungültige benutzerdefinierte Header",
-  "That address redirects elsewhere. Enter the final Rakazo server address.":
-    "Diese Adresse leitet woanders hin weiter. Gib die endgültige Adresse des Rakazo-Servers ein.",
-  "That address did not respond like a Rakazo server.":
-    "Diese Adresse hat nicht wie ein Rakazo-Server geantwortet.",
+  "That address redirects elsewhere. Enter the final ALMA server address.":
+    "Diese Adresse leitet woanders hin weiter. Gib die endgültige Adresse des ALMA-Servers ein.",
+  "That address did not respond like a ALMA server.":
+    "Diese Adresse hat nicht wie ein ALMA-Server geantwortet.",
   "The server answered with HTTP {status}.": "Der Server hat mit HTTP {status} geantwortet.",
   "Timed out reaching that address.": "Zeitüberschreitung beim Erreichen dieser Adresse.",
   "Nothing is listening at that address yet.": "Unter dieser Adresse lauscht noch nichts.",
@@ -198,8 +198,8 @@ export const DE_MESSAGES: Record<string, string> = {
     "Die Einrichtung konnte nicht gespeichert werden. Die vorherige Instanz wurde wiederhergestellt.",
   "Connected, but could not save setup for the next launch. Try Continue again.":
     "Verbunden, aber die Einrichtung konnte nicht für den nächsten Start gespeichert werden. Klicke erneut auf „Weiter“.",
-  "The app-managed Rakazo services are not ready. Retry setup.":
-    "Die von der App verwalteten Rakazo-Dienste sind nicht bereit. Starte die Einrichtung erneut.",
+  "The app-managed ALMA services are not ready. Retry setup.":
+    "Die von der App verwalteten ALMA-Dienste sind nicht bereit. Starte die Einrichtung erneut.",
   "Docker is installed, but Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin.":
     "Docker ist installiert, aber Docker Compose fehlt. Installiere Docker Desktop oder das docker-compose-plugin.",
   "Could not check Docker Compose. Check the output below, then retry.":
@@ -220,10 +220,10 @@ export const DE_MESSAGES: Record<string, string> = {
     "Docker antwortet nicht mehr. Starte Docker und versuche es erneut.",
   "Docker Compose is missing. Install Docker Desktop or the docker-compose-plugin, then retry.":
     "Docker Compose fehlt. Installiere Docker Desktop oder das docker-compose-plugin und versuche es erneut.",
-  "Downloading Rakazo images failed. Check the output below, then retry.":
-    "Die Rakazo-Images konnten nicht heruntergeladen werden. Sieh dir die Ausgabe unten an und versuche es erneut.",
-  "Rakazo services did not start. Check the output below, then retry.":
-    "Die Rakazo-Dienste wurden nicht gestartet. Sieh dir die Ausgabe unten an und versuche es erneut.",
+  "Downloading ALMA images failed. Check the output below, then retry.":
+    "Die ALMA-Images konnten nicht heruntergeladen werden. Sieh dir die Ausgabe unten an und versuche es erneut.",
+  "ALMA services did not start. Check the output below, then retry.":
+    "Die ALMA-Dienste wurden nicht gestartet. Sieh dir die Ausgabe unten an und versuche es erneut.",
   "The stack started but the web app did not answer. Retry, and check the output below.":
     "Der Stack wurde gestartet, aber die Web-App hat nicht geantwortet. Versuche es erneut und sieh dir die Ausgabe unten an.",
   "Check that the desktop stack’s .env file is readable and no larger than 4 MiB, then retry.":
@@ -250,15 +250,15 @@ export const DE_MESSAGES: Record<string, string> = {
   "Chat Details": "Chatdetails",
   Help: "Hilfe",
   "Keyboard Shortcuts": "Tastaturkurzbefehle",
-  "Downloading Rakazo failed. Check the internet connection, then retry.":
-    "Rakazo konnte nicht heruntergeladen werden. Prüfe die Internetverbindung und versuche es dann erneut.",
+  "Downloading ALMA failed. Check the internet connection, then retry.":
+    "ALMA konnte nicht heruntergeladen werden. Prüfe die Internetverbindung und versuche es dann erneut.",
   "Could not move your data from Docker. Check the output below, then retry.":
     "Deine Daten konnten nicht aus Docker übertragen werden. Prüfe die Ausgabe unten und versuche es dann erneut.",
   "The computer runtime already running is too old. Update or quit it, then retry.":
     "Die bereits laufende Computer-Laufzeitumgebung ist zu alt. Aktualisiere oder beende sie und versuche es dann erneut.",
-  "Your Rakazo data is in a different computer runtime. Quit the one running, then retry.":
-    "Deine Rakazo-Daten liegen in einer anderen Computer-Laufzeitumgebung. Beende die laufende und versuche es dann erneut.",
-  "Run Rakazo without Docker?": "Rakazo ohne Docker ausführen?",
+  "Your ALMA data is in a different computer runtime. Quit the one running, then retry.":
+    "Deine ALMA-Daten liegen in einer anderen Computer-Laufzeitumgebung. Beende die laufende und versuche es dann erneut.",
+  "Run ALMA without Docker?": "ALMA ohne Docker ausführen?",
   "Your bots and data move over. Docker is stopped, not removed.":
     "Deine Bots und Daten werden übernommen. Docker wird gestoppt, nicht entfernt.",
   Move: "Übertragen",
@@ -267,12 +267,12 @@ export const DE_MESSAGES: Record<string, string> = {
   "Your data stays on this computer.": "Deine Daten bleiben auf diesem Computer.",
   "Connect to a server you or your team already run.":
     "Mit einem Server verbinden, den du oder dein Team bereits betreibt.",
-  "Rakazo needs Docker Desktop to run on this computer.":
-    "Rakazo braucht Docker Desktop, um auf diesem Computer zu laufen.",
-  "Rakazo needs Docker to run on this computer.":
-    "Rakazo braucht Docker, um auf diesem Computer zu laufen.",
-  "Docker Desktop is a free app that runs Rakazo in the background. Install it and open it once.":
-    "Docker Desktop ist eine kostenlose App, die Rakazo im Hintergrund ausführt. Installiere sie und öffne sie einmal.",
+  "ALMA needs Docker Desktop to run on this computer.":
+    "ALMA braucht Docker Desktop, um auf diesem Computer zu laufen.",
+  "ALMA needs Docker to run on this computer.":
+    "ALMA braucht Docker, um auf diesem Computer zu laufen.",
+  "Docker Desktop is a free app that runs ALMA in the background. Install it and open it once.":
+    "Docker Desktop ist eine kostenlose App, die ALMA im Hintergrund ausführt. Installiere sie und öffne sie einmal.",
   "Install Docker Engine and start it.": "Installiere Docker Engine und starte es.",
   "Download Docker Desktop": "Docker Desktop herunterladen",
   "Install Docker": "Docker installieren",
@@ -281,19 +281,19 @@ export const DE_MESSAGES: Record<string, string> = {
   "Starting {app}…": "{app} wird gestartet …",
   "Docker is installed but not running. Start the Docker service to continue.":
     "Docker ist installiert, läuft aber nicht. Starte den Docker-Dienst, um fortzufahren.",
-  "Rakazo stopped unexpectedly.": "Rakazo wurde unerwartet beendet.",
+  "ALMA stopped unexpectedly.": "ALMA wurde unerwartet beendet.",
   Reload: "Neu laden",
   "Mac app control": "Mac-App-Steuerung",
   "Set up Mac app control": "Mac-App-Steuerung einrichten",
-  "Commands already work. To use apps, allow Accessibility and Screen Recording for Rakazo in System Settings, then restart Rakazo.":
-    "Befehle funktionieren bereits. Um Apps zu verwenden, erlaube Rakazo in den Systemeinstellungen Bedienungshilfen und Bildschirmaufnahme und starte Rakazo dann neu.",
+  "Commands already work. To use apps, allow Accessibility and Screen Recording for ALMA in System Settings, then restart ALMA.":
+    "Befehle funktionieren bereits. Um Apps zu verwenden, erlaube ALMA in den Systemeinstellungen Bedienungshilfen und Bildschirmaufnahme und starte ALMA dann neu.",
   "Open System Settings": "Systemeinstellungen öffnen",
-  "Restart Rakazo": "Rakazo neu starten",
+  "Restart ALMA": "ALMA neu starten",
   "Not Now": "Nicht jetzt",
-  "Restart Rakazo to finish setup": "Rakazo neu starten, um die Einrichtung abzuschließen",
+  "Restart ALMA to finish setup": "ALMA neu starten, um die Einrichtung abzuschließen",
   // Page apps
   "Keep on Top": "Immer im Vordergrund",
-  "Open in Rakazo": "In Rakazo öffnen",
+  "Open in ALMA": "In ALMA öffnen",
   "Uninstall…": "Deinstallieren…",
   "Uninstall {name}?": "{name} deinstallieren?",
   Uninstall: "Deinstallieren",
@@ -305,9 +305,9 @@ export const DE_MESSAGES: Record<string, string> = {
   "Click something to ask about it, or drag to select an area.":
     "Klicke auf etwas, um danach zu fragen, oder ziehe, um einen Bereich auszuwählen.",
   "Drag the app into the list and turn it on.": "Ziehe die App in die Liste und aktiviere sie.",
-  "Return to Rakazo": "Zurück zu Rakazo",
-  "Point and Ask works in other apps. Move Rakazo out of the way.":
-    "„Zeigen und fragen“ funktioniert in anderen Apps. Schiebe das Rakazo-Fenster zur Seite.",
+  "Return to ALMA": "Zurück zu ALMA",
+  "Point and Ask works in other apps. Move ALMA out of the way.":
+    "„Zeigen und fragen“ funktioniert in anderen Apps. Schiebe das ALMA-Fenster zur Seite.",
   "Can't tell which window is on top here.":
     "Hier ist nicht erkennbar, welches Fenster vorne liegt.",
   "Password fields can't be picked.": "Passwortfelder können nicht ausgewählt werden.",
@@ -321,13 +321,13 @@ export const DE_MESSAGES: Record<string, string> = {
     "Das sieht nach einem Passwort oder Schlüssel aus und kann daher nicht ausgewählt werden.",
   "This window is private, so it can't be picked.":
     "Dieses Fenster ist privat und kann daher nicht ausgewählt werden.",
-  "To pick a region, allow Rakazo in System Settings > Privacy & Security > Screen Recording.":
-    "Um einen Bereich auszuwählen, erlaube Rakazo unter Systemeinstellungen > Datenschutz & Sicherheit > Bildschirmaufnahme.",
-  "To pick, allow Rakazo in System Settings > Privacy & Security > Accessibility.":
-    "Um auszuwählen, erlaube Rakazo unter Systemeinstellungen > Datenschutz & Sicherheit > Bedienungshilfen.",
+  "To pick a region, allow ALMA in System Settings > Privacy & Security > Screen Recording.":
+    "Um einen Bereich auszuwählen, erlaube ALMA unter Systemeinstellungen > Datenschutz & Sicherheit > Bildschirmaufnahme.",
+  "To pick, allow ALMA in System Settings > Privacy & Security > Accessibility.":
+    "Um auszuwählen, erlaube ALMA unter Systemeinstellungen > Datenschutz & Sicherheit > Bedienungshilfen.",
   "Turn on accessibility support to pick.":
     "Aktiviere die Unterstützung für Barrierefreiheit, um auszuwählen.",
-  "Can’t reach Rakazo Cloud": "Rakazo Cloud nicht erreichbar",
+  "Can’t reach ALMA Cloud": "ALMA Cloud nicht erreichbar",
   "Can’t reach {host}": "{host} nicht erreichbar",
   "Reconnecting…": "Verbindung wird wiederhergestellt…",
   "Switch server": "Server wechseln",

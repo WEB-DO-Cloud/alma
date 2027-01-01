@@ -253,7 +253,7 @@ export class StripeBillingProvider implements BillingProvider {
                 price: await this.recurringPrice(
                   `rakazo_monthly_credits_${input.amountCents}`,
                   input.amountCents,
-                  "Rakazo monthly model credits",
+                  "ALMA monthly model credits",
                 ),
               }
             : {
@@ -261,7 +261,7 @@ export class StripeBillingProvider implements BillingProvider {
                 price_data: {
                   currency: "usd",
                   unit_amount: input.amountCents,
-                  product_data: { name: "Rakazo model credits" },
+                  product_data: { name: "ALMA model credits" },
                 },
               },
         ],
@@ -296,7 +296,7 @@ export class StripeBillingProvider implements BillingProvider {
           price: await this.recurringPrice(
             `rakazo_monthly_credits_${amountCents}`,
             amountCents,
-            "Rakazo monthly model credits",
+            "ALMA monthly model credits",
           ),
           quantity: 1,
         },
@@ -399,9 +399,9 @@ export class StripeBillingProvider implements BillingProvider {
         : `${BYOK_PRICE_KEY_PREFIX}${tier}_${period}_${amountCents}`,
       amountCents,
       tier === "standard"
-        ? "Rakazo own-key plan"
+        ? "ALMA own-key plan"
         : // The tier id, not the deployment's plan name, so a renamed plan keeps its invoice line.
-          `Rakazo own-key plan (${tier.charAt(0).toUpperCase()}${tier.slice(1)})`,
+          `ALMA own-key plan (${tier.charAt(0).toUpperCase()}${tier.slice(1)})`,
       interval,
     );
   }

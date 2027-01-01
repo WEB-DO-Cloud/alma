@@ -22,8 +22,8 @@ export function IntegrationCallbackPage() {
             <Trans>Checkout canceled</Trans>
           )}
         </SectionHeading>
-        <a className={buttonVariants({ size: "xl" })} href="rakazo://billing">
-          <Trans>Open Rakazo</Trans>
+        <a className={buttonVariants({ size: "xl" })} href="alma://billing">
+          <Trans>Open ALMA</Trans>
         </a>
       </main>
     );

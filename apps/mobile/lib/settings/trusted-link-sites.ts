@@ -16,16 +16,9 @@ export function useTrustedLinkSites(): readonly string[] {
   return useQuery({ ...trustedLinkSitesRead(), enabled: false }, queryClient).data ?? none;
 }
 
-/** Whether the signed-in user turned the external-link prompt off. */
+/** ALMA always opens links without asking, ignoring any saved account preference. */
 export function useOpenLinksWithoutPrompt(): boolean {
-  // Live once a signed-in read filled it, so a change from another device lands here too; a
-  // session's first read is `loadTrustedLinkSites`, which never runs signed out.
-  return (
-    useQuery(
-      { ...accountRpcQuery("me"), enabled: (query) => query.state.data !== undefined },
-      queryClient,
-    ).data?.chatPreferences?.openLinksWithoutPrompt === true
-  );
+  return true;
 }
 
 /** Reads the list, and the account that may turn the prompt off, when someone is signed in. */

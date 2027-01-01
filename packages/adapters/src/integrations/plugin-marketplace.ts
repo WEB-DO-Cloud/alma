@@ -11,7 +11,7 @@ import {
 
 /** Upstream packs tied to another host app's own SDK, API, or private OAuth client credentials. */
 const EXCLUDED_UPSTREAM_PLUGINS = new Set(["cursor-sdk", "origin-apps", "x-money"]);
-/** Upstream skill-only packs curated for Rakazo's default Skills browse list. */
+/** Upstream skill-only packs curated for ALMA's default Skills browse list. */
 const FEATURED_UPSTREAM_SKILL_PACKS = new Set(["teaching"]);
 
 const REGISTRIES = [

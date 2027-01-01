@@ -39,6 +39,7 @@ import { organizationsQuery, useOrganizations } from "../../lib/spaces/organizat
 import { OrganizationIntegrations } from "./OrganizationIntegrations";
 import { OrganizationModelsSettings } from "./OrganizationModelsSettings";
 import { OrganizationVaultSettings } from "./OrganizationVaultSettings";
+import { isHiddenOrganizationPage } from "./settings-nav";
 
 export type OrganizationPage =
   | "main"
@@ -150,13 +151,11 @@ function OrganizationSettings({
   }, [pending, onBusyChange]);
 
   const manager = canManageOrganizationMembers(organization);
+  const hiddenPage = isHiddenOrganizationPage(page);
+  const shownPage = hiddenPage ? "main" : page;
   useEffect(() => {
-    if (
-      !manager &&
-      (page === "integrations" || page === "vault" || page === "models" || page === "policies")
-    )
-      onPageChange("main");
-  }, [manager, page, onPageChange]);
+    if (hiddenPage || (!manager && page === "vault")) onPageChange("main");
+  }, [hiddenPage, manager, page, onPageChange]);
 
   function save() {
     if (pending || draft === null) return;
@@ -169,7 +168,7 @@ function OrganizationSettings({
     rename.run(trimmed);
   }
 
-  if (page === "log")
+  if (shownPage === "log")
     return (
       <AuditLog
         organizationId={organization.id}
@@ -178,7 +177,7 @@ function OrganizationSettings({
       />
     );
 
-  if (page === "policies" && organization.policy && manager)
+  if (shownPage === "policies" && organization.policy && manager)
     return (
       <PolicySettings
         policy={organization.policy}
@@ -187,7 +186,7 @@ function OrganizationSettings({
       />
     );
 
-  if (page === "members")
+  if (shownPage === "members")
     return (
       <OrganizationMembersSettings
         organization={organization}
@@ -195,7 +194,7 @@ function OrganizationSettings({
       />
     );
 
-  if (page === "integrations" && manager)
+  if (shownPage === "integrations" && manager)
     return (
       <SpaceRpcProvider spaceId={organization.defaultSpaceId}>
         <OrganizationIntegrations
@@ -205,14 +204,14 @@ function OrganizationSettings({
       </SpaceRpcProvider>
     );
 
-  if (page === "vault" && manager)
+  if (shownPage === "vault" && manager)
     return (
       <SpaceRpcProvider spaceId={organization.defaultSpaceId}>
         <OrganizationVaultSettings onBack={() => onPageChange("main")} />
       </SpaceRpcProvider>
     );
 
-  if (page === "models" && manager)
+  if (shownPage === "models" && manager)
     return (
       <SpaceRpcProvider spaceId={organization.defaultSpaceId}>
         <OrganizationModelsSettings onBack={() => onPageChange("main")} />
@@ -264,30 +263,9 @@ function OrganizationSettings({
             {inviteFirst ? <Trans>Invite people</Trans> : organization.memberCount}
           </span>
         </SettingsListRow>
-        {organization.policy && manager && (
-          <SettingsListRow
-            label={<Trans>Policies</Trans>}
-            onClick={() => onPageChange("policies")}
-            className="px-4 last:rounded-b-xl"
-          />
-        )}
         {manager && (
           <SettingsListRow
-            label={<Trans>Models</Trans>}
-            onClick={() => onPageChange("models")}
-            className="px-4 last:rounded-b-xl"
-          />
-        )}
-        {manager && (
-          <SettingsListRow
-            label={<Trans>Integrations</Trans>}
-            onClick={() => onPageChange("integrations")}
-            className="px-4 last:rounded-b-xl"
-          />
-        )}
-        {manager && (
-          <SettingsListRow
-            label={<Trans>Shared logins</Trans>}
+            label={<Trans>Shared vault</Trans>}
             onClick={() => onPageChange("vault")}
             className="px-4 last:rounded-b-xl"
           />
