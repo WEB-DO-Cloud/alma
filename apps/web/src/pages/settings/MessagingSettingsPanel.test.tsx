@@ -197,6 +197,7 @@ async function renderOverlay() {
 beforeEach(() => {
   vi.useFakeTimers();
   messaging.installations.list.mockResolvedValue({ available: false, installations: [] });
+  messaging.personal.list.mockResolvedValue({ available: false, connections: [] });
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   container = document.createElement("div");
   document.body.append(container);

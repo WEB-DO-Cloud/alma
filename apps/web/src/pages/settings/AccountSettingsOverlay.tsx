@@ -58,6 +58,7 @@ import type { RpcClient } from "../../lib/query/rpc";
 import { authErrorText } from "../../lib/query/user-error";
 import { useOrganizations } from "../../lib/spaces/organizations";
 import { ServerAdminRow } from "./ServerAdminRow";
+import { ThemePicker } from "./ThemePicker";
 
 export type SettingsGeneralProps = {
   email?: string | null;

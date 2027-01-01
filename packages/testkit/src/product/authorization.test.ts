@@ -1014,6 +1014,27 @@ describeAuthorization("API authorization and resource isolation", () => {
         { botId: "missing-bot", phoneNumberId: "1", displayPhone: "+18095550100" },
       ],
       ["messaging/whatsappBusiness/remove", { id: "missing-connection" }],
+      ["messaging/whatsappBusiness/setSharedRoutingEnabled", { enabled: true }],
+      ["messaging/whatsappBusiness/listRoutes", { installationId: "missing-connection" }],
+      [
+        "messaging/whatsappBusiness/upsertRoute",
+        {
+          installationId: "missing-connection",
+          senderPhone: "+18095550101",
+          targetBotId: "missing-bot",
+        },
+      ],
+      [
+        "messaging/whatsappBusiness/seedRoutes",
+        {
+          installationId: "missing-connection",
+          routes: [{ senderPhone: "+18095550101", targetBotId: "missing-bot" }],
+        },
+      ],
+      [
+        "messaging/whatsappBusiness/removeRoute",
+        { installationId: "missing-connection", senderPhone: "+18095550101" },
+      ],
       ["messaging/whatsappLinked/list"],
       ["messaging/whatsappLinked/setEnabled", { enabled: true }],
       [

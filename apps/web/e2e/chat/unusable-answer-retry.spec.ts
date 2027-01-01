@@ -14,7 +14,7 @@ for (const [name, details, summary] of [
     "ALMAv1.0 is overloaded right now. Try again in a moment.",
   ],
 ] as const) {
-  test(`${name} offers Try again beside Choose a model`, async ({ page }, testInfo) => {
+  test(`${name} offers Try again beside Switch model`, async ({ page }, testInfo) => {
     await signup(page, `${name}-${Date.now()}@rakazo.test`, "password12", "Unusable Answer");
     await completeOnboarding(page);
     await page.route("**/rpc/threads/get", async (route) => {

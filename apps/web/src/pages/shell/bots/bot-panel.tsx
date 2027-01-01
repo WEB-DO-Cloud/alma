@@ -55,6 +55,7 @@ import {
   ToolsGroup,
   VoiceRow,
 } from "./bot-settings-sections";
+import { BotSkillsRow } from "./bot-skills-row";
 import { BrowserRoutingSetting } from "./browser-routing-setting";
 import { InlineProfileField } from "./inline-profile-field";
 import { InstructionSettings } from "./instruction-settings";
@@ -134,6 +135,8 @@ export function BotSettings({
     modelId?: string | null;
     thinkingLevel?: ThinkingLevel | null;
     disabledBuiltinTools?: string[];
+    allSkills?: boolean;
+    allowedSkillIds?: string[];
   }) => Promise<Bot | void>;
   onExport: () => Promise<void>;
   onClear: () => void;
@@ -276,8 +279,11 @@ export function BotSettings({
         isPrimary?: boolean;
         proactiveEnabled?: boolean;
         replyMode?: ReplyMode;
+        conversationMode?: ConversationMode;
         disabledBuiltinTools?: string[];
         baseDisabledBuiltinTools?: string[];
+        allSkills?: boolean;
+        allowedSkillIds?: string[];
       },
       revisions?: { color: number; avatarSet: number; notifyOnFinish: number },
     ) => Promise<void>
@@ -355,6 +361,8 @@ export function BotSettings({
       conversationMode?: ConversationMode;
       disabledBuiltinTools?: string[];
       baseDisabledBuiltinTools?: string[];
+      allSkills?: boolean;
+      allowedSkillIds?: string[];
     },
     revisions?: { color: number; avatarSet: number; notifyOnFinish: number },
   ) {
@@ -365,17 +373,21 @@ export function BotSettings({
     try {
       setSaving(true);
       setError(null);
-      if (patchOverrides?.crossSpaceCommunication !== undefined) {
-        await onSave({ crossSpaceCommunication: patchOverrides.crossSpaceCommunication });
-        return;
-      }
       if (
+        patchOverrides?.crossSpaceCommunication !== undefined ||
         patchOverrides?.isPrimary !== undefined ||
-        patchOverrides?.proactiveEnabled !== undefined
+        patchOverrides?.proactiveEnabled !== undefined ||
+        patchOverrides?.dailyCheckIns !== undefined ||
+        patchOverrides?.fleetManagement !== undefined ||
+        patchOverrides?.replyMode !== undefined ||
+        patchOverrides?.conversationMode !== undefined ||
+        patchOverrides?.allSkills !== undefined ||
+        patchOverrides?.allowedSkillIds !== undefined
       ) {
         await onSave(patchOverrides);
         return;
       }
+      const selected = selectedModel;
       if (patchOverrides?.dailyCheckIns !== undefined) {
         await onSave({ dailyCheckIns: patchOverrides.dailyCheckIns });
         return;
@@ -530,6 +542,8 @@ export function BotSettings({
         setVoiceId(saved[4]);
       }
       setError(errorText(err, t`Could not save`));
+      // The skills row holds its own choice and undoes it when this rejects.
+      if (patchOverrides?.allSkills !== undefined) throw err;
     } finally {
       pendingSavesRef.current -= 1;
       if (pendingSavesRef.current === 0) {
@@ -569,6 +583,8 @@ export function BotSettings({
     replyMode?: ReplyMode;
     conversationMode?: ConversationMode;
     disabledBuiltinTools?: string[];
+    allSkills?: boolean;
+    allowedSkillIds?: string[];
   }) {
     // Serialize full-object auto-saves so an older in-flight request cannot
     // finish after a newer one and clobber fields. Always call through a ref so
@@ -862,6 +878,14 @@ export function BotSettings({
                   void enqueueSave({ replyMode: next });
                 }}
               />
+              {settingsOpen ? (
+                <BotSkillsRow
+                  ids={ids}
+                  bot={bot}
+                  disabled={saving || !canEdit}
+                  onSave={enqueueSave}
+                />
+              ) : null}
               {/* Only someone who can switch it sees a shared bot's choice; a private bot always says so. */}
               {bot.canChangeConversationMode || conversationMode === "private" ? (
                 <ConversationModeRow

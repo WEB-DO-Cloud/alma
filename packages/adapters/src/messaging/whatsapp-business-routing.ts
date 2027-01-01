@@ -1,4 +1,5 @@
-import { arrayField, asRecord, stringField } from "./messaging-platform-descriptor.js";
+import { asRecord } from "@rakazo/core";
+import { arrayField, stringField } from "./messaging-platform-descriptor.js";
 
 export const DEFAULT_WHATSAPP_DEBOUNCE_MS = 5_000;
 export const MAX_WHATSAPP_DEBOUNCE_MS = 30_000;

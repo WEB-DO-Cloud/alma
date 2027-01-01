@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { completeOnboarding, rpc, signup } from "../helpers/helpers";
+import {
+  captureScreenshot,
+  completeOnboarding,
+  openUserSettings,
+  rpc,
+  signup,
+} from "../helpers/helpers";
 
 test("sidebar list fades above the transparent footer and keeps the last row reachable", async ({
   page,
@@ -25,6 +31,8 @@ test("sidebar list fades above the transparent footer and keeps the last row rea
     await page.emulateMedia({ colorScheme: theme });
     await page.reload();
     await expect(lastRow).toHaveCount(1);
+    // This card loads after the list and shortens it, which would move a list scrolled to its end.
+    await expect(sidebar.getByTestId("onboarding-checklist")).toBeVisible();
     await expect(footer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(footer).toHaveCSS("background-image", "none");
     await list.evaluate((el) => (el.scrollTop = (el.scrollHeight - el.clientHeight) / 2));
@@ -55,4 +63,14 @@ test("sidebar list fades above the transparent footer and keeps the last row rea
     const rowBox = await lastRow.boundingBox();
     expect(rowBox!.y + rowBox!.height).toBeLessThan(avatarBox!.y);
   }
+});
+
+test("appearance and theme pickers stay hidden on ALMA standard clients", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await signup(page, `ui-theme-${Date.now()}@rakazo.test`, "password12", "Demo User");
+  await completeOnboarding(page);
+
+  await openUserSettings(page);
+  await expect(page.getByTestId("ui-theme-select")).toHaveCount(0);
+  await expect(page.getByTestId("ui-appearance-dark")).toHaveCount(0);
 });

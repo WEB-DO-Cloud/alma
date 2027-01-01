@@ -1,6 +1,5 @@
 import { ph } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import type { AgentSkillCatalogEntry } from "@rakazo/contracts";
 import {
   activeThreadRuns,
   buildComposerMentionOptions,
@@ -10,6 +9,7 @@ import {
   isComposingProgress,
   isRunWaitingOnUser,
   isRunWorking,
+  lastAssistantReplyAt,
   liveActivityLine,
   messageAuthorName,
   newClientId,
@@ -42,6 +42,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLiveStream } from "../../lib/api/roster-signals";
 import { errorText } from "../../lib/api/user-error";
 import { mobileTokens } from "../../lib/appearance/appearance";
+import { imageMarkupOrigin } from "../../lib/artifacts/artifact-gallery";
 import type { MobileArtifactTarget } from "../../lib/artifacts/artifact-open";
 import { CallKeyboardContext } from "../../lib/calls/call-keyboard-context";
 import { useCallSession } from "../../lib/calls/call-session";
@@ -101,6 +102,7 @@ import {
   useThreadVoiceCall,
 } from "../../lib/thread/thread-voice";
 import { liveEndRunError } from "../../lib/thread/thread-window";
+import { useScopedAgentSkills } from "../bots/bot-skills-group";
 import { RunErrorSheet } from "../cards/run-error-sheet";
 import { ThreadComposer } from "../composer/thread-composer";
 import { SelectTextSheet } from "../messages/select-text-sheet";
@@ -125,8 +127,6 @@ import { useMobileReplies } from "./use-mobile-replies";
 function isActiveStatus(status: string | undefined): boolean {
   return isRunWorking(status) || isRunWaitingOnUser(status);
 }
-
-const noAgentSkills: AgentSkillCatalogEntry[] = [];
 
 /**
  * The chat screen. Hook order is effect order: the snapshot, scroll, sync and send hooks run their
@@ -411,10 +411,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
     showingSaved,
   });
 
-  const agentSkills: AgentSkillCatalogEntry[] =
-    useScreenQuery(rpcQuery("agentSkills/list"), { onFocus: false, onForeground: false }).data ??
-    noAgentSkills;
-
+  const agentSkills = useScopedAgentSkills(inGroup ? null : currentBot);
   const scroll = useThreadListScroll({
     history,
     threadKey,
@@ -673,9 +670,7 @@ export function Thread({ sessionEpoch, userId }: { sessionEpoch: number; userId:
           name: target.name,
           mimeType: target.mimeType,
           ...(groupId ? { groupId } : { botId }),
-          // Where the picture is shown, which a markup of it is sent back to.
-          ...(shownThreadId ? { threadId: shownThreadId } : {}),
-          ...(messageId ? { messageId } : {}),
+          ...imageMarkupOrigin({ sideThreadId, threadId: shownThreadId, messageId }),
           ...(gallery
             ? {
                 gallery: JSON.stringify(

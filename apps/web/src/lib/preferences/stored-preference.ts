@@ -1,3 +1,4 @@
+import { createListeners } from "@rakazo/core";
 import { useSyncExternalStore } from "react";
 
 /** Local storage, or null where it is missing or the browser blocks it (reading it throws). */
@@ -54,7 +55,7 @@ export function createStoredPreference<T>({
   /** ALMA hides this setting, so writes cannot change its value. */
   fixed?: boolean;
 }): StoredPreference<T> {
-  const listeners = new Set<() => void>();
+  const listeners = createListeners();
   let loaded = false;
   let current: T;
 
@@ -66,16 +67,12 @@ export function createStoredPreference<T>({
     return current;
   }
 
-  function notify() {
-    for (const listener of listeners) listener();
-  }
-
   function set(value: T): T {
     if (fixed) value = parse(null);
     current = value;
     loaded = true;
     writeStoredString(key, serialize(value));
-    notify();
+    listeners.emit();
     return value;
   }
 
@@ -88,21 +85,14 @@ export function createStoredPreference<T>({
       // Read the saved value now: a queued event can be older than a write made since.
       current = parse(readStoredString(key));
       loaded = true;
-      notify();
+      listeners.emit();
     });
-  }
-
-  function subscribe(listener: () => void): () => void {
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
   }
 
   return {
     get,
     set,
-    subscribe,
-    use: () => useSyncExternalStore(subscribe, get, get),
+    subscribe: listeners.subscribe,
+    use: () => useSyncExternalStore(listeners.subscribe, get, get),
   };
 }

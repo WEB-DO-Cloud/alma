@@ -1,5 +1,4 @@
-import type { KeyObject } from "node:crypto";
-import { createPublicKey, createSign, verify } from "node:crypto";
+import { createSign } from "node:crypto";
 import type {
   BillingCreditPurchase,
   BillingSubscriptionSnapshot,
@@ -17,10 +16,18 @@ import {
   googlePlaySubscriptionsUrl,
   isGooglePlaySubscription,
 } from "@rakazo/contracts";
-import { readBoundedJsonResponse } from "@rakazo/core";
+import { cancelResponseBody, readBoundedJsonResponse } from "@rakazo/core";
 import { sha256Hex } from "@rakazo/core/node/opaque-token";
 import { z } from "zod";
-import { storeSubscriptionSnapshot } from "../../../billing/store-snapshot.js";
+import {
+  parseStoreBillingConfig,
+  storeSubscriptionSnapshot,
+} from "../../../billing/store-snapshot.js";
+import {
+  decodePubSubPushJson,
+  extractBearerToken,
+  OidcPushVerifier,
+} from "../../../webhooks/oidc-push-verifier.js";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const API_BASE = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications";
@@ -28,10 +35,6 @@ const CERTS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const SCOPE = "https://www.googleapis.com/auth/androidpublisher";
 const PUSH_ISSUERS = new Set(["accounts.google.com", "https://accounts.google.com"]);
 const MAX_RESPONSE_BYTES = 1024 * 1024;
-const CLOCK_SKEW_MS = 5 * 60 * 1000;
-const CERTS_TTL_MS = 60 * 60 * 1000;
-/** A push signed by a key not yet fetched refetches the keys at most this often. */
-const CERTS_REFETCH_MS = 60 * 1000;
 /** RTDN's productType for a subscription in a voided purchase notification. */
 const VOIDED_SUBSCRIPTION = 1;
 
@@ -46,9 +49,6 @@ export interface GooglePlayBillingConfig {
 }
 
 const tokenSchema = z.object({ access_token: z.string().min(1), expires_in: z.number() });
-const certsSchema = z.object({
-  keys: z.array(z.object({ kid: z.string(), kty: z.literal("RSA"), n: z.string(), e: z.string() })),
-});
 const subscriptionSchema = z.object({
   subscriptionState: z.string(),
   startTime: z.string().optional(),
@@ -71,7 +71,6 @@ const subscriptionSchema = z.object({
     .default([]),
 });
 type GoogleSubscription = z.infer<typeof subscriptionSchema>;
-const pushSchema = z.object({ message: z.object({ data: z.string() }) });
 const notificationSchema = z.object({
   packageName: z.string(),
   subscriptionNotification: z.object({ purchaseToken: z.string().min(1) }).optional(),
@@ -79,25 +78,28 @@ const notificationSchema = z.object({
     .object({ purchaseToken: z.string().min(1), productType: z.number() })
     .optional(),
 });
-const pushClaimsSchema = z.object({
-  iss: z.string(),
-  aud: z.string(),
-  exp: z.number(),
-  iat: z.number(),
-  email: z.string(),
-  email_verified: z.boolean(),
-});
 
 /** The own-key plan sold through Google Play, read with the Play Developer API. */
 export class GooglePlayBillingProvider implements StoreBillingProvider {
   private readonly fetch: typeof fetch;
   private readonly now: () => number;
+  private readonly pushVerifier: OidcPushVerifier;
   private accessToken: { value: string; expiresAt: number } | undefined;
-  private certs: { keys: Map<string, KeyObject>; fetchedAt: number } | undefined;
 
   constructor(private readonly config: GooglePlayBillingConfig) {
     this.fetch = config.fetch ?? fetch;
     this.now = config.now ?? Date.now;
+    this.pushVerifier = new OidcPushVerifier({
+      certsUrl: CERTS_URL,
+      issuers: PUSH_ISSUERS,
+      audience: config.pushAudience,
+      serviceAccountEmail: config.serviceAccount.clientEmail,
+      timeoutMs: BILLING_REQUEST_TIMEOUT_MS,
+      maxResponseBytes: MAX_RESPONSE_BYTES,
+      label: "Google",
+      fetch: this.fetch,
+      now: this.now,
+    });
   }
 
   describe() {
@@ -124,14 +126,14 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
     );
     // An unknown or malformed token.
     if (response.status === 404 || response.status === 410 || response.status === 400) {
-      await response.body?.cancel();
+      cancelResponseBody(response);
       return null;
     }
     const subscription = subscriptionSchema.parse(await this.json(response));
     const item = playLineItem(subscription);
     const snapshot = item
       ? await playSnapshot(purchaseToken, subscription, item, this.now(), (id) =>
-          this.orderStart(id),
+          this.orderTimes(id),
         )
       : null;
     return {
@@ -144,10 +146,11 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
     };
   }
 
-  private async orderStart(orderId: string) {
+  private async orderTimes(orderId: string) {
     const response = await this.api("GET", `orders/${encodeURIComponent(orderId)}`);
     const order = z
       .object({
+        createTime: z.string().optional(),
         lineItems: z.array(
           z.object({
             productId: z.string(),
@@ -157,7 +160,11 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
       })
       .parse(await this.json(response));
     const item = order.lineItems.find((line) => isGooglePlaySubscription(line.productId));
-    return z.coerce.date().parse(item?.subscriptionDetails?.servicePeriodStartTime);
+    const periodStartsAt = z.coerce.date().parse(item?.subscriptionDetails?.servicePeriodStartTime);
+    // CHARGE_FULL_PRICE replacements defer servicePeriodStartTime until after remaining trial days,
+    // while createTime is when Google actually charged the order.
+    const paidAt = order.createTime ? z.coerce.date().parse(order.createTime) : periodStartsAt;
+    return { periodStartsAt, paidAt };
   }
 
   async acknowledge(purchaseToken: string) {
@@ -169,13 +176,9 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
   }
 
   async parseNotification(raw: string, headers: Headers) {
-    const bearer = headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
-    if (!bearer || !(await this.authenticPush(bearer))) return null;
-    const push = pushSchema.safeParse(parseJson(raw));
-    if (!push.success) return "ignored" as const;
-    const notification = notificationSchema.safeParse(
-      parseJson(Buffer.from(push.data.message.data, "base64").toString("utf8")),
-    );
+    const bearer = extractBearerToken(headers);
+    if (!bearer || !(await this.pushVerifier.verify(bearer))) return null;
+    const notification = notificationSchema.safeParse(decodePubSubPushJson(raw));
     if (!notification.success || notification.data.packageName !== this.config.packageName)
       return "ignored" as const;
     const { subscriptionNotification, voidedPurchaseNotification } = notification.data;
@@ -190,7 +193,7 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
     if (!purchase?.productId) return;
     const path = `purchases/subscriptions/${purchase.productId}/tokens/${encodeURIComponent(purchaseToken)}:${action}`;
     const response = await this.api("POST", path, "{}");
-    await response.body?.cancel();
+    cancelResponseBody(response);
   }
 
   private async api(method: "GET" | "POST", path: string, body?: string) {
@@ -208,7 +211,7 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
     );
     if (response.ok || (method === "GET" && [400, 404, 410].includes(response.status)))
       return response;
-    await response.body?.cancel();
+    cancelResponseBody(response);
     throw new Error(`Google Play ${method} ${path.split("/")[0]} failed with ${response.status}`);
   }
 
@@ -241,7 +244,7 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
       signal: AbortSignal.timeout(BILLING_REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) {
-      await response.body?.cancel();
+      cancelResponseBody(response);
       throw new Error(`Google service account sign-in failed with ${response.status}`);
     }
     const token = tokenSchema.parse(await this.json(response));
@@ -251,61 +254,6 @@ export class GooglePlayBillingProvider implements StoreBillingProvider {
       expiresAt: now + (token.expires_in - 60) * 1000,
     };
     return token.access_token;
-  }
-
-  /**
-   * Pub/Sub signs each push with a Google ID token for the push subscription's service account.
-   * Any Google account can mint one for any audience, so the account is checked too.
-   */
-  private async authenticPush(jwt: string): Promise<boolean> {
-    const [header, payload, signature, ...rest] = jwt.split(".");
-    if (!header || !payload || !signature || rest.length) return false;
-    const parsedHeader = z
-      .object({ alg: z.literal("RS256"), kid: z.string() })
-      .safeParse(parseJson(base64UrlText(header)));
-    if (!parsedHeader.success) return false;
-    const key = await this.signingKey(parsedHeader.data.kid);
-    if (
-      !key ||
-      !verify(
-        "RSA-SHA256",
-        Buffer.from(`${header}.${payload}`),
-        key,
-        Buffer.from(signature, "base64url"),
-      )
-    )
-      return false;
-    const claims = pushClaimsSchema.safeParse(parseJson(base64UrlText(payload)));
-    if (!claims.success) return false;
-    const now = this.now();
-    return (
-      PUSH_ISSUERS.has(claims.data.iss) &&
-      claims.data.aud === this.config.pushAudience &&
-      claims.data.email === this.config.serviceAccount.clientEmail &&
-      claims.data.email_verified &&
-      claims.data.exp * 1000 > now - CLOCK_SKEW_MS &&
-      claims.data.iat * 1000 < now + CLOCK_SKEW_MS
-    );
-  }
-
-  private async signingKey(kid: string): Promise<KeyObject | undefined> {
-    const now = this.now();
-    const cached = this.certs?.keys.get(kid);
-    if (cached && this.certs && now - this.certs.fetchedAt < CERTS_TTL_MS) return cached;
-    if (this.certs && now - this.certs.fetchedAt < CERTS_REFETCH_MS) return cached;
-    const response = await this.fetch(CERTS_URL, {
-      signal: AbortSignal.timeout(BILLING_REQUEST_TIMEOUT_MS),
-    });
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`Google signing keys could not be read: ${response.status}`);
-    }
-    const { keys } = certsSchema.parse(await this.json(response));
-    this.certs = {
-      fetchedAt: now,
-      keys: new Map(keys.map((jwk) => [jwk.kid, createPublicKey({ key: jwk, format: "jwk" })])),
-    };
-    return this.certs.keys.get(kid);
   }
 }
 
@@ -320,11 +268,11 @@ async function playSnapshot(
   subscription: GoogleSubscription,
   item: PlayLineItem,
   now: number,
-  orderStart: (orderId: string) => Promise<Date>,
+  orderTimes: (orderId: string) => Promise<{ periodStartsAt: Date; paidAt: Date }>,
 ): Promise<BillingSubscriptionSnapshot | null> {
   if (googlePlayCreditAmountCents(item.productId))
-    return creditSnapshot(purchaseToken, subscription, item, now, orderStart);
-  return ownKeySnapshot(purchaseToken, subscription, now, orderStart);
+    return creditSnapshot(purchaseToken, subscription, item, now, orderTimes);
+  return ownKeySnapshot(purchaseToken, subscription, now, orderTimes);
 }
 
 async function creditSnapshot(
@@ -332,7 +280,7 @@ async function creditSnapshot(
   subscription: GoogleSubscription,
   item: PlayLineItem,
   now: number,
-  orderStart: (orderId: string) => Promise<Date>,
+  orderTimes: (orderId: string) => Promise<{ periodStartsAt: Date; paidAt: Date }>,
 ): Promise<BillingSubscriptionSnapshot | null> {
   const creditAmountCents = googlePlayCreditAmountCents(item.productId);
   if (!creditAmountCents || item.offerDetails?.basePlanId !== GOOGLE_PLAY_AI_CREDITS.basePlan)
@@ -343,9 +291,10 @@ async function creditSnapshot(
   const status = playStatus(subscription.subscriptionState, unexpired, false);
   if (!status) return null;
   const access = status === "active" || status === "trialing";
-  const currentPeriodStartsAt = !access
+  const order = !access
     ? null
-    : await orderStart(z.string().min(1).parse(item.latestSuccessfulOrderId));
+    : await orderTimes(z.string().min(1).parse(item.latestSuccessfulOrderId));
+  const currentPeriodStartsAt = order?.periodStartsAt ?? null;
   const paid = access && subscription.subscriptionState !== "SUBSCRIPTION_STATE_IN_GRACE_PERIOD";
   return {
     subscriptionId: `play_${sha256Hex(purchaseToken)}`,
@@ -361,7 +310,7 @@ async function creditSnapshot(
       (subscription.subscriptionState === "SUBSCRIPTION_STATE_CANCELED" ||
         item.autoRenewingPlan?.autoRenewEnabled === false),
     endedAt: status === "canceled" ? expiresAt : null,
-    ...(paid && currentPeriodStartsAt ? { paidAt: currentPeriodStartsAt } : {}),
+    ...(paid && order ? { paidAt: order.paidAt } : {}),
     creditAmountCents,
   };
 }
@@ -387,7 +336,7 @@ async function ownKeySnapshot(
   purchaseToken: string,
   subscription: GoogleSubscription,
   now: number,
-  orderStart: (orderId: string) => Promise<Date>,
+  orderTimes: (orderId: string) => Promise<{ periodStartsAt: Date; paidAt: Date }>,
 ): Promise<BillingSubscriptionSnapshot | null> {
   const item = subscription.lineItems.find(
     (line) => line.productId === GOOGLE_PLAY_OWN_KEY.productId,
@@ -402,13 +351,16 @@ async function ownKeySnapshot(
   if (!status) return null;
   const access = status === "active" || status === "trialing";
   // The subscription start stays fixed across renewals. Each successful order funds a new period.
+  const order =
+    !access || trial
+      ? null
+      : await orderTimes(z.string().min(1).parse(item.latestSuccessfulOrderId));
   const currentPeriodStartsAt = !access
     ? null
     : trial
       ? z.coerce.date().parse(subscription.startTime)
-      : await orderStart(z.string().min(1).parse(item.latestSuccessfulOrderId));
-  const paid =
-    access && !trial && subscription.subscriptionState !== "SUBSCRIPTION_STATE_IN_GRACE_PERIOD";
+      : order!.periodStartsAt;
+  const paid = access && !trial;
   return storeSubscriptionSnapshot({
     prefix: "play",
     idSource: purchaseToken,
@@ -416,19 +368,19 @@ async function ownKeySnapshot(
     priceId: `${item.productId}:${item.offerDetails!.basePlanId}`,
     status,
     plan,
-    trialEndsAt: trial ? expiresAt : null,
+    trialEndsAt: trial && access ? expiresAt : null,
     currentPeriodStartsAt,
     currentPeriodEndsAt: expiresAt,
     cancelAtPeriodEnd:
       access &&
       (subscription.subscriptionState === "SUBSCRIPTION_STATE_CANCELED" ||
         item.autoRenewingPlan?.autoRenewEnabled === false),
-    endedAt: status === "canceled" ? expiresAt : null,
-    ...(paid && currentPeriodStartsAt ? { paidAt: currentPeriodStartsAt } : {}),
+    endedAt: status === "canceled" ? (unexpired ? new Date(now) : expiresAt) : null,
+    ...(paid && order ? { paidAt: order.paidAt } : {}),
   });
 }
 
-/** Play keeps access through a grace period and after a cancellation until the period ends. */
+/** Play keeps access after a cancellation until the period ends, but failed payments cancel immediately. */
 function playStatus(
   state: string,
   unexpired: boolean,
@@ -437,9 +389,10 @@ function playStatus(
   const live = trial ? "trialing" : "active";
   switch (state) {
     case "SUBSCRIPTION_STATE_ACTIVE":
-    case "SUBSCRIPTION_STATE_IN_GRACE_PERIOD":
     case "SUBSCRIPTION_STATE_CANCELED":
       return unexpired ? live : "canceled";
+    case "SUBSCRIPTION_STATE_IN_GRACE_PERIOD":
+      return "canceled";
     case "SUBSCRIPTION_STATE_ON_HOLD":
       return "past_due";
     case "SUBSCRIPTION_STATE_PAUSED":
@@ -461,35 +414,21 @@ function signJwt(claims: Record<string, unknown>, privateKey: string): string {
   return `${unsigned}.${signature}`;
 }
 
-function base64UrlText(value: string) {
-  return Buffer.from(value, "base64url").toString("utf8");
-}
-
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
-}
-
 export function googlePlayBillingConfigFromEnv(env: {
   storeBillingConfig?: string;
 }): GooglePlayBillingConfig | undefined {
-  if (!env.storeBillingConfig?.trim()) return undefined;
-  const parsed = z
-    .object({
+  const parsed = parseStoreBillingConfig(
+    env.storeBillingConfig,
+    z.object({
       client_email: z.string().email(),
       private_key: z.string().min(1),
       packageName: z.string().min(1),
       pushAudience: z.string().url(),
-    })
-    .safeParse(parseJson(env.storeBillingConfig));
-  if (!parsed.success)
-    throw new Error(
-      "Invalid STORE_BILLING_CONFIG. Expected a service account JSON key with packageName and pushAudience.",
-    );
-  const { client_email, private_key, packageName, pushAudience } = parsed.data;
+    }),
+    "Invalid STORE_BILLING_CONFIG. Expected a service account JSON key with packageName and pushAudience.",
+  );
+  if (!parsed) return undefined;
+  const { client_email, private_key, packageName, pushAudience } = parsed;
   return {
     serviceAccount: { clientEmail: client_email, privateKey: private_key },
     packageName,

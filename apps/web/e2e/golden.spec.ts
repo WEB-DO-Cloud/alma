@@ -107,7 +107,7 @@ test("takeover, routine, plugins, and export are reachable", async ({ page }, te
     .getByLabel("Instruction")
     .fill("write a file in your home called notes/result.txt that says routine-ok");
   await page.getByRole("button", { name: "Add trigger" }).click();
-  await page.getByRole("menuitem", { name: "On a schedule" }).hover();
+  await page.getByRole("menuitem", { name: "On a schedule" }).press("ArrowRight");
   await page.getByRole("menuitem", { name: "Every day", exact: true }).click();
   const savedRoutine = page.waitForResponse(
     (response) => response.url().includes("/rpc/routines/create") && response.ok(),
@@ -437,6 +437,7 @@ test("sign-in, spawn, and stop work in the shell", async ({ page }, testInfo) =>
     if (
       (pathname === "/rpc/messaging/installations/list" ||
         pathname === "/rpc/models/credentials" ||
+        pathname === "/rpc/models/list" ||
         pathname === "/rpc/routines/list" ||
         pathname === "/rpc/collections/list") &&
       request.failure()?.errorText === "net::ERR_ABORTED"
