@@ -38,7 +38,7 @@ for (const [name, details, summary] of [
     });
     const chooseModel = error.getByTestId("composer-error-action");
     await expect(chooseModel).toBeVisible();
-    await expect(chooseModel).toHaveText("Switch model");
+    await expect(chooseModel).toHaveText("Choose a model");
     const retry = error.getByTestId("composer-error-retry");
     await expect(retry).toBeVisible();
     await expect(retry).toHaveText("Try again");
