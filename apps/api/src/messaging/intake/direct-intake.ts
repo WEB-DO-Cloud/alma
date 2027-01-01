@@ -24,7 +24,7 @@ import {
   parseMessagingCommand,
   promptTextForAttachments,
 } from "@rakazo/core";
-import type { ProvisionedMessagingIdentity } from "@rakazo/db";
+import type { Prisma, ProvisionedMessagingIdentity } from "@rakazo/db";
 import {
   accountDeactivated,
   advanceLastInboundAt,
@@ -349,7 +349,10 @@ async function prepareDirectEvent(
 
   let ids: ProvisionedMessagingIdentity;
   if (existing) {
-    const thread = await linkedChatThread(deps.prisma, existing);
+    const thread =
+      existing.provider === "whatsapp-business"
+        ? await whatsappBusinessSenderThread(deps.prisma, existing)
+        : await linkedChatThread(deps.prisma, existing);
     if (!thread) throw new Error(`messaging identity ${existing.id} has no thread`);
     ids = {
       provider: existing.provider,
@@ -688,6 +691,58 @@ type StoredMedia = Awaited<ReturnType<typeof storeInboundMedia>>;
 
 const NO_MEDIA: StoredMedia = { artifacts: [], unavailable: [] };
 
+/**
+ * WhatsApp Business senders on a shared number are separate people, and only the first one
+ * can hold the bot owner's user id (messaging identities are unique per bot and user). Later
+ * senders get their own messaging user, which is not the bot owner, so the owner's chat guard
+ * rejects their messages (OwnerChatMovedError) and every sender would otherwise share the
+ * owner's chat. Each sender therefore gets a thread of their own, keyed by their identity.
+ */
+export function whatsappBusinessSenderThreadId(identityId: string): string {
+  return `wabusiness-${identityId}`;
+}
+
+async function whatsappBusinessSenderThread(
+  prisma: MessagingInboundDeps["prisma"],
+  identity: { id: string; spaceId: string; userId: string },
+): Promise<{ id: string }> {
+  const id = whatsappBusinessSenderThreadId(identity.id);
+  const existing = await prisma.thread.findUnique({
+    where: { id },
+    select: { id: true, spaceId: true },
+  });
+  if (existing) {
+    if (existing.spaceId !== identity.spaceId) {
+      await prisma.thread.update({ where: { id }, data: { spaceId: identity.spaceId } });
+    }
+    return { id };
+  }
+  await prisma.thread
+    .create({ data: { id, spaceId: identity.spaceId, userId: identity.userId } })
+    .catch(async (error: unknown) => {
+      const again = await prisma.thread.findUnique({ where: { id }, select: { id: true } });
+      if (!again) throw error;
+    });
+  return { id };
+}
+
+async function isWhatsAppBusinessSenderThread(
+  tx: Pick<Prisma.TransactionClient, "thread">,
+  target: { threadId: string; spaceId: string },
+): Promise<boolean> {
+  const thread = await tx.thread.findUnique({
+    where: { id: target.threadId },
+    select: { spaceId: true, botId: true, memberBotId: true, groupId: true },
+  });
+  return (
+    !!thread &&
+    thread.spaceId === target.spaceId &&
+    !thread.botId &&
+    !thread.memberBotId &&
+    !thread.groupId
+  );
+}
+
 /** How a message's downloads ended, kept until its turn in the queue comes to post it. */
 type MediaOutcome = { stored: StoredMedia } | { error: unknown };
 
@@ -767,7 +822,17 @@ async function deliverDirectMessage(
           }))
         )
           return false;
-        if (!(await isLinkedChat(tx, { ...owner, threadId }))) throw new OwnerChatMovedError();
+        if (event.provider === "whatsapp-business") {
+          if (
+            !(await isWhatsAppBusinessSenderThread(tx, {
+              threadId,
+              spaceId: ids.spaceId,
+            }))
+          )
+            throw new OwnerChatMovedError();
+        } else if (!(await isLinkedChat(tx, { ...owner, threadId }))) {
+          throw new OwnerChatMovedError();
+        }
         return true;
       },
     });
