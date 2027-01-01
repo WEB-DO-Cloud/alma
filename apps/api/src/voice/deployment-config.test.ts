@@ -570,6 +570,112 @@ describe("automatic included voice-note consent", () => {
       }
     },
   );
+
+  it("allows opt-in inbound transcription without recorded consent and only blocks an explicit decline", async () => {
+    const d = deps();
+    d.env!.inboundAudioTranscription = true;
+    const connection = {
+      plaintext: "fake-server-key",
+      baseUrl: "https://speech.example.test/v1",
+      sttBaseUrl: "https://recognition.example.test/v1",
+    };
+    d.env!.deploymentVoice = deploymentVoiceFromEnv(
+      JSON.stringify({ ...config, provider: "openai-compatible", connection }),
+    )!;
+    const recipient = adapters.aiRecipient({
+      provider: "openai-compatible",
+      use: "voice",
+      baseUrl: connection.sttBaseUrl,
+    })!;
+    let declined = false;
+    const findMany = vi.fn(async () => (declined ? [{ recipientKey: recipient.key }] : []));
+    Object.assign(d.prisma, { aiDataDecision: { findMany } });
+    const transcribe = vi.fn(async () => ({ text: "Synthetic transcript" }));
+    const create = vi
+      .spyOn(adapters, "createVoiceProvider")
+      .mockReturnValue({ transcribe } as never);
+    vi.mocked(admitSpeech).mockClear();
+
+    await expect(
+      transcribeInboundVoice(d, actor, {
+        audio: new Uint8Array([1]),
+        mimeType: "audio/ogg",
+      }),
+    ).resolves.toBe("Synthetic transcript");
+    // Both the direct check and the speech-cost check allow no decision, and neither writes one.
+    expect(findMany).toHaveBeenCalledTimes(2);
+    expect(findMany).toHaveBeenCalledWith({
+      where: {
+        userId: actor.userId,
+        spaceId: actor.spaceId,
+        version: AI_DISCLOSURE_VERSION,
+        decision: "DECLINED",
+        recipientKey: { in: [recipient.key] },
+      },
+      select: { recipientKey: true },
+    });
+    expect(admitSpeech).toHaveBeenCalledOnce();
+
+    vi.mocked(admitSpeech).mockClear();
+    declined = true;
+    await expect(
+      transcribeInboundVoice(d, actor, {
+        audio: new Uint8Array([1]),
+        mimeType: "audio/ogg",
+      }),
+    ).resolves.toBeNull();
+    expect(transcribe).toHaveBeenCalledOnce();
+    expect(admitSpeech).not.toHaveBeenCalled();
+    create.mockRestore();
+  });
+
+  it("applies the opt-in per Space and respects each Space's own decline", async () => {
+    const d = deps();
+    d.env!.inboundAudioTranscription = true;
+    d.env!.deploymentVoice = deploymentVoiceFromEnv(JSON.stringify(config))!;
+    const decisions = new Map<string, string>([["space-declined", "DECLINED"]]);
+    const findMany = vi.fn(
+      async ({
+        where,
+      }: {
+        where: { spaceId: string; decision: string; recipientKey: { in: string[] } };
+      }) =>
+        where.decision === "DECLINED" && decisions.get(where.spaceId) === "DECLINED"
+          ? [{ recipientKey: where.recipientKey.in[0] }]
+          : [],
+    );
+    Object.assign(d.prisma, { aiDataDecision: { findMany } });
+    const transcribe = vi.fn(async () => ({ text: "Synthetic transcript" }));
+    const create = vi
+      .spyOn(adapters, "createVoiceProvider")
+      .mockReturnValue({ transcribe } as never);
+    vi.mocked(admitSpeech).mockClear();
+
+    for (const spaceId of ["space-a", "space-b"]) {
+      await expect(
+        transcribeInboundVoice(
+          d,
+          { ...actor, spaceId },
+          { audio: new Uint8Array([1]), mimeType: "audio/ogg" },
+        ),
+      ).resolves.toBe("Synthetic transcript");
+    }
+    await expect(
+      transcribeInboundVoice(
+        d,
+        { ...actor, spaceId: "space-declined" },
+        { audio: new Uint8Array([1]), mimeType: "audio/ogg" },
+      ),
+    ).resolves.toBeNull();
+    expect(transcribe).toHaveBeenCalledTimes(2);
+    expect(admitSpeech).toHaveBeenCalledTimes(2);
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ spaceId: "space-declined", decision: "DECLINED" }),
+      }),
+    );
+    create.mockRestore();
+  });
 });
 
 describe("included Google transcription accounting", () => {
@@ -703,6 +809,34 @@ describe("interactive included speech consent", () => {
       }
     },
   );
+
+  it("keeps the consent requirement for dictation and synthesis when the inbound opt-in is on", async () => {
+    for (const operation of ["synthesize", "transcribe"] as const) {
+      const d = deps();
+      d.env!.inboundAudioTranscription = true;
+      d.env!.deploymentVoice = deploymentVoiceFromEnv(JSON.stringify(config))!;
+      const findMany = vi.fn(async () => []);
+      Object.assign(d.prisma, { aiDataDecision: { findMany } });
+      const synthesize = vi.fn();
+      const transcribe = vi.fn();
+      const create = vi
+        .spyOn(adapters, "createVoiceProvider")
+        .mockReturnValue({ synthesize, transcribe } as never);
+      const request =
+        operation === "synthesize"
+          ? synthesizeVoice(d, actor, { text: "Synthetic speech" })
+          : transcribeVoice(d, actor, { audio: new Uint8Array([1]), mimeType: "audio/wav" });
+      await expect(request).rejects.toMatchObject({ code: "AI_CONSENT_REQUIRED" });
+      expect(synthesize).not.toHaveBeenCalled();
+      expect(transcribe).not.toHaveBeenCalled();
+      expect(findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ decision: "ALLOWED" }),
+        }),
+      );
+      create.mockRestore();
+    }
+  });
 });
 
 describe("included live calls", () => {

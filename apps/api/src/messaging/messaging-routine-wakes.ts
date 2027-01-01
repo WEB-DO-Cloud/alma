@@ -1,8 +1,14 @@
 import type { JobPublisher, MessagingInboundMessage } from "@rakazo/adapter-kit";
 import { teamChatEngageJobKey } from "@rakazo/adapter-kit";
 import { messagingWakeIdempotencyKey, storedRoutinesStartedBy } from "@rakazo/adapters";
+import { isAttachmentAudioMimeType } from "@rakazo/contracts";
 import type { EventFieldValue, RoutineEvent } from "@rakazo/core";
-import { messageBlockForArtifact, sanitizeMessagingLabel } from "@rakazo/core";
+import {
+  INBOUND_AUDIO_TRANSCRIPT_PREFIX,
+  INBOUND_AUDIO_UNTRANSCRIBED_NOTE,
+  messageBlockForArtifact,
+  sanitizeMessagingLabel,
+} from "@rakazo/core";
 import type { Prisma, ProvisionedMessagingIdentity } from "@rakazo/db";
 import { accountDeactivated, SendClaimLostError } from "@rakazo/db";
 import { deliverWebhookEvent, findInboundRoutines } from "../webhooks/webhook-inbound.js";
@@ -27,7 +33,7 @@ function messageRoutineEvent(event: MessagingInboundMessage, said: string[]): Ro
 
 /** Wake provider-neutral message routines through the same approval boundary as webhooks. */
 export async function wakeMessageRoutines(
-  deps: Pick<MessagingInboundDeps, "prisma" | "events"> & {
+  deps: Pick<MessagingInboundDeps, "prisma" | "events" | "inboundAudioTranscription"> & {
     jobs: Pick<JobPublisher, "enqueue" | "enqueueIn" | "cancelIn">;
   },
   target: Pick<ProvisionedMessagingIdentity, "spaceId" | "userId" | "botId" | "threadId">,
@@ -59,6 +65,12 @@ export async function wakeMessageRoutines(
   const routines = storedRoutinesStartedBy(candidates, "chat", messageRoutineEvent(event, said));
   if (routines.length === 0) return false;
 
+  const inboundAudio = deps.inboundAudioTranscription === true;
+  const transcribed = options?.artifacts?.filter((artifact) => artifact.transcript) ?? [];
+  const untranscribedAudio =
+    options?.artifacts?.filter(
+      (artifact) => isAttachmentAudioMimeType(artifact.mimeType) && !artifact.transcript,
+    ) ?? [];
   const prompt = formatMessagingEventPrompt(event.provider, {
     provider: event.provider,
     kind: event.isDirect ? "direct" : "channel",
@@ -78,11 +90,22 @@ export async function wakeMessageRoutines(
           })),
         }
       : {}),
-    ...(options?.artifacts?.some((artifact) => artifact.transcript)
+    ...(transcribed.length
       ? {
-          voiceTranscripts: options.artifacts
-            .filter((artifact) => artifact.transcript)
-            .map((artifact) => ({ name: artifact.name, transcript: artifact.transcript })),
+          voiceTranscripts: transcribed.map((artifact) => ({
+            name: artifact.name,
+            transcript: inboundAudio
+              ? `${INBOUND_AUDIO_TRANSCRIPT_PREFIX} ${artifact.transcript}`
+              : artifact.transcript,
+          })),
+        }
+      : {}),
+    ...(inboundAudio && untranscribedAudio.length
+      ? {
+          audioNotes: untranscribedAudio.map((artifact) => ({
+            name: artifact.name,
+            note: INBOUND_AUDIO_UNTRANSCRIBED_NOTE,
+          })),
         }
       : {}),
   });

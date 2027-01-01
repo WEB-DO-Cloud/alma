@@ -871,7 +871,9 @@ async function deliverDirectMessage(
         ...(body ? [{ kind: "text" as const, text: body }] : []),
         ...stored.artifacts.map((artifact) => messageBlockForArtifact(artifact)),
       ],
-      prompt: promptTextForAttachments(body, stored.artifacts),
+      prompt: promptTextForAttachments(body, stored.artifacts, {
+        inboundAudio: deps.inboundAudioTranscription === true,
+      }),
       trigger: "messaging",
       clientNonce: messagingMessageClientNonce(
         event.provider,

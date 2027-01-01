@@ -210,6 +210,8 @@ type SettleDeps = {
   delivery: Pick<MessagingDelivery, "record">;
   /** The upload limit the direct path refuses larger files by. */
   maxUploadSizeBytes?: number;
+  /** ALMA_INBOUND_AUDIO_TRANSCRIPTION: keep the audio and note when no transcript is stored. */
+  inboundAudioTranscription?: boolean;
 };
 
 async function settleMessage(deps: SettleDeps, payload: Payload): Promise<void> {
@@ -317,7 +319,9 @@ async function settleMessage(deps: SettleDeps, payload: Payload): Promise<void> 
             ...(body ? [{ kind: "text" as const, text: body }] : []),
             ...artifacts.map((artifact) => messageBlockForArtifact(artifact)),
           ],
-          prompt: promptTextForAttachments(body, artifacts),
+          prompt: promptTextForAttachments(body, artifacts, {
+            inboundAudio: deps.inboundAudioTranscription === true,
+          }),
           trigger: "messaging",
           clientNonce: messageNonce,
           // A stop sent after it: the message joins the chat and starts no turn.

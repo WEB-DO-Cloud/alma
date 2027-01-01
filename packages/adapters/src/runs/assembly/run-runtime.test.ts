@@ -29,6 +29,7 @@ describe("runRuntimeEnvFromProcess", () => {
       botEmailSmtpUrl: undefined,
       experiments: undefined,
       messagingOpenSignup: false,
+      inboundAudioTranscription: false,
     });
 
     expect(
@@ -67,6 +68,7 @@ describe("runRuntimeEnvFromProcess", () => {
         BOT_EMAIL_SMTP_URL: " smtps://bot.example.test ",
         EXPERIMENTS: " exp-a ",
         MESSAGING_OPEN_SIGNUP: "true",
+        ALMA_INBOUND_AUDIO_TRANSCRIPTION: "true",
       }),
     ).toMatchObject({
       dataDir: "/var/rakazo",
@@ -101,6 +103,7 @@ describe("runRuntimeEnvFromProcess", () => {
       botEmailSmtpUrl: "smtps://bot.example.test",
       experiments: "exp-a",
       messagingOpenSignup: true,
+      inboundAudioTranscription: true,
     });
   });
 
@@ -154,6 +157,16 @@ describe("runRuntimeEnvFromProcess", () => {
       },
     });
     expect(() => env("{oops")).toThrow("MCP_OAUTH_DEFAULT_CLIENTS");
+  });
+
+  it("parses the inbound audio transcription opt-in strictly, default off", () => {
+    const env = (ALMA_INBOUND_AUDIO_TRANSCRIPTION?: string) =>
+      runRuntimeEnvFromProcess({ NODE_ENV: "test", ALMA_INBOUND_AUDIO_TRANSCRIPTION });
+    expect(env().inboundAudioTranscription).toBe(false);
+    expect(env("true").inboundAudioTranscription).toBe(true);
+    expect(env("1").inboundAudioTranscription).toBe(true);
+    expect(env("false").inboundAudioTranscription).toBe(false);
+    expect(() => env("yes")).toThrow("ALMA_INBOUND_AUDIO_TRANSCRIPTION");
   });
 
   it("reads the computer save limit and rejects a bad one", () => {

@@ -15,7 +15,11 @@ import {
   updateUnderLease,
 } from "@rakazo/adapters";
 import type { MessageBlock } from "@rakazo/contracts";
-import { promptTextForAttachments, userTurnMessageForRun } from "@rakazo/core";
+import {
+  INBOUND_AUDIO_UNTRANSCRIBED_NOTE,
+  promptTextForAttachments,
+  userTurnMessageForRun,
+} from "@rakazo/core";
 import { deferred } from "@rakazo/core/test-async";
 import type { Prisma, PrismaClient, SendUserMessageInput, SendUserMessageResult } from "@rakazo/db";
 import { LeaseLostError, SendClaimLostError, withLease } from "@rakazo/db";
@@ -168,6 +172,7 @@ function setup(
     isAvailable?: () => Promise<boolean>;
     transcribe?: InboundVoiceTranscriber;
     readAttachmentBytes?: TeamChatBridgeDeps["readAttachmentBytes"];
+    inboundAudioTranscription?: boolean;
   } = {},
 ) {
   const bot = { id: "bot-1", spaceId: "space-1", userId: "owner-1", archivedAt: null };
@@ -392,6 +397,7 @@ function setup(
     events: { sendUserMessage },
     jobs: publisher,
     ambientDebounceMs: DEBOUNCE_MS,
+    inboundAudioTranscription: options.inboundAudioTranscription,
   });
   /** A bridge in another API process: it shares only the database. */
   const newBridge = () =>
@@ -401,6 +407,7 @@ function setup(
       jobs: publisher,
       fetchThreadHistory,
       storeAttachment,
+      inboundAudioTranscription: options.inboundAudioTranscription,
       transcribe: options.transcribe,
       readAttachmentBytes: options.readAttachmentBytes,
       providerId: "slack",
@@ -1101,6 +1108,53 @@ describe("TeamChatBridge voice notes", () => {
       ).rejects.toBeInstanceOf(LeaseLostError),
     );
     expect(chat.row(target.externalMessageId)?.voiceTranscripts).toBeNull();
+  });
+
+  it("labels an opted-in transcript and keeps the audio attachment", async () => {
+    const transcribe = vi.fn<InboundVoiceTranscriber>(async () => "Ship it Friday");
+    const chat = setup({ transcribe, inboundAudioTranscription: true });
+    downloading(chat);
+
+    const target = await chat.bridge.receive(inbound({ content: "", attachments: [voice] }));
+
+    expect(chat.row(target.externalMessageId)?.voiceTranscripts).toEqual(kept);
+    expect(chat.runSends()).toEqual([
+      expect.objectContaining({
+        blocks: expect.arrayContaining([expect.objectContaining({ artifactId: "document-1" })]),
+        prompt: `Slack message from Ada:\n\n${promptTextForAttachments("", [{ ...voiceArtifact, transcript: "Ship it Friday" }], { inboundAudio: true })}`,
+      }),
+    ]);
+    expect(chat.runSends()[0]?.prompt).toContain("[Audio transcrito]: Ship it Friday");
+  });
+
+  it("delivers the audio with a fallback note when opted-in transcription fails", async () => {
+    const chat = setup({
+      transcribe: async () => {
+        throw new Error("provider down");
+      },
+      inboundAudioTranscription: true,
+    });
+    downloading(chat);
+
+    const target = await chat.bridge.receive(inbound({ content: "", attachments: [voice] }));
+
+    expect(chat.row(target.externalMessageId)?.voiceTranscripts).toEqual([
+      {
+        artifactId: "document-1",
+        name: "voice.ogg",
+        mimeType: "audio/ogg",
+        size: 3,
+        transcript: "",
+      },
+    ]);
+    expect(chat.runSends()).toEqual([
+      expect.objectContaining({
+        blocks: expect.arrayContaining([expect.objectContaining({ artifactId: "document-1" })]),
+        prompt: expect.stringContaining(INBOUND_AUDIO_UNTRANSCRIBED_NOTE),
+      }),
+    ]);
+    expect(chat.transcripts()[0]?.prompt).toContain("[Audio no transcrito]:");
+    expect(chat.transcripts()[0]?.prompt).not.toContain("[Audio transcrito]:");
   });
 
   it.each(["fails", "times out"])(

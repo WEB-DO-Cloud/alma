@@ -55,6 +55,8 @@ export interface TeamChatBridgeDeps {
   jobs: Pick<JobPublisher, "enqueueIn">;
   fetchThreadHistory?: (message: TeamChatInboundMessage) => Promise<TeamChatInboundMessage[]>;
   storeAttachment?: InboundAttachmentStore;
+  /** ALMA_INBOUND_AUDIO_TRANSCRIPTION: keep a failed audio note in the stored history. */
+  inboundAudioTranscription?: boolean;
   /** Transcribes the voice notes of live messages; thread history is never transcribed. */
   transcribe?: InboundVoiceTranscriber;
   /** A stored file's bytes, to transcribe a voice note thread history kept without its words. */
@@ -259,11 +261,15 @@ export class TeamChatBridge {
       lease,
       live.id,
       {
-        voiceTranscripts: voiceTranscriptsFor(files),
+        voiceTranscripts: voiceTranscriptsFor(files, {
+          includeUntranscribed: this.deps.inboundAudioTranscription === true,
+        }),
       },
       live.kind,
     );
-    live.voiceTranscripts = voiceTranscriptsFor(files);
+    live.voiceTranscripts = voiceTranscriptsFor(files, {
+      includeUntranscribed: this.deps.inboundAudioTranscription === true,
+    });
     return files;
   }
 
@@ -366,7 +372,13 @@ export class TeamChatBridge {
           content: message.content,
           judgedAt: null,
           engagementReason: editKey,
-          ...(editFiles ? { voiceTranscripts: voiceTranscriptsFor(editFiles) } : {}),
+          ...(editFiles
+            ? {
+                voiceTranscripts: voiceTranscriptsFor(editFiles, {
+                  includeUntranscribed: this.deps.inboundAudioTranscription === true,
+                }),
+              }
+            : {}),
         };
         if (existing) {
           const claimed = await tx.externalMessage.updateMany({

@@ -10,6 +10,8 @@ import {
   blocksToAgentHistoryText,
   decodeAttachmentBase64,
   firstDayOfWeek,
+  INBOUND_AUDIO_TRANSCRIPT_PREFIX,
+  INBOUND_AUDIO_UNTRANSCRIBED_NOTE,
   inferAttachmentMimeType,
   isStaticPng,
   matchesArtifactDateFilter,
@@ -214,6 +216,24 @@ describe("attachment helpers", () => {
     ).toBe(
       'listen to this\n\nUser attached file "voice.oga" (audio/ogg, 10 bytes).' +
         "\n[voice note transcript: hello there]",
+    );
+  });
+
+  it("labels inbound audio transcripts and notes untranscribed audio when opted in", () => {
+    expect(
+      promptTextForAttachments(
+        "",
+        [
+          { name: "voice.oga", mimeType: "audio/ogg", size: 10, transcript: "hola" },
+          { name: "missing.ogg", mimeType: "audio/ogg", size: 12 },
+        ],
+        { inboundAudio: true },
+      ),
+    ).toBe(
+      'User attached file "voice.oga" (audio/ogg, 10 bytes).\n' +
+        `${INBOUND_AUDIO_TRANSCRIPT_PREFIX} hola` +
+        '\n\nUser attached file "missing.ogg" (audio/ogg, 12 bytes).\n' +
+        INBOUND_AUDIO_UNTRANSCRIBED_NOTE,
     );
   });
 

@@ -12,6 +12,7 @@ import {
   messagingWakeIdempotencyKey,
 } from "@rakazo/adapters";
 import { ATTACHMENT_MAX_COUNT } from "@rakazo/contracts";
+import { INBOUND_AUDIO_UNTRANSCRIBED_NOTE } from "@rakazo/core";
 import { deferred, flush } from "@rakazo/core/test-async";
 import {
   ChatMovedError,
@@ -56,6 +57,7 @@ function createDeps(
     transcribe?: MessagingInboundDeps["transcribe"];
     /** Spaces an operator has paused. */
     pausedSpaces?: string[];
+    inboundAudioTranscription?: boolean;
   } = {},
 ) {
   const identity =
@@ -475,6 +477,7 @@ function createDeps(
     openSignup: true,
     acknowledge,
     storeAttachment: overrides.storeAttachment,
+    inboundAudioTranscription: overrides.inboundAudioTranscription,
     transcribe: overrides.transcribe,
     runs,
     botReplies,
@@ -826,6 +829,90 @@ describe("createMessagingInboundHandler DM routing", () => {
     );
   });
 
+  it("uses the opted-in inbound audio transcript label and keeps the audio attachment", async () => {
+    const bytes = new Uint8Array([1, 2, 3]);
+    const storeAttachment = vi.fn(
+      async ({ attachment }: { attachment: { name: string; mimeType: string } }) => ({
+        id: "artifact-2",
+        name: attachment.name,
+        mimeType: attachment.mimeType,
+        size: 10,
+        bytes,
+      }),
+    );
+    const transcribe = vi.fn(async () => "palabras habladas");
+    const deps = createDeps({
+      storeAttachment,
+      transcribe,
+      inboundAudioTranscription: true,
+    });
+    await createMessagingInboundHandler(deps)({
+      ...dmEvent,
+      content: "",
+      attachments: [
+        { name: "voice.oga", mimeType: "audio/ogg", size: 10, fetch: async () => bytes },
+      ],
+    });
+    await settled(deps);
+
+    const sent = deps.sendUserMessage.mock.calls[0]?.[0] as {
+      blocks: Array<Record<string, unknown>>;
+      prompt: string;
+    };
+    expect(sent.blocks).toContainEqual({
+      kind: "file",
+      artifactId: "artifact-2",
+      mimeType: "audio/ogg",
+      name: "voice.oga",
+      size: 10,
+    });
+    expect(sent.prompt).toContain("[Audio transcrito]: palabras habladas");
+    expect(sent.prompt).not.toContain("voice note transcript");
+  });
+
+  it.each([
+    { label: "fails", transcribe: async () => Promise.reject(new Error("provider down")) },
+    { label: "is empty", transcribe: async () => " \u0000 " },
+  ])(
+    "delivers the original audio with a polite fallback note when opted-in transcription $label",
+    async ({ transcribe }) => {
+      const bytes = new Uint8Array([1, 2, 3]);
+      const storeAttachment = vi.fn(
+        async ({ attachment }: { attachment: { name: string; mimeType: string } }) => ({
+          id: "artifact-2",
+          name: attachment.name,
+          mimeType: attachment.mimeType,
+          size: 10,
+          bytes,
+        }),
+      );
+      const deps = createDeps({
+        storeAttachment,
+        transcribe,
+        inboundAudioTranscription: true,
+      });
+      await createMessagingInboundHandler(deps)({
+        ...dmEvent,
+        content: "",
+        attachments: [
+          { name: "voice.oga", mimeType: "audio/ogg", size: 10, fetch: async () => bytes },
+        ],
+      });
+      await settled(deps);
+
+      const sent = deps.sendUserMessage.mock.calls[0]?.[0] as {
+        blocks: Array<Record<string, unknown>>;
+        prompt: string;
+      };
+      expect(sent.blocks).toContainEqual(expect.objectContaining({ artifactId: "artifact-2" }));
+      expect(sent.prompt).toContain(INBOUND_AUDIO_UNTRANSCRIBED_NOTE);
+      expect(sent.prompt).not.toContain("[Audio transcrito]:");
+      expect(deps.enqueue).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "run.continue", payload: { runId: "run-1" } }),
+      );
+    },
+  );
+
   it("keeps the file-only prompt when no provider can transcribe", async () => {
     const storeAttachment = vi.fn(
       async ({ attachment }: { attachment: { name: string; mimeType: string } }) => ({
@@ -1063,6 +1150,33 @@ describe("createMessagingInboundHandler DM routing", () => {
     expect(prompt).toContain("hi there");
     expect(prompt).not.toMatch(/\\u0000|\\u007f/);
     expect(prompt).not.toMatch(/a{4001}/);
+  });
+
+  it("labels transcripts and notes failed audio in the routine payload when opted in", async () => {
+    const audio = new Uint8Array([1, 2, 3]);
+    const storeAttachment = vi.fn(async () => ({
+      id: "artifact-1",
+      name: "voice.oga",
+      mimeType: "audio/ogg",
+      size: 3,
+      bytes: audio,
+    }));
+    const deps = createDeps({
+      storeAttachment,
+      transcribe: vi.fn(async () => "palabras habladas"),
+      inboundAudioTranscription: true,
+      routines: [{ id: "routine-1", name: "Triage", prompt: "Review" }],
+    });
+    await createMessagingInboundHandler(deps)({
+      ...dmEvent,
+      content: "",
+      attachments: [
+        { name: "voice.oga", mimeType: "audio/ogg", size: 3, fetch: async () => audio },
+      ],
+    });
+    await settled(deps);
+    const prompt = deps.sendUserMessage.mock.calls[0]?.[0]?.prompt as string;
+    expect(prompt).toContain("[Audio transcrito]: palabras habladas");
   });
 
   it("starts a routine on a voice message that says one of its words", async () => {

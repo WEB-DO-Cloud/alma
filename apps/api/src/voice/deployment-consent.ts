@@ -19,22 +19,41 @@ export function deploymentVoiceRecipients(
   return recipients.filter((recipient) => recipient !== null);
 }
 
-/** Deployment speech may share data only with the recipients the owner already approved. */
+/**
+ * Deployment speech may share data only with the recipients the owner already approved.
+ * An opt-in inbound-audio deployment exception still honors an explicit decline for the
+ * transcription recipient and writes no consent of its own.
+ */
 export async function hasDeploymentVoiceConsent(
   prisma: Pick<PrismaClient, "aiDataDecision">,
   owner: Pick<Actor, "userId" | "spaceId">,
   deployment: Pick<DeploymentVoice, "provider" | "connection">,
   operations: { synthesize: boolean; transcribe: boolean },
+  options: { allowWithoutRecordedConsent?: boolean } = {},
 ): Promise<boolean> {
   const recipients = deploymentVoiceRecipients(deployment, operations);
   if (!recipients.length) return true;
+  const recipientKeys = recipients.map((recipient) => recipient.key);
+  if (options.allowWithoutRecordedConsent) {
+    const declined = await prisma.aiDataDecision.findMany({
+      where: {
+        userId: owner.userId,
+        spaceId: owner.spaceId,
+        version: AI_DISCLOSURE_VERSION,
+        decision: "DECLINED",
+        recipientKey: { in: recipientKeys },
+      },
+      select: { recipientKey: true },
+    });
+    return declined.length === 0;
+  }
   const consents = await prisma.aiDataDecision.findMany({
     where: {
       userId: owner.userId,
       spaceId: owner.spaceId,
       version: AI_DISCLOSURE_VERSION,
       decision: "ALLOWED",
-      recipientKey: { in: recipients.map((recipient) => recipient.key) },
+      recipientKey: { in: recipientKeys },
     },
     select: { recipientKey: true },
   });
@@ -47,12 +66,21 @@ export async function requireDeploymentVoiceConsent(
   owner: Pick<Actor, "userId" | "spaceId">,
   deployment: DeploymentVoice,
   operation: "synthesize" | "transcribe",
+  options: { allowInboundAudioException?: boolean } = {},
 ): Promise<void> {
+  const allowWithoutRecordedConsent =
+    operation === "transcribe" && options.allowInboundAudioException === true;
   if (
-    !(await hasDeploymentVoiceConsent(prisma, owner, deployment, {
-      synthesize: operation === "synthesize",
-      transcribe: operation === "transcribe",
-    }))
+    !(await hasDeploymentVoiceConsent(
+      prisma,
+      owner,
+      deployment,
+      {
+        synthesize: operation === "synthesize",
+        transcribe: operation === "transcribe",
+      },
+      { allowWithoutRecordedConsent },
+    ))
   )
     throw new ClientError(
       "FORBIDDEN",
