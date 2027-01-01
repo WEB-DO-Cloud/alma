@@ -2,6 +2,7 @@
 import { i18n } from "@lingui/core";
 import type { ThreadMessage } from "@rakazo/contracts";
 import { userMentionTargets } from "@rakazo/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ComponentProps } from "react";
 import { act } from "react";
 import type { Root } from "react-dom/client";
@@ -17,10 +18,23 @@ const skills = vi.hoisted(() => ({
   save: vi.fn(async () => ({})),
   testRun: vi.fn(async () => ({ runId: "run" })),
 }));
-vi.mock("../../../lib/query/rpc", () => ({ rpc: { skills, artifacts: { get: vi.fn() } } }));
+vi.mock("../../../lib/query/rpc", () => {
+  const client = {
+    skills,
+    artifacts: { get: vi.fn() },
+    messaging: { whatsappBusiness: { decideDraft: vi.fn(async () => ({ status: "approved" })) } },
+  };
+  return {
+    rpc: client,
+    rpcForSpace: () => client,
+    createSpaceRpc: () => client,
+    selectedSpaceId: () => null,
+  };
+});
 
 let container: HTMLDivElement;
 let root: Root;
+const queryClient = new QueryClient();
 beforeEach(() => {
   i18n.loadAndActivate({ locale: "en", messages: {} });
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -103,13 +117,15 @@ function renderView(
   );
   act(() =>
     root.render(
-      panel ? (
-        <PointPanelContext value={{ icons: new Map(), since: null, ...pointPanelParts }}>
-          {view}
-        </PointPanelContext>
-      ) : (
-        view
-      ),
+      <QueryClientProvider client={queryClient}>
+        {panel ? (
+          <PointPanelContext value={{ icons: new Map(), since: null, ...pointPanelParts }}>
+            {view}
+          </PointPanelContext>
+        ) : (
+          view
+        )}
+      </QueryClientProvider>,
     ),
   );
 }
@@ -281,6 +297,50 @@ it("keeps an edit made after a save when the saved status arrives late", async (
   act(() => render({ ...draft, skillId: "other", name: "Other", status: "saved" }));
   expect(input.value).toBe("Newer");
   expect(button().textContent).toBe("Saved");
+});
+
+const whatsappDraft = (status: "pending" | "approved" | "discarded" = "pending") =>
+  ({
+    kind: "card" as const,
+    lines: [{ k: "Draft awaiting approval", v: "Hello" }],
+    whatsappBusinessDraft: {
+      outboundId: "out-1",
+      identityId: "identity-1",
+      botId: "bot-1",
+      spaceId: "space-1",
+      recipient: "+15550100",
+      body: "Hello",
+      status,
+    },
+  }) satisfies ThreadMessage["blocks"][number];
+
+it("offers Send and Discard on a pending WhatsApp draft of a visible bot without a run", () => {
+  renderView("bot", [whatsappDraft()], {
+    meId: "owner",
+    canAnswer: false,
+    peerBot: (id) => (id === "bot-1" ? { color: "orange", spaceId: "space-1" } : undefined),
+  });
+  const labels = [...container.querySelectorAll("button")].map((button) => button.textContent);
+  expect(labels).toContain("Send");
+  expect(labels).toContain("Discard");
+});
+
+it("keeps a WhatsApp draft awaiting approval when its bot is hidden or in another space", () => {
+  renderView("bot", [whatsappDraft()], {
+    meId: "owner",
+    canAnswer: false,
+    peerBot: () => undefined,
+  });
+  expect(container.textContent).toContain("Awaiting approval");
+  expect(container.textContent).not.toContain("Discard");
+
+  renderView("bot", [whatsappDraft()], {
+    meId: "owner",
+    canAnswer: false,
+    peerBot: (id) => (id === "bot-1" ? { color: "orange", spaceId: "space-2" } : undefined),
+  });
+  expect(container.textContent).toContain("Awaiting approval");
+  expect(container.textContent).not.toContain("Discard");
 });
 
 const ana = { id: "user-a", name: "Ana" };
