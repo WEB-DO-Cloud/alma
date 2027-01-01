@@ -6,7 +6,11 @@ import {
   teamChatEngageJobKey,
 } from "@rakazo/adapter-kit";
 import type { AutomatedSenderPolicies } from "@rakazo/contracts";
-import { ATTACHMENT_MAX_COUNT, AutomatedSenderPoliciesSchema } from "@rakazo/contracts";
+import {
+  ATTACHMENT_MAX_COUNT,
+  AutomatedSenderPoliciesSchema,
+  isAttachmentAudioMimeType,
+} from "@rakazo/contracts";
 import {
   messageBlockForArtifact,
   promptTextForAttachments,
@@ -62,6 +66,8 @@ export interface TeamChatDeps {
   /** Whether a connected workspace still has the bot installed; unknown ids count as gone. */
   isInstallationActive?: (installationId: string) => Promise<boolean>;
   ambientDebounceMs?: number;
+  /** ALMA_INBOUND_AUDIO_TRANSCRIPTION: label transcripts and note untranscribed audio. */
+  inboundAudioTranscription?: boolean;
 }
 
 type Conversation = {
@@ -115,17 +121,24 @@ function voiceTranscriptsOf(message: WithVoiceTranscripts): VoiceTranscripts {
 }
 
 /** What a message said, for the bot to read: its voice notes' words too, when it had any. */
-function said(message: WithVoiceTranscripts & { content: string }): string {
+function said(message: WithVoiceTranscripts & { content: string }, inboundAudio = false): string {
   const transcripts = voiceTranscriptsOf(message);
   return transcripts.length
-    ? promptTextForAttachments(message.content, transcripts)
+    ? promptTextForAttachments(message.content, transcripts, { inboundAudio })
     : message.content;
 }
 
 /** The voice note words kept for a message, from the files it was mirrored with. */
-export function voiceTranscriptsFor(files: TranscriptFiles): VoiceTranscripts {
+export function voiceTranscriptsFor(
+  files: TranscriptFiles,
+  options: { includeUntranscribed?: boolean } = {},
+): VoiceTranscripts {
   return files.artifacts.flatMap(({ id, name, mimeType, size, transcript }) =>
-    transcript ? [{ artifactId: id, name, mimeType, size, transcript }] : [],
+    transcript
+      ? [{ artifactId: id, name, mimeType, size, transcript }]
+      : options.includeUntranscribed && isAttachmentAudioMimeType(mimeType)
+        ? [{ artifactId: id, name, mimeType, size, transcript: "" }]
+        : [],
   );
 }
 
@@ -269,7 +282,9 @@ export class TeamChat {
     const text =
       [message.content.trim(), ...stored.unavailable].filter(Boolean).join("\n") ||
       (stored.artifacts.length ? "" : "[file (unavailable)]");
-    const prompt = promptTextForAttachments(text, stored.artifacts);
+    const prompt = promptTextForAttachments(text, stored.artifacts, {
+      inboundAudio: this.deps.inboundAudioTranscription === true,
+    });
     options.lease?.signal.throwIfAborted();
     const visible = await this.deps.events.sendUserMessage({
       spaceId: conversation.spaceId,
@@ -291,7 +306,13 @@ export class TeamChat {
     if (visible.pruned) return;
     // Only the process that transcribed a voice note has its words; the thread copy keeps none,
     // so they are kept here for the run, the ambient decision and routines that read it later.
-    const transcripts = voiceTranscriptsFor(stored);
+    const transcripts = voiceTranscriptsFor(stored, {
+      includeUntranscribed:
+        this.deps.inboundAudioTranscription === true &&
+        message.engagementReason !== "thread_history" &&
+        (options.recordVoiceTranscripts === true ||
+          stored.artifacts.some((artifact) => isAttachmentAudioMimeType(artifact.mimeType))),
+    });
     const record = options.recordVoiceTranscripts || transcripts.length > 0;
     await updateUnderLease(
       this.deps.prisma,
@@ -679,7 +700,7 @@ export class TeamChat {
               eventId: message.providerEventId,
               senderId: message.senderId,
               senderName: message.senderName,
-              content: said(message),
+              content: said(message, this.deps.inboundAudioTranscription === true),
             })),
           })
         : { act: false, reason: "Ambient engagement judge is unavailable." };
@@ -705,7 +726,9 @@ export class TeamChat {
     // Voice note words stay out of the saved batch and reason; the live run gets the
     // spoken prompt in memory, and recovery rebuilds it from `batchContext.messageIds` + encrypted
     // `voiceTranscripts`. A configured sender's reason never quotes message words.
-    const heard = judged.some((message) => voiceTranscriptsOf(message).length > 0);
+    const heard = judged.some((message) =>
+      voiceTranscriptsOf(message).some((entry) => entry.transcript.length > 0),
+    );
     const plainReason = heard && !actionable ? undefined : decision.reason;
     const promoted = await this.deps.prisma.$transaction(async (tx) => {
       const claimed = await tx.externalMessage.updateMany({
@@ -813,7 +836,12 @@ export class TeamChat {
     batch: { prompt: string; messageIds: string[] } | undefined,
   ): Promise<string> {
     const conversation = message.externalConversation;
-    if (!batch) return teamChatPrompt(conversation.provider, message.senderName, said(message));
+    if (!batch)
+      return teamChatPrompt(
+        conversation.provider,
+        message.senderName,
+        said(message, this.deps.inboundAudioTranscription === true),
+      );
     if (batch.messageIds.length === 0) return batch.prompt;
     const rows = await this.deps.prisma.externalMessage.findMany({
       where: { id: { in: batch.messageIds } },
@@ -843,7 +871,7 @@ export class TeamChat {
       messages: ordered.map((row) => ({
         senderId: row.senderId,
         senderName: row.senderName,
-        content: said(row),
+        content: said(row, this.deps.inboundAudioTranscription === true),
       })),
     });
   }

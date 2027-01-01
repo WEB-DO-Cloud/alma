@@ -49,6 +49,8 @@ export interface MessagingInboundDeps {
   openSignup: boolean;
   acknowledge?: MessagingReceipts["acknowledge"];
   storeAttachment?: InboundAttachmentStore;
+  /** ALMA_INBOUND_AUDIO_TRANSCRIPTION: label transcripts and note untranscribed inbound audio. */
+  inboundAudioTranscription?: boolean;
   /**
    * Transcribes inbound audio with the bot owner's voice provider. On null or
    * a throw only the file reference is delivered. `signal` aborts when the

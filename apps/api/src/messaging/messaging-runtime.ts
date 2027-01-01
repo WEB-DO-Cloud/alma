@@ -147,6 +147,7 @@ export async function startMessagingRuntime({
     openSignup: env.messagingOpenSignup,
     acknowledge: receipts.acknowledge,
     storeAttachment: stores.direct,
+    inboundAudioTranscription: env.inboundAudioTranscription,
     transcribe: ({ spaceId, userId, audio, mimeType, signal }) =>
       transcribeInboundVoice(
         {
@@ -155,6 +156,7 @@ export async function startMessagingRuntime({
           env: {
             mcpAllowPrivateEndpoint: env.mcpAllowPrivateEndpoint,
             deploymentVoice: env.deploymentVoice,
+            inboundAudioTranscription: env.inboundAudioTranscription,
           },
         },
         { spaceId, userId },
@@ -182,6 +184,7 @@ export async function startMessagingRuntime({
         jobs,
         fetchThreadHistory: createMessagingTeamChatHistory(messaging),
         storeAttachment: stores.teamChat,
+        inboundAudioTranscription: env.inboundAudioTranscription,
         transcribe: inboundDeps.transcribe,
         readAttachmentBytes: async ({ spaceId, userId, botId, artifactId, signal }) => {
           const row = await prisma.artifact.findFirst({

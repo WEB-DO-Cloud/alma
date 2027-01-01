@@ -115,6 +115,7 @@ function setup(
     /** null leaves the judge out, as when no model is configured for it. */
     judge?: ((input: TeamChatEngagementInput) => Promise<TeamChatEngagementDecision>) | null;
     isInstallationActive?: (installationId: string) => Promise<boolean>;
+    inboundAudioTranscription?: boolean;
   } = {},
 ) {
   const conversation = {
@@ -316,6 +317,7 @@ function setup(
     judge: options.judge === null ? undefined : { decide },
     isInstallationActive: options.isInstallationActive,
     ambientDebounceMs: DEBOUNCE_MS,
+    inboundAudioTranscription: options.inboundAudioTranscription,
   });
 
   let recorded = 0;
@@ -701,6 +703,30 @@ describe("TeamChat.mirrorTranscript", () => {
     expect(JSON.stringify(chat.transcripts()[0]?.blocks)).not.toContain("Ship it Friday");
     expect(chat.runSends()).toEqual([
       expect.objectContaining({ prompt: teamChatPrompt("slack", "Ada", said) }),
+    ]);
+  });
+
+  it("labels a stored voice note transcript when the inbound opt-in is on", async () => {
+    const chat = setup({ inboundAudioTranscription: true });
+    const note = { name: "voice.ogg", mimeType: "audio/ogg", size: 9, transcript: "Ship Friday" };
+    const message = chat.record({
+      content: "",
+      voiceTranscripts: [{ artifactId: "file-1", ...note }],
+    });
+    const voice = { id: "file-1", name: "voice.ogg", mimeType: "audio/ogg", size: 9 };
+    await chat.teamChat.mirrorTranscript(chat.view(message.id), {
+      artifacts: [{ ...voice, transcript: "Ship Friday" }],
+      unavailable: [],
+    });
+    await chat.teamChat.startAgentRun(message.id, ["received"]);
+
+    const content = promptTextForAttachments("", [note], { inboundAudio: true });
+    expect(content).toContain("[Audio transcrito]: Ship Friday");
+    expect(chat.runSends()).toEqual([
+      expect.objectContaining({ prompt: teamChatPrompt("slack", "Ada", content) }),
+    ]);
+    expect(chat.transcripts()[0]?.blocks).toEqual([
+      expect.objectContaining({ kind: "file", artifactId: "file-1" }),
     ]);
   });
 

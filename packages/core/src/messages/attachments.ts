@@ -12,6 +12,7 @@ import {
   ATTACHMENT_PLAIN_TEXT_EXTENSIONS,
   attachmentSizeLabel,
   isAllowedAttachmentMimeType,
+  isAttachmentAudioMimeType,
   isAttachmentImageMimeType,
   isModelImageBlock,
 } from "@rakazo/contracts";
@@ -21,7 +22,17 @@ import { searchKey } from "../primitives/search.js";
 import { DAY_MS } from "../primitives/time.js";
 import { sliceWellFormed } from "../primitives/utf8.js";
 import { isApprovalAskBlock, isSecretAskBlock } from "../runs/action-approval.js";
-import { skippedImageMarker } from "./attachments.prompt.js";
+import {
+  INBOUND_AUDIO_TRANSCRIPT_PREFIX,
+  INBOUND_AUDIO_UNTRANSCRIBED_NOTE,
+  skippedImageMarker,
+} from "./attachments.prompt.js";
+
+export {
+  INBOUND_AUDIO_TRANSCRIPT_PREFIX,
+  INBOUND_AUDIO_UNTRANSCRIBED_NOTE,
+} from "./attachments.prompt.js";
+
 import { pointSourceNote } from "./point-sources.prompt.js";
 import { productTextLines } from "./product-text.js";
 
@@ -169,12 +180,18 @@ export function promptTextForAttachments(
     /** Normalized words transcribed from an inbound audio attachment. */
     transcript?: string;
   }>,
+  options?: { inboundAudio?: boolean },
 ): string {
   const caption = text?.trim() ?? "";
   const notes = artifacts
     .filter((artifact) => !isAttachmentImageMimeType(artifact.mimeType))
     .map((artifact) => {
       const note = `User attached file ${JSON.stringify(artifact.name)} (${artifact.mimeType}, ${artifact.size} bytes).`;
+      if (options?.inboundAudio && isAttachmentAudioMimeType(artifact.mimeType)) {
+        return artifact.transcript
+          ? `${note}\n${INBOUND_AUDIO_TRANSCRIPT_PREFIX} ${artifact.transcript}`
+          : `${note}\n${INBOUND_AUDIO_UNTRANSCRIBED_NOTE}`;
+      }
       return artifact.transcript
         ? `${note}\n[voice note transcript: ${artifact.transcript}]`
         : note;

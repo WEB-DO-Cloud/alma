@@ -11,9 +11,12 @@ import { requireDeploymentVoiceConsent } from "./deployment-consent.js";
 
 type SpeechRequest =
   | { operation: "synthesize"; text: string; signal?: AbortSignal }
-  | { operation: "transcribe" };
+  | { operation: "transcribe"; inboundAudio?: boolean };
 
 export const TRANSCRIBE: SpeechRequest = { operation: "transcribe" };
+
+/** Inbound channel audio may use deployment speech without recorded consent under the opt-in. */
+export const INBOUND_TRANSCRIBE: SpeechRequest = { operation: "transcribe", inboundAudio: true };
 
 /** The provider turned the request down, so it charged nothing for it. */
 export function speechRefused(error: unknown): boolean {
@@ -34,7 +37,12 @@ export async function withSpeechCost<T extends { usage?: VoiceUsage; providerReq
   const { operation } = request;
   const policy = target.deployment ? deps.env?.deploymentVoice : undefined;
   if (!policy) return work();
-  await requireDeploymentVoiceConsent(deps.prisma, actor, policy, operation);
+  await requireDeploymentVoiceConsent(deps.prisma, actor, policy, operation, {
+    allowInboundAudioException:
+      request.operation === "transcribe" &&
+      request.inboundAudio === true &&
+      deps.env?.inboundAudioTranscription === true,
+  });
   if (request.operation === "synthesize") request.signal?.throwIfAborted();
   const id = await admitSpeech(
     deps.prisma,

@@ -160,6 +160,8 @@ export interface RunRuntimeEnv extends PipedreamEnvironmentValues, DigitalOceanE
   experiments: string | undefined;
   /** Unknown chat senders auto-provision their own accounts when true. */
   messagingOpenSignup: boolean;
+  /** ALMA_INBOUND_AUDIO_TRANSCRIPTION: opt-in inbound audio transcription without consent. */
+  inboundAudioTranscription: boolean;
 }
 
 const INBOUND_EMAIL_DOMAIN_PATTERN =
@@ -227,6 +229,11 @@ export function runRuntimeEnvFromProcess(source: NodeJS.ProcessEnv): RunRuntimeE
     botEmailSmtpUrl: optionalEnv(source.BOT_EMAIL_SMTP_URL),
     experiments: optionalEnv(source.EXPERIMENTS),
     messagingOpenSignup: source.MESSAGING_OPEN_SIGNUP === "true",
+    inboundAudioTranscription: parseEnvFlag(
+      "ALMA_INBOUND_AUDIO_TRANSCRIPTION",
+      source.ALMA_INBOUND_AUDIO_TRANSCRIPTION,
+      false,
+    ),
   };
 }
 
@@ -404,6 +411,7 @@ export function createRunRuntime(
         events: deps.events,
         jobs: deps.jobs,
         isInstallationActive: isMessagingInstallationActive,
+        inboundAudioTranscription: env.inboundAudioTranscription,
         judge: new ModelTeamChatEngagementJudge({
           prisma: deps.prisma,
           runtime,
@@ -524,6 +532,7 @@ export function createRunRuntime(
     mediaGeneration: deps.mediaGeneration,
     phoneCalls: deps.phoneCalls,
     maxUploadSizeBytes: env.maxUploadSizeBytes,
+    inboundAudioTranscription: env.inboundAudioTranscription,
     lifecycleEmail,
     meetingWork,
     meetingCalendarSync:

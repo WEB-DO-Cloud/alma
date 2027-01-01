@@ -58,7 +58,7 @@ import {
   parseVoiceRequestBody,
 } from "../voice/http-audio-input.js";
 import { throwIfVoiceRateLimited, voiceHttpError } from "../voice/http-errors.js";
-import { TRANSCRIBE, withSpeechCost } from "../voice/operator-cost.js";
+import { INBOUND_TRANSCRIBE, TRANSCRIBE, withSpeechCost } from "../voice/operator-cost.js";
 import { includedBotVoice, loadBotVoiceId, synthesizeWithFallback } from "./bot-voice.js";
 import type { SpeechSummarizer } from "./speech-summary.js";
 import { voiceLinkOf } from "./voice-model-connection.js";
@@ -67,7 +67,12 @@ export interface VoiceDeps {
   prisma: PrismaClient;
   secrets: SecretStore;
   /** The instance flag (`MCP_ALLOW_PRIVATE_ENDPOINT`). */
-  env?: { mcpAllowPrivateEndpoint?: boolean; deploymentVoice?: DeploymentVoice };
+  env?: {
+    mcpAllowPrivateEndpoint?: boolean;
+    deploymentVoice?: DeploymentVoice;
+    /** ALMA_INBOUND_AUDIO_TRANSCRIPTION: allow deployment inbound transcription without consent. */
+    inboundAudioTranscription?: boolean;
+  };
   /** Set only when `VOICE_SUMMARY_MIN_CHARS` turns spoken summaries on. */
   speechSummary?: { summarize: SpeechSummarizer; minChars: number };
 }
@@ -847,16 +852,19 @@ export async function transcribeInboundVoice(
     const deployment = deps.env?.deploymentVoice;
     if (
       !deployment ||
-      !(await hasDeploymentVoiceConsent(deps.prisma, owner, deployment, {
-        synthesize: false,
-        transcribe: true,
-      }))
+      !(await hasDeploymentVoiceConsent(
+        deps.prisma,
+        owner,
+        deployment,
+        { synthesize: false, transcribe: true },
+        { allowWithoutRecordedConsent: deps.env?.inboundAudioTranscription === true },
+      ))
     )
       return null;
   }
   const provider = await voiceProviderFor(deps, loaded.cred.provider);
   if (!provider.transcribe) return null;
-  const { text } = await withSpeechCost(deps, owner, loaded, TRANSCRIBE, () =>
+  const { text } = await withSpeechCost(deps, owner, loaded, INBOUND_TRANSCRIBE, () =>
     withVoiceConnection(
       loaded.cred.provider,
       loaded.linked,
