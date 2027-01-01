@@ -705,7 +705,7 @@ export function whatsappBusinessSenderThreadId(identityId: string): string {
 
 async function whatsappBusinessSenderThread(
   prisma: MessagingInboundDeps["prisma"],
-  identity: { id: string; spaceId: string; userId: string },
+  identity: { id: string; spaceId: string; userId: string; botId: string },
 ): Promise<{ id: string }> {
   const id = whatsappBusinessSenderThreadId(identity.id);
   const existing = await prisma.thread.findUnique({
@@ -718,8 +718,25 @@ async function whatsappBusinessSenderThread(
     }
     return { id };
   }
+  // A thread needs exactly one owner. A member chat of the target bot, owned by this sender's
+  // messaging user, satisfies that, and replies are matched back to the sender through it.
+  const member = await prisma.thread.findUnique({
+    where: {
+      memberBotId_memberUserId: { memberBotId: identity.botId, memberUserId: identity.userId },
+    },
+    select: { id: true },
+  });
+  if (member) return { id: member.id };
   await prisma.thread
-    .create({ data: { id, spaceId: identity.spaceId, userId: identity.userId } })
+    .create({
+      data: {
+        id,
+        spaceId: identity.spaceId,
+        userId: identity.userId,
+        memberBotId: identity.botId,
+        memberUserId: identity.userId,
+      },
+    })
     .catch(async (error: unknown) => {
       const again = await prisma.thread.findUnique({ where: { id }, select: { id: true } });
       if (!again) throw error;
@@ -733,13 +750,14 @@ async function isWhatsAppBusinessSenderThread(
 ): Promise<boolean> {
   const thread = await tx.thread.findUnique({
     where: { id: target.threadId },
-    select: { spaceId: true, botId: true, memberBotId: true, groupId: true },
+    select: { spaceId: true, botId: true, memberBotId: true, memberUserId: true, groupId: true },
   });
   return (
     !!thread &&
     thread.spaceId === target.spaceId &&
     !thread.botId &&
-    !thread.memberBotId &&
+    !!thread.memberBotId &&
+    !!thread.memberUserId &&
     !thread.groupId
   );
 }
