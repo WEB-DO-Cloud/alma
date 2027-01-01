@@ -178,9 +178,15 @@ export const MessageView = memo(function MessageView({
   speakerName?: string;
   mentionTargets?: (text: string) => UserMentionTarget[];
   memberName?: (botId: string | undefined) => string | undefined;
-  peerBot: (
-    botId: string,
-  ) => { name?: string; color: string; status?: string; avatarSet?: BotAvatarSet } | undefined;
+  peerBot: (botId: string) =>
+    | {
+        name?: string;
+        color: string;
+        status?: string;
+        avatarSet?: BotAvatarSet;
+        spaceId?: string;
+      }
+    | undefined;
   replyParent?: ThreadMessage;
   onViewReplies?: (id: string) => void;
   onJumpToMessage?: (messageId: string) => void;
@@ -844,12 +850,18 @@ export const MessageView = memo(function MessageView({
           }
           if (block.kind === "card") {
             if (block.whatsappBusinessDraft) {
+              const draft = block.whatsappBusinessDraft;
+              const bot = peerBot(draft.botId);
+              const canDecideDraft =
+                draft.status === "pending" &&
+                bot !== undefined &&
+                (bot.spaceId === undefined || bot.spaceId === draft.spaceId);
               return (
                 <div key={i} className="relative w-fit min-w-0 max-w-full">
                   <WhatsAppBusinessDraftCard
                     messageId={message.id}
-                    draft={block.whatsappBusinessDraft}
-                    canAnswer={canAnswer}
+                    draft={draft}
+                    canAnswer={canAnswer || canDecideDraft}
                   />
                 </div>
               );

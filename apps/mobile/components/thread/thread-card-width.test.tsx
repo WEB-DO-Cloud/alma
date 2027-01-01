@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 import { Linking } from "react-native";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as Api from "../../lib/api/api";
-import type { MobileMessage } from "../../lib/api/mobile-types";
+import type { MobileBot, MobileMessage } from "../../lib/api/mobile-types";
 
 vi.mock("react-native", async () => {
   const { createElement, useImperativeHandle } = await import("react");
@@ -347,6 +347,66 @@ describe("thread cards", () => {
       ),
     );
   }
+
+  const whatsappDraft = (
+    status: "pending" | "approved" | "discarded" = "pending",
+  ): MessageBlock => ({
+    kind: "card",
+    lines: [{ k: "Draft awaiting approval", v: "Hello" }],
+    whatsappBusinessDraft: {
+      outboundId: "out-1",
+      identityId: "identity-1",
+      botId: "bot-1",
+      spaceId: "space-1",
+      recipient: "+15550100",
+      body: "Hello",
+      status,
+    },
+  });
+
+  it("offers Send and Discard on a pending WhatsApp draft for a visible bot in its space", () => {
+    i18n.load("en", {});
+    i18n.activate("en");
+    renderBlocks([whatsappDraft()], {
+      bots: [{ id: "bot-1", color: "orange", spaceId: "space-1" } as MobileBot],
+    });
+    const labels = [...container.querySelectorAll("button")].map((button) => button.textContent);
+    expect(labels).toContain("Send");
+    expect(labels).toContain("Discard");
+  });
+
+  it("keeps a WhatsApp draft awaiting approval when its bot is hidden or in another space", () => {
+    i18n.load("en", {});
+    i18n.activate("en");
+    renderBlocks([whatsappDraft()], { bots: [] });
+    expect(container.textContent).toContain("Awaiting approval");
+    expect(container.textContent).not.toContain("Discard");
+
+    renderBlocks([whatsappDraft()], {
+      bots: [{ id: "bot-1", color: "orange", spaceId: "space-2" } as MobileBot],
+    });
+    expect(container.textContent).toContain("Awaiting approval");
+    expect(container.textContent).not.toContain("Discard");
+  });
+
+  it("keeps WhatsApp draft actions off in a read-only chat", () => {
+    i18n.load("en", {});
+    i18n.activate("en");
+    act(() =>
+      root.render(
+        <ThreadReadOnlyContext.Provider value={true}>
+          <Bubble
+            botId="bot-1"
+            bots={[{ id: "bot-1", color: "orange", spaceId: "space-1" } as MobileBot]}
+            message={{ id: "message-1", role: "bot", blocks: [whatsappDraft()] }}
+            actionProps={{}}
+          />
+        </ThreadReadOnlyContext.Provider>,
+      ),
+    );
+    expect(container.textContent).toContain("Awaiting approval");
+    expect(container.textContent).not.toContain("Discard");
+  });
 
   it.each(["user", "bot"] as const)(
     "keeps %s image attachments outside the caption and file bubbles",

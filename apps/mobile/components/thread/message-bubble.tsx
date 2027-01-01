@@ -185,15 +185,22 @@ function MessageBubbleBody(props: ComponentProps<typeof MessageBubbleContent>) {
   const firstContent = pieces.findIndex(pieceShowsSender);
   const content = pieces.map((blocks, index) => {
     const first = blocks[0]!;
-    if (first.kind === "card" && first.whatsappBusinessDraft)
+    if (first.kind === "card" && first.whatsappBusinessDraft) {
+      const draft = first.whatsappBusinessDraft;
+      const bot = props.bots.find((candidate) => candidate.id === draft.botId);
+      const canDecideDraft =
+        draft.status === "pending" &&
+        bot !== undefined &&
+        (bot.spaceId === undefined || bot.spaceId === draft.spaceId);
       return (
         <WhatsAppBusinessDraftCard
-          key={"whatsapp-draft-" + index}
-          draft={first.whatsappBusinessDraft}
+          key={`whatsapp-draft-${index}`}
+          draft={draft}
           messageId={message.id}
-          canAnswer={props.canAnswer}
+          canAnswer={props.canAnswer || canDecideDraft}
         />
       );
+    }
     if (first.kind === "page")
       return <PageCard key={`page-${index}`} block={first} messageId={message.id} />;
     if (first.kind === "feedback_receipt")
