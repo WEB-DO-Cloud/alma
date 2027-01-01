@@ -158,6 +158,20 @@ export const MessageBlock = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("card"),
     lines: z.array(z.object({ k: z.string(), v: z.string() })),
+    /** A WhatsApp Business reply that is sent only after someone approves it here. */
+    whatsappBusinessDraft: z
+      .object({
+        outboundId: z.string(),
+        identityId: z.string().nullable(),
+        botId: z.string(),
+        spaceId: z.string(),
+        recipient: z.string(),
+        incoming: z.string().optional(),
+        body: z.string(),
+        attachment: z.string().optional(),
+        status: z.enum(["pending", "approved", "discarded"]),
+      })
+      .optional(),
   }),
   z.object({
     kind: z.literal("ask"),

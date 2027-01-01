@@ -58,6 +58,7 @@ import {
 } from "../cards/SettledApprovalRow";
 import { ToolQuestionCard } from "../cards/ToolQuestionCard";
 import { TrialUpgradeCard } from "../cards/TrialUpgradeCard";
+import { WhatsAppBusinessDraftCard } from "../cards/WhatsAppBusinessDraftCard";
 import { AttachmentFile } from "../media/attachment-file";
 import { AudioAttachment } from "../media/audio-attachment";
 import { ImageAttachmentDeck } from "../media/image-attachment-deck";
@@ -144,6 +145,7 @@ function MessageBubbleWithMentions({
 function isOwnCardBlock(block: MessageBlock): boolean {
   return (
     isSpecialMessageBlock(block) ||
+    (block.kind === "card" && Boolean(block.whatsappBusinessDraft)) ||
     block.kind === "page" ||
     block.kind === "products" ||
     block.kind === "app" ||
@@ -183,6 +185,15 @@ function MessageBubbleBody(props: ComponentProps<typeof MessageBubbleContent>) {
   const firstContent = pieces.findIndex(pieceShowsSender);
   const content = pieces.map((blocks, index) => {
     const first = blocks[0]!;
+    if (first.kind === "card" && first.whatsappBusinessDraft)
+      return (
+        <WhatsAppBusinessDraftCard
+          key={"whatsapp-draft-" + index}
+          draft={first.whatsappBusinessDraft}
+          messageId={message.id}
+          canAnswer={props.canAnswer}
+        />
+      );
     if (first.kind === "page")
       return <PageCard key={`page-${index}`} block={first} messageId={message.id} />;
     if (first.kind === "feedback_receipt")

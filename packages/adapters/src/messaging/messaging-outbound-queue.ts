@@ -7,6 +7,7 @@ import type {
   MessagingSurface,
 } from "@rakazo/adapter-kit";
 import { messagingSendJob, messagingSendJobKey, RetryJobLaterError } from "@rakazo/adapter-kit";
+import type { Actor } from "@rakazo/contracts";
 import type { DatabaseOutage, Prisma, PrismaClient, ThreadEvents } from "@rakazo/db";
 import {
   accountDeactivated,
@@ -18,6 +19,7 @@ import {
   messagingOutboundLock,
   runAsSystem,
   spacePaused,
+  THREAD_LOCK_TRANSACTION_OPTIONS,
 } from "@rakazo/db";
 import { getLogger } from "@rakazo/logging";
 import { isLinkedChat } from "../threads/linked-chat-thread.js";
@@ -30,6 +32,14 @@ import {
   pruneStaleDeliveryReceipts,
 } from "./messaging-delivery-status.js";
 import { attachmentLoader, fileArtifactId } from "./outbound-files.js";
+import type { BusinessDraftDecision, DraftNotification } from "./whatsapp-business-drafts.js";
+import {
+  BUSINESS_DRAFT_APPROVED,
+  decideBusinessDraft,
+  publishBusinessDraft,
+  republishBusinessDraft,
+  requiresBusinessDraft,
+} from "./whatsapp-business-drafts.js";
 import { linkedOutboundThread } from "./whatsapp-linked-installations.js";
 /**
  * Margin under vendor consecutive-outbound caps (sendblue enforces one hard):
@@ -203,8 +213,44 @@ export class MessagingOutboundQueue {
       where: laneWhere(lane),
     });
     const base = Math.max(now.getTime(), (latest._max.createdAt?.getTime() ?? 0) + 1);
+    const drafts: boolean[] = [];
+    for (const row of rows) {
+      // Only an authenticated approval can release a draft; a new row never starts approved.
+      const needsDraft = await requiresBusinessDraft(tx, row);
+      drafts.push(needsDraft);
+    }
+    const hasDrafts = drafts.some(Boolean);
+    const data = rows.map((row, index) => ({
+      ...row,
+      ...(drafts[index] ? { status: "draft", deliveryErrorCode: null } : {}),
+      createdAt: new Date(base + index),
+    }));
+    if (hasDrafts) {
+      const created = await tx.messagingOutbound.createManyAndReturn({
+        data,
+        skipDuplicates: true,
+        select: { id: true, idempotencyKey: true },
+      });
+      const draftKeys = new Set(
+        rows.filter((_, index) => drafts[index]).map((row) => row.idempotencyKey),
+      );
+      const backupAt = new Date(Date.now() + MESSAGING_SEND_BACKUP_MS);
+      for (const item of created) {
+        if (draftKeys.has(item.idempotencyKey)) {
+          const notification = await publishBusinessDraft(tx, item.id);
+          if (notification)
+            this.draftNotifications.set(laneKey(lane), [
+              ...(this.draftNotifications.get(laneKey(lane)) ?? []),
+              notification,
+            ]);
+        } else {
+          await this.deps.jobs.enqueueIn(tx, messagingSendJob(item.id, backupAt));
+        }
+      }
+      return created.map(({ id }) => id);
+    }
     const created = await tx.messagingOutbound.createManyAndReturn({
-      data: rows.map((row, index) => ({ ...row, createdAt: new Date(base + index) })),
+      data,
       skipDuplicates: true,
       select: { id: true },
     });
@@ -213,6 +259,42 @@ export class MessagingOutboundQueue {
       await this.deps.jobs.enqueueIn(tx, messagingSendJob(id, backupAt));
     }
     return created.map(({ id }) => id);
+  }
+
+  private readonly draftNotifications = new Map<string, DraftNotification[]>();
+
+  private async flushDraftNotifications(lane: OutboundLane): Promise<void> {
+    const key = laneKey(lane);
+    const notifications = this.draftNotifications.get(key);
+    if (!notifications?.length) return;
+    this.draftNotifications.delete(key);
+    for (const notification of notifications) {
+      await this.deps.events
+        .notify(notification.threadId, notification.seq)
+        .catch((error) => this.reportFailure("WhatsApp draft notification error", error));
+    }
+  }
+
+  /** A person's decision on a WhatsApp Business draft shown in a bot's chat. */
+  async decideWhatsAppBusinessDraft(
+    actor: Pick<Actor, "spaceId" | "userId">,
+    input: BusinessDraftDecision,
+  ): Promise<{ status: "approved" | "discarded" }> {
+    const result = await decideBusinessDraft(
+      {
+        ...this.deps,
+        lockLane,
+        enqueue: (tx, id) =>
+          this.deps.jobs.enqueueIn(
+            tx,
+            messagingSendJob(id, new Date(Date.now() + MESSAGING_SEND_BACKUP_MS)),
+          ),
+      },
+      actor,
+      input,
+    );
+    if (result.lane) await this.send([result.lane]);
+    return { status: result.status };
   }
 
   /** Records rows in a transaction of their own and sends them. */
@@ -236,6 +318,7 @@ export class MessagingOutboundQueue {
     await Promise.all(
       [...unique.values()].map((lane) =>
         runAsSystem("send recorded chat messages", async () => {
+          await this.flushDraftNotifications(lane);
           // A paused Space's messages wait; their backup jobs send them once it resumes.
           if (!(await this.lanePaused(lane))) await this.drainLane(lane);
         }).then(
@@ -315,6 +398,36 @@ export class MessagingOutboundQueue {
    * them went out.
    */
   async sweepStalled(now = new Date()): Promise<void> {
+    await runAsSystem("turn held WhatsApp Business replies into drafts", async () => {
+      const held = await this.deps.prisma.messagingOutbound.findMany({
+        where: { status: "failed", deliveryErrorCode: "DRAFT_ONLY_HOLD" },
+        select: LANE_ROW,
+        take: SWEEP_BATCH,
+      });
+      for (const row of held) {
+        const lane = laneOf(row);
+        if (!lane) continue;
+        try {
+          const notification = await this.deps.prisma.$transaction(async (tx) => {
+            await lockLane(tx, lane);
+            const changed = await tx.messagingOutbound.updateMany({
+              where: { id: row.id, status: "failed", deliveryErrorCode: "DRAFT_ONLY_HOLD" },
+              data: {
+                status: "draft",
+                deliveryErrorCode: null,
+                claimedAt: null,
+                providerHandle: null,
+              },
+            });
+            if (changed.count !== 1) return null;
+            return republishBusinessDraft(tx, row.id);
+          }, THREAD_LOCK_TRANSACTION_OPTIONS);
+          if (notification) await this.deps.events.notify(notification.threadId, notification.seq);
+        } catch (error) {
+          this.reportFailure("WhatsApp held reply recovery error", error);
+        }
+      }
+    });
     const before = new Date(now.getTime() - STALLED_OUTBOUND_MS);
     const cursor = this.sweepCursor;
     const stalled = await this.deps.prisma.messagingOutbound.findMany({
@@ -364,6 +477,10 @@ export class MessagingOutboundQueue {
   ): Promise<void> {
     for (;;) {
       const claim = await this.claimHead(lane, job?.rowId);
+      if (claim.kind === "drafted") {
+        await this.flushDraftNotifications(lane);
+        continue;
+      }
       if (claim.kind === "empty") return;
       if (claim.kind === "blocked") {
         // Someone else owns the head; check back once they had their time.
@@ -462,6 +579,7 @@ export class MessagingOutboundQueue {
     ownRowId: string | undefined,
   ): Promise<
     | { kind: "empty" }
+    | { kind: "drafted" }
     | { kind: "blocked"; retryAt: Date }
     | { kind: "claimed"; row: LaneRow; claimedAt: Date }
   > {
@@ -496,6 +614,27 @@ export class MessagingOutboundQueue {
         select: LANE_ROW,
       });
       if (!head) return { kind: "empty" as const };
+      if (WAITING.includes(head.status) && (await requiresBusinessDraft(tx, head))) {
+        const current = await tx.messagingOutbound.findUnique({
+          where: { id: head.id },
+          select: { deliveryErrorCode: true },
+        });
+        if (current?.deliveryErrorCode !== BUSINESS_DRAFT_APPROVED) {
+          const held = await tx.messagingOutbound.updateMany({
+            where: { id: head.id, status: { in: WAITING } },
+            data: { status: "draft", claimedAt: null },
+          });
+          if (held.count === 1) {
+            const notification = await publishBusinessDraft(tx, head.id);
+            if (notification)
+              this.draftNotifications.set(laneKey(lane), [
+                ...(this.draftNotifications.get(laneKey(lane)) ?? []),
+                notification,
+              ]);
+          }
+          return { kind: "drafted" as const };
+        }
+      }
       const mine = head.id === ownRowId;
       if (head.status !== "pending" && !mine)
         return { kind: "blocked" as const, retryAt: new Date(now + MESSAGING_SEND_BACKUP_MS) };

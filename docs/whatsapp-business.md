@@ -57,6 +57,11 @@ reply on an approval card; nothing is sent until the owner presses Send.
 An approved send still goes out when draft-only is on. WhatsApp Cloud API
 accounts can use the same approval card to reply in the current chat.
 
+When a WhatsApp Business installation has `draftOnly` enabled, every route on
+that installation, including the default bot and future routes, stores replies
+as drafts. Each draft appears in the corresponding bot's chat, where a person
+can edit and send it or discard it. The transport refuses unapproved replies.
+
 The deployment operator enables the broker with
 `ALMA_WHATSAPP_LINKED_ENABLED=true` plus the broker URL, tokens and authorization
 reference. It does **not** require `PRIVACY_GATEWAY_REQUIRED=true`. When a
