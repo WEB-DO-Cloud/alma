@@ -13,7 +13,7 @@ import {
   whatsappMessaging,
   whatsappOutbound,
 } from "../providers/messaging/whatsapp/whatsapp-messaging.js";
-import { ChatSdkMessagingSurface } from "./chat-sdk-surface.js";
+import { ChatSdkMessagingSurface, MessagingSendError } from "./chat-sdk-surface.js";
 import type { MessagingMountContext } from "./messaging-platform-descriptor.js";
 import type {
   LoadedWhatsAppBusiness,
@@ -24,6 +24,7 @@ import { WHATSAPP_BUSINESS_PROVIDER } from "./whatsapp-business-installations.js
 import {
   extractRecipientPhoneFromWhatsAppThread,
   isTrivialWhatsAppMessage,
+  normalizeWhatsAppPhone,
   parseWhatsAppReactions,
 } from "./whatsapp-business-routing.js";
 
@@ -133,6 +134,56 @@ export class WhatsAppBusinessMessagingSurface implements MessagingSurface {
     request: MessagingSendRequest,
     context: AdapterContext,
   ): Promise<MessagingSendResult> {
+    return this.sendBusinessThread(request, context, false);
+  }
+
+  /** The send_whatsapp tool calls this only after a person approves its draft. */
+  async sendApprovedWhatsApp(
+    request: {
+      provider: string;
+      address: string;
+      body: string;
+      idempotencyKey: string;
+      threadId?: string;
+    },
+    context: AdapterContext,
+  ): Promise<MessagingSendResult> {
+    if (request.provider !== WHATSAPP_BUSINESS_PROVIDER) {
+      if (this.fallback?.sendApprovedWhatsApp)
+        return this.fallback.sendApprovedWhatsApp(request, context);
+      const threadId =
+        request.threadId ??
+        (await this.fallback?.openDirectThread(request.provider, request.address, context));
+      if (!threadId || !this.fallback) throw new Error("WhatsApp is not available");
+      return this.fallback.sendToThread(
+        { threadId, body: request.body, idempotencyKey: request.idempotencyKey },
+        context,
+      );
+    }
+    const threadId =
+      request.threadId ?? (await this.openDirectThread(request.provider, request.address, context));
+    const thread = parseScopedThread(threadId);
+    const address = parseScopedAddress(request.address);
+    if (
+      !thread ||
+      !address ||
+      thread.installationId !== address.installationId ||
+      extractRecipientPhoneFromWhatsAppThread(thread.rawThreadId) !==
+        normalizeWhatsAppPhone(address.rawAddress)
+    )
+      throw new Error("WhatsApp Business reply refused");
+    return this.sendBusinessThread(
+      { threadId, body: request.body, idempotencyKey: request.idempotencyKey },
+      context,
+      true,
+    );
+  }
+
+  private async sendBusinessThread(
+    request: MessagingSendRequest,
+    context: AdapterContext,
+    approved: boolean,
+  ): Promise<MessagingSendResult> {
     const scoped = parseScopedThread(request.threadId);
     if (!scoped) {
       if (!this.fallback) throw new Error("Messaging provider unavailable");
@@ -142,6 +193,15 @@ export class WhatsAppBusinessMessagingSurface implements MessagingSurface {
     const recipient = extractRecipientPhoneFromWhatsAppThread(scoped.rawThreadId);
     if (!loaded || !(await this.canSend(loaded, context.spaceId, recipient))) {
       throw new Error("WhatsApp Business connection is not available");
+    }
+    if (
+      !approved &&
+      !(await this.store.allowsTransportSend(scoped.installationId, request, context, recipient))
+    ) {
+      throw new MessagingSendError(
+        new Error("WhatsApp Business reply requires approval in the bot's chat"),
+        { permanent: true, retryAfterMs: null },
+      );
     }
     const entry = await this.mount(loaded);
     const result = await entry.surface.sendToThread(

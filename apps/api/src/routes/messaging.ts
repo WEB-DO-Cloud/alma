@@ -648,6 +648,13 @@ export function messagingRoutes(ctx: RouterContext) {
           if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
           return deps.whatsappBusiness.save(context.actor, input);
         }),
+        decideDraft: authed.messaging.whatsappBusiness.decideDraft.handler(
+          async ({ context, input }) => {
+            if (!deps.messagingDelivery) throw new ORPCError("BAD_REQUEST");
+            if (context.spacePaused) throw new ORPCError("FORBIDDEN");
+            return deps.messagingDelivery.decideWhatsAppBusinessDraft(context.actor, input);
+          },
+        ),
         remove: authed.messaging.whatsappBusiness.remove.handler(async ({ context, input }) => {
           if (!deps.whatsappBusiness) throw new ORPCError("BAD_REQUEST");
           await deps.whatsappBusiness.remove(context.actor, input.id);

@@ -596,6 +596,9 @@ function createPrisma(world: World, jobs: ReturnType<typeof createJobs>) {
     $queryRaw: vi.fn(async (strings: TemplateStringsArray, ...values: unknown[]) => {
       const sql = strings.join("?");
       if (sql.includes("pg_advisory_xact_lock")) return [];
+      if (sql.includes("current_setting('app.rls_bypass'"))
+        return [{ bypass: "off", key: "", login: "test" }];
+      if (sql.includes("set_config('app.rls_bypass'")) return [];
       // The previous release's relay marker; a run without the key models the dropped column.
       if (sql.includes("teamChatMirroredAt")) {
         const run = world.runs.find((candidate) => candidate.id === values[0]);
@@ -1014,6 +1017,7 @@ describe("deliverRun to a 1:1 chat", () => {
 
   it("routes a WhatsApp Business external-conversation reply to the sender identity even when the run executes as the bot owner", async () => {
     const t = setup();
+    t.world.installations.push({ id: "inst-1", draftOnly: false });
     t.world.identities.push({
       id: "mi-wa-2",
       provider: "whatsapp-business",

@@ -52,6 +52,7 @@ import {
   resolveMessagingThreadId,
 } from "./team-chat/team-chat-messaging.js";
 import { teamChatBroadcastKeyPrefix } from "./team-chat/team-chat-tools.js";
+import { businessIdentityDraftOnly } from "./whatsapp-business-drafts.js";
 import { linkedInstallationDraftOnly } from "./whatsapp-linked-installations.js";
 
 const SteeringDeliveryProof = z.object({ externalSafe: z.boolean().optional() });
@@ -309,6 +310,9 @@ export class MessagingDelivery extends MessagingOutboundQueue {
     }
     if (run.routineReplyIdentityId && identity.id !== run.routineReplyIdentityId) return undefined;
     if (await linkedInstallationDraftOnly(this.deps.prisma, identity)) return undefined;
+    // Wait for the finished reply before asking someone to approve a WhatsApp Business draft.
+    const businessDraft = await businessIdentityDraftOnly(this.deps.prisma, identity);
+    if (businessDraft && progress) return undefined;
     const platform = await this.resolvePlatform(identity.provider);
     if (unsolicited && platform?.capabilities.replyOnly) return undefined;
     const messages = await this.deps.prisma.message.findMany({
@@ -321,6 +325,10 @@ export class MessagingDelivery extends MessagingOutboundQueue {
       },
       orderBy: { seq: "asc" },
     });
+    if (businessDraft) {
+      const final = messages.filter((message) => !isUserProgressClientNonce(message.clientNonce));
+      if (final.length > 0) messages.splice(0, messages.length, ...final);
+    }
     const linkedPages = linkedPageIds(messages);
     // A run that ended, such as one cancelled or expired while it waited, leaves its question
     // pending with nothing to resume, so the chat app is not asked it.

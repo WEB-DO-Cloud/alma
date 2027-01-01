@@ -14,6 +14,7 @@ import { credentialDigest } from "../secrets/credential-digest.js";
 import { clampWhatsAppDebounceMs, normalizeWhatsAppPhone } from "./whatsapp-business-routing.js";
 
 export const WHATSAPP_BUSINESS_PROVIDER = "whatsapp-business";
+const BUSINESS_DRAFT_APPROVED = "WHATSAPP_DRAFT_APPROVED";
 const INSTALLATION_ID_RE = /^[0-9a-f]{32}$/;
 
 type WhatsAppBusinessConfig = {
@@ -401,6 +402,51 @@ export class WhatsAppBusinessInstallations {
       debounceMs: clampWhatsAppDebounceMs(row.debounceMs),
       digest: credentialDigest(plaintext),
     };
+  }
+
+  /** In draft-only mode, only a reply a person approved may leave for its exact recipient. */
+  async allowsTransportSend(
+    installationId: string,
+    request: { threadId: string; body: string; idempotencyKey?: string },
+    context: { operationId: string },
+    recipientPhone: string | null,
+  ): Promise<boolean> {
+    return runAsSystem("verify WhatsApp Business send approval", async () => {
+      const installation = await this.prisma.messagingInstallation.findUnique({
+        where: { id: installationId },
+        select: { draftOnly: true },
+      });
+      if (!installation) return false;
+      if (!installation.draftOnly) return true;
+      if (!context.operationId.startsWith("messaging.send:")) return false;
+      const row = await this.prisma.messagingOutbound.findUnique({
+        where: { id: context.operationId.slice("messaging.send:".length) },
+      });
+      if (
+        !row ||
+        row.deliveryErrorCode !== BUSINESS_DRAFT_APPROVED ||
+        row.status !== "sent" ||
+        !row.claimedAt ||
+        row.providerHandle !== null ||
+        row.body !== request.body ||
+        row.idempotencyKey !== request.idempotencyKey
+      )
+        return false;
+      if (row.identityId) {
+        const identity = await this.prisma.messagingIdentity.findUnique({
+          where: { id: row.identityId },
+        });
+        if (!identity || identity.provider !== WHATSAPP_BUSINESS_PROVIDER) return false;
+        const own = identity.installationId ?? identity.address.split(":")[0];
+        const phone = identity.address.slice(identity.address.indexOf(":") + 1);
+        return (
+          own === installationId &&
+          recipientPhone !== null &&
+          normalizeWhatsAppPhone(phone) === recipientPhone
+        );
+      }
+      return row.threadId === request.threadId;
+    });
   }
 
   /** Verify the actor manages this WhatsApp Business installation inside their active Space. */

@@ -478,6 +478,15 @@ export const integrationsRpc = {
           }),
         )
         .output(WhatsAppBusinessConnectionSchema),
+      decideDraft: oc
+        .input(
+          z.object({
+            messageId: Id,
+            action: z.enum(["send", "discard"]),
+            body: z.string().max(4096).optional(),
+          }),
+        )
+        .output(z.object({ status: z.enum(["approved", "discarded"]) })),
       remove: oc.input(z.object({ id: Id })).output(z.object({ ok: z.literal(true) })),
       setSharedRoutingEnabled: oc
         .input(z.object({ enabled: z.boolean() }))

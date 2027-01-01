@@ -52,6 +52,7 @@ import {
   ToolOnlyNarration,
   ToolSteps,
 } from "../../../components/messages/ToolActivityDisclosure";
+import { WhatsAppBusinessDraftCard } from "../../../components/messages/WhatsAppBusinessDraftCard";
 import { PageBlockCard } from "../../../components/pages/PageBlockCard";
 import {
   isToolOnlyNarration,
@@ -842,6 +843,17 @@ export const MessageView = memo(function MessageView({
             );
           }
           if (block.kind === "card") {
+            if (block.whatsappBusinessDraft) {
+              return (
+                <div key={i} className="relative w-fit min-w-0 max-w-full">
+                  <WhatsAppBusinessDraftCard
+                    messageId={message.id}
+                    draft={block.whatsappBusinessDraft}
+                    canAnswer={canAnswer}
+                  />
+                </div>
+              );
+            }
             return (
               <div key={i} className="flex justify-start">
                 <div className="flex flex-col gap-2 rounded-2xl bg-muted px-5 py-4">
