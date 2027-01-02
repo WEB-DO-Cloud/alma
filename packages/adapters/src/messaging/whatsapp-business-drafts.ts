@@ -102,6 +102,7 @@ function plainText(blocks: unknown): string {
 export async function publishBusinessDraft(
   tx: Prisma.TransactionClient,
   outboundId: string,
+  options: { windowClosed?: boolean } = {},
 ): Promise<DraftNotification | null> {
   return runAsSystemInTransaction(tx, "publish WhatsApp Business draft", async () => {
     const row = await tx.messagingOutbound.findUnique({ where: { id: outboundId } });
@@ -171,6 +172,7 @@ export async function publishBusinessDraft(
         })
       : null;
     const attachment = fileId ? (file?.name ?? "Attachment") : undefined;
+    const windowClosed = options.windowClosed === true;
     const draft = {
       outboundId: row.id,
       identityId: row.identityId,
@@ -178,6 +180,7 @@ export async function publishBusinessDraft(
       spaceId: bot.spaceId,
       recipient,
       ...(incoming ? { incoming } : {}),
+      ...(windowClosed ? { windowClosed: true } : {}),
       body: row.body,
       ...(attachment ? { attachment } : {}),
       status: "pending" as const,
@@ -187,6 +190,14 @@ export async function publishBusinessDraft(
       lines: [
         { k: "WhatsApp", v: recipient },
         ...(incoming ? [{ k: "Message", v: incoming }] : []),
+        ...(windowClosed
+          ? [
+              {
+                k: "Warning",
+                v: "The 24-hour WhatsApp window is closed. WhatsApp will reject this message unless the contact writes again.",
+              },
+            ]
+          : []),
         {
           k: "Draft awaiting approval",
           v: attachment ? `${attachment} ${row.body}`.trim() : row.body,
@@ -382,6 +393,14 @@ export async function republishBusinessDraft(
             { k: "WhatsApp", v: block.whatsappBusinessDraft.recipient },
             ...(block.whatsappBusinessDraft.incoming
               ? [{ k: "Message", v: block.whatsappBusinessDraft.incoming }]
+              : []),
+            ...(block.whatsappBusinessDraft.windowClosed
+              ? [
+                  {
+                    k: "Warning",
+                    v: "The 24-hour WhatsApp window is closed. WhatsApp will reject this message unless the contact writes again.",
+                  },
+                ]
               : []),
             {
               k: "Draft awaiting approval",

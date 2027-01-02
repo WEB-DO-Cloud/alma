@@ -27,6 +27,7 @@ import {
   BROADCAST_TEAM_CHAT_REPLY,
   REPLY_BUSINESS_CHAT,
 } from "../../messaging/team-chat/team-chat-tools.tool-definition.js";
+import { whatsappContactDraftHandlers } from "../../messaging/whatsapp-business-contact-draft.js";
 import { whatsappTools } from "../../messaging/whatsapp-tools.js";
 import {
   ALMA_MODEL_MANAGED_MESSAGE,
@@ -129,6 +130,7 @@ const TOOL_HANDLERS = new Map<string, ToolHandler>([
   ...Object.entries(approvalRuleTools),
   ...Object.entries(emailTools),
   ...Object.entries(whatsappTools),
+  ...Object.entries(whatsappContactDraftHandlers),
   ...personalCalendarTools.map(({ name }) => [name, calendarTool] as const),
   [PHONE_APP_USAGE_TOOL, phoneAppUsage],
   [

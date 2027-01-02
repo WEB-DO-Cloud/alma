@@ -45,6 +45,14 @@ export function WhatsAppBusinessDraftCard({
           {draft.incoming}
         </p>
       ) : null}
+      {draft.windowClosed ? (
+        <Notice tone="warning" className="mt-3">
+          <Trans>
+            The 24-hour WhatsApp window is closed. WhatsApp will reject this message unless the
+            contact writes again.
+          </Trans>
+        </Notice>
+      ) : null}
       <div className="mt-3">
         {draft.attachment ? <p className="text-body">{draft.attachment}</p> : null}
         {open && !draft.attachment ? (

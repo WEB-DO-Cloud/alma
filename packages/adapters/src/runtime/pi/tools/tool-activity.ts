@@ -119,6 +119,7 @@ const BUILTIN_TOOL_ACTIVITY: Record<BuiltinToolName, ActivityFormatter> = {
   claim_email_address: "Setting up an email address",
   send_email: "Sending an email",
   send_whatsapp: "Sending a WhatsApp message",
+  draft_whatsapp: "Preparing a WhatsApp draft",
   list_whatsapp_chats: "Listing WhatsApp chats",
   read_whatsapp_chat: "Reading a WhatsApp chat",
   dr_official_sources: "Checking official sources",

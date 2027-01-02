@@ -103,6 +103,7 @@ export const BUILTIN_TOOL_NAMES = [
   "dr_payroll",
   "dr_local_context",
   "send_whatsapp",
+  "draft_whatsapp",
   "list_whatsapp_chats",
   "read_whatsapp_chat",
   "save_memory",

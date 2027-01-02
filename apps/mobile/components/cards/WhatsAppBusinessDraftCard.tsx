@@ -45,6 +45,11 @@ export function WhatsAppBusinessDraftCard({
       <Text style={caption}>{t`WhatsApp draft`}</Text>
       <Text style={caption}>{draft.recipient}</Text>
       {draft.incoming ? <Text style={caption}>{draft.incoming}</Text> : null}
+      {draft.windowClosed ? (
+        <ErrorText>
+          {t`The 24-hour WhatsApp window is closed. WhatsApp will reject this message unless the contact writes again.`}
+        </ErrorText>
+      ) : null}
       {draft.attachment ? <Text style={text}>{draft.attachment}</Text> : null}
       {editable && !draft.attachment ? (
         <TextInput
