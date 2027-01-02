@@ -50,6 +50,7 @@ import {
   PINNED_PROVIDER_NOT_CONNECTED,
   pinnedModelCredentialError,
 } from "../../models/model-selection.js";
+import { withRunServiceTier } from "../../models/model-service-tier.js";
 import { modelAcceptsImageInput } from "../../models/model-vision.js";
 import { paymentWalletConnected } from "../../payments/payment-wallets.js";
 import { macAppsAvailable } from "../../personal-calendar/native-calendar.js";
@@ -648,6 +649,9 @@ export async function resolveRunCapabilities(
           { userId: run.userId, spaceId: run.spaceId },
           mainRunModel,
         ));
+  // Deployment service tiers: routines can use the cheaper queue, people the priority tier.
+  const tieredMainRunModel = withRunServiceTier(mainRunModel, run.trigger);
+  const tieredComputerModel = withRunServiceTier(computerModel, run.trigger);
   const { sourceMessage } = parts.records;
   // Calls carry no schema flag: the sending client encodes them in the clientNonce.
   const sourceClientNonce = isAppConnectionFollowUp(run)
@@ -705,8 +709,8 @@ export async function resolveRunCapabilities(
     whatsappContactDraft,
     paymentWalletEnabled,
     messagingContext,
-    mainRunModel,
-    computerModel,
+    mainRunModel: tieredMainRunModel,
+    computerModel: tieredComputerModel,
     sourceMessage,
     ownerStartedRun,
     directOwnerChatRun,

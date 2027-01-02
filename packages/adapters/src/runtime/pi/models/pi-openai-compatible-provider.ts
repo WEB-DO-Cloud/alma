@@ -53,6 +53,7 @@ import {
   PRIVATE_MODEL_ENDPOINT_MESSAGE,
 } from "../../../models/endpoints/openai-compatible-url.js";
 import { declaredVisionModelIds, inputModalities } from "../../../models/model-modalities.js";
+import { MODEL_SERVICE_TIER_HEADER } from "../../../models/model-service-tier.js";
 import { releaseTransportWithBody } from "../../../network/local-service-endpoint.js";
 import type { ResolvedAddress, ResolveHostname } from "../../../network/network-address.js";
 import { createAddressCheckedLookup } from "../../../network/network-address.js";
@@ -359,12 +360,32 @@ export function createOpenAiCompatibleFetch(
         for (const [name, value] of Object.entries(customHeaders)) merged.set(name, value);
         headers = merged;
       }
-      return transport(url, {
-        ...requestInit,
-        headers,
-        redirect: "error",
-        dispatcher,
-      } as RequestInit & { dispatcher: Dispatcher });
+      const sendOnce = (h: HeadersInit | undefined) =>
+        transport(url, {
+          ...requestInit,
+          headers: h,
+          redirect: "error",
+          dispatcher,
+        } as RequestInit & { dispatcher: Dispatcher });
+      const response = await sendOnce(headers);
+      // The cheaper flex queue refuses first (429/503). Fall back once to the normal tier so a
+      // routine is not failed by a busy cheap queue. Spend-limit refusals are not retried.
+      if (
+        (response.status === 429 || response.status === 503) &&
+        new Headers(headers).get(MODEL_SERVICE_TIER_HEADER)?.toLowerCase() === "flex"
+      ) {
+        const detail = await response
+          .clone()
+          .text()
+          .catch(() => "");
+        if (!/spend_limit|quota/i.test(detail)) {
+          await response.body?.cancel().catch(() => undefined);
+          const standard = new Headers(headers);
+          standard.set(MODEL_SERVICE_TIER_HEADER, "standard");
+          return sendOnce(standard);
+        }
+      }
+      return response;
     };
 
     const proxy = direct ? undefined : captureProxySettings();
