@@ -167,6 +167,8 @@ export const MessageBlock = z.discriminatedUnion("kind", [
         spaceId: z.string(),
         recipient: z.string(),
         incoming: z.string().optional(),
+        /** Set when the contact has not written in the last 24 hours; WhatsApp will reject a free-form message. */
+        windowClosed: z.boolean().optional(),
         body: z.string(),
         attachment: z.string().optional(),
         status: z.enum(["pending", "approved", "discarded"]),

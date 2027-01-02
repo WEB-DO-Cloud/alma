@@ -37,6 +37,7 @@ import { checkpointRunComputerWorkspace } from "../../computers/computer-workspa
 import { sandboxKindCapabilities } from "../../computers/sandbox/sandbox-kind-capabilities.js";
 import type { RunMediaSources } from "../../media/media-sources.js";
 import { teamChatRunCapabilities } from "../../messaging/team-chat/team-chat-tools.js";
+import { botHasWhatsAppBusinessRoutes } from "../../messaging/whatsapp-business-contact-draft.js";
 import { approvedModelCreditOffering } from "../../model-credits/offerings.js";
 import { almaManagedModel, resolveDeploymentModel } from "../../models/deployment-model.js";
 import {
@@ -527,6 +528,7 @@ export async function resolveRunCapabilities(
   const { credential, resolved, runModelId, runModelProvider, scripted, thinkingLevel } =
     parts.model;
   const { computerAvailable, graphical, modelSeesImages } = parts.computer;
+  const whatsappContactDraft = await botHasWhatsAppBusinessRoutes(deps.prisma, bot.id);
   const [groupContext, identityContext, paymentWalletEnabled, emailName] = await Promise.all([
     conversationThread.groupId
       ? loadGroupContext(
@@ -589,6 +591,9 @@ export async function resolveRunCapabilities(
         : hasMessagingIdentity
           ? messagingDmSurfaceNote()
           : null,
+      whatsappContactDraft
+        ? "WhatsApp Business: contacts routed to this bot can be messaged with draft_whatsapp (to, text). It only creates a draft card in this bot's chat; nothing is sent until a person presses Send on that card. Never use it to resend a message that was already delivered."
+        : null,
       chatApps.length > 0
         ? chatAppConnectNote(chatApps, !bot.disabledBuiltinTools?.includes("connect_app"))
         : null,
@@ -697,6 +702,7 @@ export async function resolveRunCapabilities(
     hasMessagingIdentity,
     whatsappSend: identityContext.whatsappSend,
     whatsappLinked: identityContext.whatsappLinked,
+    whatsappContactDraft,
     paymentWalletEnabled,
     messagingContext,
     mainRunModel,
@@ -767,6 +773,7 @@ export async function selectRunTools(
     hasMessagingIdentity,
     whatsappSend,
     whatsappLinked,
+    whatsappContactDraft,
     ownerStartedRun,
     directOwnerChatRun,
     pageBrowserAllowed,
@@ -865,6 +872,7 @@ export async function selectRunTools(
       emailSend: Boolean(deps.email),
       whatsappSend,
       whatsappLinked,
+      whatsappContactDraft,
     }).filter((tool) => helperToolAllowed(tool.name, run.trigger)),
     // Cross-owner agent connections only exist for chat-linked bots. The chat link is its
     // creator's, and a connected agent's messages run as them, so only their runs may

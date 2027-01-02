@@ -330,6 +330,8 @@ export function selectBuiltinToolsForRun(options: {
   whatsappSend?: boolean;
   /** Linked-device WhatsApp can list and read recent chats. */
   whatsappLinked?: boolean;
+  /** The bot is the target of an enabled WhatsApp Business route, so it can draft to routed contacts. */
+  whatsappContactDraft?: boolean;
 }) {
   const disabled = disabledBuiltinToolSet(options.disabledBuiltinTools);
   const ownerStartedRun = isOwnerStartedRun(
@@ -433,6 +435,7 @@ export function selectBuiltinToolsForRun(options: {
       (emailMailbox || !EMAIL_INBOX_TOOL_NAMES.has(tool.name)) &&
       ((emailMailbox && options.emailSend) || tool.name !== "send_email") &&
       (options.whatsappSend || tool.name !== "send_whatsapp") &&
+      (options.whatsappContactDraft || tool.name !== "draft_whatsapp") &&
       (options.whatsappLinked ||
         (tool.name !== "list_whatsapp_chats" && tool.name !== "read_whatsapp_chat")) &&
       (emailClaimOffered || tool.name !== "claim_email_address") &&
