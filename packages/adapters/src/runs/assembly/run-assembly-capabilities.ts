@@ -50,6 +50,11 @@ import {
   PINNED_PROVIDER_NOT_CONNECTED,
   pinnedModelCredentialError,
 } from "../../models/model-selection.js";
+import {
+  serviceTierTriggerForRun,
+  withComputerServiceTier,
+  withRunServiceTier,
+} from "../../models/model-service-tier.js";
 import { modelAcceptsImageInput } from "../../models/model-vision.js";
 import { paymentWalletConnected } from "../../payments/payment-wallets.js";
 import { macAppsAvailable } from "../../personal-calendar/native-calendar.js";
@@ -669,6 +674,22 @@ export async function resolveRunCapabilities(
     );
   const callClientNonceForRun = sourceClientNonce;
   const voiceCall = isCallClientNonce(sourceClientNonce);
+  // Deployment service tiers: only a person's direct message in the app gets the interactive tier.
+  const sourceIsChannel =
+    run.trigger === "user" && sourceMessage ? mayBeChannelMessage(sourceMessage) : false;
+  const serviceTierTrigger = serviceTierTriggerForRun({
+    run,
+    sourceMessage,
+    thread: {
+      externalConversationId:
+        parts.records.thread.externalConversationId ?? conversationThread.externalConversationId,
+      helperBotId: parts.records.thread.helperBotId ?? conversationThread.helperBotId,
+    },
+    messagingChannel: messagingChannelRun || nonOwnerChatRun || sourceIsChannel,
+    voiceCall: voiceCall || isCallClientNonce(run.clientNonce),
+  });
+  const tieredMainRunModel = withRunServiceTier(mainRunModel, serviceTierTrigger);
+  const tieredComputerModel = withComputerServiceTier(computerModel, serviceTierTrigger);
   const acceptsImages =
     deps.runtime.describe().capabilities.scripted ||
     modelSeesImages ||
@@ -705,8 +726,8 @@ export async function resolveRunCapabilities(
     whatsappContactDraft,
     paymentWalletEnabled,
     messagingContext,
-    mainRunModel,
-    computerModel,
+    mainRunModel: tieredMainRunModel,
+    computerModel: tieredComputerModel,
     sourceMessage,
     ownerStartedRun,
     directOwnerChatRun,

@@ -18,6 +18,7 @@ import { deliverFinishedShells } from "../../computers/sandbox/shell-command-str
 import { withAutomatedLabels } from "../../messaging/automated-messages.js";
 import { withCloudflareAuth } from "../../models/endpoints/cloudflare-ai-gateway.js";
 import { turnMedia } from "../../models/endpoints/turn-media.js";
+import { flexModelTimeoutMs, MODEL_SERVICE_TIER_HEADER } from "../../models/model-service-tier.js";
 import { CUT_REPLY_CONTINUATION_PROMPT } from "../../runs/assembly/continuation.prompt.js";
 import { uniqueToolCallIdStream } from "../../runs/turn/tool-call-ids.js";
 import type { ComputerModeCheckpoint, TurnCheckpoint } from "../../runs/turn/turn-checkpoint.js";
@@ -454,6 +455,13 @@ export class PiAgentRuntime implements AgentRuntime {
                 sessionId,
                 headers: { "x-session-id": sessionId, ...options?.headers },
               };
+            }
+            // Flex requests may wait in the cheaper queue; give them a longer header wait.
+            if (
+              target.config.headers?.[MODEL_SERVICE_TIER_HEADER]?.toLowerCase() === "flex" &&
+              options?.timeoutMs === undefined
+            ) {
+              options = { ...options, timeoutMs: flexModelTimeoutMs() };
             }
             const requestedCacheRetention = target.config.cacheCapabilities?.retentionMode;
             const cacheRetention = effectivePiCacheRetention(
